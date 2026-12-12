@@ -157,7 +157,10 @@ render = function renderDesign() {
   baseRender();
   renderDesignNavigation();
   if (page === 0) renderDashboard();
-  if (page === 1) renderQabiletMenu();
+  if (page === 1) {
+    renderQabiletMenu();
+    renderInterestMenu();
+  }
   if (page === 2) renderTalentMap();
   if (page === 4) renderFriends();
   if (page >= 7) renderExtraPage();

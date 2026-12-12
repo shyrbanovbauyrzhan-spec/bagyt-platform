@@ -96,7 +96,8 @@ function renderLinkedAccount(message = '') {
         <label>Email<input type="email" name="email" autocomplete="username" required></label>
         <label>${t('Құпиясөз', 'Пароль', 'Password')}<input type="password" name="password" autocomplete="current-password" required></label>
         <button class="gold">${t('Кіру', 'Войти', 'Sign in')}</button>
-      </form>`;
+      </form><button id="open-registration">${t('Тіркелу','Регистрация','Create account')}</button>`;
+    $('open-registration').onclick = () => renderRegistration(area);
     $('account-form').addEventListener('submit', async event => {
       event.preventDefault();
       const form = event.currentTarget;
@@ -128,11 +129,12 @@ function renderLinkedAccount(message = '') {
   });
 
   if (!accountProfile) {
-    $('account-message').textContent = t('Кабинет әлі тағайындалмады.', 'Для этого аккаунта кабинет ещё не назначен.', 'No account role has been assigned.');
+    renderLearnerProfile(area);
     return;
   }
 
   if (['student', 'adult'].includes(accountProfile.role)) {
+    if (accountProfile.role === 'student') renderLearnerInvite(area);
     if (standaloneEntry) {
       area.insertAdjacentHTML('beforeend', `<h2>QABILET — Powered by BAĞYT</h2><p>${t(
         'Жеке QABILET промокодын енгізіңіз.',
@@ -187,7 +189,10 @@ function renderLinkedAccount(message = '') {
   }
 
   if (!['admin', 'counselor'].includes(accountProfile.role)) return;
-  if (accountProfile.role === 'counselor') renderCounselorQabilet(area);
+  if (accountProfile.role === 'counselor') {
+    renderCounselorRoster(area);
+    renderCounselorQabilet(area);
+  }
 
 
   if (accountProfile.role === 'admin') {

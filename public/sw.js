@@ -1,9 +1,10 @@
-const cacheName = 'bagyt-shell-v09';
-const shell = ['./', 'index.html', 'app.js', 'accounts.js', 'config.js', 'platform.css',
+const cacheName = 'bagyt-shell-v11';
+const shell = ['./', 'index.html', 'app.js', 'accounts.js', 'onboarding.js', 'config.js', 'platform.css',
   'logo.png', 'qabilet.png', 'manifest.json', 'icon192.png', 'icon512.png',
   'fonts/montserrat-regular.woff', 'fonts/montserrat-bold.woff',
   'design.css',
   'design.js',
+  'career-explorer.js',
   'design-talents.js',
   'qabilet-bank.js',
   'qabilet.js',
