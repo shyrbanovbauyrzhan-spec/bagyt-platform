@@ -1,0 +1,32 @@
+@font-face{font-family:Montserrat;src:url(fonts/montserrat-regular.woff) format("woff");font-weight:400;font-display:swap}
+@font-face{font-family:Montserrat;src:url(fonts/montserrat-bold.woff) format("woff");font-weight:600 900;font-display:swap}
+:root{color-scheme:light}
+body.dark{color-scheme:dark}
+body{min-height:100vh}
+:focus-visible{outline:3px solid #2e86dd;outline-offset:3px}
+.account{max-width:960px}
+.account h1{font-size:clamp(1.6rem,3vw,2.3rem);margin-top:0}
+.account form{display:grid;gap:14px;max-width:36rem;margin:16px 0}
+.account label{display:grid;gap:6px;font-weight:600}
+.account input,.account select{border:1px solid #8ba0b9;min-width:0;background:Canvas;color:CanvasText}
+.account button{justify-self:start}
+.account .account-header{display:flex;gap:12px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
+.account h2{margin-top:1.5rem}
+.account ul{list-style:none;padding:0}
+.account li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:12px 0;border-top:1px solid #8898ae66;align-items:center}
+.account code{overflow-wrap:anywhere}
+.account .status{font-weight:700}
+.account .available{color:#187348}
+.account .used,.account .revoked{color:#a82b34}
+.dark .account .available{color:#89e9b6}
+.dark .account .used,.dark .account .revoked{color:#ffa4a9}
+.qabilet-mark{float:right;position:relative;z-index:1;width:clamp(68px,13vw,125px);aspect-ratio:1;object-fit:contain;border-radius:18px;background:#faf8f6;margin:0 0 8px 18px}
+.account details{margin:20px 0}
+.account summary{cursor:pointer;font-weight:700}
+.account .status.available{background:#d1fae5;color:#065f46}
+.account .status.used,.account .status.revoked{background:#fee2e2;color:#991b1b}
+.account .status.expired{background:#e5e7eb;color:#374151}
+.account form button{max-width:100%}
+.account :is(form,li)>*{min-width:0}
+.account li span{overflow-wrap:anywhere}
+.qabilet-mark{width:clamp(64px,12vw,114px)}
