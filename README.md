@@ -1,2 +1,21 @@
-# BAĞYT × QABILET
-Development demo only. Do not enter real personal data. This build contains the v0.4 prototype interface; no production authentication or psychological scoring. Cloudflare Workers static assets: `npx wrangler deploy`. No build command. Original visual assets and full specification are retained in the transfer archive and must be integrated before production. No paid services.
+# BAĞYT · QABILET
+
+Платформа профориентации BAĞYT и отдельный тест QABILET — Powered by BAĞYT. Текущая сборка предназначена для демонстрации с синтетическими данными.
+
+## Запуск
+
+```sh
+python3 -m http.server 8000 --directory public
+```
+
+Открыть `http://localhost:8000`. Раздел «Кабинеты» включает локальные демонстрации четырёх ролей и вход в подключённую демобазу для заранее настроенных тестовых аккаунтов. Отдельный вход QABILET доступен из раздела тестов и по адресу `/?test=qabilet`.
+
+`public/config.js` содержит адрес демонстрационного проекта и открытый ключ Supabase. Администратор выпускает школьные коды и отдельные коды QABILET без привязки к школе. Школьный код активирует связанный школьник, отдельный код QABILET — школьник или взрослый. Каждый код привязывается к одному аккаунту и действует до конца 31 мая по времени Казахстана.
+
+Миграции находятся в `supabase/migrations`, проверки с откатом фикстур — в `supabase/tests`. Сверяйте историю миграций с подключённым проектом перед обновлением.
+
+## Бесплатное демо
+
+Для Cloudflare Workers используется каталог `public` и имеющаяся конфигурация `wrangler.jsonc`. Команда публикации для авторизованного проекта — `npx wrangler deploy`. Сборка фронтенда и платные API не требуются.
+
+QABILET содержит шесть пробных пар для проверки механики и не выдаёт психологический результат. Полный банк, методика подсчёта и полные отчёты ещё не подключены. Критерии готовности зафиксированы в [ACCEPTANCE.md](docs/ACCEPTANCE.md).
