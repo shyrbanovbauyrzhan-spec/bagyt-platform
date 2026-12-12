@@ -57,7 +57,7 @@ const careerPaths = [
 
 function catalog() {
   const query = $('search').value.trim().toLocaleLowerCase();
-  const matches = careerPaths.flatMap((career, index) =>
+  const matches = careerDirectory().flatMap((career, index) =>
     career.names.some(name => name.toLocaleLowerCase().includes(query)) ? [[career, index]] : []);
   $('catalog').innerHTML = matches.length ? matches.map(([career, index]) =>
     card(career.names[L], career.activity[L], 'openCareer(' + index + ')', t('Қарау','Подробнее','Details'))).join('')
@@ -65,52 +65,8 @@ function catalog() {
 }
 
 function openCareer(index) {
-  const career = careerPaths[index];
+  const career = careerDirectory()[index];
   $('app').innerHTML = '<button onclick="go(3)">' + t('Мамандықтарға оралу','К профессиям','Back to careers') + '</button>'
     + card(career.names[L], career.activity[L])
     + card(t('Өзің байқап көр','Попробуй на практике','Try it'), career.practice[L]);
-}
-
-function renderInterestMenu() {
-  $('app').insertAdjacentHTML('beforeend', card(
-    t('Қызығушылықтар мен мамандықтар','Интересы и профессии','Interests and careers'),
-    t('12 сұрақ. Қай жұмыс түрін байқап көргің келетінін анықта.', '12 вопросов. Узнай, какие виды работы тебе хочется попробовать.',
-      '12 questions to explore the kinds of work you might want to try.'),
-    'openInterests()', t('Анкетаны ашу','Открыть анкету','Open questionnaire')));
-}
-
-function openInterests() {
-  const title = t('Қызығушылықтар мен мамандықтар','Интересы и профессии','Interests and careers');
-  const labels = [
-    t('Қызық емес','Не интересно','Not interested'),
-    t('Әлі білмеймін','Пока не знаю','Unsure'),
-    t('Қызық','Интересно','Interested'),
-  ];
-  const items = careerPaths.flatMap((career, index) => career.interests.map((statement, item) => ({
-    statement: statement[L], index, id: 'career-' + index + '-' + item,
-  })));
-  $('app').innerHTML = notice() + `<section class="card">
-    <h1>${title}</h1>
-    <form id="career-interest-form" class="account">
-      ${items.map(({ statement, id }) => `<label>${statement}
-        <select name="${id}" required><option value="">${t('Таңда','Выбери','Select')}</option>
-          ${labels.map((label, score) => `<option value="${score}">${label}</option>`).join('')}</select>
-      </label>`).join('')}
-      <button class="gold">${t('Нәтижені көру','Посмотреть результат','See results')}</button>
-    </form>
-  </section>`;
-  $('career-interest-form').onsubmit = event => {
-    event.preventDefault();
-    const fields = new FormData(event.currentTarget);
-    const scores = careerPaths.map(() => 0);
-    for (const item of items) scores[item.index] += Number(fields.get(item.id));
-    const best = Math.max(...scores);
-    const suggested = best < 3 ? [] : careerPaths.map((_, index) => index).filter(index => scores[index] === best);
-    $('app').innerHTML = card(title,
-      suggested.length ? t('Осы бағыттарды байқап көр.', 'Эти направления можно попробовать на практике.', 'Try exploring these directions.')
-        : t('Айқын басымдық жоқ. Кез келген жаттығудан баста.', 'Явного приоритета нет. Можно начать с любого упражнения.',
-          'There is no clear preference. You can start with any activity.'),
-      'go(3)', t('Барлық мамандықтар','Все профессии','All careers'))
-      + '<div class="grid">' + suggested.map(index => card(careerPaths[index].names[L], careerPaths[index].practice[L], 'openCareer(' + index + ')')).join('') + '</div>';
-  };
 }

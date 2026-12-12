@@ -1,7 +1,7 @@
 let connectedQabilet;
 let qabiletRefreshSession;
 
-async function qabiletAccountRpc(name, args = {}) {
+async function authenticatedAccountRpc(name, args = {}) {
   const session = accountSession;
   if (!session) throw new Error('Sign in required');
   if (session.refresh_token && session.expires_at <= Date.now() / 1000 + 60) {
@@ -23,7 +23,15 @@ async function qabiletAccountRpc(name, args = {}) {
       throw new Error('Account changed');
     }
   }
-  return accountRpc('qabilet_' + name, args);
+  return accountRpc(name, args);
+}
+
+function qabiletAccountRpc(name, args) {
+  return authenticatedAccountRpc('qabilet_' + name, args);
+}
+
+function assessmentAccountRpc(args) {
+  return authenticatedAccountRpc('assessment_results', args);
 }
 
 function openConnectedQabilet() {

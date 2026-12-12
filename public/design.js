@@ -51,9 +51,9 @@ function renderDashboard() {
     [8, 'grants', t('Грант талдауы','Аналитика грантов','Grant analysis'), t('Балл, грант, квота','Баллы, гранты, квоты','Scores, grants, quotas'), 'sky'],
   ];
   const actions = [
-    [1, 'tasks', t('Анкетаны толтыру','Заполнить анкету','Complete questionnaire')],
-    [1, 'test', t('2 тест тапсыру','Пройти 2 теста','Take 2 tests')],
-    [2, 'results', t('Жалпы талдау алу','Открыть общий анализ','View combined analysis')],
+    ["go(1);startAssessment('interests')", 'tasks', t('Анкетаны толтыру','Заполнить анкету','Complete questionnaire')],
+    ['go(1)', 'test', t('2 тест тапсыру','Пройти 2 теста','Take 2 tests')],
+    ['go(1);openCombinedAssessments()', 'results', t('Жалпы талдау алу','Открыть общий анализ','View combined analysis')],
   ];
   $('app').innerHTML = `<div class="bento">
     <section class="opening" aria-labelledby="home-title">
@@ -73,7 +73,7 @@ function renderDashboard() {
       <section class="bento-direction surface"><h2>${t('Менің бағытым','Мой путь','My direction')}</h2><p>${t('Жеке даму жоспары<br>және ұсыныстар','План развития<br>и рекомендации','Development plan<br>and recommendations')}</p><button class="arrow" aria-label="${t('Менің бағытым','Мой путь','My direction')}" onclick="go(10)">${glyph('arrow')}</button></section>
     </div>
     <div class="bento-bottom">
-      <section class="surface"><h2>${glyph('target')} ${t('Ұсынылатын әрекеттер','Рекомендуемые шаги','Suggested next steps')}</h2><div>${actions.map(([url, icon, title]) => `<button onclick="go(${url})">${glyph(icon)} ${title} ${glyph('arrow')}</button>`).join('')}</div></section>
+      <section class="surface"><h2>${glyph('target')} ${t('Ұсынылатын әрекеттер','Рекомендуемые шаги','Suggested next steps')}</h2><div>${actions.map(([action, icon, title]) => `<button onclick="${action}">${glyph(icon)} ${title} ${glyph('arrow')}</button>`).join('')}</div></section>
       <section class="surface"><h2>${glyph('star')} ${t('Саған жақын бағыттар','Твои направления','Your career directions')}</h2><div><button onclick="go(3)">${t('Мамандықтарды қарау','Посмотреть профессии','Browse careers')} ${glyph('arrow')}</button></div></section>
     </div>
   </div>${notice()}`;
@@ -120,9 +120,13 @@ function designTalentGrid(ranks, interactive = true) {
 function openDesignTalent(index, rank) {
   const group = designTalents[index];
   const [, ...title] = group[5].find(([n]) => n === rank);
-  $('app').innerHTML = `<button class="back-button" onclick="renderTalentMap()">← ${t('Таланттар картасы','Карта талантов','Talent map')}</button><article class="surface talent-profile${rank === 2 ? ' curiosity' : ''}"><span>${group[L]}</span><h1>${title[L]}</h1><p>${rank === 2
-    ? t('Жаңа нәрсені білуге, сұрақ қоюға және әлемді зерттеуге ұмтылу.', 'Стремление узнавать новое, задавать вопросы и исследовать мир.', 'A drive to learn, ask questions and explore the world.')
-    : t('Толық сипаттама әзірленуде.', 'Подробное описание готовится.', 'The full description is in development.')}</p></article>`;
+  const info = talentContext(rank);
+  $('app').innerHTML = `<button class="back-button" onclick="renderTalentMap()">← ${t('Таланттар картасы','Карта талантов','Talent map')}</button>
+    <article class="surface talent-profile${rank === 2 ? ' curiosity' : ''}">
+      <span>${esc(info.domain)}</span><h1>${esc(title[L])}</h1>
+      <h2>${t('Мінез-құлық үлгісі','Пример поведения','Behavior example')}</h2><p>${esc(info.example)}</p>
+      <h2>${t('Жаттығу','Практическое задание','Practice activity')}</h2><p>${esc(info.exercise)}</p>
+    </article>`;
 }
 
 function renderExtraPage() {
@@ -159,7 +163,7 @@ render = function renderDesign() {
   if (page === 0) renderDashboard();
   if (page === 1) {
     renderQabiletMenu();
-    renderInterestMenu();
+    renderAssessmentMenu();
   }
   if (page === 2) renderTalentMap();
   if (page === 4) renderFriends();

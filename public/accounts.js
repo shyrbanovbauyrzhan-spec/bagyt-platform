@@ -54,6 +54,8 @@ function clearAccount() {
   accountRecipients = [];
   newCodes = [];
   accountEntitlements = [];
+  accountAssessments = [];
+  assessmentProgressAccount = undefined;
 }
 
 async function loadAccountDashboard() {
@@ -161,6 +163,10 @@ function renderLinkedAccount(message = '') {
     savedQabilet.textContent = t('QABILET · Тіркелгіде сақтау', 'QABILET · С сохранением в аккаунте', 'QABILET · Save to account');
     savedQabilet.onclick = openConnectedQabilet;
     area.append(savedQabilet);
+    const allTests = document.createElement('button');
+    allTests.textContent = t('Барлық тесттер және жалпы талдау','Все тесты и общий результат','All tests and combined results');
+    allTests.onclick = () => go(1);
+    area.append(allTests);
 
     if (accountEntitlements.length) {
       const heading = document.createElement('h2');

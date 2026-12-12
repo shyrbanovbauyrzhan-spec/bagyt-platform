@@ -94,5 +94,5 @@ const qabiletBank = (() => {
       });
     }
   }
-  return { questions, dimensions };
+  return { questions, dimensions, behaviors };
 })();

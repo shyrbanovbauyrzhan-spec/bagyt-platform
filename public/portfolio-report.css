@@ -1,0 +1,39 @@
+.assessment-menu,.assessment-form {margin-block:16px}
+.assessment-menu .grid {margin-bottom:16px}
+.assessment-form select {display:block;width:100%;margin-top:6px}
+.portfolio-report {max-width:920px;margin-inline:auto}
+.portfolio-actions {display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.portfolio-page {padding:clamp(16px,4vw,44px);margin-bottom:14px}
+.portfolio-page header {display:flex;justify-content:space-between;gap:10px;padding-bottom:12px;border-bottom:2px solid #c49a4a;margin-bottom:20px;font-size:.9rem;font-weight:700}
+.portfolio-page a {color:inherit}
+.portfolio-page li {margin-bottom:.6em}
+.portfolio-logo {display:block;width:min(160px,65%);margin-block:28px}
+.portfolio-career {padding-block:6px}
+.portfolio-career + .portfolio-career {border-top:1px solid #c2cbd8}
+.portfolio-career h2 {margin-bottom:5px}
+.portfolio-career p {margin-block:5px}
+@media print {
+  @page {size:A4;margin:14mm}
+  body:has(.portfolio-report),body.dark:has(.portfolio-report) {background:#fff;color:#172b49}
+  body:has(.portfolio-report) :is(#side,.topbar,#mobile-nav,.portfolio-actions) {display:none!important}
+  body:has(.portfolio-report) main {margin:0;padding:0;max-width:none}
+  .portfolio-page.surface {break-after:page;background:#fff;color:#172b49;padding:0;margin:0;border:0;box-shadow:none;print-color-adjust:exact}
+  .portfolio-page:last-child {break-after:auto}
+  .portfolio-page h1 {font-size:24pt}
+  .portfolio-page h2 {font-size:14pt}
+  .portfolio-page h1,.portfolio-page h2 {break-after:avoid}
+  .portfolio-cover {padding-top:28mm}
+  .portfolio-career,.portfolio-page .talent-map {break-inside:avoid}
+  .portfolio-page .talent-domain > div {grid-template-columns:minmax(0,1fr)}
+  .portfolio-page .talent-result {
+    display:block;
+    min-height:30px;
+    font-size:8pt;
+    padding:8px 4px;
+    overflow-wrap:normal;
+  }
+  .portfolio-page .talent-result b {position:static;margin-right:4px}
+  .portfolio-page .talent-result img {display:none}
+  .portfolio-page .talent-domain .talent-result.top-talent {color:#fff;background:#234b77}
+  .portfolio-page .talent-domain h2 {font-size:12pt}
+}

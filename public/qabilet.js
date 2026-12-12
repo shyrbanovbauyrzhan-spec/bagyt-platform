@@ -167,14 +167,7 @@ function renderQabiletSummary(report, options = {}) {
   const score = entry => entry.sum / entry.answered;
   const comparison = group => group.every(entry => entry.answered >= 2)
     && group.some(entry => score(entry) !== score(group[0]));
-  const talentScores = scores.talents;
-  const ranks = new Map();
-  if (comparison(talentScores)) {
-    talentScores.forEach((entry, index) => {
-      const position = talentScores.findIndex(candidate => score(candidate) === score(entry));
-      ranks.set(entry.id, position < index ? position + 1 : index + 1);
-    });
-  }
+  const ranks = qTalentRanks(report);
   const caution = t('Бұл жауаптарыңа негізделген сынақ есебі. Әдістеме әлі тексерілген жоқ.',
     'Это пробный отчёт по твоим ответам. Методика ещё не прошла проверку.',
     'This pilot report summarizes the responses. The method has yet to be validated.');
@@ -193,10 +186,16 @@ function renderQabiletSummary(report, options = {}) {
         : `<p>${t('Айқын басымдық байқалмады.', 'Явного приоритета по ответам нет.', 'The answers show no clear priority.')}</p>`}
     </section>`).join('')}</div>
     <div class="qabilet-print-actions"><button class="gold" onclick="window.print()">${t('Басып шығару / PDF','Печать / PDF','Print / PDF')}</button>
+    <button id="open-qabilet-portfolio">${t('Толық есеп','Полный отчёт','Full report')}</button>
+    ${options.account && !options.student ? `<button onclick="go(1)">${t('Барлық тесттер','Все тесты','All tests')}</button>` : ''}
     <button onclick="go(${options.account ? 6 : 1})">${options.account
       ? t('Кабинетке оралу','В кабинет','Back to account')
       : t('Тесттерге оралу','К тестам','Back to tests')}</button></div>
   </article>`;
+  $('open-qabilet-portfolio').onclick = () => {
+    qabiletOpenReport = () => renderPortfolioReport({qabilet: report, student: options.student, exitPage: options.account ? 6 : 1});
+    qabiletOpenReport();
+  };
 }
 
 window.addEventListener('storage', event => {
