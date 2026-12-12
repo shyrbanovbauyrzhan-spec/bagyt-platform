@@ -5,13 +5,16 @@ $('lang').onchange = () => {
   L = Number($('lang').value);
   store('lang', L);
   document.documentElement.lang = ['kk', 'ru', 'en'][L];
-  if (qabiletOpen) {
+  if (connectedQabilet) {
+    renderDesignNavigation();
+    renderConnectedQabilet(connectedQabilet);
+  } else if (qabiletOpen) {
     renderDesignNavigation();
     clearTimeout(qabiletAdvance);
     qabiletNext(qabiletRead());
-  } else if (qabiletReportVisible) {
+  } else if (qabiletOpenReport) {
     renderDesignNavigation();
-    renderQabiletReport(qabiletRead().answers);
+    qabiletOpenReport();
   } else {
     go(page);
   }

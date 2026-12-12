@@ -1,7 +1,7 @@
 const qabiletDuration = 30_000;
 const qabiletStorageKey = 'qabilet-pilot-v1';
 let qabiletOpen = false;
-let qabiletReportVisible = false;
+let qabiletOpenReport;
 let qabiletTick;
 let qabiletAdvance;
 
@@ -16,7 +16,8 @@ function qabiletRead() {
 
 function qabiletPause() {
   qabiletOpen = false;
-  qabiletReportVisible = false;
+  qabiletOpenReport = undefined;
+  connectedQabilet = undefined;
   clearInterval(qabiletTick);
   clearTimeout(qabiletAdvance);
 }
@@ -32,25 +33,46 @@ function qabiletNext(run) {
     return;
   }
   if (index > 0 && index % 25 === 0 && run.breakPassed !== index) {
-    $('app').innerHTML = notice() + `<section class="card qabilet-stage">
-      <h1>${t('Үзіліс','Перерыв','Take a break')}</h1><p>${index} / ${total}</p>
-      <button class="gold" id="qabilet-continue">${t('Жалғастыру','Продолжить','Continue')}</button>
-      <button onclick="go(1)">${t('Кейін жалғастыру','Продолжить позже','Resume later')}</button>
-    </section>`;
-    $('qabilet-continue').onclick = () => {
+    renderQabiletBreak(index, total, 1, () => {
       const current = qabiletRead();
       if (current.answers.length !== index) return qabiletNext(current);
       current.breakPassed = index;
       store(qabiletStorageKey, current);
       qabiletNext(current);
-    };
-    $('qabilet-continue').focus();
+    });
     return;
   }
   if (!Number.isFinite(run.deadline)) {
     run.deadline = Date.now() + qabiletDuration;
     store(qabiletStorageKey, run);
   }
+  renderQabiletQuestion(index, total, run.deadline, 1, choice => {
+    const current = qabiletRead();
+    if (current.answers.length !== index || current.deadline !== run.deadline) {
+      qabiletNext(current);
+      return;
+    }
+    current.answers.push(Date.now() >= run.deadline ? null : choice);
+    delete current.deadline;
+    store(qabiletStorageKey, current);
+    qabiletAdvance = setTimeout(() => {
+      if (qabiletOpen) qabiletNext(qabiletRead());
+    }, 500);
+  });
+}
+
+function renderQabiletBreak(index, total, exitPage, proceed) {
+  $('app').innerHTML = notice() + `<section class="card qabilet-stage">
+    <h1>${t('Үзіліс','Перерыв','Take a break')}</h1><p>${index} / ${total}</p>
+    <button class="gold" id="qabilet-continue">${t('Жалғастыру','Продолжить','Continue')}</button>
+    <button onclick="go(${exitPage})">${t('Кейін жалғастыру','Продолжить позже','Resume later')}</button>
+  </section>`;
+  $('qabilet-continue').onclick = proceed;
+  $('qabilet-continue').focus();
+}
+
+function renderQabiletQuestion(index, total, deadline, exitPage, onAnswer) {
+  clearInterval(qabiletTick);
   const item = qabiletBank.questions[index];
   $('app').innerHTML = notice() + `<section class="card qabilet-stage">
     <h1 tabindex="-1" id="qabilet-heading">QABILET · ${index + 1} / ${total}</h1>
@@ -61,31 +83,21 @@ function qabiletNext(run) {
       ${[1, 2, 3, 4, 5].map(choice => `<button type="button" data-choice="${choice}">${choice}</button>`).join('')}
     </div>
     <p id="qabilet-scale-label">${t('1 — сол жақ, 3 — екеуі де бірдей, 5 — оң жақ', '1 — слева, 3 — одинаково, 5 — справа', '1 — left, 3 — equally, 5 — right')}</p>
-    <button onclick="go(1)">${t('Кейін жалғастыру','Продолжить позже','Resume later')}</button>
+    <button onclick="go(${exitPage})">${t('Кейін жалғастыру','Продолжить позже','Resume later')}</button>
   </section>`;
   const controls = [...document.querySelectorAll('.qabilet-stage [data-choice]')];
   const heading = $('qabilet-heading');
   let saved = false;
   const submit = choice => {
-    if (saved || !qabiletOpen) return;
+    if (saved) return;
     saved = true;
     clearInterval(qabiletTick);
-    const current = qabiletRead();
-    if (current.answers.length !== index || current.deadline !== run.deadline) {
-      qabiletNext(current);
-      return;
-    }
-    current.answers.push(Date.now() >= run.deadline ? null : choice);
-    delete current.deadline;
-    store(qabiletStorageKey, current);
     controls.forEach(button => { button.disabled = true; });
-    qabiletAdvance = setTimeout(() => {
-      if (qabiletOpen) qabiletNext(qabiletRead());
-    }, 500);
+    onAnswer(choice);
   };
   controls.forEach(button => { button.onclick = () => submit(Number(button.dataset.choice)); });
   function updateClock() {
-    const remaining = Math.max(0, run.deadline - Date.now());
+    const remaining = Math.max(0, deadline - Date.now());
     $('clock').textContent = Math.ceil(remaining / 1000);
     const bar = $('timebar');
     bar.style.width = `${remaining / qabiletDuration * 100}%`;
@@ -137,14 +149,21 @@ function qabiletScores(answers) {
 }
 
 function renderQabiletReport(answers) {
-  qabiletReportVisible = true;
+  renderQabiletSummary({
+    scores: qabiletScores(answers),
+    answered: answers.filter(choice => choice !== null).length,
+    total: answers.length,
+  });
+}
+
+function renderQabiletSummary(report, options = {}) {
+  const { scores, answered, total } = report;
+  qabiletOpenReport = () => renderQabiletSummary(report, options);
   const sections = {
     values: t('Құндылықтар','Ценности','Values'),
     motivation: t('Мотивация','Мотивация','Motivation'),
     interests: t('Қызығушылықтар','Интересы','Interests'),
   };
-  const scores = qabiletScores(answers);
-  const answered = answers.filter(choice => choice !== null).length;
   const score = entry => entry.sum / entry.answered;
   const comparison = group => group.every(entry => entry.answered >= 2)
     && group.some(entry => score(entry) !== score(group[0]));
@@ -158,11 +177,12 @@ function renderQabiletReport(answers) {
   }
   const caution = t('Бұл жауаптарыңа негізделген сынақ есебі. Әдістеме әлі тексерілген жоқ.',
     'Это пробный отчёт по твоим ответам. Методика ещё не прошла проверку.',
-    'This pilot report summarizes your answers. The method has yet to be validated.');
+    'This pilot report summarizes the responses. The method has yet to be validated.');
   $('app').innerHTML = `<article class="surface talent-panel qabilet-report">
     <div class="qabilet-report-head"><img src="qabilet.png" alt=""><h1>QABILET</h1></div>
+    ${options.student ? `<h2>${esc(options.student)}</h2><p>${esc([options.className, accountDate(options.completedAt)].filter(Boolean).join(' · '))}</p>` : ''}
     <p>${caution}</p>
-    <p>${t('Жауап берілді','Отвечено','Answered')} ${answered} / ${answers.length} · ${t('Өткізілді','Пропущено','Skipped')} ${answers.length - answered}</p>
+    <p>${t('Жауап берілді','Отвечено','Answered')} ${answered} / ${total} · ${t('Өткізілді','Пропущено','Skipped')} ${total - answered}</p>
     <h2>${t('Таланттар картасы','Карта талантов','Talent map')}</h2>
     ${ranks.size ? '' : `<p>${t('Рейтинг үшін жауаптар жеткіліксіз немесе нәтижелер бірдей.', 'Для рейтинга недостаточно ответов или результаты совпадают.', 'There are too few answers to rank the talents, or the scores are all tied.')}</p>`}
     ${designTalentGrid(ranks, false)}
@@ -173,7 +193,9 @@ function renderQabiletReport(answers) {
         : `<p>${t('Айқын басымдық байқалмады.', 'Явного приоритета по ответам нет.', 'The answers show no clear priority.')}</p>`}
     </section>`).join('')}</div>
     <div class="qabilet-print-actions"><button class="gold" onclick="window.print()">${t('Басып шығару / PDF','Печать / PDF','Print / PDF')}</button>
-    <button onclick="go(1)">${t('Тесттерге оралу','К тестам','Back to tests')}</button></div>
+    <button onclick="go(${options.account ? 6 : 1})">${options.account
+      ? t('Кабинетке оралу','В кабинет','Back to account')
+      : t('Тесттерге оралу','К тестам','Back to tests')}</button></div>
   </article>`;
 }
 

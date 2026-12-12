@@ -1,4 +1,4 @@
-const cacheName = 'bagyt-shell-v08';
+const cacheName = 'bagyt-shell-v09';
 const shell = ['./', 'index.html', 'app.js', 'accounts.js', 'config.js', 'platform.css',
   'logo.png', 'qabilet.png', 'manifest.json', 'icon192.png', 'icon512.png',
   'fonts/montserrat-regular.woff', 'fonts/montserrat-bold.woff',
@@ -7,6 +7,7 @@ const shell = ['./', 'index.html', 'app.js', 'accounts.js', 'config.js', 'platfo
   'design-talents.js',
   'qabilet-bank.js',
   'qabilet.js',
+  'qabilet-account.js',
   'qabilet.css',
   'assets/curiosity.webp',
   'assets/direction.webp',

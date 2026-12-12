@@ -29,14 +29,22 @@ async function accountRequest(path, body, token) {
   });
   const data = await response.json();
   if (!response.ok) {
-    if (token && response.status === 401) clearAccount();
-    throw new Error('Account request failed');
+    if (token && token === accountSession?.access_token && response.status === 401) clearAccount();
+    const error = new Error('Account request failed');
+    error.status = response.status;
+    throw error;
   }
   return data;
 }
 
 function accountRpc(name, body = {}) {
   return accountRequest('/rest/v1/rpc/bagyt_platform_' + name, body, accountSession?.access_token);
+}
+
+function accountSessionWithExpiry(session) {
+  const expiresAt = Number(session.expires_at);
+  if (expiresAt > 0) return { ...session, expires_at: expiresAt };
+  return { ...session, expires_at: Date.now() / 1000 + Number(session.expires_in || 0) };
 }
 
 function clearAccount() {
@@ -99,7 +107,7 @@ function renderLinkedAccount(message = '') {
           email: fields.get('email'),
           password: fields.get('password'),
         });
-        accountSession = session;
+        accountSession = accountSessionWithExpiry(session);
         await loadAccountDashboard();
         if (page === 6) renderLinkedAccount();
       } catch {
@@ -147,6 +155,11 @@ function renderLinkedAccount(message = '') {
           : t('Бұл кодты іске қосу мүмкін болмады.', 'Этот код не удалось активировать.', 'This code could not be activated.');
       });
     });
+    const savedQabilet = document.createElement('button');
+    savedQabilet.textContent = t('QABILET · Тіркелгіде сақтау', 'QABILET · С сохранением в аккаунте', 'QABILET · Save to account');
+    savedQabilet.onclick = openConnectedQabilet;
+    area.append(savedQabilet);
+
     if (accountEntitlements.length) {
       const heading = document.createElement('h2');
       heading.textContent = t('Тесттерге қолжетімділік', 'Доступ к тестам', 'Test access');
@@ -174,6 +187,8 @@ function renderLinkedAccount(message = '') {
   }
 
   if (!['admin', 'counselor'].includes(accountProfile.role)) return;
+  if (accountProfile.role === 'counselor') renderCounselorQabilet(area);
+
 
   if (accountProfile.role === 'admin') {
     area.insertAdjacentHTML('beforeend', `<details><summary>${t('Маман мен мектепті бекіту', 'Закрепить профориентолога за школой', 'Assign a counselor to a school')}</summary>
