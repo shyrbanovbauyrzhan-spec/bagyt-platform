@@ -26,7 +26,6 @@ export const KTYPES = {
     qualities: [L('Қиял', 'Воображение', 'Imagination'), L('Эстетикалық талғам', 'Эстетический вкус', 'Aesthetic taste'), L('Шығармашылық', 'Креативность', 'Creativity')] },
 };
 
-const IMGS = {'N': ['Potted plant', 'Deer', 'Droplet', 'Seedling', 'Cat face', 'Deciduous tree', 'World map', 'Bird', 'Microscope', 'Herb', 'Tiger face', 'Cloud with rain', 'Dog face', 'Butterfly', 'Test tube', 'Koala'], 'T': ['Robot', 'Laptop', 'Gear', 'Automobile', 'Electric plug', 'House', 'Rocket', 'Printer', 'Hammer and wrench', 'Airplane', 'Light bulb', 'Gear', 'Hammer and wrench', 'Laptop', 'Robot', 'Rocket'], 'H': ['Handshake', 'Books', 'Handshake', 'Glowing star', 'Handshake', 'Handshake', 'Microphone', 'Handshake', 'World map', 'Handshake', 'Crown', 'Handshake', 'Books', 'Microphone', 'Handshake', 'Compass'], 'S': ['Input numbers', 'Bar chart', 'Books', 'Laptop', 'Memo', 'World map', 'Input numbers', 'Bar chart', 'Puzzle piece', 'Books', 'Memo', 'Input numbers', 'Laptop', 'Bar chart', 'Memo', 'Puzzle piece'], 'A': ['Artist palette', 'Microphone', 'Camera', 'Artist palette', 'Camera', 'Memo', 'Glowing star', 'Scarf', 'House', 'Artist palette', 'Camera', 'Glowing star', 'Microphone', 'Artist palette', 'Camera', 'Gem stone']};
 const ACTS = {
   N: [['Үйдегі өсімдіктерді күтіп-баптау', 'Ухаживать за комнатными растениями', 'Look after house plants'], ['Жабайы жануарлардың өмірін бақылау', 'Наблюдать за жизнью диких животных', 'Observe wild animals'], ['Өзен суының тазалығын зерттеу', 'Исследовать чистоту воды в реке', 'Test how clean river water is'], ['Жылыжайда жаңа сорт көкөніс өсіру', 'Выращивать новый сорт овощей в теплице', 'Grow a new vegetable variety in a greenhouse'], ['Ауырған мысыққа көмек көрсету', 'Помочь заболевшей кошке', 'Help a sick cat'], ['Саябақтағы ағаштарды күту', 'Ухаживать за деревьями в парке', 'Care for trees in a park'], ['Тауға экологиялық экспедицияға бару', 'Поехать в экологическую экспедицию в горы', 'Go on an eco-expedition to the mountains'], ['Құстардың қоныс аударуын зерттеу', 'Изучать миграцию птиц', 'Study bird migration'], ['Микроскоппен бактерияларды зерттеу', 'Изучать бактерии под микроскопом', 'Study bacteria under a microscope'], ['Мектеп бақшасын жоспарлау', 'Спланировать школьный сад', 'Plan a school garden'], ['Сирек кездесетін аңдарды қорғау жобасы', 'Проект по защите редких животных', 'A project to protect rare animals'], ['Ауа райы станциясында бақылау жүргізу', 'Вести наблюдения на метеостанции', 'Keep records at a weather station'], ['Иттерді жаттықтырып, тәрбиелеу', 'Дрессировать и воспитывать собак', 'Train dogs'], ['Көбелектер мен жәндіктер коллекциясын жинау', 'Собирать коллекцию бабочек и насекомых', 'Collect butterflies and insects'], ['Зертханада өсімдік генетикасын зерттеу', 'Изучать генетику растений в лаборатории', 'Study plant genetics in a lab'], ['Хайуанаттар бағында жануарларды күту', 'Ухаживать за животными в зоопарке', 'Care for animals at a zoo']],
   T: [['Робот құрастырып, бағдарламалау', 'Собрать и запрограммировать робота', 'Build and program a robot'], ['Бұзылған ноутбукты жөндеу', 'Починить сломанный ноутбук', 'Repair a broken laptop'], ['Шеберханада станокпен жұмыс істеу', 'Работать на станке в мастерской', 'Work a machine in a workshop'], ['Көлік қозғалтқышының ақауын табу', 'Найти неисправность в двигателе машины', 'Find a fault in a car engine'], ['Электр тізбегін құрастыру', 'Собрать электрическую цепь', 'Assemble an electric circuit'], ['Үйдің құрылысына қатысу', 'Участвовать в строительстве дома', 'Help build a house'], ['Дронды басқарып, түсірілім жасау', 'Управлять дроном и снимать с высоты', 'Fly a drone and film from above'], ['3D-принтерде бөлшек басып шығару', 'Напечатать деталь на 3D-принтере', 'Print a part on a 3D printer'], ['Зауыттағы жабдықты баптау', 'Настраивать оборудование на заводе', 'Set up equipment at a factory'], ['Пойыз немесе ұшақ басқару', 'Управлять поездом или самолётом', 'Drive a train or fly a plane'], ['Ақылды үй жүйесін орнату', 'Установить систему «умный дом»', 'Install a smart-home system'], ['Жаңа механизм ойлап табу', 'Изобрести новый механизм', 'Invent a new mechanism'], ['Велосипедті бөлшектеп, қайта жинау', 'Разобрать и собрать велосипед', 'Take apart and reassemble a bike'], ['Ойын консолін немесе компьютер құрастыру', 'Собрать игровой компьютер', 'Build a gaming PC'], ['Ақылды құрылғыға арналған датчик жасау', 'Сделать датчик для умного устройства', 'Make a sensor for a smart device'], ['Ғарыш зымыранының моделін жасау', 'Сделать модель космической ракеты', 'Build a model space rocket']],
@@ -35,16 +34,15 @@ const ACTS = {
   A: [['Портрет немесе пейзаж салу', 'Нарисовать портрет или пейзаж', 'Paint a portrait or landscape'], ['Өз әніңді жазып, орындау', 'Сочинить и исполнить свою песню', 'Write and perform your own song'], ['Мектеп театрында рөл ойнау', 'Сыграть роль в школьном театре', 'Act in a school play'], ['Сайт немесе логотип дизайнын жасау', 'Создать дизайн сайта или логотипа', 'Design a website or logo'], ['Фото немесе қысқа фильм түсіру', 'Снять фото или короткий фильм', 'Shoot photos or a short film'], ['Өлең немесе әңгіме жазу', 'Написать стихотворение или рассказ', 'Write a poem or story'], ['Би қойылымын ойлап табу', 'Придумать танцевальную постановку', 'Choreograph a dance'], ['Өз киім коллекцияңды жасау', 'Создать свою коллекцию одежды', 'Design your own clothing line'], ['Бөлменің интерьерін безендіру', 'Оформить интерьер комнаты', 'Decorate a room’s interior'], ['Саздан мүсін немесе қолөнер бұйымын жасау', 'Слепить скульптуру или сделать поделку', 'Sculpt or make a craft'], ['Қысқа мультфильм жасау', 'Сделать короткий мультфильм', 'Make a short cartoon'], ['Концертке сахна безендіру', 'Оформить сцену для концерта', 'Design a stage for a concert'], ['Өз музыкаңа бейнеклип түсіру', 'Снять клип на свою музыку', 'Shoot a video for your music'], ['Комикс салып, оқиға ойлап табу', 'Нарисовать комикс и придумать историю', 'Draw a comic and invent a story'], ['Кино сценарийін жазу', 'Написать сценарий фильма', 'Write a film script'], ['Зергерлік бұйым жасау', 'Создать ювелирное украшение', 'Make a piece of jewellery']],
 };
 
-// 10 type pairs × 3 rounds = 30 choices, each type 12 times
+// 10 type pairs × 4 rounds = 40 choices, each type 16 times
 const COMBOS = [['N', 'T'], ['H', 'S'], ['A', 'N'], ['T', 'H'], ['S', 'A'], ['N', 'H'], ['T', 'S'], ['A', 'H'], ['S', 'N'], ['T', 'A']];
 const used = { N: 0, T: 0, H: 0, S: 0, A: 0 };
 const PAIRS = [];
 for (let r = 0; r < 4; r++) COMBOS.forEach(([a, b], i) => {
   const [x, y] = (r + i) % 2 ? [b, a] : [a, b];
-  const ix = used[x]++, iy = used[y]++; PAIRS.push([x, ACTS[x][ix], y, ACTS[y][iy], IMGS[x][ix], IMGS[y][iy]]);
+  const ix = used[x]++, iy = used[y]++; PAIRS.push([x, ACTS[x][ix], y, ACTS[y][iy]]);
 });
 
-const LANDS = ['N', 'T', 'H', 'S', 'A'].map((k) => [KTYPES[k].icon, KTYPES[k].land]);
 
 export const KLIMOV = {
   key: 'klimov',
@@ -52,9 +50,9 @@ export const KLIMOV = {
   guideImg: 'World map',
   title: L('Еңбек нысаны', 'Предмет труда', 'Work object'),
   intro: L(
-    'Алдыңда бес өлкеден тұратын карта: Табиғат аңғары, Техника қаласы, Адамдар алаңы, Белгілер мұнарасы және Өнер сарайы. Әр қадамда екі іс ұсынылады — өзіңе ұнайтынын таңда. Екеуі де ұнаса немесе екеуі де ұнамаса да, сәл болса да жақынырағын таңда. Соңында қай өлке сенің мекенің екенін көресің. 40 таңдау, 7–8 минут, үш кезеңмен.',
-    'Перед тобой карта из пяти земель: Долина природы, Город техники, Площадь людей, Башня знаков и Дворец искусства. На каждом шаге — два занятия: выбери то, что тебе ближе. Даже если нравятся оба или ни одно — выбери хоть немного более близкое. В конце узнаешь, какая земля — твоя. 40 выборов, 7–8 минут, в три этапа.',
-    'Before you is a map of five lands: the Valley of Nature, City of Technology, Square of People, Tower of Signs and Palace of Art. At each step there are two activities — pick the one you prefer. Even if you like both or neither, choose the slightly closer one. At the end you’ll discover which land is yours. 40 choices, 7–8 minutes, in three stages.'),
+    'Картада бес еңбек бағыты бар. Әр жұптан өзіңе жақын істі таңда. 40 таңдаудан кейін картада қай бағыттарды жиірек таңдағаның көрінеді.',
+    'На карте пять направлений труда. В каждой паре выбери занятие, которое тебе ближе. После 40 выборов карта покажет, к каким направлениям ты чаще склонялся.',
+    'The map has five fields of work. Pick the activity you prefer in each pair. After 40 choices, the map shows which fields you chose more often.'),
   levels: [[0, 14], [14, 27], [27, 40]].map(([a, b], li) => ({
     id: 'k' + li, icon: ['🧭', '⛺', '🏔️'][li], badge: '🏳️',
     title: [L('Бірінші кезең', 'Первый этап', 'Stage one'), L('Екінші кезең', 'Второй этап', 'Stage two'), L('Үшінші кезең', 'Третий этап', 'Stage three')][li],
@@ -62,7 +60,7 @@ export const KLIMOV = {
     q: PAIRS.slice(a, b).map((p, k) => ({
       id: 'p' + (a + k), type: 'pair', required: true,
       text: L('Қайсысы саған көбірек ұнайды?', 'Что тебе больше нравится?', 'Which do you prefer?'),
-      options: [{ v: p[0], label: L(...p[1]), img: p[4] }, { v: p[2], label: L(...p[3]), img: p[5] }],
+      options: [{ v: p[0], label: L(...p[1]), scene: a + k === 0 ? 'watering' : undefined }, { v: p[2], label: L(...p[3]), scene: a + k === 0 ? 'building-robot' : undefined }],
     })),
   })),
   score(answers) {
@@ -94,14 +92,25 @@ const COMBO = {
   SA: L('Белгі + Өнер: графикалық дизайн, UX/UI, веб-дизайн, баспа ісі.', 'Знак + Искусство: графический дизайн, UX/UI, веб-дизайн, издательское дело.', 'Signs + Art: graphic design, UX/UI, web design, publishing.'),
 };
 export function kPortrait(res, name) {
-  const [a, b] = res.top, last = res.top[4];
+  const [a, b] = res.top;
+  const leaders = res.top.filter((k) => res.count[k] === res.count[a]);
+  const closeScores = L(
+    'Бірдей ұпай алған бағыттарды қатар зерттеп көр. Әрқайсысынан бір мамандықты таңдап, оның күнделікті міндеттерімен таныс.',
+    'Изучи направления с одинаковыми баллами вместе. Выбери по одной профессии в каждом и узнай, как проходит обычный рабочий день.',
+    'Explore fields with tied scores together. Choose one career from each field and find out what its working day looks like.');
+  if (leaders.length > 1) {
+    const joined = (lang) => leaders.map((k) => KTYPES[k].land[lang]).join(', ');
+    return [L(`Бірдей ұпай алған бағыттар: ${joined('kk')}.`,
+      `Направления с одинаковым баллом: ${joined('ru')}.`,
+      `Fields with tied scores: ${joined('en')}.`), closeScores];
+  }
   const key = ['N', 'T', 'H', 'S', 'A'].filter((k) => k === a || k === b).join('');
   const lc = (o) => ({ kk: o.kk.toLowerCase(), ru: o.ru.toLowerCase(), en: o.en });
   const f = (o, v) => ({ kk: o.kk.replace(/\{(\w+)\}/g, (_, k) => v[k].kk ?? v[k]), ru: o.ru.replace(/\{(\w+)\}/g, (_, k) => v[k].ru ?? v[k]), en: o.en.replace(/\{(\w+)\}/g, (_, k) => v[k].en ?? v[k]) });
   const out = [f(L('{n}, сені ең көп тартатын өлке — {A}. {AB}', '{n}, больше всего тебя притягивает {A}. {AB}', '{n}, the land that draws you most is the {A}. {AB}'), { n: name, A: KTYPES[a].land, AB: KTYPES[a].about })];
+  if (res.count[b] === res.count[res.top[2]]) return [...out, closeScores];
   out.push(f(L('Екінші орында — {B}. {BB}', 'На втором месте — {B}. {BB}', 'In second place is the {B}. {BB}'), { B: KTYPES[b].land, BB: KTYPES[b].about }));
   if (COMBO[key]) out.push(f(L('Бұл екі бағыттың тоғысқан жерінде саған лайық мамандықтар жиі кездеседі. {C}', 'На стыке этих двух направлений часто находятся подходящие профессии. {C}', 'Careers that fit you often sit where these two fields meet. {C}'), { C: COMBO[key] }));
-  out.push(f(L('Ал {Z} бағыты саған қазір онша жақын емес — мамандық іздегенде оны соңғы кезекке қалдыруға болады.', 'А направление «{Z}» пока тебе мало близко — при поиске профессии его можно оставить напоследок.', 'The {Z} field is least close to you for now — you can leave it for last when exploring careers.'), { Z: lc(KTYPES[last].name) }));
   out.push(L('Есіңде болсын: еңбек нысаны — мамандық таңдаудың бір ғана өлшемі. Оны интеллект түрлерімен, тұлға типімен және қызығушылықтарыңмен бірге қарастыр.', 'Помни: предмет труда — лишь одно из измерений выбора профессии. Рассматривай его вместе с типами интеллекта, типом личности и интересами.', 'Remember: the object of work is just one dimension of career choice. Consider it together with your intelligences, personality type and interests.'));
   return out;
 }

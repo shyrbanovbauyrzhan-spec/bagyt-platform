@@ -1,7 +1,8 @@
 // BAĞYT · «16 тұлға типі» result screen and designed PDF.
-import { getLang, t } from './i18n.js?v=25';
+import { storyImage } from './test-stories.js?v=26';
+import { getLang, t } from './i18n.js?v=26';
 import { art, icon } from './art.js?v=25';
-import { PORTRAITS, AXES } from './tests/types16.js?v=25';
+import { PORTRAITS, AXES } from './tests/types16.js?v=26';
 import { EXTRA, GROUPS, groupOf, AXIS_TEXT, strengthWord } from './tests/types16more.js?v=25';
 
 const tx = (o) => (o && typeof o === 'object' && 'kk' in o ? o[getLang()] ?? o.kk : o ?? '');
@@ -45,8 +46,9 @@ function axisBlock(res, ax, full) {
 export function t16View(res) {
   const code = res.code, P = PORTRAITS[code], X = EXTRA[code], G = GROUPS[groupOf(code)];
   if (!P || !X) return '';
-  return `<section class="t16-hero2" style="--c:${G.color};--c2:${G.c2}">
-      <div class="t16-emb">${emblem(code, 150)}</div>
+  const scene = { NT: 'compass', NF: 'constellation', SJ: 'map', SP: 'workshop' }[groupOf(code)];
+  return `<section class="t16-hero2 t16-bagyt" style="--c:${G.color};--c2:${G.c2}">
+      <div class="t16-emb">${storyImage(scene)}<span class="t16-emblem-overlay">${emblem(code, 64)}</span></div>
       <div><p class="t16-kicker">${tx(U.type)}</p><p class="t16-code">${code}</p><h1>${esc(tx(X.pop))}</h1>
         <p class="big">${esc(tx(P.name))} · ${esc(tx(P.tag))}</p><span class="tag t16-g">${esc(tx(G.name))}</span></div></section>
     <section class="surface pad"><h2>${icon('compass', 26)} ${tx(U.axes)}</h2><p class="muted small">${tx(U.axesHint)}</p>${['EI', 'SN', 'TF', 'JP'].map((a) => axisBlock(res, a, false)).join('')}</section>

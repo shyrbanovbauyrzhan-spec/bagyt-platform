@@ -1,10 +1,10 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=25';
-import { t, tr, getLang, setLang, TESTS } from './i18n.js?v=25';
+import { t, tr, getLang, setLang, TESTS } from './i18n.js?v=26';
 import { isClean, NICK_RE } from './clean.js?v=25';
-import { runQuest } from './quest.js?v=25';
+import { runQuest } from './quest.js?v=26';
 import { ANKETA } from './tests/anketa.js?v=25';
-import { TYPES16, PORTRAITS, AXES } from './tests/types16.js?v=25';
+import { TYPES16, PORTRAITS, AXES } from './tests/types16.js?v=26';
 import { GARDNER, INTEL, LEVEL_TEXT, levelOf, DEEP, portrait } from './tests/gardner.js?v=25';
 import { downloadPdf, simplePages, radarSvg } from './report.js?v=25';
 import { planetSvg } from './planets.js?v=25';
@@ -12,13 +12,15 @@ import { fl } from './img.js?v=25';
 import { art } from './art.js?v=25';
 const TART = { anketa: ['map', 'ticket', '#5b8def', '#24499a'], types16: ['compass', 'shield', '#9b7ad8', '#3b2a6b'], gardner: ['globe', 'circle', '#6a5fd8', '#1b1f5c'], klimov: ['mountain', 'square', '#4caf7a', '#1f6f8b'], riasec: ['puzzle', 'hex', '#2fa7a0', '#175e6a'], egogram: ['mask', 'drop', '#e0607e', '#7a2a4b'], enneagram: ['star', 'star', '#3d4f9c', '#141b4d'], motivation: ['flame', 'drop', '#f08a3a', '#9a3a0c'], values: ['diamond', 'gem', '#3bb0c9', '#1d5f8a'], work_prefs: ['briefcase', 'square', '#7d8fa8', '#34465e'], qabilet: ['spark', 'circle', '#f4c765', '#b9841f'] };
 const tArt = (k, size) => { const a = TART[k] || ['star', 'circle', '#5b8def', '#24499a']; return art(a[0], { shape: a[1], c1: a[2], c2: a[3], size }); };
-import { avatarHtml, journey, pickerHtml, setCharacter } from './avatar.js?v=25';
-import { KLIMOV, KTYPES, K_LEVEL, K_LEVEL_TEXT, kPortrait } from './tests/klimov.js?v=25';
+import { CHARACTERS, avatarHtml, journey, pickerHtml, setCharacter } from './avatar.js?v=26';
+import { KLIMOV, KTYPES, K_LEVEL, K_LEVEL_TEXT, kPortrait } from './tests/klimov.js?v=26';
 import { ENNEA } from './tests/enneagram.js?v=25';
 import { RIASEC } from './tests/riasec.js?v=25';
-import { t16View, t16Pdf, t16Short } from './t16view.js?v=25';
-import { profileView, bindProfile, profilePdf, profileShort } from './profile.js?v=25';
-const DEFS = { anketa: ANKETA, types16: TYPES16, gardner: GARDNER, klimov: KLIMOV, enneagram: ENNEA, riasec: RIASEC };
+import { t16View, t16Pdf, t16Short } from './t16view.js?v=26';
+import { profileView, bindProfile, profilePdf, profileShort } from './profile.js?v=26';
+import { coverOf, storyImage, workScene } from './test-stories.js?v=26';
+import { EXTRA_ASSESSMENTS } from './tests/assessment.js?v=26';
+const DEFS = { ...EXTRA_ASSESSMENTS, anketa: ANKETA, types16: TYPES16, gardner: GARDNER, klimov: KLIMOV, enneagram: ENNEA, riasec: RIASEC };
 
 const sb = SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 const $ = (s, r = document) => r.querySelector(s);
@@ -93,7 +95,11 @@ async function loadMe() {
   if (!sb || !state.session) { state.me = null; return; }
   const { data } = await sb.from('profiles').select('*').eq('id', state.session.user.id).maybeSingle();
   state.me = data;
-  if (data) { const { data: av } = await sb.from('avatars').select('species').eq('user_id', data.id).maybeSingle(); state.species = av?.species || null; setCharacter(av?.species || 'Leopard'); }
+  state.needsCharacter = false;
+  if (data) { const { data: av, error } = await sb.from('avatars').select('species').eq('user_id', data.id).maybeSingle();
+    state.species = CHARACTERS.some((character) => character.id === av?.species) ? av.species : null;
+    state.needsCharacter = !error && !state.species && data.role === 'student';
+    setCharacter(state.species || 'Leopard'); }
 }
 const needsOnboarding = () => state.me && !state.me.consent_at;
 
@@ -227,7 +233,7 @@ views.onboarding = async () => {
         ${state.me.role === 'admin' ? '' : `<fieldset class="roles"><legend>${t('i_am')}</legend>
           ${['student', ...(invite ? [] : ['counselor']), 'adult'].map((r) => `<label class="role-card"><input type="radio" name="role" value="${r}" ${r === role ? 'checked' : ''}><span class="rc-ic">${fl({ student: 'Backpack', adult: 'Seedling', counselor: 'Compass' }[r], 48)}</span><b>${t('role_' + r)}</b><small>${t('role_' + r + '_d')}</small></label>`).join('')}
         </fieldset>`}
-        ${role !== 'counselor' && state.me.role !== 'admin' ? `<fieldset class="roles g2"><legend>${t('gender')}</legend>${['m', 'f'].map((g) => `<label class="role-card small"><input type="radio" name="gender" value="${g}" required ${state.me.gender === g ? 'checked' : ''}><span class="rc-ic">${fl(g === 'm' ? 'Boy' : 'Girl', 44)}</span><b>${t('gender_' + g)}</b></label>`).join('')}</fieldset>` : ''}
+        ${role !== 'counselor' && state.me.role !== 'admin' ? `<fieldset class="roles g2"><legend>${t('gender')}</legend>${['m', 'f'].map((g) => `<label class="role-card small"><input type="radio" name="gender" value="${g}" required ${state.me.gender === g ? 'checked' : ''}><span class="rc-ic">${icon('user', 32)}</span><b>${t((isStudent ? 'gender_' : 'gender_adult_') + g)}</b></label>`).join('')}</fieldset>` : ''}
         <label>${t('first_name')}<input name="first" required maxlength="40" value="${esc(state.me.first_name)}"></label>
         <label>${t('last_name')}<input name="last" maxlength="60"></label>
         <label>${t('birth_year')}<input name="by" type="date" min="1940-01-01" max="${thisYear - 10}-12-31" value="${esc(state.me.birth_date || '')}" required></label>
@@ -273,10 +279,15 @@ views.avatar = async () => {
   if (!state.me) { location.hash = '#/auth'; return; }
   app().innerHTML = `<section class="surface pad"><h1>${t('pick_char')}</h1><p class="muted">${t('pick_char_lead')}</p>${pickerHtml(state.species || '')}</section>`;
   app().querySelectorAll('.char').forEach((b) => (b.onclick = async () => {
-    app().querySelectorAll('.char').forEach((x) => x.classList.toggle('on', x === b));
+    const buttons = [...app().querySelectorAll('.char')];
+    buttons.forEach((item) => { item.disabled = true; });
     const { error } = await sb.from('avatars').upsert({ user_id: state.me.id, species: b.dataset.c }, { onConflict: 'user_id' });
-    if (error) return fail(error);
-    state.species = b.dataset.c; setCharacter(b.dataset.c); toast(t('saved'));
+    if (error) { buttons.forEach((item) => { item.disabled = false; }); return fail(error); }
+    buttons.forEach((item) => {
+      item.classList.toggle('on', item === b);
+      item.setAttribute('aria-pressed', String(item === b));
+    });
+    state.species = b.dataset.c; state.needsCharacter = false; setCharacter(b.dataset.c); toast(t('saved'));
     setTimeout(() => { location.hash = '#/tests'; }, 600);
   }));
 };
@@ -308,7 +319,7 @@ views.cabinet = async () => {
         <form id="rc" class="inline"><input name="code" placeholder="BGT-XXXXXXXX" required><button class="btn">${t('activate')}</button></form>
       </details>
     </section>
-    <section class="surface pad xp"><h2>🐆 ${tr(['Менің серігім', 'Мой спутник', 'My companion'])}</h2>${avatarHtml(doneN, av?.xp || 0)}</section>
+    <section class="surface pad xp"><h2>${tr(['Менің серігім', 'Мой спутник', 'My companion'])}</h2>${avatarHtml(doneN, av?.xp || 0)}</section>
   </div>
   <p><button class="btn ghost" id="out">${t('sign_out')}</button></p>`;
   const cc = $('#cc');
@@ -341,14 +352,14 @@ views.tests = async () => {
     const s = st(x.key);
     let tag, cls = '';
     if (s?.status === 'completed') { tag = '✓ ' + t('done'); cls = 'done'; }
-    else if (x.key !== 'anketa' && !anketaDone) { tag = '🔒 ' + t('locked_anketa'); cls = 'locked'; }
-    else if (x.key !== 'anketa' && !allowed(x.key)) { tag = '🔒 ' + (x.key === 'qabilet' ? t('qabilet_no_code') : t('locked_code')); cls = 'locked'; }
+    else if (x.key !== 'anketa' && !anketaDone) { tag = t('locked_anketa'); cls = 'locked'; }
+    else if (x.key !== 'anketa' && !allowed(x.key)) { tag = (x.key === 'qabilet' ? t('qabilet_no_code') : t('locked_code')); cls = 'locked'; }
     else if (!DEFS[x.key]) tag = t('coming_soon');
     else if (s) tag = t('in_progress') + ` · ${s.progress}%`;
     else tag = t('start_test') + ' →';
     const href = DEFS[x.key] && cls !== 'locked' ? `#/test/${x.key}` : '';
     const tag2 = href ? 'a' : 'article';
-    return `<${tag2} ${href ? `href="${href}"` : ''} class="test-card ${cls} t-${x.key} ${href ? 'go' : ''}"><span class="t-icon">${tArt(x.key, 72)}</span><h3>${tr(x.name)}</h3><p>${tr(x.lead)}</p><small>${DEFS[x.key] ? DEFS[x.key].levels.reduce((a, l) => a + l.q.length, 0) : x.n} ${t('questions')}</small><em>${tag}</em></${tag2}>`;
+    return `<${tag2} ${href ? `href="${href}"` : ''} class="test-card ${cls} t-${x.key} ${href ? 'go' : ''}">${storyImage(coverOf(x.key), 'test-cover')}<h3>${tr(x.name)}</h3><p>${tr(x.lead)}</p><small>${DEFS[x.key] ? DEFS[x.key].levels.reduce((a, l) => a + l.q.length, 0) : x.n} ${t('questions')}</small><em>${tag}</em></${tag2}>`;
   }).join('')}</div>`;
 };
 
@@ -382,7 +393,7 @@ views.test = async (key) => {
 function answerText(def, qid, v) {
   const q = def.levels.flatMap((l) => l.q).find((x) => x.id === qid);
   if (!q || v === null || v === undefined) return '—';
-  const lab = (val) => { const o = (q.options || []).find((x) => String(x.v) === String(val)); return o ? (o.e ? o.e + ' ' : '') + tr([o.label.kk, o.label.ru, o.label.en]) : val; };
+  const lab = (val) => { const o = (q.options || []).find((x) => String(x.v) === String(val)); return o ? tr([o.label.kk, o.label.ru, o.label.en]) : val; };
   if (Array.isArray(v)) return v.map((x, i) => (q.type === 'rank' ? `${i + 1}. ` : '') + lab(x)).join(q.type === 'rank' ? '  ' : ', ');
   if (q.type === 'scale') return `${v} / ${q.max}`;
   if (q.options) return lab(v);
@@ -419,10 +430,10 @@ const GT = {
 };
 function gardnerDetail(k, p) {
   const lv = levelOf(p), d = DEEP[k];
-  return `<div class="g-detail" style="--c:${INTEL[k].color}"><div class="g-detail-head">${planetSvg(k, 64)}<div><h3>${INTEL[k].icon} ${L3(INTEL[k].name)} — ${p}%</h3><span class="tag">${tr(LVL_NAME[lv])}</span></div></div>
+  return `<div class="g-detail" style="--c:${INTEL[k].color}"><div class="g-detail-head">${planetSvg(k, 64)}<div><h3>${L3(INTEL[k].name)} — ${p}%</h3><span class="tag">${tr(LVL_NAME[lv])}</span></div></div>
     <p><b>${tr(GT.what)}</b> ${L3(INTEL[k].about)}</p>
     <p><b>${tr(GT.you)}:</b> ${L3(LEVEL_TEXT[k][lv])}</p>
-    <div class="g-cols"><div><h4>👀 ${tr(GT.signs)}</h4>${ul(d.signs)}</div><div><h4>🌱 ${tr(GT.dev)}</h4>${ul(d.develop)}</div><div><h4>📚 ${tr(GT.study)}</h4>${ul(d.study)}</div></div></div>`;
+    <div class="g-cols"><div><h4>${tr(GT.signs)}</h4>${ul(d.signs)}</div><div><h4>${tr(GT.dev)}</h4>${ul(d.develop)}</div><div><h4>${tr(GT.study)}</h4>${ul(d.study)}</div></div></div>`;
 }
 
 function gardnerPdf(res, sess) {
@@ -441,34 +452,34 @@ function gardnerPdf(res, sess) {
       'According to psychologist Howard Gardner, everyone has several kinds of intelligence. We show them as 9 planets of your galaxy: some already shine, others are still lighting up. This report shows how you think and learn best.'])}</p>
   </section>`;
   const stats = `<section class="pdf-page">${head(2)}
-    <h2>📊 ${tr(['Сенің интеллект профилің', 'Твой профиль интеллекта', 'Your intelligence profile'])}</h2>
-    <div class="pdf-stats"><div class="pdf-radar">${radarSvg(order.map((k) => ({ v: res.pct[k], icon: INTEL[k].icon, color: INTEL[k].color })), 360)}</div>
+    <h2>${tr(['Сенің интеллект профилің', 'Твой профиль интеллекта', 'Your intelligence profile'])}</h2>
+    <div class="pdf-stats"><div class="pdf-radar">${radarSvg(order.map((k, index) => ({ v: res.pct[k], icon: String(index + 1), color: INTEL[k].color })), 360)}</div>
       <div class="pdf-summary">
-        <div class="ps top"><h3>🏆 ${tr(['Ең күшті 3 интеллект', 'Три сильнейших интеллекта', 'Top 3 intelligences'])}</h3>${top3.map((k) => `<p><b>${INTEL[k].icon} ${L3(INTEL[k].name)} — ${res.pct[k]}%</b></p>`).join('')}</div>
-        <div class="ps low"><h3>🌱 ${tr(['Дамыту аймағы', 'Зона развития', 'Growth zone'])}</h3>${low2.map((k) => `<p><b>${INTEL[k].icon} ${L3(INTEL[k].name)} — ${res.pct[k]}%</b></p>`).join('')}</div>
+        <div class="ps top"><h3>${tr(['Ең күшті 3 интеллект', 'Три сильнейших интеллекта', 'Top 3 intelligences'])}</h3>${top3.map((k) => `<p><b>${L3(INTEL[k].name)} — ${res.pct[k]}%</b></p>`).join('')}</div>
+        <div class="ps low"><h3>${tr(['Дамыту аймағы', 'Зона развития', 'Growth zone'])}</h3>${low2.map((k) => `<p><b>${L3(INTEL[k].name)} — ${res.pct[k]}%</b></p>`).join('')}</div>
       </div></div>
     <div class="pdf-cols">${colChart(order, res)}</div>
     <p class="pdf-note">${tr(['Ең айқын көрінетіні', 'Наиболее ярко выражены', 'Most pronounced'])}: <b>${L3(INTEL[order[0]].name)}</b> ${tr(['және', 'и', 'and'])} <b>${L3(INTEL[order[1]].name)}</b>.</p>
     <div class="pdf-legend"><span><i style="background:#2fa77a"></i>70–100% · ${tr(LVL_NAME.high)}</span><span><i style="background:#f0a12e"></i>40–69% · ${tr(LVL_NAME.mid)}</span><span><i style="background:#9fb2c9"></i>0–39% · ${tr(LVL_NAME.low)}</span></div>
   </section>`;
   const block = (k) => { const p = res.pct[k], lv = levelOf(p), d = DEEP[k];
-    return `<article class="pdf-intel" style="--c:${INTEL[k].color}"><div class="pi-head">${planetSvg(k, 66, false)}<div><h3>${INTEL[k].icon} ${L3(INTEL[k].name)}</h3><div class="pi-pct"><div><i style="width:${p}%"></i></div><b>${p}%</b><span class="tag">${tr(LVL_NAME[lv])}</span></div></div></div>
+    return `<article class="pdf-intel" style="--c:${INTEL[k].color}"><div class="pi-head">${planetSvg(k, 66, false)}<div><h3>${L3(INTEL[k].name)}</h3><div class="pi-pct"><div><i style="width:${p}%"></i></div><b>${p}%</b><span class="tag">${tr(LVL_NAME[lv])}</span></div></div></div>
       <p><b>${tr(GT.what)}</b> ${L3(INTEL[k].about)}</p><p><b>${tr(GT.you)}:</b> ${L3(LEVEL_TEXT[k][lv])}</p>
-      <div class="pi-cols"><div><h4>👀 ${tr(GT.signs)}</h4>${ul(d.signs)}</div><div><h4>🌱 ${tr(GT.dev)}</h4>${ul(d.develop)}</div><div><h4>📚 ${tr(GT.study)}</h4>${ul(d.study)}</div></div></article>`; };
+      <div class="pi-cols"><div><h4>${tr(GT.signs)}</h4>${ul(d.signs)}</div><div><h4>${tr(GT.dev)}</h4>${ul(d.develop)}</div><div><h4>${tr(GT.study)}</h4>${ul(d.study)}</div></div></article>`; };
   const chunks = []; for (let i = 0; i < order.length; i += 3) chunks.push(order.slice(i, i + 3));
-  const detail = chunks.map((ks, n) => `<section class="pdf-page">${head(n + 3)}${n === 0 ? `<h2>🪐 ${tr(['Әр интеллект туралы', 'О каждом интеллекте', 'About each intelligence'])}</h2>` : ''}${ks.map(block).join('')}</section>`).join('');
+  const detail = chunks.map((ks, n) => `<section class="pdf-page">${head(n + 3)}${n === 0 ? `<h2>${tr(['Әр интеллект туралы', 'О каждом интеллекте', 'About each intelligence'])}</h2>` : ''}${ks.map(block).join('')}</section>`).join('');
   const pPage = chunks.length + 3;
-  const portraitPage = `<section class="pdf-page pdf-portrait">${head(pPage)}<h2>🧠 ${tr(['Психологиялық портрет', 'Психологический портрет', 'Psychological portrait'])}</h2>${portraitHtml(res)}
+  const portraitPage = `<section class="pdf-page pdf-portrait">${head(pPage)}<h2>${tr(['Психологиялық портрет', 'Психологический портрет', 'Psychological portrait'])}</h2>${portraitHtml(res)}
     <div class="pdf-mini">${order.slice(0, 3).map((k) => `<div style="--c:${INTEL[k].color}">${planetSvg(k, 74, false)}<b>${L3(INTEL[k].name)}</b><small>${res.pct[k]}%</small></div>`).join('')}</div></section>`;
   const end = `<section class="pdf-page pdf-end">${head(pPage + 1)}
-    <h2>✨ ${tr(['Есіңде болсын', 'Помни', 'Remember'])}</h2>
+    <h2>${tr(['Есіңде болсын', 'Помни', 'Remember'])}</h2>
     <p>${tr(['Интеллект түрлері — тұрақты «жапсырма» емес. Ми өмір бойы дамиды: бүгін әлсіз планетаң ертең ең жарқыны болуы мүмкін. Мамандық таңдау тек бір тестпен шектелмейді — бұл нәтижені басқа тесттермен, анкетаңмен және профориентологпен бірге талда.', 'Типы интеллекта — не постоянный «ярлык». Мозг развивается всю жизнь: сегодняшняя слабая планета завтра может стать самой яркой. Выбор профессии не ограничивается одним тестом — обсуди этот результат вместе с другими тестами, анкетой и профориентологом.', 'Intelligence types are not fixed labels. The brain grows all your life: today’s faint planet may be tomorrow’s brightest. Choosing a career is more than one test — discuss this with your other results, your questionnaire and your counselor.'])}</p>
     <blockquote>${tr(['«Әр адам — данышпан. Бірақ балықты ағашқа өрмелеу қабілетіне қарап бағаласаң, ол өмір бойы өзін ақымақ санайды».', '«Каждый человек — гений. Но если судить рыбу по её способности лазить по деревьям, она всю жизнь будет считать себя глупой».', '“Everybody is a genius. But if you judge a fish by its ability to climb a tree, it will live its whole life believing that it is stupid.”'])}<cite>${tr(['— танымал нақыл сөз', '— известное изречение', '— popular saying'])}</cite></blockquote>
     <p class="pdf-foot">BAĞYT · ${t('brand_sub')} · ${date}</p></section>`;
   return cover + stats + detail + portraitPage + end;
 }
 
-const colChart = (order, res) => `<div class="cols">${order.map((k) => `<div class="col"><b>${res.pct[k]}%</b><div class="col-bar"><i style="height:${Math.max(res.pct[k], 3)}%;background:linear-gradient(${INTEL[k].color}cc,${INTEL[k].color})"></i></div><span>${INTEL[k].icon}<br>${L3(INTEL[k].name)}</span></div>`).join('')}</div>`;
+const colChart = (order, res) => `<div class="cols">${order.map((k) => `<div class="col"><b>${res.pct[k]}%</b><div class="col-bar"><i style="height:${Math.max(res.pct[k], 3)}%;background:linear-gradient(${INTEL[k].color}cc,${INTEL[k].color})"></i></div><span>${planetSvg(k, 28, false)}<br>${L3(INTEL[k].name)}</span></div>`).join('')}</div>`;
 const portraitHtml = (res) => portrait(res, state.me?.first_name || '').map((p) => `<p>${esc(L3(p))}</p>`).join('');
 function gardnerResult(res) {
   const order = res.top;
@@ -480,21 +491,21 @@ function gardnerResult(res) {
       $('#g-detail').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }));
   });
-  return `<section class="g-hero"><h1>🌌 ${tr(['Сенің галактикаң', 'Твоя галактика', 'Your galaxy'])}</h1>
+  return `<section class="g-hero"><h1>${tr(['Сенің галактикаң', 'Твоя галактика', 'Your galaxy'])}</h1>
     <p class="g-hint">${tr(['Планетаны бас — сол интеллект туралы толық ақпарат ашылады', 'Нажми на планету — откроется подробное описание интеллекта', 'Tap a planet to see the full description'])}</p>
     <div class="g-grid">${order.map((k, i) => `<button class="g-cell ${i === 0 ? 'active' : ''}" data-k="${k}">
       <span class="g-name">${L3(INTEL[k].name)}</span>
       <span class="g-orbit">${planetSvg(k, Math.round(70 + res.pct[k] * 0.55))}</span>
-      <span class="g-pct" style="color:${INTEL[k].color}">${INTEL[k].icon} ${res.pct[k]}%</span></button>`).join('')}</div></section>
+      <span class="g-pct" style="color:${INTEL[k].color}">${res.pct[k]}%</span></button>`).join('')}</div></section>
   <section class="surface pad" id="g-detail">${gardnerDetail(order[0], res.pct[order[0]])}</section>
-  <section class="surface pad"><h2>📊 ${tr(['Барлық интеллект түрлері', 'Все типы интеллекта', 'All intelligence types'])}</h2>${colChart(order, res)}
+  <section class="surface pad"><h2>${tr(['Барлық интеллект түрлері', 'Все типы интеллекта', 'All intelligence types'])}</h2>${colChart(order, res)}
     <p class="muted">${tr(['Ең айқын көрінетіні', 'Наиболее ярко выражены', 'Most pronounced'])}: <b>${L3(INTEL[order[0]].name)}</b>, <b>${L3(INTEL[order[1]].name)}</b>.</p></section>
-  <section class="surface pad portrait"><h2>🧠 ${tr(['Психологиялық портрет', 'Психологический портрет', 'Psychological portrait'])}</h2>${portraitHtml(res)}</section>
+  <section class="surface pad portrait"><h2>${tr(['Психологиялық портрет', 'Психологический портрет', 'Psychological portrait'])}</h2>${portraitHtml(res)}</section>
   <p class="muted small">${tr(['Интеллект түрлері — тұрақты «жапсырма» емес: оларды дамытуға болады. Нәтижені басқа тесттермен бірге талда.', 'Типы интеллекта — не постоянный «ярлык»: их можно развивать. Смотри результат вместе с другими тестами.', 'Intelligence types are not fixed labels — they can grow. Read this together with your other results.'])}</p>`;
 }
 
 const resultActions = (key) => `<div class="result-actions no-print">
-  <button class="btn primary" id="dl" data-k="${key}">⬇️ ${tr(['Есепті жүктеу (PDF)', 'Скачать отчёт (PDF)', 'Download report (PDF)'])}</button>
+  <button class="btn primary" id="dl" data-k="${key}">${tr(['Есепті жүктеу (PDF)', 'Скачать отчёт (PDF)', 'Download report (PDF)'])}</button>
   ${state.me?.role === 'admin' ? `<button class="btn ghost" id="retake" data-k="${key}">🔁 ${tr(['Қайта тапсыру (әкімші сынағы)', 'Пройти заново (тест админа)', 'Retake (admin test)'])}</button>` : ''}
   <a class="gold-action" href="#/tests">${t('nav_tests')} →</a></div>`;
 function bindDownload(def, sess) {
@@ -532,25 +543,32 @@ function bindRetake() {
 
 // ---------- Klimov result + generic designed PDF ----------
 const pTag = (o) => o.map((p) => `<p>${esc(L3(p))}</p>`).join('');
-function typeCols(keys, map, res) { return `<div class="cols">${keys.map((k) => `<div class="col"><b>${res.pct[k]}%</b><div class="col-bar"><i style="height:${Math.max(res.pct[k], 3)}%;background:linear-gradient(${map[k].color}cc,${map[k].color})"></i></div><span>${map[k].icon}<br>${L3(map[k].name)}</span></div>`).join('')}</div>`; }
+function typeCols(keys, map, res) { return `<div class="cols">${keys.map((k) => `<div class="col"><b>${res.pct[k]}%</b><div class="col-bar"><i style="height:${Math.max(res.pct[k], 3)}%;background:linear-gradient(${map[k].color}cc,${map[k].color})"></i></div><span>${storyImage(workScene(k), 'result-thumb')}<br>${L3(map[k].name)}</span></div>`).join('')}</div>`; }
 function klimovDetail(k, res) {
   const T = KTYPES[k], lv = K_LEVEL(res.count[k]);
-  return `<div class="g-detail" style="--c:${T.color}"><div class="g-detail-head"><span class="land-ic">${T.icon}</span><div><h3>${L3(T.land)} · ${L3(T.name)} — ${res.pct[k]}%</h3><span class="tag">${tr(LVL_NAME[lv])}</span></div></div>
+  return `<div class="g-detail" style="--c:${T.color}"><div class="g-detail-head">${storyImage(workScene(k), 'result-thumb')}<div><h3>${L3(T.land)} · ${L3(T.name)} — ${res.pct[k]}%</h3><span class="tag">${tr(LVL_NAME[lv])}</span></div></div>
     <p><b>${tr(['Бұл бағыт', 'Это направление', 'This field'])}:</b> ${L3(T.about)}</p><p><b>${tr(GT.you)}:</b> ${L3(K_LEVEL_TEXT[lv])}</p>
-    <div class="g-cols"><div><h4>💪 ${tr(['Қажетті қасиеттер', 'Нужные качества', 'Key qualities'])}</h4>${ul(T.qualities)}</div><div style="grid-column:span 2"><h4>🧭 ${tr(['Осы бағыттағы мамандықтар', 'Профессии этого направления', 'Careers in this field'])}</h4><p>${L3(T.fields)}</p></div></div></div>`;
+    <div class="g-cols"><div><h4>${tr(['Қажетті қасиеттер', 'Нужные качества', 'Key qualities'])}</h4>${ul(T.qualities)}</div><div style="grid-column:span 2"><h4>${tr(['Осы бағыттағы мамандықтар', 'Профессии этого направления', 'Careers in this field'])}</h4><p>${L3(T.fields)}</p></div></div></div>`;
 }
+function bindKlimov(res) {
+  const cards = [...app().querySelectorAll('.land-story')];
+  cards.forEach((card) => (card.onclick = () => {
+    cards.forEach((item) => item.setAttribute('aria-pressed', String(item === card)));
+    $('#k-detail').innerHTML = klimovDetail(card.dataset.k, res);
+  }));
+}
+
 function klimovResult(res) {
   const order = res.top;
-  setTimeout(() => document.querySelectorAll('.land').forEach((c) => (c.onclick = () => {
-    document.querySelectorAll('.land').forEach((x) => x.classList.toggle('active', x === c));
-    c.classList.remove('boost'); void c.offsetWidth; c.classList.add('boost');
-    $('#k-detail').innerHTML = klimovDetail(c.dataset.k, res);
-  })));
-  return `<section class="k-hero"><h1>🗺️ ${tr(['Сенің өлкең', 'Твоя земля', 'Your land'])}</h1><p class="g-hint">${tr(['Өлкені бас — толық сипаттамасы ашылады', 'Нажми на землю — откроется описание', 'Tap a land to see its description'])}</p>
-    <div class="lands">${['N', 'T', 'H', 'S', 'A'].map((k) => `<button class="land ${k === order[0] ? 'active' : ''}" data-k="${k}" style="--c:${KTYPES[k].color};--h:${30 + res.pct[k] * 0.7}%"><span class="land-name">${L3(KTYPES[k].land)}</span><span class="land-hill"><span class="land-ic">${KTYPES[k].icon}</span></span><span class="g-pct" style="color:${KTYPES[k].color}">${res.count[k]}/16</span></button>`).join('')}</div></section>
-  <section class="surface pad" id="k-detail">${klimovDetail(order[0], res)}</section>
-  <section class="surface pad"><h2>📊 ${tr(['Барлық бағыттар', 'Все направления', 'All fields'])}</h2>${typeCols(order, KTYPES, res)}</section>
-  <section class="surface pad portrait"><h2>🧠 ${tr(['Психологиялық портрет', 'Психологический портрет', 'Psychological portrait'])}</h2>${pTag(kPortrait(res, state.me?.first_name || ''))}</section>`;
+  return `<section class="k-hero klimov-map">
+    <h1>${tr(['Еңбек бағыттарының картасы', 'Карта направлений труда', 'Map of work interests'])}</h1>
+    <p class="g-hint">${tr(['Сипаттамасын оқу үшін бағытты таңда.', 'Выбери направление, чтобы прочитать описание.', 'Choose a field to read its description.'])}</p>
+    <div class="klimov-lands">${['N', 'T', 'H', 'S', 'A'].map((k) => `<button class="land-story" data-k="${k}" aria-pressed="${k === order[0]}">
+      ${storyImage(workScene(k))}<strong>${L3(KTYPES[k].land)}</strong><span>${res.count[k]}/16</span></button>`).join('')}</div></section>
+  <section class="surface pad" id="k-detail" aria-live="polite">${klimovDetail(order[0], res)}</section>
+  <section class="surface pad"><h2>${tr(['Барлық бағыттар', 'Все направления', 'All fields'])}</h2>${typeCols(order, KTYPES, res)}
+    <p class="muted">${tr(['Ұпай әр бағыттағы істі қанша рет таңдағаныңды көрсетеді. Нәтижені мамандықтарды зерттеуге және профориентологпен талқылауға пайдалан.', 'Баллы показывают, сколько раз ты выбирал занятия каждого направления. Используй результат, чтобы изучать профессии и обсудить их с профориентологом.', 'Scores show how often you chose each field. Use them to explore careers and discuss them with your counselor.'])}</p></section>
+  <section class="surface pad portrait"><h2>${tr(['Жауаптарыңа шолу', 'Что видно по твоим ответам', 'A closer look at your answers'])}</h2>${pTag(kPortrait(res, state.me?.first_name || ''))}</section>`;
 }
 function standardPdf({ title, theme, coverHtml, statsHtml, blocks, portraitParas, sess }) {
   const who = displayName(state.me), date = fmtDate(sess.completed_at);
@@ -558,17 +576,17 @@ function standardPdf({ title, theme, coverHtml, statsHtml, blocks, portraitParas
   const pages = [`<section class="pdf-page pdf-cover theme-${theme}"><div class="pdf-brand">BAĞYT<small>${t('brand_sub')}</small></div><h1>${title}</h1><p class="pdf-sub">${tr(['Жеке есеп', 'Личный отчёт', 'Personal report'])}</p><p class="pdf-who">${who} · ${date}</p>${coverHtml}</section>`,
     `<section class="pdf-page">${head(2)}${statsHtml}</section>`];
   for (let i = 0; i < blocks.length; i += 3) pages.push(`<section class="pdf-page">${head(pages.length + 1)}${blocks.slice(i, i + 3).join('')}</section>`);
-  pages.push(`<section class="pdf-page pdf-portrait">${head(pages.length + 1)}<h2>🧠 ${tr(['Психологиялық портрет', 'Психологический портрет', 'Psychological portrait'])}</h2>${pTag(portraitParas)}<p class="pdf-foot">BAĞYT · ${t('brand_sub')} · ${date}</p></section>`);
+  pages.push(`<section class="pdf-page pdf-portrait">${head(pages.length + 1)}<h2>${tr(['Психологиялық портрет', 'Психологический портрет', 'Psychological portrait'])}</h2>${pTag(portraitParas)}<p class="pdf-foot">BAĞYT · ${t('brand_sub')} · ${date}</p></section>`);
   return pages.join('');
 }
 function klimovPdf(res, sess) {
   const order = res.top;
   return standardPdf({ sess, theme: 'lands', title: tr([KLIMOV.title.kk, KLIMOV.title.ru, KLIMOV.title.en]),
-    coverHtml: `<div class="pdf-lands">${['N', 'T', 'H', 'S', 'A'].map((k) => `<div style="--c:${KTYPES[k].color};--h:${30 + res.pct[k] * 0.7}%"><span class="land-hill"><span class="land-ic">${KTYPES[k].icon}</span></span><b>${res.count[k]}/16</b><small>${L3(KTYPES[k].land)}</small></div>`).join('')}</div>
+    coverHtml: `<div class="pdf-lands">${['N', 'T', 'H', 'S', 'A'].map((k) => `<div style="--c:${KTYPES[k].color};--h:${30 + res.pct[k] * 0.7}%"><span class="land-hill"><span class="land-ic">${storyImage(workScene(k), 'result-thumb')}</span></span><b>${res.count[k]}/16</b><small>${L3(KTYPES[k].land)}</small></div>`).join('')}</div>
       <p class="pdf-intro">${tr(['Психолог Е. А. Климовтың жіктемесі бойынша кез келген мамандық бес түрлі еңбек нысанының біріне жатады: табиғат, техника, адам, белгі жүйесі немесе көркем бейне. Бұл есеп сені қай бағыт көбірек тартатынын көрсетеді.', 'По классификации психолога Е. А. Климова любая профессия относится к одному из пяти предметов труда: природа, техника, человек, знаковая система или художественный образ. Этот отчёт показывает, какое направление тебя притягивает сильнее.', 'According to psychologist E. A. Klimov, every career relates to one of five objects of work: nature, technology, people, sign systems or artistic images. This report shows which draws you most.'])}</p>`,
-    statsHtml: `<h2>📊 ${tr(['Бағыттар бойынша нәтиже', 'Результат по направлениям', 'Results by field'])}</h2><div class="pdf-cols">${typeCols(order, KTYPES, res)}</div>
-      <div class="pdf-summary" style="grid-template-columns:1fr 1fr;margin-top:24px"><div class="ps top"><h3>🏆 ${tr(['Ең жақын бағыт', 'Самое близкое направление', 'Closest field'])}</h3><p><b>${KTYPES[order[0]].icon} ${L3(KTYPES[order[0]].name)}</b><br>${L3(KTYPES[order[0]].about)}</p></div>
-      <div class="ps low"><h3>🥈 ${tr(['Екінші бағыт', 'Второе направление', 'Second field'])}</h3><p><b>${KTYPES[order[1]].icon} ${L3(KTYPES[order[1]].name)}</b><br>${L3(KTYPES[order[1]].about)}</p></div></div>`,
+    statsHtml: `<h2>${tr(['Бағыттар бойынша нәтиже', 'Результат по направлениям', 'Results by field'])}</h2><div class="pdf-cols">${typeCols(order, KTYPES, res)}</div>
+      <div class="pdf-summary" style="grid-template-columns:1fr 1fr;margin-top:24px"><div class="ps top"><h3>${tr(['Ең жақын бағыт', 'Самое близкое направление', 'Closest field'])}</h3><p><b>${L3(KTYPES[order[0]].name)}</b><br>${L3(KTYPES[order[0]].about)}</p></div>
+      <div class="ps low"><h3>${tr(['Екінші бағыт', 'Второе направление', 'Second field'])}</h3><p><b>${L3(KTYPES[order[1]].name)}</b><br>${L3(KTYPES[order[1]].about)}</p></div></div>`,
     blocks: order.map((k) => `<article class="pdf-intel" style="--c:${KTYPES[k].color}">${klimovDetail(k, res)}</article>`),
     portraitParas: kPortrait(res, state.me?.first_name || '') });
 }
@@ -580,7 +598,7 @@ function showResult(def, sess) {
     return;
   }
   if (def.key === 'klimov' && sess.result?.count) {
-    app().innerHTML = klimovResult(sess.result) + resultActions(def.key); bindRetake(); bindDownload(def, sess);
+    app().innerHTML = klimovResult(sess.result) + resultActions(def.key); bindKlimov(sess.result); bindRetake(); bindDownload(def, sess);
     return;
   }
   if (def.key === 'gardner' && sess.result?.pct) {
@@ -591,9 +609,9 @@ function showResult(def, sess) {
     app().innerHTML = t16View(sess.result) + resultActions(def.key); bindRetake(); bindDownload(def, sess);
     return;
   }
-  app().innerHTML = `<section class="quest q-level-done"><div class="q-badge">👑</div>
+  app().innerHTML = `<section class="quest q-level-done">${storyImage(coverOf(def.key), 'q-break-art')}
     <h1>${tr([def.title.kk, def.title.ru, def.title.en])}</h1>
-    <p class="big">⭐ ${sess.xp_earned} XP · ✓ ${t('done')}</p>
+    <p class="big">${icon('star', 18)} ${sess.xp_earned} XP · ✓ ${t('done')}</p>
     </section>
     <section class="surface pad">${answersTable(def, sess.answers)}</section>${resultActions(def.key)}`; bindRetake(); bindDownload(def, sess);
 }
@@ -893,6 +911,9 @@ async function route() {
   state.quest = null;
   const [, name = '', a, b] = (location.hash || '#/').split('/');
   if (state.me && needsOnboarding() && name !== 'onboarding' && name !== 'join' && name !== 'reset') { location.hash = '#/onboarding'; return; }
+  if (state.me && state.needsCharacter && name !== 'avatar' && name !== 'join' && name !== 'reset') {
+    location.hash = '#/avatar'; return;
+  }
   renderShell();
   const view = views[name || 'home'] || views.home;
   if (!sb && name !== '' && name !== 'auth') { app().innerHTML = `<section class="surface pad"><p>${t('setup_needed')}</p></section>`; return; }

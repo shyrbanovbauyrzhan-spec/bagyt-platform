@@ -1,6 +1,7 @@
 // BAĞYT · shared result screen + designed PDF for "profile" tests (RIASEC, Egogram, Enneagram,
 // Motivation, Values, Work preferences). Each test supplies its types, texts and a hero style.
-import { getLang, t } from './i18n.js?v=25';
+import { coverOf, storyImage } from './test-stories.js?v=26';
+import { getLang, t } from './i18n.js?v=26';
 import { art, icon } from './art.js?v=25';
 
 const tx = (o) => (o && typeof o === 'object' && 'kk' in o ? o[getLang()] ?? o.kk : o ?? '');
@@ -131,7 +132,7 @@ const portraitHtml = (P, res, name) => P.portrait(res, name).map((p) => `<p>${es
 /** On-screen result: visual overview → details → chart → portrait */
 export function profileView(def, res, name) {
   const P = def.profile;
-  return `<section class="pf-hero theme-${def.theme}"><h1>${art(P.heroArt || 'star', { shape: P.shape, c1: '#f4c765', c2: '#b9841f', size: 44 })} ${esc(tx(P.heroTitle))}</h1>
+  return `<section class="pf-hero theme-${def.theme}"><div class="profile-story-head">${storyImage(coverOf(def.key), 'result-thumb')}<h1>${esc(tx(P.heroTitle))}</h1></div>
       <p class="g-hint">${esc(tx(P.hint))}</p>${hero(P, res)}</section>
     <section class="surface pad" id="pf-detail">${detailHtml(P, P.bipolar ? P.order[0] : res.top[0], res)}</section>
     ${P.bipolar ? '' : `<section class="surface pad"><h2>${icon('chart', 26)} ${tx(UI.all)}</h2>${chartHtml(P, res)}
