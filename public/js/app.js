@@ -1,10 +1,11 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=9';
-import { t, tr, getLang, setLang, TESTS } from './i18n.js?v=9';
-import { isClean, NICK_RE } from './clean.js?v=9';
-import { runQuest } from './quest.js?v=9';
-import { ANKETA } from './tests/anketa.js?v=9';
-const DEFS = { anketa: ANKETA };
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=10';
+import { t, tr, getLang, setLang, TESTS } from './i18n.js?v=10';
+import { isClean, NICK_RE } from './clean.js?v=10';
+import { runQuest } from './quest.js?v=10';
+import { ANKETA } from './tests/anketa.js?v=10';
+import { TYPES16, PORTRAITS, AXES } from './tests/types16.js?v=10';
+const DEFS = { anketa: ANKETA, types16: TYPES16 };
 
 const sb = SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 const $ = (s, r = document) => r.querySelector(s);
@@ -315,7 +316,7 @@ views.tests = async () => {
     else tag = t('start_test') + ' →';
     const href = DEFS[x.key] && cls !== 'locked' ? `#/test/${x.key}` : '';
     const tag2 = href ? 'a' : 'article';
-    return `<${tag2} ${href ? `href="${href}"` : ''} class="test-card ${cls} t-${x.key} ${href ? 'go' : ''}"><span class="t-icon">${x.icon}</span><h3>${tr(x.name)}</h3><p>${tr(x.lead)}</p><small>${x.key === 'anketa' ? ANKETA.levels.reduce((a, l) => a + l.q.length, 0) : x.n} ${t('questions')}</small><em>${tag}</em></${tag2}>`;
+    return `<${tag2} ${href ? `href="${href}"` : ''} class="test-card ${cls} t-${x.key} ${href ? 'go' : ''}"><span class="t-icon">${x.icon}</span><h3>${tr(x.name)}</h3><p>${tr(x.lead)}</p><small>${DEFS[x.key] ? DEFS[x.key].levels.reduce((a, l) => a + l.q.length, 0) : x.n} ${t('questions')}</small><em>${tag}</em></${tag2}>`;
   }).join('')}</div>`;
 };
 
@@ -359,7 +360,25 @@ function answersTable(def, answers) {
     `<dt>${esc(tr([q.text.kk, q.text.ru, q.text.en]))}</dt><dd>${esc(answerText(def, q.id, answers?.[q.id]))}</dd>`).join('')}</dl>`).join('');
 }
 
+const L3 = (o) => (o && typeof o === 'object' && 'kk' in o ? tr([o.kk, o.ru, o.en]) : o);
+function types16Result(res) {
+  const p = PORTRAITS[res.code];
+  if (!p) return '';
+  const bar = (ax) => { const v = res.pct[ax]; const [a, b, what] = AXES[ax]; const left = v >= 50;
+    return `<div class="ax"><small>${L3(what)}</small><div class="ax-row"><b class="${left ? 'win' : ''}">${L3(a)} ${v}%</b><div class="ax-bar"><i style="width:${v}%"></i></div><b class="${left ? '' : 'win'}">${100 - v}% ${L3(b)}</b></div></div>`; };
+  return `<section class="t16-hero"><div class="t16-animal">${p.emoji}</div><div><p class="t16-code">${res.code}</p><h1>${L3(p.name)}</h1><p class="big">${L3(p.tag)}</p></div></section>
+  <section class="surface pad"><p class="lead">${L3(p.about)}</p>${['EI', 'SN', 'TF', 'JP'].map(bar).join('')}</section>
+  <div class="grid2"><section class="surface pad"><h2>💪 ${tr(['Күшті жақтарың', 'Сильные стороны', 'Strengths'])}</h2><ul class="pill-list">${p.strengths.map((x) => `<li>${L3(x)}</li>`).join('')}</ul></section>
+  <section class="surface pad"><h2>🌱 ${tr(['Дамытатын тұстарың', 'Зоны роста', 'Growth areas'])}</h2><ul class="pill-list soft">${p.growth.map((x) => `<li>${L3(x)}</li>`).join('')}</ul></section></div>
+  <section class="surface pad"><h2>🧭 ${tr(['Саған жақын мамандықтар', 'Близкие тебе профессии', 'Careers that fit you'])}</h2><p>${L3(p.careers)}</p>
+  <p class="muted small">${tr(['Бұл нәтиже — бағыт қана. Мамандық таңдау тек бір тестпен шектелмейді: оны басқа тесттермен және профориентологпен бірге талда.', 'Этот результат — лишь ориентир. Выбор профессии не ограничивается одним тестом: обсуди его вместе с другими тестами и профориентологом.', 'This result is a pointer, not a verdict. Choosing a career goes beyond one test — discuss it with your other results and your counselor.'])}</p></section>`;
+}
+
 function showResult(def, sess) {
+  if (def.key === 'types16' && sess.result?.code) {
+    app().innerHTML = types16Result(sess.result) + `<p><a class="gold-action" href="#/tests">${t('nav_tests')} →</a></p>`;
+    return;
+  }
   app().innerHTML = `<section class="quest q-level-done"><div class="q-badge">👑</div>
     <h1>${tr([def.title.kk, def.title.ru, def.title.en])}</h1>
     <p class="big">⭐ ${sess.xp_earned} XP · ✓ ${t('done')}</p>
@@ -565,7 +584,7 @@ async function counselorStudent(id) {
       </form></section>
     <section class="surface pad"><h2>${t('c_progress')}</h2><ul class="list">${TESTS.map((x) => {
       const ss = (sess || []).filter((q) => q.test_key === x.key && q.status !== 'reset').pop();
-      return `<li><span>${x.icon} ${tr(x.name)}</span><span>${ss ? (ss.status === 'completed' ? '✓ ' + t('done') : `${ss.progress}% <button class="btn small ghost" data-rs="${ss.id}">${t('c_allow_restart')}</button>`) : '—'}</span></li>`; }).join('')}</ul></section>
+      return `<li><span>${x.icon} ${tr(x.name)}${ss?.status === 'completed' && x.key === 'types16' && ss.result?.code ? ` · <b>${ss.result.code} ${PORTRAITS[ss.result.code]?.emoji || ''} ${L3(PORTRAITS[ss.result.code]?.name)}</b>` : ''}</span><span>${ss ? (ss.status === 'completed' ? '✓ ' + t('done') : `${ss.progress}% <button class="btn small ghost" data-rs="${ss.id}">${t('c_allow_restart')}</button>`) : '—'}</span></li>`; }).join('')}</ul></section>
     <section class="surface pad"><h2>${t('c_unt')}</h2>
       ${(unt || []).map((u) => `<p><b>${u.total ?? ''}</b> <span class="muted">${esc(u.subject_pair || '')} · ${fmtDate(u.taken_on || u.created_at)}</span></p>`).join('') || `<p class="muted">${t('nothing_yet')}</p>`}
       <form id="un" class="inline wrap"><input name="p" placeholder="math-physics" maxlength="40"><input name="tot" type="number" min="0" max="140" placeholder="Σ" required><input name="d" type="date"><button class="btn">${t('add')}</button></form></section>
