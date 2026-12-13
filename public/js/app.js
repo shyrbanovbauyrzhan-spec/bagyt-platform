@@ -1,7 +1,10 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=7';
-import { t, tr, getLang, setLang, TESTS } from './i18n.js?v=7';
-import { isClean, NICK_RE } from './clean.js?v=7';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=9';
+import { t, tr, getLang, setLang, TESTS } from './i18n.js?v=9';
+import { isClean, NICK_RE } from './clean.js?v=9';
+import { runQuest } from './quest.js?v=9';
+import { ANKETA } from './tests/anketa.js?v=9';
+const DEFS = { anketa: ANKETA };
 
 const sb = SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 const $ = (s, r = document) => r.querySelector(s);
