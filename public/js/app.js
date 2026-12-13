@@ -6,7 +6,8 @@ import { runQuest } from './quest.js?v=16';
 import { ANKETA } from './tests/anketa.js?v=10';
 import { TYPES16, PORTRAITS, AXES } from './tests/types16.js?v=12';
 import { GARDNER, INTEL, LEVEL_TEXT, levelOf, DEEP, portrait } from './tests/gardner.js?v=18';
-import { downloadPdf, simplePages, radarSvg } from './report.js?v=19';
+import { downloadPdf, simplePages, radarSvg } from './report.js?v=20';
+import { planetSvg } from './planets.js?v=20';
 const DEFS = { anketa: ANKETA, types16: TYPES16, gardner: GARDNER };
 
 const sb = SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KEY) : null;
@@ -57,12 +58,12 @@ function renderShell() {
   const here = location.hash || '#/';
   const active = (h) => (h === '#/' ? here === '#/' || here === '' : here.startsWith(h));
   $('#nav').innerHTML = navItems().map(([h, ic, label]) =>
-    `<a href="${h}" class="${active(h) ? 'active' : ''}">${icon(ic)}<span>${label}</span></a>`).join('');
+    `<a href="${h}" class="${active(h) ? 'active' : ''}" data-tip="${label}">${icon(ic)}<span>${label}</span></a>`).join('');
   $('#mobile-nav').innerHTML = navItems().filter((x) => ['home', 'brain', 'chat', 'user', 'case'].includes(x[1])).slice(0, 4)
     .map(([h, ic, label]) => `<a href="${h}" class="${active(h) ? 'active' : ''}">${icon(ic, 20)}<span>${label}</span></a>`).join('');
   $('#brand-sub').textContent = t('brand_sub');
   $('#search').placeholder = t('search_ph');
-  $('#lang').value = getLang();
+  drawLang();
   const acc = $('#account');
   if (state.me) acc.innerHTML = `<span class="avatar">${esc((state.me.first_name || '?')[0])}</span><span id="profile-label">${displayName(state.me)}</span>`;
   else acc.innerHTML = `<span class="avatar">${icon('user', 18)}</span><span id="profile-label">${t('sign_in')}</span>`;
@@ -387,7 +388,7 @@ const GT = {
 };
 function gardnerDetail(k, p) {
   const lv = levelOf(p), d = DEEP[k];
-  return `<div class="g-detail" style="--c:${INTEL[k].color}"><div class="g-detail-head"><span class="planet pl-${k} small"></span><div><h3>${INTEL[k].icon} ${L3(INTEL[k].name)} — ${p}%</h3><span class="tag">${tr(LVL_NAME[lv])}</span></div></div>
+  return `<div class="g-detail" style="--c:${INTEL[k].color}"><div class="g-detail-head">${planetSvg(k, 64)}<div><h3>${INTEL[k].icon} ${L3(INTEL[k].name)} — ${p}%</h3><span class="tag">${tr(LVL_NAME[lv])}</span></div></div>
     <p><b>${tr(GT.what)}</b> ${L3(INTEL[k].about)}</p>
     <p><b>${tr(GT.you)}:</b> ${L3(LEVEL_TEXT[k][lv])}</p>
     <div class="g-cols"><div><h4>👀 ${tr(GT.signs)}</h4>${ul(d.signs)}</div><div><h4>🌱 ${tr(GT.dev)}</h4>${ul(d.develop)}</div><div><h4>📚 ${tr(GT.study)}</h4>${ul(d.study)}</div></div></div>`;
@@ -402,11 +403,11 @@ function gardnerPdf(res, sess) {
     <h1>${tr(['Менің галактикам', 'Моя галактика', 'My galaxy'])}</h1>
     <p class="pdf-sub">${tr(['Интеллект түрлері бойынша жеке есеп', 'Личный отчёт по типам интеллекта', 'Personal multiple-intelligences report'])}</p>
     <p class="pdf-who">${who} · ${date}</p>
-    <div class="pdf-planets">${order.map((k) => `<div><span class="planet pl-${k}" style="--size:${Math.round(70 + res.pct[k] * 0.45)}px"></span><b>${res.pct[k]}%</b><small>${L3(INTEL[k].name)}</small></div>`).join('')}</div>
+    <div class="pdf-planets">${order.map((k) => `<div>${planetSvg(k, Math.round(84 + res.pct[k] * 0.5), false)}<b>${res.pct[k]}%</b><small>${L3(INTEL[k].name)}</small></div>`).join('')}</div>
     <p class="pdf-intro">${tr([
-      'Психолог Говард Гарднердің теориясы бойынша әр адамда 8 түрлі интеллект бар. Олар — сенің галактикаңдағы 8 планета: біреулері жарқырап тұр, енді біреулері әлі жанып келеді. Бұл есеп сенің қай жолмен жақсы ойлап, үйренетініңді көрсетеді.',
-      'По теории психолога Говарда Гарднера у каждого человека 8 видов интеллекта. Это 8 планет твоей галактики: одни уже ярко сияют, другие только разгораются. Этот отчёт показывает, как ты лучше всего думаешь и учишься.',
-      'According to psychologist Howard Gardner, everyone has 8 kinds of intelligence. They are the 8 planets of your galaxy: some already shine, others are still lighting up. This report shows how you think and learn best.'])}</p>
+      'Психолог Говард Гарднердің теориясы бойынша әр адамда бірнеше интеллект түрі бар. Біз оларды 9 планета ретінде көрсеттік: біреулері жарқырап тұр, енді біреулері әлі жанып келеді. Бұл есеп сенің қай жолмен жақсы ойлап, үйренетініңді көрсетеді.',
+      'По теории психолога Говарда Гарднера у каждого человека есть несколько видов интеллекта. Мы показали их как 9 планет твоей галактики: одни уже ярко сияют, другие только разгораются. Этот отчёт показывает, как ты лучше всего думаешь и учишься.',
+      'According to psychologist Howard Gardner, everyone has several kinds of intelligence. We show them as 9 planets of your galaxy: some already shine, others are still lighting up. This report shows how you think and learn best.'])}</p>
   </section>`;
   const stats = `<section class="pdf-page">${head(2)}
     <h2>📊 ${tr(['Сенің интеллект профилің', 'Твой профиль интеллекта', 'Your intelligence profile'])}</h2>
@@ -420,14 +421,14 @@ function gardnerPdf(res, sess) {
     <div class="pdf-legend"><span><i style="background:#2fa77a"></i>70–100% · ${tr(LVL_NAME.high)}</span><span><i style="background:#f0a12e"></i>40–69% · ${tr(LVL_NAME.mid)}</span><span><i style="background:#9fb2c9"></i>0–39% · ${tr(LVL_NAME.low)}</span></div>
   </section>`;
   const block = (k) => { const p = res.pct[k], lv = levelOf(p), d = DEEP[k];
-    return `<article class="pdf-intel" style="--c:${INTEL[k].color}"><div class="pi-head"><span class="planet pl-${k}" style="--size:84px"></span><div><h3>${INTEL[k].icon} ${L3(INTEL[k].name)}</h3><div class="pi-pct"><div><i style="width:${p}%"></i></div><b>${p}%</b><span class="tag">${tr(LVL_NAME[lv])}</span></div></div></div>
+    return `<article class="pdf-intel" style="--c:${INTEL[k].color}"><div class="pi-head">${planetSvg(k, 66, false)}<div><h3>${INTEL[k].icon} ${L3(INTEL[k].name)}</h3><div class="pi-pct"><div><i style="width:${p}%"></i></div><b>${p}%</b><span class="tag">${tr(LVL_NAME[lv])}</span></div></div></div>
       <p><b>${tr(GT.what)}</b> ${L3(INTEL[k].about)}</p><p><b>${tr(GT.you)}:</b> ${L3(LEVEL_TEXT[k][lv])}</p>
       <div class="pi-cols"><div><h4>👀 ${tr(GT.signs)}</h4>${ul(d.signs)}</div><div><h4>🌱 ${tr(GT.dev)}</h4>${ul(d.develop)}</div><div><h4>📚 ${tr(GT.study)}</h4>${ul(d.study)}</div></div></article>`; };
   const chunks = []; for (let i = 0; i < order.length; i += 3) chunks.push(order.slice(i, i + 3));
   const detail = chunks.map((ks, n) => `<section class="pdf-page">${head(n + 3)}${n === 0 ? `<h2>🪐 ${tr(['Әр интеллект туралы', 'О каждом интеллекте', 'About each intelligence'])}</h2>` : ''}${ks.map(block).join('')}</section>`).join('');
   const pPage = chunks.length + 3;
   const portraitPage = `<section class="pdf-page pdf-portrait">${head(pPage)}<h2>🧠 ${tr(['Психологиялық портрет', 'Психологический портрет', 'Psychological portrait'])}</h2>${portraitHtml(res)}
-    <div class="pdf-mini">${order.slice(0, 3).map((k) => `<div style="--c:${INTEL[k].color}"><span class="planet pl-${k}" style="--size:64px"></span><b>${L3(INTEL[k].name)}</b><small>${res.pct[k]}%</small></div>`).join('')}</div></section>`;
+    <div class="pdf-mini">${order.slice(0, 3).map((k) => `<div style="--c:${INTEL[k].color}">${planetSvg(k, 74, false)}<b>${L3(INTEL[k].name)}</b><small>${res.pct[k]}%</small></div>`).join('')}</div></section>`;
   const end = `<section class="pdf-page pdf-end">${head(pPage + 1)}
     <h2>✨ ${tr(['Есіңде болсын', 'Помни', 'Remember'])}</h2>
     <p>${tr(['Интеллект түрлері — тұрақты «жапсырма» емес. Ми өмір бойы дамиды: бүгін әлсіз планетаң ертең ең жарқыны болуы мүмкін. Мамандық таңдау тек бір тестпен шектелмейді — бұл нәтижені басқа тесттермен, анкетаңмен және профориентологпен бірге талда.', 'Типы интеллекта — не постоянный «ярлык». Мозг развивается всю жизнь: сегодняшняя слабая планета завтра может стать самой яркой. Выбор профессии не ограничивается одним тестом — обсуди этот результат вместе с другими тестами, анкетой и профориентологом.', 'Intelligence types are not fixed labels. The brain grows all your life: today’s faint planet may be tomorrow’s brightest. Choosing a career is more than one test — discuss this with your other results, your questionnaire and your counselor.'])}</p>
@@ -451,7 +452,7 @@ function gardnerResult(res) {
     <p class="g-hint">${tr(['Планетаны бас — сол интеллект туралы толық ақпарат ашылады', 'Нажми на планету — откроется подробное описание интеллекта', 'Tap a planet to see the full description'])}</p>
     <div class="g-grid">${order.map((k, i) => `<button class="g-cell ${i === 0 ? 'active' : ''}" data-k="${k}">
       <span class="g-name">${L3(INTEL[k].name)}</span>
-      <span class="g-orbit"><span class="planet pl-${k}" style="--size:${Math.round(54 + res.pct[k] * 0.5)}px"></span></span>
+      <span class="g-orbit">${planetSvg(k, Math.round(70 + res.pct[k] * 0.55))}</span>
       <span class="g-pct" style="color:${INTEL[k].color}">${INTEL[k].icon} ${res.pct[k]}%</span></button>`).join('')}</div></section>
   <section class="surface pad" id="g-detail">${gardnerDetail(order[0], res.pct[order[0]])}</section>
   <section class="surface pad"><h2>📊 ${tr(['Барлық интеллект түрлері', 'Все типы интеллекта', 'All intelligence types'])}</h2>${colChart(order, res)}
@@ -815,14 +816,31 @@ async function route() {
 const googleLogo = '<svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
 
 // ---------------------------------------------------------------- boot
-$('#lang').onchange = (e) => { setLang(e.target.value); if (state.quest && location.hash.startsWith('#/test/')) { renderShell(); state.quest.rerender(); } else route(); };
+const FLAGS = {
+  kk: '<svg viewBox="0 0 30 20" width="26" height="17"><rect width="30" height="20" fill="#00afca"/><circle cx="15" cy="9" r="3.4" fill="#fec50c"/><g stroke="#fec50c" stroke-width=".7">' + Array.from({ length: 16 }, (_, i) => { const a = i * Math.PI / 8; return `<line x1="${15 + Math.cos(a) * 4.3}" y1="${9 + Math.sin(a) * 4.3}" x2="${15 + Math.cos(a) * 5.6}" y2="${9 + Math.sin(a) * 5.6}"/>`; }).join('') + '</g><path d="M10 14.5 Q15 12 20 14.5 Q15 13.4 10 14.5Z" fill="#fec50c"/><rect x="1.2" y="1" width="1.6" height="18" fill="none" stroke="#fec50c" stroke-width=".8" stroke-dasharray="1.2 .8"/></svg>',
+  ru: '<svg viewBox="0 0 30 20" width="26" height="17"><rect width="30" height="20" fill="#fff"/><rect y="6.67" width="30" height="6.67" fill="#0039a6"/><rect y="13.33" width="30" height="6.67" fill="#d52b1e"/></svg>',
+  en: '<svg viewBox="0 0 60 40" width="26" height="17"><rect width="60" height="40" fill="#012169"/><path d="M0 0L60 40M60 0L0 40" stroke="#fff" stroke-width="8"/><path d="M0 0L60 40M60 0L0 40" stroke="#c8102e" stroke-width="3"/><path d="M30 0V40M0 20H60" stroke="#fff" stroke-width="12"/><path d="M30 0V40M0 20H60" stroke="#c8102e" stroke-width="7"/></svg>',
+};
+const LNAME = { kk: 'Қазақша', ru: 'Русский', en: 'English' };
+function drawLang() {
+  const l = getLang();
+  $('#langBtn').innerHTML = `${FLAGS[l]}<span>${{ kk: 'ҚАЗ', ru: 'РУС', en: 'ENG' }[l]}</span><i>▾</i>`;
+  $('#langMenu').innerHTML = ['kk', 'ru', 'en'].map((x) => `<button data-l="${x}" class="${x === l ? 'on' : ''}">${FLAGS[x]}<span>${LNAME[x]}</span></button>`).join('');
+  $('#langMenu').querySelectorAll('button').forEach((b) => (b.onclick = () => {
+    $('#langMenu').hidden = true; setLang(b.dataset.l);
+    if (state.quest && location.hash.startsWith('#/test/')) { renderShell(); state.quest.rerender(); } else route();
+  }));
+}
+$('#langBtn').onclick = (e) => { e.stopPropagation(); $('#langMenu').hidden = !$('#langMenu').hidden; };
+document.addEventListener('click', () => { $('#langMenu').hidden = true; });
+$('#brand').onclick = () => { document.body.classList.toggle('side-open'); $('#side').classList.toggle('open'); };
 $('#theme').onclick = () => { document.body.classList.toggle('dark'); localStorage.setItem('bagyt-dark', document.body.classList.contains('dark') ? '1' : ''); };
 $('#menu').onclick = () => $('#side').classList.toggle('open');
 $('#account').onclick = () => { location.hash = state.me ? '#/cabinet' : '#/auth'; };
 $('#search').onkeydown = (e) => { if (e.key === 'Enter') location.hash = '#/specialties'; };
 document.body.classList.toggle('dark', !!localStorage.getItem('bagyt-dark'));
 setLang(getLang());
-window.addEventListener('hashchange', () => { $('#side').classList.remove('open'); route(); });
+window.addEventListener('hashchange', () => { $('#side').classList.remove('open'); document.body.classList.remove('side-open'); route(); });
 
 (async () => {
   if (sb) {
