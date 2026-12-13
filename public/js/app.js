@@ -1,6 +1,7 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=4';
-import { t, tr, getLang, setLang, TESTS } from './i18n.js?v=4';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=5';
+import { t, tr, getLang, setLang, TESTS } from './i18n.js?v=5';
+import { isClean, NICK_RE } from './clean.js?v=5';
 
 const sb = SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 const $ = (s, r = document) => r.querySelector(s);
@@ -212,7 +213,7 @@ views.onboarding = async () => {
         ${isStudent ? `<label>${t('grade')}<select name="grade" required><option value="">—</option>${[8, 9, 10, 11].map((g) => `<option>${g}</option>`).join('')}</select></label>` : ''}
         ${isStudent || isCounselor ? `<label>${t('school')}<input name="school" maxlength="120" ${isStudent ? 'required' : ''}></label>` : ''}
         <label>${t('city')}<input name="city" maxlength="80" required></label>
-        ${isCounselor || state.me.role === 'admin' ? `<label>${t('nickname')}<input name="nick" pattern="[a-zA-Z0-9_.]{3,30}" required value="${esc(state.me.nickname || '')}"></label>` : ''}
+        ${isCounselor || state.me.role === 'admin' ? `<label>${t('nickname')}<input name="nick" minlength="3" maxlength="30" required value="${esc(state.me.nickname || '')}"></label>` : ''}
         <label class="check"><input type="checkbox" name="ok" required> <span>${t('consent')}</span></label>
         <button class="btn primary">${t('continue')}</button>
       </form>
@@ -222,6 +223,8 @@ views.onboarding = async () => {
       e.preventDefault();
       const f = e.target;
       if (!f.ok.checked) return toast(t('fill_required'), true);
+      if (f.nick && !NICK_RE.test(f.nick.value.trim())) return toast(t('nick_bad'), true);
+      if (f.nick && !isClean(f.nick.value)) return toast(t('bad_words'), true);
       const { error } = await sb.rpc('complete_profile', {
         p_first: f.first.value.trim(), p_last: f.last.value.trim(), p_birth_date: f.by.value,
         p_grade: isStudent ? +f.grade.value : null, p_school: f.school?.value.trim() || null,
@@ -231,8 +234,8 @@ views.onboarding = async () => {
       localStorage.removeItem('bagyt-invite');
       if (f.nick) {
         const r = state.me.role === 'admin'
-          ? await sb.from('profiles').update({ nickname: f.nick.value.toLowerCase() }).eq('id', state.me.id)
-          : await sb.rpc('become_counselor', { p_nickname: f.nick.value });
+          ? await sb.from('profiles').update({ nickname: f.nick.value.trim().toLowerCase() }).eq('id', state.me.id)
+          : await sb.rpc('become_counselor', { p_nickname: f.nick.value.trim() });
         if (r.error) return fail(r.error);
       }
       await loadMe();

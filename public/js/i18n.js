@@ -61,6 +61,8 @@ const D = {
   city: ['Қала / елді мекен', 'Город / населённый пункт', 'City / town'],
   nickname: ['Никнейм (оқушылар сізді осы атпен табады)', 'Никнейм (по нему вас найдут ученики)', 'Nickname (students find you by it)'],
   consent: ['Жеке деректерімді BAĞYT платформасында профориентация мақсатында өңдеуге келісемін. Кәмелетке толмаған болсам, ата-анам/заңды өкілім хабардар.', 'Я согласен(на) на обработку моих персональных данных на платформе BAĞYT в целях профориентации. Если мне нет 18, мои родители/законные представители в курсе.', 'I agree to the processing of my personal data on BAĞYT for career guidance. If I am under 18, my parent/guardian is informed.'],
+  nick_bad: ['Никнейм 3–30 таңбадан тұрсын: әріп (кез келген тілде), сан, _ . - болады, бос орынсыз.', 'Никнейм: 3–30 символов — буквы любого языка, цифры, _ . - без пробелов.', 'Nickname: 3–30 characters — letters in any language, digits, _ . - and no spaces.'],
+  bad_words: ['Әдепсіз сөз қолдануға болмайды. Басқаша жазыңыз.', 'Нецензурные слова запрещены. Напишите по-другому.', 'Offensive words are not allowed. Please rephrase.'],
   continue: ['Жалғастыру', 'Продолжить', 'Continue'],
   fill_required: ['Барлық жолды толтырып, келісім белгісін қойыңыз.', 'Заполните все поля и отметьте согласие.', 'Please fill in all fields and tick the consent box.'],
   invite_joined: ['Сіз профориентологқа тіркелдіңіз. Ол растаған соң чат ашылады.', 'Вы прикреплены к профориентологу. После подтверждения откроется чат.', 'You are linked to a counselor. Chat opens after they confirm.'],
