@@ -23,7 +23,7 @@ import { EXTRA_ASSESSMENTS } from './tests/assessment.js?v=31';
 import { PSYCHOTYPE } from './tests/psychotype.js?v=31';
 import { QABILET, qabiletForSession, qabiletView, bindQabilet, qabiletPdf, qabiletShort } from './tests/qabilet.js?v=31';
 import { PERSONALITY } from './tests/personality.js?v=31';
-import { careerCatalog } from './career-catalog.js?v=31';
+import { careerCatalog } from './career-catalog.js?v=32';
 const DEFS = { ...EXTRA_ASSESSMENTS, personality: PERSONALITY, anketa: ANKETA, types16: TYPES16, gardner: GARDNER, klimov: KLIMOV, enneagram: ENNEA, riasec: RIASEC, psychotype: PSYCHOTYPE, qabilet: QABILET };
 
 const sb = SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KEY) : null;
@@ -639,16 +639,18 @@ async function catalog(type, titleKey) {
     ${data?.length ? `<div class="card-grid">${data.map((r) => `<article class="surface pad"><h3>${esc(r.data?.[L]?.name || r.slug)}</h3><p class="muted">${esc(r.data?.[L]?.summary || '')}</p></article>`).join('')}</div>`
       : `<section class="surface pad"><p>${t('catalog_soon')}</p></section>`}`;
 }
-views.specialties = async (mode) => {
-  const { data } = await sb.from('content_items').select('slug,data').eq('type', 'specialty').limit(500);
+views.specialties = async (mode, next, detail) => {
+  const hash = location.hash;
+  const byInterest = mode === 'riasec';
+  const { data } = sb ? await sb.from('content_items').select('slug,data').eq('type', 'specialty').limit(500) : { data: [] };
   let result;
-  if (mode === 'riasec' && state.me) {
+  if (byInterest && sb && state.me) {
     const { data: session } = await sb.from('test_sessions').select('result')
       .eq('user_id', state.me.id).eq('test_key', 'riasec').eq('status', 'completed')
       .order('completed_at', { ascending: false }).limit(1).maybeSingle();
     result = session?.result;
   }
-  careerCatalog(app(), data || [], result, mode === 'riasec');
+  if (hash === location.hash) careerCatalog(app(), data || [], result, byInterest, byInterest ? next : mode, byInterest ? detail : next);
 };
 views.universities = () => catalog('university', 'nav_universities');
 views.grants = async () => {
@@ -934,7 +936,7 @@ views.admin = async (sub, id) => {
 async function route() {
   clearInterval(state.chatTimer);
   state.quest = null;
-  const [, name = '', a, b] = (location.hash || '#/').split('/');
+  const [, name = '', a, b, c] = (location.hash || '#/').split('/');
   if (state.me && needsOnboarding() && name !== 'onboarding' && name !== 'join' && name !== 'reset') { location.hash = '#/onboarding'; return; }
   if (state.me && state.needsCharacter && name !== 'avatar' && name !== 'join' && name !== 'reset') {
     location.hash = '#/avatar'; return;
@@ -942,7 +944,7 @@ async function route() {
   renderShell();
   const view = views[name || 'home'] || views.home;
   if (!sb && name !== '' && name !== 'auth') { app().innerHTML = `<section class="surface pad"><p>${t('setup_needed')}</p></section>`; return; }
-  try { await view(a, b); } catch (e) { fail(e); }
+  try { await view(a, b, c); } catch (e) { fail(e); }
   window.scrollTo(0, 0);
 }
 

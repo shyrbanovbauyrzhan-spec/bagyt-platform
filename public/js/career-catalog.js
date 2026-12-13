@@ -1,11 +1,46 @@
 import { getLang, tr } from './i18n.js?v=31';
 import { grantResults2026, grantResultsSource, physicsMathFields, physicsMathGroups, powerCareer, subjectSource } from './physics-math.js?v=31';
+import { biologyGeographyGroups, psychologyCareerPage, psychologyProfiles } from './psychology-careers.js?v=32';
+
+const subjectPairs = {
+  'physics-math': { title: ['Математика + физика','Математика + физика','Mathematics + physics'], subjects: ['math','physics'], groups: physicsMathGroups },
+  'biology-geography': { title: ['Биология + география','Биология + география','Biology + geography'], subjects: ['biology','geography'], groups: biologyGeographyGroups },
+};
+const subjectNames = {
+  math: ['Математика','Математика','Mathematics'],
+  physics: ['Физика','Физика','Physics'],
+  biology: ['Биология','Биология','Biology'],
+  geography: ['География','География','Geography'],
+};
+const catalogFields = {
+  ...physicsMathFields,
+  psychology: ['Психология және әлеуметтік қолдау','Психология и социальная поддержка','Psychology and social support'],
+  environment: ['Қоршаған орта','Окружающая среда','Environment'],
+};
+
 
 const escape = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({
   '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;',
 }[char]));
 
-export function careerCatalog(root, published, interestResult, resultMode) {
+export function careerCatalog(root, published, interestResult, resultMode, selection, group) {
+  const filter = Object.hasOwn(subjectPairs, selection) || Object.hasOwn(subjectNames, selection) ? selection : '';
+  const linkTo = (selection = '') => ['#/specialties', resultMode ? 'riasec' : '', selection].filter(Boolean).join('/');
+  if (Object.hasOwn(psychologyProfiles, group)) {
+    root.innerHTML = psychologyCareerPage(group, linkTo(filter || 'biology-geography'));
+    return;
+  }
+  const availablePairs = Object.entries(subjectPairs).filter(([key, pair]) =>
+    !filter || filter === key || pair.subjects.includes(filter));
+  const groups = (availablePairs.length ? availablePairs : Object.entries(subjectPairs))
+    .flatMap(([key, pair]) => pair.groups.map(group => [...group, key]));
+  const showPhysics = groups.some(group => group[4] === 'physics-math');
+  const sectors = new Set(groups.map(group => group[1]));
+  const filters = [
+    ['', ['Барлығы','Все','All']],
+    ...Object.entries(subjectNames),
+    ...Object.entries(subjectPairs).map(([id, pair]) => [id, pair.title]),
+  ];
   const lang = getLang();
   const orderedInterests = (interestResult?.top || []).filter((code) => ['R','I','A','S','E','C'].includes(code));
   const scores = interestResult?.pct || {};
@@ -17,10 +52,10 @@ export function careerCatalog(root, published, interestResult, resultMode) {
   root.innerHTML = `
     <div class="page-head"><h1>${tr(['Мамандықтар', 'Профессии', 'Careers'])}</h1></div>
     <section class="surface pad">
-      <h2>${tr(['Математика және физика', 'Математика и физика', 'Mathematics and physics'])}</h2>
-      <p class="muted">${tr(['ҰБТ-дағы осы екі пәннен кейін таңдауға болатын білім беру бағдарламаларының топтары.',
-        'Группы образовательных программ, доступные с этими двумя профильными предметами ЕНТ.',
-        'Degree program groups available with these two UNT profile subjects.'])}</p>
+      <h2>${tr(['ҰБТ пәндері','Предметы ЕНТ','UNT subjects'])}</h2>
+      <div class="career-modes">
+        ${filters.map(([id,title]) => `<a class="btn ${(filter || '') === id ? 'primary' : 'ghost'}" href="${linkTo(id)}"${(filter || '') === id ? ' aria-current="page"' : ''}>${tr(title)}</a>`).join('')}
+      </div>
       <div class="career-modes">
         <a class="btn ${resultMode ? 'ghost' : 'primary'}" href="#/specialties">${tr(['Барлық бағыт', 'Все направления', 'All fields'])}</a>
         <a class="btn ${resultMode ? 'primary' : 'ghost'}" href="#/specialties/riasec">${tr(['RIASEC нәтижесі бойынша', 'По результату RIASEC', 'By RIASEC result'])}</a>
@@ -32,7 +67,7 @@ export function careerCatalog(root, published, interestResult, resultMode) {
         <label>${tr(['Атауы немесе коды', 'Название или код', 'Name or code'])}<input id="career-query" type="search"></label>
         <label>${tr(['Сала', 'Отрасль', 'Field'])}<select id="career-field">
           <option value="">${tr(['Барлық сала', 'Все отрасли', 'All fields'])}</option>
-          ${Object.entries(physicsMathFields).map(([id, title]) => `<option value="${id}">${tr(title)}</option>`).join('')}
+          ${Object.entries(catalogFields).filter(([id]) => sectors.has(id)).map(([id, title]) => `<option value="${id}">${tr(title)}</option>`).join('')}
         </select></label>
       </div>
       <p id="career-count" class="muted" aria-live="polite"></p>
@@ -42,7 +77,7 @@ export function careerCatalog(root, published, interestResult, resultMode) {
       <div id="career-groups" class="career-groups"></div>
       <p><a class="link" href="${subjectSource}">${tr(['Ұлттық тестілеу орталығының тізімі', 'Список Национального центра тестирования', 'National Testing Center list'])}</a> · <a class="link" href="${grantResultsSource}">${tr(['2026 жылғы қорытынды деректері · GrantKZ','Сводка результатов 2026 · GrantKZ','2026 results summary · GrantKZ'])}</a></p>
     </section>
-    <section class="surface pad" id="career-power">
+    ${showPhysics ? `<section class="surface pad" id="career-power">
       <h2>${tr(powerCareer.name)} · ${powerCareer.group}</h2>
       <p>${tr(powerCareer.work)}</p>
       <dl class="career-facts">
@@ -86,7 +121,8 @@ export function careerCatalog(root, published, interestResult, resultMode) {
       <p><a class="link" href="${sources.programs}">${tr(['Бағдарламалар және ҰБТ шектері','Программы и пороги ЕНТ','Programs and UNT thresholds'])}</a> ·
         <a class="link" href="${sources.tuition}">${tr(['Оқу ақысының кестесі','Прейскурант','Tuition schedule'])}</a></p>
     </section>
-    ${published.length ? `<section class="surface pad"><h2>${tr(['Каталогтағы басқа мамандықтар', 'Другие профессии каталога', 'Other catalog careers'])}</h2>
+    ` : ''}
+    ${!filter && published.length ? `<section class="surface pad"><h2>${tr(['Каталогтағы басқа мамандықтар', 'Другие профессии каталога', 'Other catalog careers'])}</h2>
       <div class="card-grid">${published.map(item => `<article><h3>${escape(item.data?.[lang]?.name || item.slug)}</h3><p>${escape(item.data?.[lang]?.summary || '')}</p></article>`).join('')}</div></section>` : ''}`;
 
   const query = root.querySelector('#career-query');
@@ -95,19 +131,22 @@ export function careerCatalog(root, published, interestResult, resultMode) {
   const counter = root.querySelector('#career-count');
   const draw = () => {
     const term = query.value.trim().toLocaleLowerCase(lang).replace(/^в(?=\d)/, 'b');
-    const fields = physicsMathGroups.filter(([code, sector, interests, title]) =>
+    const fields = groups.filter(([code, sector, interests, title]) =>
       (!field.value || sector === field.value) &&
       (!queryMode || strongest.some(interest => interests.includes(interest))) &&
-      (!term || [code, ...title, ...physicsMathFields[sector]].some(value => value.toLocaleLowerCase(lang).includes(term))));
-    counter.textContent = `${tr(['Бағыттар', 'Направления', 'Fields'])} · ${fields.length}/${physicsMathGroups.length}`;
-    grid.innerHTML = fields.map(([code, sector, , title]) => {
-      const [general, rural] = grantResults2026[code] || [];
+      (!term || [code, ...title, ...catalogFields[sector]].some(value => value.toLocaleLowerCase(lang).includes(term))));
+    counter.textContent = `${tr(['Бағыттар', 'Направления', 'Fields'])} · ${fields.length}/${groups.length}`;
+    grid.innerHTML = fields.map(([code, sector, , title, pair]) => {
+      const profile = psychologyProfiles[code];
+      const historical = profile?.grants.at(-1);
+      const [general, rural] = historical ? [historical[1], historical[2] === '—' ? null : historical[2]] : grantResults2026[code] || [];
       const detail = code === powerCareer.group ? 'career-power' : ['B054','B055'].includes(code) ? 'career-science' : '';
       const grant = general ? `${tr(['Жалпы конкурс','Общий конкурс','General competition'])} · ${general}` :
         tr(['Салыстыруға келетін грант балы жоқ','Нет сопоставимого балла гранта','No comparable grant score']);
       return `<article class="career-group">
-      <span class="tag">${code}</span><h3>${tr(title)}</h3><small>${tr(physicsMathFields[sector])}</small>
+      <span class="tag">${code}</span><h3>${tr(title)}</h3><small>${tr(catalogFields[sector])} · ${tr(subjectPairs[pair].title)}</small>
       <small>${grant}${rural ? ` · ${tr(['ауыл квотасы','сельская квота','rural quota'])} ${rural}` : ''}</small>
+      ${profile ? `<a class="btn ghost" href="${linkTo(filter || pair)}/${code}">${tr(['Карточканы ашу','Открыть карточку','Open profile'])} →</a>` : ''}
       ${detail ? `<button type="button" class="btn ghost career-example" data-target="${detail}">${tr(['Мамандық мысалы', 'Пример профессии', 'Career example'])} →</button>` : ''}
     </article>`; }).join('');
   };
