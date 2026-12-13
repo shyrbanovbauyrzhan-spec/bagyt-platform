@@ -196,7 +196,7 @@ views.onboarding = async () => {
   if (!state.me) { location.hash = '#/auth'; return; }
   const invite = localStorage.getItem('bagyt-invite');
   const thisYear = new Date().getFullYear();
-  let role = invite ? 'student' : 'student';
+  let role = state.me.role === 'admin' ? 'counselor' : 'student';
   const draw = () => {
     const isStudent = role === 'student', isCounselor = role === 'counselor';
     app().innerHTML = `
