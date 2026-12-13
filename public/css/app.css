@@ -755,3 +755,54 @@ svg.art{display:block;filter:drop-shadow(0 6px 12px #0b1a3a33)}
 .profile-story-head{display:flex;align-items:center;justify-content:center;gap:14px}
 .profile-story-head img{width:72px;height:62px}
 .profile-story-head h1{margin:0;text-align:start}
+
+/* Illustrated response cards */
+.q-pick-preview .pic-opt{position:relative;min-width:0;align-content:start;padding:12px 6px;border-color:var(--edge)}
+.q-pick-preview .pic-opt small{max-width:100%;overflow-wrap:anywhere}
+.q-pick-preview .pic-opt.on{border-color:#d49b2a;box-shadow:0 0 0 2px #d49b2a55}
+.q-pick-preview .pic-opt.on .pic-art{animation:answer-illuminate .3s ease-out}
+.q-picked-mark{position:absolute;top:5px;right:5px;width:21px;height:21px;display:grid;place-items:center;visibility:hidden;border-radius:50%;background:#f1bc51;color:#263857}
+.q-pick-preview .pic-opt.on .q-picked-mark{visibility:visible}
+@keyframes answer-illuminate{40%{transform:scale(1.13);filter:drop-shadow(0 2px 7px #e6ac49a0)}}
+@media(prefers-reduced-motion:reduce){.q-pick-preview .pic-opt.on .pic-art{animation:none}}
+
+/* Put chart labels in the layout so long words remain readable at every width. */
+.pf-hero.theme-map{background:linear-gradient(145deg,#173a5d,#204f70)}
+.pf-radial-summary{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px;align-items:center;max-width:700px;margin:0 auto}
+.pf-radar-canvas{display:block;width:100%;max-width:340px;margin:auto;aspect-ratio:1}
+.pf-legend-list,.pf-ego-list{display:grid;gap:5px;min-width:0}
+.pf-ego-list{max-width:620px;margin:0 auto}
+.pf-key{display:grid;grid-template-columns:32px minmax(0,1fr) auto;align-items:center;gap:5px 9px;padding:5px 8px;border:1px solid #ffffff35;border-radius:10px;text-align:start;min-width:0}
+.pf-key:hover,.pf-key.active{background:#ffffff20;border-color:#f4c765}
+.pf-key-code{display:grid;place-items:center;min-height:23px;background:#ffffff22;border-radius:7px;font-size:12px;font-weight:800}
+.pf-key .pf-name,.pf-gauge .pf-name{overflow-wrap:anywhere}
+.pf-key b{font-size:13px;font-variant-numeric:tabular-nums}
+.pf-ego-list .score-track{grid-column:2/-1;background:#ffffff38}
+.pf-gauges{grid-template-columns:repeat(auto-fit,minmax(min(100%,115px),1fr))}
+.pf-gauge{min-width:0}
+.pf-ring>svg:first-child{display:block}
+.score-list{margin:0;padding:0;list-style:none;display:grid;gap:9px}
+.score-line{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 10px;min-width:0}
+.score-label{display:flex;align-items:center;gap:7px;min-width:0;font-size:13px;font-weight:650;line-height:1.3;overflow-wrap:anywhere}
+.score-label svg,.score-label .result-thumb{flex:none;width:24px;height:24px}
+.score-line>b{font-size:13px;font-variant-numeric:tabular-nums}
+.score-track{display:block;grid-column:1/-1;height:7px;min-width:0;overflow:hidden;border-radius:10px;background:#dce5f2}
+.dark .score-track{background:#3b5372}
+.score-track i{display:block;height:100%;border-radius:inherit}
+.pdf-page .score-list{gap:5px}
+.pdf-page .score-label svg,.pdf-page .score-label .result-thumb{width:19px;height:19px}
+.pdf-page .score-track{background:#e2eaf3}
+.pdf-page .pf-ego-list .score-track{background:#ffffff38}
+.pdf-page .pf-radial-summary{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.pdf-page .pf-radar-canvas{max-width:275px}
+.pdf-radar svg{display:block;max-width:100%;height:auto}
+.pdf-stats:has(.pdf-radar){grid-template-columns:minmax(0,290px) minmax(0,1fr);gap:14px}
+.g-cell{min-width:0}
+.g-name{overflow-wrap:anywhere}
+.g-orbit .psvg{max-width:100%;height:auto}
+@media(max-width:640px){
+  .pf-hero:not(.pdf-hero) .pf-radial-summary{grid-template-columns:minmax(0,1fr)}
+  .pf-hero:not(.pdf-hero) .pf-radar-canvas{max-width:220px}
+  .g-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .g-orbit{height:auto;aspect-ratio:1.15}
+}

@@ -1,5 +1,6 @@
 // Original BAĞYT self-report items. Results reflect the answers given in this session.
-import { L, pctOf, stages } from '../profile.js?v=26';
+import { art } from '../art.js?v=25';
+import { L, pctOf, stages } from '../profile.js?v=27';
 
 const scale = [
   L('Мүлде сай келмейді', 'Совсем не про меня', 'Not like me at all'),
@@ -7,7 +8,19 @@ const scale = [
   L('Кейде сай келеді', 'Иногда про меня', 'Sometimes like me'),
   L('Көбіне сай келеді', 'Скорее про меня', 'Mostly like me'),
   L('Толық сай келеді', 'Точно про меня', 'Very much like me'),
-].map((label, index) => ({ v: index + 1, label }));
+];
+
+const responseArt = {
+  egogram: ['cloud', 'moon', 'compass', 'sun', 'star'],
+  motivation: ['moon', 'spark', 'bulb', 'flame', 'sun'],
+  values: ['cloud', 'compass', 'leaf', 'heart', 'diamond'],
+  work_prefs: ['moon', 'map', 'compass', 'briefcase', 'flag'],
+  abilities: ['book', 'puzzle', 'tool', 'bolt', 'medal'],
+};
+const responseColors = [
+  ['#8296b3', '#425573'], ['#7a80b8', '#484c86'], ['#589cb3', '#285b7b'],
+  ['#3f9b94', '#225b61'], ['#f1bc51', '#956319'],
+];
 
 const stageTitles = [
   L('Бастау', 'Старт', 'Start'),
@@ -29,10 +42,16 @@ const levels = {
 
 function makeAssessment(key, theme, style, title, intro, dimensions) {
   const ids = dimensions.map((_, index) => String(index));
-  const questions = dimensions[0].items.flatMap((_, row) => ids.map((id) => ({
-    id: `${key}-${id}-${row}`, type: 'likert', required: true,
-    text: L(...dimensions[id].items[row]), options: scale,
-  })));
+  const options = scale.map((label, index) => {
+    const [c1, c2] = responseColors[index];
+    return { v: index + 1, label, art: art(responseArt[key][index], { shape: 'hex', c1, c2, size: 48 }) };
+  });
+  const rowCount = Math.max(...dimensions.map(({ items }) => items.length));
+  const questions = Array.from({ length: rowCount }, (_, row) => ids.flatMap((id) => {
+    const item = dimensions[id].items[row];
+    if (!item) return [];
+    return [{ id: `${key}-${id}-${row}`, type: 'pics', required: true, text: L(...item), options }];
+  })).flat();
 
   return {
     key, theme, title, intro,
@@ -152,18 +171,26 @@ const general = [
         ['Нәтиже белгісіз болса да, тәжірибе жасап көргім келеді.', 'Мне хочется экспериментировать, даже когда результат неизвестен.', 'I want to experiment even when the outcome is unknown.'],
         ['Бір нәрсенің қалай жұмыс істейтінін түсіну маған күш береді.', 'Понимание того, как что-то устроено, придаёт мне сил.', 'Understanding how something works energizes me.'],
         ['Жаңа әдісті үйрену үшін таныс тапсырманы қайта орындауға дайынмын.', 'Готов повторить знакомую задачу, чтобы освоить новый подход.', 'I would repeat a familiar task to learn a new method.'],
+        ["Тапсырманың артындағы сұрақ мені қызықтырса, оған өзім қайта ораламын.", "Возвращаюсь к заданию сам, если меня зацепил вопрос, который за ним стоит.", "I return to a task on my own if its underlying question interests me."],
+        ["Неге бір әдіс жұмыс істемегенін түсінгім келсе, екінші әдісті байқап көремін.", "Пробую другой способ, когда хочу понять, почему первый не сработал.", "I try another approach when I want to understand why the first one did not work."],
+        ["Жаңа тақырыптан өзіме қызық байланыс тапсам, оны әрі қарай зерттеймін.", "Продолжаю изучать новую тему, когда нахожу в ней интересную для себя связь.", "I keep exploring a new topic when I find a connection that interests me."],
       ]],
       [['Ілгерілеу', 'Прогресс', 'Progress'], 'mountain', [
         ['Кішкентай жетістігімді байқағанда жалғастырғым келеді.', 'Когда вижу небольшой прогресс, хочется продолжать.', 'Small signs of progress make me want to continue.'],
         ['Өзіме нақты меже қойсам, іске тезірек кірісемін.', 'Начинаю быстрее, если ставлю конкретную цель.', 'I start faster when I have a specific goal.'],
         ['Бұрын қиын болған істің жеңілдей бастағаны жігер береді.', 'Меня вдохновляет, когда трудное дело даётся легче.', 'I feel motivated when a difficult task starts to get easier.'],
         ['Не үйренгенімді белгілеп отыру істі аяқтауға көмектеседі.', 'Записи о том, чему научился, помогают довести дело до конца.', 'Tracking what I learn helps me finish a task.'],
+        ["Үлкен жұмысты шағын межелерге бөлсем, өзіме кірісу оңайырақ.", "Мне проще начать большое дело, если я делю его на короткие этапы.", "I find it easier to start a big task when I divide it into small milestones."],
+        ["Бүгін кешегіге қарағанда не жақсы шыққанын көрсем, жаттығуды жалғастырамын.", "Продолжаю тренироваться, если вижу, что сегодня получается лучше, чем вчера.", "I keep practicing when I can see what went better today than yesterday."],
+        ["Нақты кері байланыс алсам, келесі жолы нені жақсартқым келетінін білемін.", "Конкретная обратная связь помогает мне выбрать, что улучшить в следующий раз.", "Specific feedback helps me decide what to improve next time."],
       ]],
       [['Пайда келтіру', 'Польза другим', 'Helping others'], 'heart', [
         ['Жұмысым біреуге көмектесетінін білсем, ықыласпен кірісемін.', 'Охотнее начинаю, если знаю, что моя работа кому-то поможет.', 'I am more eager to start when I know my work will help someone.'],
         ['Ортақ іске үлес қосу қосымша күш береді.', 'Вклад в общее дело даёт мне дополнительную энергию.', 'Contributing to a shared goal gives me energy.'],
         ['Біреу менен көмек күтсе, бастаған жұмысымды аяқтауға тырысамын.', 'Стараюсь закончить дело, если кто-то рассчитывает на мою помощь.', 'I try to finish when someone is counting on my help.'],
         ['Жұмысымның адамдарға нақты пайдасын көргім келеді.', 'Мне важно видеть конкретную пользу своего труда для людей.', 'I want to see a concrete benefit from my work for others.'],
+        ["Мектептегі жұмыстың нәтижесін басқа сынып пайдалана алса, оған ынтам артады.", "Мне интереснее школьный проект, если его результат пригодится другому классу.", "A school project motivates me more when another class can use what I make."],
+        ["Бір тапсырма ортақ қиындықты жеңілдетсе, оған бос уақытымды бөлуге дайынмын.", "Готов уделить свободное время задаче, если она помогает решить общую проблему.", "I am willing to use my free time for a task that helps solve a shared problem."],
       ]],
     ]],
   ['values', ['Құндылықтар', 'Ценности', 'Values'],
@@ -174,18 +201,26 @@ const general = [
         ['Өз идеяма уақыт қалатындай жұмыс іздер едім.', 'Я бы искал работу, где остаётся время на свои идеи.', 'I would look for work that leaves time for my ideas.'],
         ['Тапсырмадағы шешімге өзім ықпал ете алғым келеді.', 'Мне важно влиять на решения по своей задаче.', 'I want to influence decisions on my task.'],
         ['Күндік жұмысымды өзім жоспарлау мен үшін құнды.', 'Для меня важно самостоятельно планировать рабочий день.', 'I value being able to plan my own working day.'],
+        ["Қандай жобаны қолға алатыныма өзімнің де дауысым болғанын қалаймын.", "Хочу иметь право голоса при выборе проектов, которыми буду заниматься.", "I want a say in choosing the projects I will work on."],
+        ["Қажет болса, жұмыста бұрынғы тәсілді өзгертуге еркіндігім болғаны маңызды.", "Мне важно иметь возможность изменить привычный способ работы, если потребуется.", "I value the freedom to change an established way of working when needed."],
+        ["Шешімім үшін өзім жауап бере алатын жұмыс маған құнды.", "Мне ценна работа, где можно самостоятельно отвечать за свои решения.", "I value work where I can take responsibility for my own decisions."],
       ]],
       [['Тұрақтылық', 'Стабильность', 'Stability'], 'shield', [
         ['Алдын ала белгілі кесте менің жұмыс таңдауыма әсер етеді.', 'Предсказуемый график влияет на мой выбор работы.', 'A predictable schedule affects my career choice.'],
         ['Міндетімнің басынан түсінікті болғанын қалаймын.', 'Я хочу, чтобы мои обязанности были ясны с самого начала.', 'I want my responsibilities to be clear from the start.'],
         ['Тұрақты табыс мен үшін маңызды шарт.', 'Стабильный доход для меня важен.', 'A steady income matters to me.'],
         ['Ұзақ уақыт бір ортада дамуға мүмкіндік болғанын қалаймын.', 'Ценю возможность долго развиваться на одном месте.', 'I value being able to develop in one place over time.'],
+        ["Шарттары өзгерер алдында алдын ала ескертетін жұмыс орнын бағалаймын.", "Ценю работу, где об изменении условий предупреждают заранее.", "I value a workplace that gives notice before changing conditions."],
+        ["Болашақ жұмысымды таңдағанда, апталық жүктеменің шамасын алдын ала білгім келеді.", "Выбирая будущую работу, хочу заранее понимать недельную нагрузку.", "When choosing future work, I want to know the likely weekly workload in advance."],
+        ["Таныс міндеттерге біртіндеп жаңа жауапкершілік қосылатын орта мен үшін маңызды.", "Для меня важна среда, где новая ответственность добавляется постепенно.", "I value a workplace where new responsibilities are added gradually."],
       ]],
       [['Адамдарға үлес', 'Вклад в жизнь других', 'Contribution'], 'heart', [
         ['Басқа адамдарға пайдасы тиетін жұмыс мен үшін маңызды.', 'Для меня важна работа, полезная другим.', 'Work that benefits others matters to me.'],
         ['Қоғамға пайдалы мәселені шешуге үлес қосқым келеді.', 'Мне хочется помогать решать задачи, важные для общества.', 'I want to help solve problems that matter to society.'],
         ['Жұмыс орнында бір-біріне көмектесу мәдениетін бағалаймын.', 'Ценю культуру взаимопомощи на работе.', 'I value a workplace culture of mutual support.'],
         ['Еңбегімнің айналамдағы ортаға қалай әсер ететіні маңызды.', 'Мне важно, как моя работа влияет на окружающих.', 'It matters how my work affects those around me.'],
+        ["Жұмысымның нәтижесі қызмет көрсетілмей жүрген адамдарға да жеткенін қалаймын.", "Хочу, чтобы результат моей работы был доступен и тем, кому трудно получить помощь.", "I want my work to reach people who have difficulty getting help."],
+        ["Жұмыста адамдарға әділ қарау менің шешімдеріме әсер етеді.", "Справедливое отношение к людям на работе влияет на мои решения.", "Fair treatment of people at work matters in the decisions I make."],
       ]],
     ]],
   ['work_prefs', ['Жұмыс қалаулары', 'Рабочие предпочтения', 'Work preferences'],
@@ -196,18 +231,26 @@ const general = [
         ['Басқалармен міндет бөліскенде жұмысым жеңіл жүреді.', 'Мне проще работать, когда задачи распределены в команде.', 'I work more easily when tasks are shared.'],
         ['Жұмыс барысында пікір алмасып отырғанды қалаймын.', 'Мне нравится обмениваться мнениями в процессе.', 'I like exchanging views while working.'],
         ['Ортақ нәтижені бірге таныстырғанды ұнатамын.', 'Мне нравится вместе представлять общий результат.', 'I like presenting a shared result together.'],
+        ["Қиындық туғанда, топтағы әркімнің ойын тыңдап барып шешкен ыңғайлы.", "Когда возникает трудность, мне удобно сначала выслушать идеи команды.", "When a problem comes up, I prefer to hear the team’s ideas first."],
+        ["Тапсырманың бір бөлігін жұппен орындау маған қолайлы.", "Мне удобно выполнять часть задания в паре.", "I find it comfortable to do part of a task with a partner."],
+        ["Топ болып қысқа жиналып, істің қалай жүріп жатқанын бөлісуді ұнатамын.", "Мне нравятся короткие встречи, где команда делится ходом работы.", "I like short team check-ins where we share how the work is going."],
       ]],
       [['Тыныш жеке жұмыс', 'Спокойная самостоятельная работа', 'Quiet independent work'], 'moon', [
         ['Ойымды жинақтау үшін маған тыныш уақыт керек.', 'Мне нужно тихое время, чтобы собраться с мыслями.', 'I need quiet time to gather my thoughts.'],
         ['Күрделі тапсырманы алдымен өзім қарап шыққанды ұнатамын.', 'Сложную задачу предпочитаю сначала изучить самостоятельно.', 'I like reviewing a complex task on my own first.'],
         ['Бір міндетке ұзақ уақыт бөлгенде жақсы жұмыс істеймін.', 'Мне удобно долго сосредотачиваться на одной задаче.', 'I work well when I can focus on one task for a while.'],
         ['Нәтижені толық дайындап барып көрсеткен маған ыңғайлы.', 'Мне удобнее сначала подготовить результат и потом показать его.', 'I prefer to prepare a result before showing it.'],
+        ["Тапсырмаға кіріспес бұрын нұсқаулықты өз бетімше оқыған ыңғайлы.", "Прежде чем начать, мне удобно самостоятельно прочитать инструкцию.", "Before starting, I prefer to read the instructions on my own."],
+        ["Ұзақ хабарламалар үзбей келетін ортадан гөрі тыныш бұрышта жұмыс істеген ыңғайлы.", "Мне удобнее работать в тихом месте, где меня редко отвлекают сообщения.", "I work more comfortably in a quiet place with few message interruptions."],
+        ["Жеке жұмыс істеп, тек келісілген уақытта нәтижені бөліскен маған ыңғайлы.", "Мне удобно работать самостоятельно и делиться результатом в заранее оговорённое время.", "I am comfortable working on my own and sharing results at an agreed time."],
       ]],
       [['Қозғалыс пен өзгеріс', 'Движение и смена задач', 'Variety and movement'], 'bolt', [
         ['Күн ішінде әртүрлі міндетке ауысқан ұнайды.', 'Мне нравится переключаться между разными задачами в течение дня.', 'I enjoy switching between different tasks during the day.'],
         ['Кейде жұмыс орнымды ауыстырсам, өзімді сергек сезінемін.', 'Меня бодрит возможность иногда менять рабочую обстановку.', 'Changing where I work sometimes makes me feel more alert.'],
         ['Отырып істейтін жұмысты қозғалыспен алмастырғанды ұнатамын.', 'Мне нравится чередовать работу за столом с активностью.', 'I like alternating desk work with active tasks.'],
         ['Жаңа жобаға бейімделу маған қызық.', 'Мне интересно приспосабливаться к новому проекту.', 'I enjoy adapting to a new project.'],
+        ["Бір аптада зерттеу, талқылау және тәжірибе сияқты әртүрлі жұмыстар болғанын ұнатамын.", "Люблю, когда за неделю успеваю исследовать, обсуждать и пробовать на практике.", "I like a week that includes research, discussion, and hands-on work."],
+        ["Кей тапсырманы сыныптан немесе кеңседен тыс орындау маған ұнайды.", "Мне нравится выполнять часть задач за пределами класса или офиса.", "I enjoy doing some tasks outside a classroom or office."],
       ]],
     ]],
   ['abilities', ['Қабілеттерді өзіндік бағалау', 'Самооценка навыков', 'Skills self-assessment'],
@@ -218,18 +261,26 @@ const general = [
         ['Қате жауап шыққанда, есептің қай қадамында шатасқанымды таба аламын.', 'При неверном ответе могу найти, на каком шаге ошибся.', 'When an answer is wrong, I can identify the step where I went astray.'],
         ['Екі ақпарат көзінің айырмасын түсіндіре аламын.', 'Могу объяснить, чем различаются два источника информации.', 'I can explain how two sources of information differ.'],
         ['Тапсырманы орындауға қажет ақпаратты өзім іріктей аламын.', 'Могу сам отобрать информацию, нужную для задачи.', 'I can select the information a task requires.'],
+        ["Диаграммаға қарап, қай көрсеткіштің көбірек өзгергенін анықтай аламын.", "Могу по диаграмме определить, какой показатель изменился сильнее.", "I can use a chart to tell which measure changed the most."],
+        ["Тапсырмада қандай ақпарат жетіспейтінін өзім анықтай аламын.", "Могу самостоятельно определить, какой информации не хватает в задании.", "I can identify what information a task is missing."],
+        ["Жұмыстың соңында нәтижені бастапқы талаппен салыстыра аламын.", "Могу в конце работы сверить результат с исходными требованиями.", "I can check a finished result against the original requirements."],
       ]],
       [['Қарым-қатынас', 'Общение', 'Communication'], 'people', [
         ['Таныс тақырыпты сыныптасыма мысалмен түсіндіре аламын.', 'Могу объяснить знакомую тему однокласснику на примере.', 'I can explain a familiar topic to a classmate using an example.'],
         ['Топтық жұмыста кім не істейтінін келісуге көмектесе аламын.', 'Могу помочь группе договориться, кто что делает.', 'I can help a group agree on who does what.'],
         ['Түсінбеген жерімді нақты сұрақпен айта аламын.', 'Могу сформулировать точный вопрос о том, чего не понял.', 'I can ask a specific question about what I did not understand.'],
         ['Басқа адамның ойын қысқаша өз сөзіммен қайталай аламын.', 'Могу кратко пересказать чужую мысль своими словами.', 'I can briefly restate someone else’s point in my own words.'],
+        ["Келіспеген кезде өз ойымды мысалмен әрі сабырмен түсіндіре аламын.", "Могу спокойно объяснить своё несогласие и привести пример.", "I can calmly explain a disagreement and give an example."],
+        ["Бірнеше ұсынысты тыңдап, ортақ ойды қысқаша айта аламын.", "Могу выслушать несколько предложений и коротко сформулировать, что в них общего.", "I can listen to several ideas and summarize what they have in common."],
+        ["Нақты көмек керек болғанда, не істеп көргенімді және қай тұста тоқтағанымды айта аламын.", "Когда мне нужна помощь, могу объяснить, что уже пробовал и на чём остановился.", "When I need help, I can explain what I have tried and where I got stuck."],
       ]],
       [['Жасап көру', 'Практическая работа', 'Making things'], 'tool', [
         ['Сызбаға қарап қарапайым үлгі құрастыра аламын.', 'Могу собрать простой макет по схеме.', 'I can build a simple model from a diagram.'],
         ['Құралды қолдану жолын нұсқаулықтан тауып, байқап көре аламын.', 'Могу найти в инструкции, как пользоваться инструментом, и попробовать.', 'I can look up how to use a tool and try it.'],
         ['Бұйымымның қай жерін жақсартуға болатынын байқаймын.', 'Могу заметить, что улучшить в сделанном предмете.', 'I can spot what needs improving in something I made.'],
         ['Бір материал жетпесе, жарайтын баламасын таба аламын.', 'Могу найти подходящую замену недостающему материалу.', 'I can find a suitable substitute for a missing material.'],
+        ["Үлгінің бір жері жұмыс істемесе, оны қайта құрастырып байқап көре аламын.", "Если часть модели не работает, могу пересобрать её и проверить.", "If part of a model does not work, I can rebuild and test it."],
+        ["Жұмыс бастамас бұрын қажет материалдарды жинап, құралдарды дайындай аламын.", "Могу собрать материалы и подготовить инструменты до начала работы.", "I can gather materials and prepare tools before starting work."],
       ]],
     ]],
 ];
