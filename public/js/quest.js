@@ -1,5 +1,5 @@
 // BAĞYT · game-format questionnaire engine (levels → cards, XP, badges, autosave)
-import { getLang } from './i18n.js?v=10';
+import { getLang } from './i18n.js?v=12';
 
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -85,6 +85,7 @@ export function runQuest(root, def, { answers = {}, onSave, onFinish }) {
     }
     if (q.type === 'likert') body = `<div class="q-likert">${q.options.map((o, k) => `<button class="lk lk${k + 1} ${val === o.v ? 'on' : ''}" data-v="${o.v}" title="${esc(tx(o.label))}" aria-label="${esc(tx(o.label))}"></button>`).join('')}</div>
       <div class="q-likert-l"><span>${esc(tx(q.options[0].label))}</span><span>${esc(tx(q.options[q.options.length - 1].label))}</span></div>`;
+    if (q.type === 'stars') body = `<div class="q-stars">${q.options.map((o) => `<button class="${val >= o.v ? 'on' : ''}" data-v="${o.v}" data-l="${esc(tx(o.label))}" aria-label="${esc(tx(o.label))}">★</button>`).join('')}</div><p class="q-star-l" id="qsl">${val ? esc(tx(q.options[val - 1].label)) : '&nbsp;'}</p>`;
     if (q.type === 'emoji') body = `<div class="q-emoji">${q.options.map((o) => `<button class="${val === o.v ? 'on' : ''}" data-v="${o.v}"><span>${o.e}</span><small>${esc(tx(o.label))}</small></button>`).join('')}</div>`;
     if (q.type === 'text') body = `<textarea id="qt" maxlength="${q.max}" rows="3" placeholder="${esc(tx(q.hint))}">${esc(typeof val === 'string' ? val : '')}</textarea><small class="q-count"><span id="qn">${(typeof val === 'string' ? val : '').length}</span>/${q.max}</small>`;
 
@@ -109,7 +110,8 @@ export function runQuest(root, def, { answers = {}, onSave, onFinish }) {
       else { b.classList.add('shake'); setTimeout(() => b.classList.remove('shake'), 400); return; }
       answers[q.id] = cur; card();
     }));
-    root.querySelectorAll('.q-emoji button, .q-likert button').forEach((b) => (b.onclick = () => commit(+b.dataset.v)));
+    root.querySelectorAll('.q-stars button').forEach((b) => { b.onmouseenter = () => { $('#qsl', root).textContent = b.dataset.l; root.querySelectorAll('.q-stars button').forEach((x) => x.classList.toggle('hov', +x.dataset.v <= +b.dataset.v)); }; });
+    root.querySelectorAll('.q-emoji button, .q-likert button, .q-stars button').forEach((b) => (b.onclick = () => commit(+b.dataset.v)));
     const r = $('#qr', root);
     if (r) r.oninput = () => { $('#qo', root).textContent = r.value; cur = +r.value; };
     if (r && cur == null) cur = +r.value;

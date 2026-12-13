@@ -1,11 +1,12 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=10';
-import { t, tr, getLang, setLang, TESTS } from './i18n.js?v=10';
+import { t, tr, getLang, setLang, TESTS } from './i18n.js?v=12';
 import { isClean, NICK_RE } from './clean.js?v=10';
 import { runQuest } from './quest.js?v=10';
 import { ANKETA } from './tests/anketa.js?v=10';
-import { TYPES16, PORTRAITS, AXES } from './tests/types16.js?v=11';
-const DEFS = { anketa: ANKETA, types16: TYPES16 };
+import { TYPES16, PORTRAITS, AXES } from './tests/types16.js?v=12';
+import { GARDNER, INTEL } from './tests/gardner.js?v=12';
+const DEFS = { anketa: ANKETA, types16: TYPES16, gardner: GARDNER };
 
 const sb = SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 const $ = (s, r = document) => r.querySelector(s);
@@ -374,7 +375,22 @@ function types16Result(res) {
   <p class="muted small">${tr(['Бұл нәтиже — бағыт қана. Мамандық таңдау тек бір тестпен шектелмейді: оны басқа тесттермен және профориентологпен бірге талда.', 'Этот результат — лишь ориентир. Выбор профессии не ограничивается одним тестом: обсуди его вместе с другими тестами и профориентологом.', 'This result is a pointer, not a verdict. Choosing a career goes beyond one test — discuss it with your other results and your counselor.'])}</p></section>`;
 }
 
+function gardnerResult(res) {
+  const order = res.top;
+  return `<section class="g-hero"><h1>🌌 ${tr(['Сенің галактикаң', 'Твоя галактика', 'Your galaxy'])}</h1>
+    <div class="g-planets">${order.map((k, i) => `<div class="g-planet ${i < 3 ? 'top' : ''}" style="--c:${INTEL[k].color};--s:${0.55 + res.pct[k] / 220}"><span>${INTEL[k].icon}</span><b>${res.pct[k]}%</b><small>${L3(INTEL[k].name)}</small></div>`).join('')}</div></section>
+  <section class="surface pad">${order.map((k) => `<div class="g-row"><span>${INTEL[k].icon} ${L3(INTEL[k].name)}</span><div class="ax-bar"><i style="width:${res.pct[k]}%;background:${INTEL[k].color}"></i></div><b>${res.pct[k]}%</b></div>`).join('')}</section>
+  <h2 class="sec-h">🏆 ${tr(['Ең жарқын 3 планетаң', 'Три самые яркие планеты', 'Your 3 brightest planets'])}</h2>
+  <div class="card-grid">${order.slice(0, 3).map((k) => `<article class="surface pad g-card" style="border-top:5px solid ${INTEL[k].color}"><h3>${INTEL[k].icon} ${L3(INTEL[k].name)} · ${res.pct[k]}%</h3><p>${L3(INTEL[k].about)}</p>
+    <p><b>📚 ${tr(['Қалай оқыған тиімді', 'Как лучше учиться', 'How to study'])}:</b> ${L3(INTEL[k].study)}</p><p><b>🧭 ${tr(['Мамандықтар', 'Профессии', 'Careers'])}:</b> ${L3(INTEL[k].careers)}</p></article>`).join('')}</div>
+  <p class="muted small">${tr(['Интеллект түрлері — тұрақты «жапсырма» емес: оларды дамытуға болады. Нәтижені басқа тесттермен бірге талда.', 'Типы интеллекта — не постоянный «ярлык»: их можно развивать. Смотри результат вместе с другими тестами.', 'Intelligence types are not fixed labels — they can grow. Read this together with your other results.'])}</p>`;
+}
+
 function showResult(def, sess) {
+  if (def.key === 'gardner' && sess.result?.pct) {
+    app().innerHTML = gardnerResult(sess.result) + `<p><a class="gold-action" href="#/tests">${t('nav_tests')} →</a></p>`;
+    return;
+  }
   if (def.key === 'types16' && sess.result?.code) {
     app().innerHTML = types16Result(sess.result) + `<p><a class="gold-action" href="#/tests">${t('nav_tests')} →</a></p>`;
     return;
@@ -584,7 +600,7 @@ async function counselorStudent(id) {
       </form></section>
     <section class="surface pad"><h2>${t('c_progress')}</h2><ul class="list">${TESTS.map((x) => {
       const ss = (sess || []).filter((q) => q.test_key === x.key && q.status !== 'reset').pop();
-      return `<li><span>${x.icon} ${tr(x.name)}${ss?.status === 'completed' && x.key === 'types16' && ss.result?.code ? ` · <b>${ss.result.code} ${PORTRAITS[ss.result.code]?.emoji || ''} ${L3(PORTRAITS[ss.result.code]?.name)}</b>` : ''}</span><span>${ss ? (ss.status === 'completed' ? '✓ ' + t('done') : `${ss.progress}% <button class="btn small ghost" data-rs="${ss.id}">${t('c_allow_restart')}</button>`) : '—'}</span></li>`; }).join('')}</ul></section>
+      return `<li><span>${x.icon} ${tr(x.name)}${ss?.status === 'completed' && x.key === 'types16' && ss.result?.code ? ` · <b>${ss.result.code} ${PORTRAITS[ss.result.code]?.emoji || ''} ${L3(PORTRAITS[ss.result.code]?.name)}</b>` : ''}${ss?.status === 'completed' && x.key === 'gardner' && ss.result?.top ? ` · <b>${ss.result.top.slice(0, 3).map((k) => INTEL[k].icon + ' ' + ss.result.pct[k] + '%').join('  ')}</b>` : ''}</span><span>${ss ? (ss.status === 'completed' ? '✓ ' + t('done') : `${ss.progress}% <button class="btn small ghost" data-rs="${ss.id}">${t('c_allow_restart')}</button>`) : '—'}</span></li>`; }).join('')}</ul></section>
     <section class="surface pad"><h2>${t('c_unt')}</h2>
       ${(unt || []).map((u) => `<p><b>${u.total ?? ''}</b> <span class="muted">${esc(u.subject_pair || '')} · ${fmtDate(u.taken_on || u.created_at)}</span></p>`).join('') || `<p class="muted">${t('nothing_yet')}</p>`}
       <form id="un" class="inline wrap"><input name="p" placeholder="math-physics" maxlength="40"><input name="tot" type="number" min="0" max="140" placeholder="Σ" required><input name="d" type="date"><button class="btn">${t('add')}</button></form></section>
