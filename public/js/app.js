@@ -4,7 +4,7 @@ import { t, tr, getLang, setLang, TESTS } from './i18n.js?v=10';
 import { isClean, NICK_RE } from './clean.js?v=10';
 import { runQuest } from './quest.js?v=10';
 import { ANKETA } from './tests/anketa.js?v=10';
-import { TYPES16, PORTRAITS, AXES } from './tests/types16.js?v=10';
+import { TYPES16, PORTRAITS, AXES } from './tests/types16.js?v=11';
 const DEFS = { anketa: ANKETA, types16: TYPES16 };
 
 const sb = SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KEY) : null;
