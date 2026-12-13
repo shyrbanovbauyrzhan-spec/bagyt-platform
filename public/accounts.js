@@ -29,14 +29,22 @@ async function accountRequest(path, body, token) {
   });
   const data = await response.json();
   if (!response.ok) {
-    if (token && response.status === 401) clearAccount();
-    throw new Error('Account request failed');
+    if (token && token === accountSession?.access_token && response.status === 401) clearAccount();
+    const error = new Error('Account request failed');
+    error.status = response.status;
+    throw error;
   }
   return data;
 }
 
 function accountRpc(name, body = {}) {
   return accountRequest('/rest/v1/rpc/bagyt_platform_' + name, body, accountSession?.access_token);
+}
+
+function accountSessionWithExpiry(session) {
+  const expiresAt = Number(session.expires_at);
+  if (expiresAt > 0) return { ...session, expires_at: expiresAt };
+  return { ...session, expires_at: Date.now() / 1000 + Number(session.expires_in || 0) };
 }
 
 function clearAccount() {
@@ -46,6 +54,8 @@ function clearAccount() {
   accountRecipients = [];
   newCodes = [];
   accountEntitlements = [];
+  accountAssessments = [];
+  assessmentProgressAccount = undefined;
 }
 
 async function loadAccountDashboard() {
@@ -88,7 +98,9 @@ function renderLinkedAccount(message = '') {
         <label>Email<input type="email" name="email" autocomplete="username" required></label>
         <label>${t('Құпиясөз', 'Пароль', 'Password')}<input type="password" name="password" autocomplete="current-password" required></label>
         <button class="gold">${t('Кіру', 'Войти', 'Sign in')}</button>
-      </form>`;
+      </form><button id="open-registration">${t('Тіркелу','Регистрация','Create account')}</button>`;
+    if (classroomInviteToken()) area.prepend(classroomDisclosure());
+    $('open-registration').onclick = () => renderRegistration(area);
     $('account-form').addEventListener('submit', async event => {
       event.preventDefault();
       const form = event.currentTarget;
@@ -99,7 +111,7 @@ function renderLinkedAccount(message = '') {
           email: fields.get('email'),
           password: fields.get('password'),
         });
-        accountSession = session;
+        accountSession = accountSessionWithExpiry(session);
         await loadAccountDashboard();
         if (page === 6) renderLinkedAccount();
       } catch {
@@ -120,11 +132,14 @@ function renderLinkedAccount(message = '') {
   });
 
   if (!accountProfile) {
-    $('account-message').textContent = t('Кабинет әлі тағайындалмады.', 'Для этого аккаунта кабинет ещё не назначен.', 'No account role has been assigned.');
+    renderLearnerProfile(area);
     return;
   }
 
+  void renderCatalogEditor(area);
+
   if (['student', 'adult'].includes(accountProfile.role)) {
+    if (accountProfile.role === 'student') renderLearnerClassroom(area);
     if (standaloneEntry) {
       area.insertAdjacentHTML('beforeend', `<h2>QABILET — Powered by BAĞYT</h2><p>${t(
         'Жеке QABILET промокодын енгізіңіз.',
@@ -147,6 +162,15 @@ function renderLinkedAccount(message = '') {
           : t('Бұл кодты іске қосу мүмкін болмады.', 'Этот код не удалось активировать.', 'This code could not be activated.');
       });
     });
+    const savedQabilet = document.createElement('button');
+    savedQabilet.textContent = t('QABILET · Тіркелгіде сақтау', 'QABILET · С сохранением в аккаунте', 'QABILET · Save to account');
+    savedQabilet.onclick = openConnectedQabilet;
+    area.append(savedQabilet);
+    const allTests = document.createElement('button');
+    allTests.textContent = t('Барлық тесттер және жалпы талдау','Все тесты и общий результат','All tests and combined results');
+    allTests.onclick = () => go(1);
+    area.append(allTests);
+
     if (accountEntitlements.length) {
       const heading = document.createElement('h2');
       heading.textContent = t('Тесттерге қолжетімділік', 'Доступ к тестам', 'Test access');
@@ -174,8 +198,14 @@ function renderLinkedAccount(message = '') {
   }
 
   if (!['admin', 'counselor'].includes(accountProfile.role)) return;
+  if (accountProfile.role === 'counselor') {
+    renderCounselorRoster(area);
+    renderCounselorQabilet(area);
+  }
+
 
   if (accountProfile.role === 'admin') {
+    renderAdminCodeRequests(area);
     area.insertAdjacentHTML('beforeend', `<details><summary>${t('Маман мен мектепті бекіту', 'Закрепить профориентолога за школой', 'Assign a counselor to a school')}</summary>
       <form id="school-form">
         <label>${t('Мектеп', 'Школа', 'School')}<input name="school" maxlength="150" required></label>

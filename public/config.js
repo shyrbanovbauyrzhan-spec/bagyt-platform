@@ -1,1 +1,1 @@
-window.bagytConfig = {"url":"https://unvutueqtiigjgheurlv.supabase.co","key":"sb_publishable_Osb91tkIOtXx3oK4-l1rNw_RsnIXx9B"};
+window.bagytConfig = {"url":"https://mkokjhexquipxmsrbvgg.supabase.co","key":"sb_publishable_0tNJSXCy1JeB4LL0mztmeQ_7SRIig3G"};
