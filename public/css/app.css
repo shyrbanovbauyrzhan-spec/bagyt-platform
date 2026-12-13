@@ -919,3 +919,39 @@ svg.art{display:block;filter:drop-shadow(0 6px 12px #0b1a3a33)}
 .pdf-intel.qb-pdf.big .qb-gen p,.pdf-intel.qb-pdf.big .qb-pers p{font-size:13px}
 .pdf-page .qb-careers{gap:8px}.pdf-page .qb-car p{font-size:11.5px}
 .pdf-page .qb-domains .qb-t small{font-size:8.5px}
+
+/* ===== v30: animated test emblems (own SVG, no generated pictures) ===== */
+svg.story-emblem{display:block;width:100%;height:auto;aspect-ratio:200/140}
+.test-card svg.test-cover{height:clamp(112px,15vw,172px);aspect-ratio:auto}
+.q-intro svg.q-story-cover{aspect-ratio:200/140;height:auto}
+svg.q-break-art{width:150px;aspect-ratio:200/140;border-radius:22px}
+svg.result-thumb{width:62px;height:62px;aspect-ratio:1;border-radius:14px}
+.g-detail-head svg.result-thumb{width:66px;height:66px}
+.q-pair svg.pair-scene{width:100%;height:clamp(90px,16vw,150px);border-radius:15px}
+.em-bob{animation:emBob 3.4s ease-in-out infinite}
+.em-spin{animation:emSpin 6s linear infinite}.em-spin-slow{animation:emSpin 18s linear infinite}.em-spin-rev{animation:emSpin 12s linear infinite reverse}
+.em-wobble{animation:emWobble 4s ease-in-out infinite}
+.em-swing{animation:emSwing 3s ease-in-out infinite}
+.em-twinkle{animation:emTwinkle 2.4s ease-in-out infinite}
+.em-blink{animation:emTwinkle 3s ease-in-out infinite}
+.em-glow{animation:emGlow 1.6s ease-in-out infinite}
+.em-sway{animation:emSway 3.5s ease-in-out infinite}
+.em-pulse{animation:emPulse 2.6s ease-out infinite;transform-origin:100px 70px}
+.em-bar{animation:emBar 2.4s ease-in-out infinite}
+.em-dash{animation:emDash 3s linear infinite}
+.em-drift{animation:emDrift 6s ease-in-out infinite}
+.d1{animation-delay:.4s}.d2{animation-delay:.8s}.d3{animation-delay:1.2s}
+@keyframes emBob{50%{transform:translateY(-4px)}}
+@keyframes emSpin{to{transform:rotate(360deg)}}
+@keyframes emWobble{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg)}}
+@keyframes emSwing{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(10deg)}}
+@keyframes emTwinkle{0%,100%{opacity:.25}50%{opacity:1}}
+@keyframes emGlow{0%,100%{opacity:.18;transform:scale(1)}50%{opacity:.32;transform:scale(1.06)}}
+@keyframes emSway{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+@keyframes emPulse{from{transform:scale(.8);opacity:.9}to{transform:scale(1.5);opacity:0}}
+@keyframes emBar{0%,100%{transform:scaleY(.5)}50%{transform:scaleY(1)}}
+@keyframes emDash{to{stroke-dashoffset:-28}}
+@keyframes emDrift{50%{transform:translateX(-10px)}}
+.em-glow,.em-bar{transform-box:fill-box;transform-origin:center}
+@media(prefers-reduced-motion:reduce){svg.story-emblem *{animation:none!important}}
+.pdf-host svg.story-emblem *{animation:none!important}

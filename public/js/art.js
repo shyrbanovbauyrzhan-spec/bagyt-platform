@@ -69,6 +69,7 @@ const G = {
   road: 'M8 21L11 3 M16 21L13 3 M12 7v2 M12 12v2 M12 17v2',
 };
 export const GLYPHS = Object.keys(G);
+export const GLYPH_PATH = G;
 
 let uid = 0;
 const SHAPES = {
