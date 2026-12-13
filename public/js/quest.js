@@ -1,5 +1,5 @@
 // BAĞYT · game-format questionnaire engine (levels → cards, XP, badges, autosave)
-import { getLang } from './i18n.js?v=12';
+import { getLang } from './i18n.js?v=21';
 
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -146,8 +146,8 @@ export function runQuest(root, def, { answers = {}, onSave, onFinish }) {
 
   function burst(txt) {
     const el = document.createElement('div');
-    el.className = 'xp-burst'; el.textContent = txt + ' XP';
-    document.body.appendChild(el); setTimeout(() => el.remove(), 900);
+    el.className = 'xp-burst'; el.innerHTML = `<span>⭐</span> ${txt} XP`;
+    document.body.appendChild(el); setTimeout(() => el.remove(), 1300);
   }
   function toastMsg(m) {
     const el = document.createElement('div'); el.className = 'toast bad'; el.textContent = m;

@@ -1,13 +1,14 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=10';
-import { t, tr, getLang, setLang, TESTS } from './i18n.js?v=12';
+import { t, tr, getLang, setLang, TESTS } from './i18n.js?v=21';
 import { isClean, NICK_RE } from './clean.js?v=10';
-import { runQuest } from './quest.js?v=16';
+import { runQuest } from './quest.js?v=21';
 import { ANKETA } from './tests/anketa.js?v=10';
 import { TYPES16, PORTRAITS, AXES } from './tests/types16.js?v=12';
 import { GARDNER, INTEL, LEVEL_TEXT, levelOf, DEEP, portrait } from './tests/gardner.js?v=18';
 import { downloadPdf, simplePages, radarSvg } from './report.js?v=20';
-import { planetSvg } from './planets.js?v=20';
+import { planetSvg } from './planets.js?v=21';
+import { avatarHtml, journey } from './avatar.js?v=21';
 const DEFS = { anketa: ANKETA, types16: TYPES16, gardner: GARDNER };
 
 const sb = SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KEY) : null;
@@ -96,10 +97,12 @@ async function myAccess() {
 const views = {};
 
 views.home = async () => {
-  let done = [];
+  let done = [], avXp = 0;
   if (state.me) {
     const { data } = await sb.from('test_sessions').select('test_key,status').eq('user_id', state.me.id);
     done = (data || []).filter((s) => s.status === 'completed').map((s) => s.test_key);
+    const { data: av } = await sb.from('avatars').select('xp').eq('user_id', state.me.id).maybeSingle();
+    avXp = av?.xp || 0;
   }
   const shown = ['anketa', 'types16', 'klimov', 'qabilet'];
   const pct = Math.round((done.length / TESTS.length) * 100);
@@ -126,7 +129,7 @@ views.home = async () => {
         <div class="qabilet-logo">∞</div>
         <div><h2>QABILET</h2><p>${t('qabilet_lead')}</p><a class="gold-action" href="#/tests">${t('start_test')}</a></div>
       </section>
-      <section class="surface bento-direction"><h2>${t('my_direction')}</h2><p>${t('my_direction_lead')}</p></section>
+      <section class="surface bento-direction"><h2>${t('my_direction')}</h2>${state.me ? avatarHtml(done.length, avXp) : `<p>${t('my_direction_lead')}</p>`}</section>
     </div>
   </div>`;
 };
@@ -261,6 +264,7 @@ views.cabinet = async () => {
   if (me.counselor_id) ({ data: counselor } = await sb.from('profiles').select('first_name,last_initial,nickname').eq('id', me.counselor_id).maybeSingle());
   const access = await myAccess();
   const { data: av } = await sb.from('avatars').select('*').eq('user_id', me.id).maybeSingle();
+  const { count: doneN } = await sb.from('test_sessions').select('id', { count: 'exact', head: true }).eq('user_id', me.id).eq('status', 'completed');
   app().innerHTML = `
   <div class="page-head"><h1>${displayName(me)}</h1><span class="badge">${t('role_name_' + me.role)}</span></div>
   <div class="grid2">
@@ -279,7 +283,7 @@ views.cabinet = async () => {
         <form id="rc" class="inline"><input name="code" placeholder="BGT-XXXXXXXX" required><button class="btn">${t('activate')}</button></form>
       </details>
     </section>
-    <section class="surface pad xp"><h2>XP</h2><p class="huge">${av?.xp || 0}</p><p class="muted">🪙 ${av?.coins || 0}</p></section>
+    <section class="surface pad xp"><h2>🐆 ${tr(['Менің серігім', 'Мой спутник', 'My companion'])}</h2>${avatarHtml(doneN, av?.xp || 0)}</section>
   </div>
   <p><button class="btn ghost" id="out">${t('sign_out')}</button></p>`;
   const cc = $('#cc');
@@ -343,7 +347,9 @@ views.test = async (key) => {
       const { error: e2 } = await sb.rpc('save_test', { p_session: sid, p_answers: answers, p_progress: 100, p_finish: true, p_result: result, p_xp: xp });
       if (e2) return fail(e2);
       const { data: fin } = await sb.from('test_sessions').select('*').eq('id', sid).maybeSingle();
+      const { count } = await sb.from('test_sessions').select('id', { count: 'exact', head: true }).eq('user_id', state.me.id).eq('status', 'completed');
       showResult(def, fin);
+      journey(Math.max(0, (count || 1) - 1), count || 1, xp, tr([def.title.kk, def.title.ru, def.title.en]));
     },
   });
 };
@@ -444,6 +450,7 @@ function gardnerResult(res) {
   setTimeout(() => {
     document.querySelectorAll('.g-cell').forEach((c) => (c.onclick = () => {
       document.querySelectorAll('.g-cell').forEach((x) => x.classList.toggle('active', x === c));
+      c.classList.remove('boost'); void c.offsetWidth; c.classList.add('boost');
       $('#g-detail').innerHTML = gardnerDetail(c.dataset.k, res.pct[c.dataset.k]);
       $('#g-detail').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }));
