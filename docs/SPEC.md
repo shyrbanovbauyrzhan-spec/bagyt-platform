@@ -1,0 +1,68 @@
+# BAĞYT — product spec (owner decisions, 13 Dec 2026)
+
+Owner: Bauyrzhan Shyrban — sole **admin** (also editor). Supersedes demo-era notes where they conflict; `ACCEPTANCE.md` stays as background.
+
+## Platform
+- Name/brand: **BAĞYT · Кәсіби бағдар беру платформасы** (keep current logo + blue/gold design from the ChatGPT-built catalog preview the owner likes).
+- Free stack only: static site on GitHub (Pages) + Supabase free tier (project `bagyt-platform`, ref `unvutueqtiigjgheurlv`). No domain for now.
+- Languages: kk (default), ru, en — switcher changes everything incl. talent names, tests, reports.
+- Keep-alive: weekly scheduled ping (GitHub Action) so Supabase free project never pauses.
+- Never copy copyrighted material: no Gallup/MBTI wording, names or logos. MBTI → own 16-type test ("16 тұлға типі"), own items.
+
+## Roles
+- **Admin** (only owner): sees all counselors and, by clicking one, all their students; issues promo codes; grants/revokes editor rights; restores editor changes (content revisions); moves a student to another counselor (school change); private chat with each counselor.
+- **Editor**: edits content (specialties, universities, grant data) only when admin allows.
+- **Counselor**: anyone may become one, but all are visible to admin.
+- **Student**: grades 8–11. **Adult**: QABILET + specialties (+ values) access.
+- School administration role: later, not now.
+
+## Registration & linking
+- Sign-in with Google (email+password as fallback). Passwords are never visible to admin; reset via email.
+- Student data: first name, surname (stored; displayed as initial), grade, school, city, birth year/age; mandatory personal-data consent checkbox. Email visible only to the user.
+- Counselor has an "Add students" invite link → student registers via link → auto-attached → counselor ticks to confirm → chat opens.
+- Alternative: student picks counselor by nickname; can re-pick if wrong. One counselor at a time; admin can move.
+- QABILET page has its own invite link (for adults/others); still needs an admin-issued QABILET code; without a code show "У вас нет промокода — напишите админу".
+- Age from QABILET/registration decides student vs adult.
+
+## Promo codes
+- Only admin creates codes. Kinds are separate: **tests**, **grant analytics**, **QABILET**.
+- Counselor requests N codes via "Send request" button (+ private chat with admin).
+- Counselor clicks a student → "Give access" → one code is consumed automatically; counselor chooses which tests and the validity (1 week / 1 month …).
+- Counselor can hand a separate code to a non-student (consultation). Code list shows activated / not activated.
+- After expiry results stay; only new tests are locked.
+
+## Tests (all game-format, each with its own visual style; HP/XP/points)
+- Order: **Anketa always first (mandatory)**, then the rest in any order (suggested: 16-types, Gardner, Klimov, RIASEC, Enneagram, Motivation, Values, Work preferences, QABILET). Counselor chooses which tests a student gets.
+- Restart allowed only by counselor and only if the test was NOT finished. Finished = final; next year needs a new code.
+- Item counts close to originals (16-types ≈ full length; Enneagram ≈ 60) with original wording, high-quality kk/ru/en.
+- Anketa: rewrite from scratch — modern, engaging, rights-respecting, lets students open up.
+- Results: rich, illustrated, like popular online versions (16 types with characters; Gardner %; Klimov/Enneagram with illustrations).
+- QABILET: 210 paired items (180 talent + values/priorities/motivation blocks); show all talents (34 now, may add Kazakh-specific ones → 32/36). Keep current talent-map design.
+- Game layer: animal-style avatar (lightly animated), earns points per test/task, dress-up and skills; later in-class games between avatars.
+
+## Counselor cabinet
+- Students list (by school and class), progress (which tests done), reports, PDF download, view results together online.
+- No comments on results; communication only via chat (text only on free tier).
+- Diary/planner: per-student, per-class, per-school reports + own work plan, calendar-like ("today you have…").
+- UNT scores entered by counselor; student profile shows grant chances.
+
+## Final PDF report (kk / ru / en separately)
+- Per-test analysis → combined **psychological portrait** (human, useful, no filler) → 10–15 recommended specialties. 20–30 pages (never 40).
+- Cover: BAĞYT logo + a mission line; motivating quotes; note that choosing a profession is not limited to tests.
+- Built from templates now; AI may be added later. Downloadable by counselor and student.
+
+## Specialties (all of them in catalog; 10–15 recommended per student)
+Each page, in kk/ru/en: what the specialty is → who you become (6–7 directions, each with explanation + where you work) → future professions → skills/strengths, what you do/don't do → salary range (realistic, several sources) and employment → UNT pass scores for last 3 years → universities and what each one teaches in depth.
+
+## Universities
+All universities of Kazakhstan incl. regional: profile, strengths, programs, statistics, employment; per program: grant score, paid-entry score, tuition (latest 2026 data).
+
+## Grant analytics (separate premium code)
+EdUser-like game flow: choose subject pair → enter score → choose quotas → search → specialties with % chance → universities: general competition first, then tech/ped/med/other quotas; filter by city. Uses 2024–2026 grant-holder lists; admin/editor update yearly. Small footnote at bottom: estimate, not a guarantee.
+
+## Data sources
+Old site https://mamandyk-kartasy-preview.workspace-172585.chatgpt.site holds verified data (dry design). Current design source: https://bagyt-catalog-preview.workspace-172585.chatgpt.site
+
+## Build order
+1. Auth + roles + counselor↔student linking + promo codes (schema: `supabase/schema.sql`, applied 13 Dec 2026).
+2. Tests (anketa first) → 3. Specialties/universities → 4. Grant analytics → 5. PDF report → 6. Game layer.
