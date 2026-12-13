@@ -131,8 +131,6 @@ function openDesignTalent(index, rank) {
 
 function renderExtraPage() {
   const items = {
-    7: t('Қазақстанның жоғары оқу орындары туралы деректер тексеріліп жатыр.', 'Сведения о вузах Казахстана проходят проверку.', 'University information is being verified.'),
-    8: t('Гранттар мен шекті баллдар ресми деректер тексерілген соң қосылады.', 'Данные о грантах и проходных баллах появятся после проверки официальных источников.', 'Grant and admission scores will appear after verifying official records.'),
     9: t('Чат үшін маманға байланыстырылған тіркелгі қажет.', 'Для чата нужен аккаунт, связанный с профориентологом.', 'Chat requires an account linked to a counselor.'),
     10: t('Маманның тапсырмалары мен даму жоспары кабинетте көрсетіледі.', 'Назначенные задания и план развития отображаются в кабинете.', 'Assigned tasks and the development plan appear in your account.'),
     11: t('Тесттер бөлімін ашып, маман берген промокодты енгізіңіз.', 'Откройте раздел тестов и введите промокод от профориентолога.', 'Open Tests and enter the code from your counselor.'),
@@ -167,7 +165,9 @@ render = function renderDesign() {
   }
   if (page === 2) renderTalentMap();
   if (page === 4) renderFriends();
-  if (page >= 7) renderExtraPage();
+  if (page === 7) renderUniversities();
+  if (page === 8) renderGrants();
+  if (page >= 9) renderExtraPage();
 };
 
 $('search-icon').innerHTML = glyph('search');
@@ -186,4 +186,15 @@ $('top-search').addEventListener('submit', event => {
   $('search').value = query;
   catalog();
 });
-render();
+const catalogParams = new URLSearchParams(location.search);
+const catalogPage = { careers:3, universities:7, grants:8 }[catalogParams.get('catalog')];
+if (Number.isInteger(catalogPage)) {
+  const requestedLanguage = ['kk','ru','en'].indexOf(catalogParams.get('lang'));
+  if (requestedLanguage !== -1) {
+    L = requestedLanguage;
+    $('lang').value = L;
+  }
+  go(catalogPage);
+} else {
+  render();
+}

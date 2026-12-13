@@ -57,16 +57,35 @@ const careerPaths = [
 
 function catalog() {
   const query = $('search').value.trim().toLocaleLowerCase();
-  const matches = careerDirectory().flatMap((career, index) =>
-    career.names.some(name => name.toLocaleLowerCase().includes(query)) ? [[career, index]] : []);
+  const records = expandedCareerDirectory();
+  const group = $('career-group')?.value;
+  const matches = records.flatMap((career, index) => {
+    const relevant = !group || career.groups.includes(group);
+    const searchable = [...career.names, ...career.groups, ...career.groups.map(id => programGroups[id].label[L])];
+    return relevant && searchable.some(name => name.toLocaleLowerCase().includes(query)) ? [[career,index]] : [];
+  });
+  if (!$('career-group')) {
+    $('app').insertAdjacentHTML('afterbegin', catalogAdmissionNav(3));
+    $('search').setAttribute('aria-label', t('Мамандық іздеу','Поиск профессии','Find a career'));
+    $('search').insertAdjacentHTML('afterend', `<label class="admission-input">${t('Бағдарлама тобы','Группа программ','Program group')}
+      <select id="career-group">${groupOptions('',t('Барлық топтар','Все группы','All groups'))}</select></label>`);
+    $('career-group').onchange = catalog;
+  }
   $('catalog').innerHTML = matches.length ? matches.map(([career, index]) =>
     card(career.names[L], career.activity[L], 'openCareer(' + index + ')', t('Қарау','Подробнее','Details'))).join('')
     : '<p>' + t('Мамандық табылмады.','Профессии не найдены.','No matching careers.') + '</p>';
 }
 
 function openCareer(index) {
-  const career = careerDirectory()[index];
-  $('app').innerHTML = '<button onclick="go(3)">' + t('Мамандықтарға оралу','К профессиям','Back to careers') + '</button>'
-    + card(career.names[L], career.activity[L])
-    + card(t('Өзің байқап көр','Попробуй на практике','Try it'), career.practice[L]);
+  const career = expandedCareerDirectory()[index];
+  $('app').innerHTML = catalogAdmissionNav(3) + card(career.names[L], career.activity[L])
+    + card(t('Өзің байқап көр','Попробуй на практике','Try it'), career.practice[L])
+    + `<section class="card admission-intro"><h2>${t('Қайда оқуға болады','Где учиться','Where to study')}</h2>
+      <p>${t('Бағдарлама топтарының мысалдары · 2026','Примеры групп программ · 2026','Example program groups · 2026')}</p>
+      ${career.groups.map(id => `<section><h3>${esc(programLabel(id))}</h3><p>${esc(subjectLabel(programGroups[id]))}</p>
+        <button onclick="openUniversityGroup('${id}')">${t('Университеттер','Подобрать вуз','Find a university')}</button>
+        <button onclick="openGrantGroup('${id}')">${t('Грант пен шарттар','Грант и условия','Grant and requirements')}</button>
+      </section>`).join('')}
+      <p>${admissionsLink(admissionsSources.subjects,t('ҰТО · Бейіндік пәндер','НЦТ · Профильные предметы','NTC · Profile subjects'))}</p>
+    </section>`;
 }
