@@ -755,3 +755,58 @@ svg.art{display:block;filter:drop-shadow(0 6px 12px #0b1a3a33)}
 .profile-story-head{display:flex;align-items:center;justify-content:center;gap:14px}
 .profile-story-head img{width:72px;height:62px}
 .profile-story-head h1{margin:0;text-align:start}
+
+/* ===== v27: themes for egogram, motivation, values, work prefs, skills, psychotype; layout fixes ===== */
+.theme-ego.q-intro,.pf-hero.theme-ego,.pdf-cover.theme-ego{background:radial-gradient(ellipse at 50% -10%,#f4c76555,transparent 55%),linear-gradient(180deg,#3a1030,#6b1f3f 60%,#8a2a4b)}
+.theme-motiv.q-intro,.pf-hero.theme-motiv,.pdf-cover.theme-motiv{background:radial-gradient(circle at 50% 110%,#f0a12e88,transparent 55%),linear-gradient(170deg,#1d1430,#4a1f1a 60%,#8a3a0c)}
+.theme-gems.q-intro,.pf-hero.theme-gems,.pdf-cover.theme-gems{background:radial-gradient(circle at 20% 20%,#3bb0c955,transparent 40%),radial-gradient(circle at 85% 80%,#7b5bd655,transparent 45%),linear-gradient(160deg,#0c2340,#173a6b 60%,#1d5f8a)}
+.theme-workday.q-intro,.pf-hero.theme-workday,.pdf-cover.theme-workday{background:radial-gradient(circle at 85% 15%,#f4c76577,transparent 35%),linear-gradient(165deg,#1f3550,#2f5f7a 55%,#3f8f8a)}
+.theme-grow.q-intro,.pf-hero.theme-grow,.pdf-cover.theme-grow{background:radial-gradient(circle at 80% 10%,#f4c76566,transparent 40%),linear-gradient(170deg,#123a2a,#1f6a4a 60%,#4fa86a)}
+.theme-mirror.q-intro,.pf-hero.theme-mirror,.pdf-cover.theme-mirror{background:radial-gradient(circle at 50% 50%,#9b7ad855,transparent 55%),conic-gradient(from 0deg at 50% 50%,#2a1f4a,#3b2a6b,#1d3a6b,#2a1f4a)}
+.pdf-cover.theme-mirror{background:radial-gradient(circle at 50% 50%,#9b7ad855,transparent 55%),linear-gradient(160deg,#2a1f4a,#3b2a6b 55%,#1d3a6b)}
+.theme-ego .q-card{border-top:5px solid #e0607e}.theme-motiv .q-card{border-top:5px solid #f08a3a}.theme-gems .q-card{border-top:5px solid #3bb0c9}
+.theme-workday .q-card{border-top:5px solid #4fb58c}.theme-grow .q-card{border-top:5px solid #4fb58c}.theme-mirror .q-card{border-top:5px solid #9b7ad8}
+.theme-ego .q-bar i{background:linear-gradient(90deg,#6f62c9,#e0607e,#f4c765)}.theme-motiv .q-bar i{background:linear-gradient(90deg,#f4c765,#f08a3a,#c9473a)}
+.theme-gems .q-bar i{background:linear-gradient(90deg,#3bb0c9,#7b5bd6)}.theme-workday .q-bar i,.theme-grow .q-bar i{background:linear-gradient(90deg,#4fb58c,#f4c765)}
+.theme-mirror .q-bar i{background:linear-gradient(90deg,#e0607e,#3b7dd8,#6f4fc9,#2fa77a,#2b9ab0,#f0a12e,#7d8fa8)}
+/* hero text always readable on dark themes */
+.pf-hero{color:#fff}.pf-hero .g-hint{color:#ffffffd0}
+.profile-story-head h1{color:#fff}
+/* gauges: medallion inside ring, labels below, no overlap */
+.pf-ring>svg:first-child{position:absolute;inset:0;width:96px;height:96px}
+.pf-ring>svg.art{position:absolute;left:26px;top:26px;width:44px;height:44px;filter:none}
+.pf-gauges{grid-template-columns:repeat(auto-fit,minmax(118px,1fr));max-width:760px;margin:0 auto}
+.pf-gauge .pf-name{display:block;min-height:2.4em;max-width:120px}
+/* egogram columns: labels readable */
+.pf-ego{height:360px;padding-top:34px}
+.pf-egocol b{font-size:16px}
+.pf-egocol .pf-name{min-height:2.6em;font-size:11.5px;line-height:1.2}
+@media(max-width:560px){.pf-ego{gap:4px;height:320px}.pf-egocol .pf-name{font-size:10px}.pf-egobar i svg.art{width:34px;height:34px;top:-22px}}
+/* radial (hex / psychotype): labels never cut */
+.pf-at .pf-name{max-width:110px;white-space:normal}
+/* column chart labels: no clipping */
+.col span{height:auto;min-height:3.8em;overflow:visible;padding-top:2px}
+.cols{height:auto;min-height:280px}
+.col{grid-template-rows:auto 220px auto;height:auto}
+.pdf-cols .col{grid-template-rows:auto 230px auto}
+.pdf-cols .col span{height:auto;font-size:10.5px}
+/* podium on light surfaces */
+.pf-pod .pf-name,.pf-chip .pf-name{color:#fff}
+/* PDF cover hero fits */
+.pdf-cover .pf-ego{height:300px}.pdf-cover .pf-gauges{max-width:620px}
+.pdf-cover .pf-bip,.pdf-cover .pf-podium{max-width:620px}
+.col span{overflow-wrap:normal;word-break:normal;hyphens:auto}
+@media(max-width:560px){.col span{font-size:9.5px}.cols{gap:3px}}
+.pdf-cover .pf-gauges{grid-template-columns:repeat(5,1fr)}
+.hbars{display:grid;gap:10px}
+.hbar{display:grid;grid-template-columns:30px minmax(90px,170px) 1fr 46px;align-items:center;gap:10px}
+.hb-name{font-size:13.5px;font-weight:700;line-height:1.2}
+.hb-track{height:16px;border-radius:10px;background:#e6edf7;overflow:hidden;display:block}
+.dark .hb-track{background:#20324e}
+.hb-track i{display:block;height:100%;border-radius:10px}
+.hbar b{text-align:right;font-size:14px}
+@media(max-width:560px){.hbar{grid-template-columns:26px 92px 1fr 40px;gap:6px}.hb-name{font-size:11.5px}.pf-at svg.art{width:36px;height:36px}}
+.pdf-cols .hbars{gap:14px;margin-top:10px}.pdf-cols .hb-name{font-size:14px}
+.only-narrow{display:none!important}
+@media(max-width:620px){.only-narrow{display:grid!important}.only-wide{display:none!important}}
+.pdf-host .only-narrow{display:none!important}.pdf-host .only-wide{display:flex!important}

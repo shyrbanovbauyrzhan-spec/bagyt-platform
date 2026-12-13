@@ -3,7 +3,7 @@
 // Every question except the first block can be skipped ("айтқым келмейді").
 // Types: single | multi (max) | scale (min..max with labels) | emoji | text | rank (pick top N)
 
-import { art, icon } from '../art.js?v=25';
+import { art, icon } from '../art.js?v=27';
 const L = (kk, ru, en) => ({ kk, ru, en });
 
 const SUBJECTS = [
@@ -185,7 +185,7 @@ export const ANKETA = {
 const C = { me: ['#5b8def', '#24499a'], school: ['#2fa7a0', '#175e6a'], dreams: ['#9b7ad8', '#3b2a6b'], style: ['#f08a3a', '#9a3a0c'], values: ['#3bb0c9', '#1d5f8a'], final: ['#e0607e', '#7a2a4b'] };
 const pic = (g, lv, size = 50) => art(g, { shape: 'circle', c1: C[lv][0], c2: C[lv][1], size });
 const SCENE = {
-  free_time: ['smile', L('Жол серігің Бағыт: «Сәлем! Алдымен сені танып алайын. Бос уақытың қалай өтеді?»', 'Твой проводник Багыт: «Привет! Сначала давай познакомимся. Как проходит твоё свободное время?»', 'Your guide Bagyt: “Hi! Let’s get to know you. How do you spend free time?”')],
+  free_time: ['spark', L('Жол серігің Бағыт: «Сәлем! Алдымен сені танып алайын. Бос уақытың қалай өтеді?»', 'Твой проводник Багыт: «Привет! Сначала давай познакомимся. Как проходит твоё свободное время?»', 'Your guide Bagyt: “Hi! Let’s get to know you. How do you spend free time?”')],
   flow: ['hourglass', L('«Уақытты ұмытып кететін іс — сенің жасырын қазынаң болуы мүмкін»', '«Дело, в котором забываешь о времени, — может быть, твоё скрытое сокровище»', '“The activity that makes you forget time may be your hidden treasure”')],
   three_words: ['people', L('«Достарың сені қалай көреді? Ең жақын үшеуін таңда»', '«Как тебя видят друзья? Выбери три самых точных»', '“How do your friends see you? Pick the three closest”')],
   energy: ['flame', L('«Көп адамның ортасы сенің қуатыңды қалай өзгертеді?»', '«Как шумная компания меняет твою энергию?»', '“How does a big crowd change your energy?”')],
@@ -212,7 +212,7 @@ const SCENE = {
   note: ['feather', L('«Қаласаң, бірнеше сөз қалдыр. Мұны тек профориентологың оқиды»', '«Если хочешь, оставь пару слов. Это прочитает только твой профориентолог»', '“Leave a few words if you like. Only your counselor reads this”')],
 };
 const OPT_G = {
-  energy: ['battery', 'meh', 'smile', 'bolt'], mood: ['cloud', 'question', 'meh', 'eye', 'sun'],
+  energy: ['battery', 'battery3', 'sun', 'bolt'], mood: ['cloud', 'question', 'scale', 'eye', 'sun'],
   object: ['people', 'gear', 'leaf', 'chart', 'palette'],
   place: ['laptop', 'mountain', 'flask', 'people', 'house', 'globe'],
   lead: ['flag', 'bulb', 'tools', 'eye', 'hands', 'megaphone'],

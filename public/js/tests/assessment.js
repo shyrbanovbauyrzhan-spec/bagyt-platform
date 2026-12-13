@@ -1,244 +1,419 @@
-// Original BAĞYT self-report items. Results reflect the answers given in this session.
-import { L, pctOf, stages } from '../profile.js?v=26';
+// BAĞYT · Egogram, Motivation, Values, Work preferences, Skills self-assessment.
+// Original BAĞYT items (kk/ru/en). Each test has its own game scene, picture answers and rich results.
+import { art } from '../art.js?v=27';
+import { L, fillT, lower, stages } from '../profile.js?v=27';
 
-const scale = [
-  L('Мүлде сай келмейді', 'Совсем не про меня', 'Not like me at all'),
-  L('Көбіне сай келмейді', 'Скорее не про меня', 'Mostly unlike me'),
-  L('Кейде сай келеді', 'Иногда про меня', 'Sometimes like me'),
-  L('Көбіне сай келеді', 'Скорее про меня', 'Mostly like me'),
-  L('Толық сай келеді', 'Точно про меня', 'Very much like me'),
-].map((label, index) => ({ v: index + 1, label }));
+const OLD = {"egogram": {"0": [["Ортақ ереже бұзылса, соны байқаймын.", "Замечаю, когда нарушают общее правило.", "I notice when a shared rule is broken."], ["Уәде орындалмаса, бұл туралы ашық айтамын.", "Открыто говорю, если обещание не выполнено.", "I say so openly when a promise is broken."], ["Топпен жұмыс бастағанда ортақ тәртіпті келісіп алуды ұсынамын.", "Перед групповой работой предлагаю договориться о правилах.", "I suggest agreeing on rules before group work."], ["Өз міндетімнің уақытында орындалуын қадағалаймын.", "Слежу, чтобы выполнить свою задачу вовремя.", "I make sure my part is done on time."], ["Қауіп байқасам, басқаларға ескерту жасаймын.", "Предупреждаю других, если замечаю риск.", "I warn others if I notice a risk."], ["Алдын ала қойылған талаптарға сай жұмыс істегенді ұнатамын.", "Мне удобно работать по заранее оговорённым требованиям.", "I like working to requirements agreed up front."], ["Жұмыстың сапасы төмен болса, нені түзету керегін айтамын.", "Если работа слабая, говорю, что нужно исправить.", "If work falls short, I say what needs fixing."], ["Жұмысқа кіріспес бұрын міндеттерді бөліскенді қолдаймын.", "Поддерживаю распределение обязанностей до начала работы.", "I support assigning responsibilities before work starts."], ["Кезек сақталмағанын көрсем, келісімді еске саламын.", "Напоминаю о договорённости, если кто-то нарушает очередь.", "I mention the agreement when someone jumps the queue."], ["Жоба аяқталғанда талаптардың бәрін тексеремін.", "В конце проекта сверяюсь со всеми требованиями.", "I check all requirements when a project ends."]], "1": [["Қиналып отырған адамнан көмек керек пе деп сұраймын.", "Спрашиваю, нужна ли помощь тому, кому трудно.", "I ask people who are struggling if they need help."], ["Досым сәтсіздікке ұшыраса, алдымен тыңдаймын.", "Если друг потерпел неудачу, сначала выслушиваю.", "When a friend has a setback, I listen first."], ["Топқа жаңадан келген адамды әңгімеге қосамын.", "Помогаю новому человеку включиться в разговор.", "I help a newcomer join the conversation."], ["Біреудің еңбегін байқасам, соны айтып қуантып қоямын.", "Замечаю чужие старания и говорю об этом.", "I tell others when I notice their effort."], ["Біреу қателессе, қайта байқап көруге жігерлендіремін.", "Если кто-то ошибся, подбадриваю попробовать снова.", "I encourage someone who makes a mistake to try again."], ["Қиын нәрсені түсіндіргенде адамға уақыт беремін.", "Даю человеку время, когда объясняю сложное.", "I give people time when explaining something difficult."], ["Шаршасам, өзіме үзіліс алуға рұқсат беремін.", "Когда устаю, разрешаю себе сделать перерыв.", "I let myself take a break when I feel tired."], ["Досым жетістікке жетсе, онымен бірге қуанамын.", "Радуюсь вместе с другом его успеху.", "I share in a friend’s success."], ["Біреу өз ойын айтуға қысылса, оған сабырмен уақыт беремін.", "Терпеливо жду, если человек стесняется высказаться.", "I wait patiently when someone hesitates to speak."], ["Біреу ренжісе, оған қалай қолдау көрсете алатынымды сұраймын.", "Спрашиваю расстроенного человека, как его поддержать.", "I ask someone who is upset what support they would like."]], "2": [["Шешім қабылдамас бұрын қолдағы ақпаратты тексеремін.", "Перед решением проверяю доступную информацию.", "I check available information before deciding."], ["Бір пікір естісем, оны растайтын мысал іздеймін.", "Услышав мнение, ищу пример, который его подтверждает.", "When I hear an opinion, I look for supporting examples."], ["Жоспар өзгерсе, қолымдағы уақыт пен ресурсты қайта есептеймін.", "При изменении плана заново оцениваю время и ресурсы.", "When plans change, I reassess time and resources."], ["Келіспеушілікте екі жақтың да айтқанын тыңдаймын.", "При разногласии выслушиваю обе стороны.", "In a disagreement, I listen to both sides."], ["Екі нұсқаның артықшылығы мен қиындығын салыстырамын.", "Сравниваю плюсы и трудности двух вариантов.", "I compare the benefits and difficulties of two options."], ["Ақпарат жетіспесе, нақтылау үшін сұрақ қоямын.", "Если информации мало, задаю уточняющий вопрос.", "I ask a clarifying question when information is missing."], ["Жаңа дәлел табылса, пікірімді өзгерте аламын.", "Могу изменить мнение, если появляются новые данные.", "I can change my mind when new evidence appears."], ["Күрделі тапсырманы бөліктерге бөліп жоспарлаймын.", "Разбиваю сложную задачу на части.", "I break a complicated task into parts."], ["Қателіктен кейін қай жерде шатасқанымды іздеймін.", "После ошибки выясняю, где именно запутался.", "After an error, I look for where I got confused."], ["Естігенімді өзім көрген нәрседен ажыратамын.", "Различаю то, что видел сам, и то, что услышал.", "I distinguish what I saw from what I heard."]], "3": [["Ойыма қызық идея келсе, оны дереу байқап көргім келеді.", "Интересную идею хочется сразу попробовать.", "I want to try an interesting idea right away."], ["Жаңа ойынды ережесін біліп алғанша зерттей беремін.", "С интересом исследую новую игру, пока не пойму правила.", "I enjoy exploring a new game until I understand it."], ["Бос уақытымда өзім ойлап тапқан іспен айналысамын.", "В свободное время занимаюсь тем, что придумал сам.", "In free time I do things I came up with myself."], ["Топқа күтпеген идея айтқанды ұнатамын.", "Люблю предлагать группе неожиданные идеи.", "I enjoy bringing unexpected ideas to a group."], ["Қуансам, оны ашық көрсетемін.", "Когда радуюсь, показываю это открыто.", "I show my excitement openly."], ["Материалды қолыма алып, байқап көру маған қызық.", "Мне интересно взять материалы и поэкспериментировать.", "I enjoy picking up materials and experimenting."], ["Дайын үлгі болса да, өз нұсқамды жасап көремін.", "Даже с готовым образцом пробую сделать свой вариант.", "Even with an example, I try making my own version."], ["Жаңа ортада алдымен маған қызық тұсын іздеймін.", "В новой обстановке сначала ищу то, что меня заинтересует.", "In a new setting, I first look for something interesting."], ["Істеп отырған жұмысымды ойынға айналдырып жіберемін.", "Могу превратить текущее занятие в игру.", "I can turn what I’m doing into a game."], ["Бір тақырыпқа қызықсам, оған қосымша уақыт бөлемін.", "Если тема меня захватывает, уделяю ей дополнительное время.", "When a topic catches my interest, I spend extra time on it."]], "4": [["Жаңа топта алдымен олардың қалай сөйлесетінін байқаймын.", "В новой группе сначала наблюдаю, как принято общаться.", "In a new group, I first notice how people communicate."], ["Топ шешім қабылдаса, жоспарымды соған бейімдей аламын.", "Если группа уже решила, могу подстроить свой план.", "I can adapt my plan after a group decision."], ["Өзім басқа нәрсе қаласам да, кейде ортақ нұсқаны қабылдаймын.", "Иногда принимаю общий вариант, даже если хочу другого.", "I sometimes go with the group even when I prefer something else."], ["Міндет өзгерсе, жаңа талапқа бейімделемін.", "Если задача меняется, подстраиваюсь под новые требования.", "When a task changes, I adjust to the new requirements."], ["Жаңа жерде нені қалай істеу керегін сұрап аламын.", "На новом месте спрашиваю, как здесь принято действовать.", "In a new place, I ask how things are done."], ["Келіспесем, оны қалай жеткізетінімді ойланып аламын.", "Если я не согласен, обдумываю, как это сказать.", "When I disagree, I think about how to say so."], ["Маған ескерту айтылса, әрекетімді қайта қараймын.", "Получив замечание, пересматриваю своё поведение.", "When I receive feedback, I reconsider what I did."], ["Біреу сөйлескісі келмесе, оған орын беремін.", "Если человек не хочет разговаривать, оставляю ему пространство.", "When someone does not want to talk, I give them space."], ["Бір тапсырманы әр мұғаліммен орындағанда тәсілімді бейімдеймін.", "Подстраиваю способ работы под требования разных учителей.", "I adapt how I work to different teachers’ requirements."], ["Ортақ шешім табу үшін бастапқы ұсынысымды өзгерте аламын.", "Могу изменить своё предложение, чтобы найти общий вариант.", "I can revise my suggestion to reach a group agreement."]]}, "motivation": {"0": [["Қызық тақырыпты ешкім тапсырмаса да зерттеймін.", "Изучаю интересную тему, даже если её не задали.", "I explore an interesting topic even if it is not assigned."], ["Нәтиже белгісіз болса да, тәжірибе жасап көргім келеді.", "Мне хочется экспериментировать, даже когда результат неизвестен.", "I want to experiment even when the outcome is unknown."], ["Бір нәрсенің қалай жұмыс істейтінін түсіну маған күш береді.", "Понимание того, как что-то устроено, придаёт мне сил.", "Understanding how something works energizes me."], ["Жаңа әдісті үйрену үшін таныс тапсырманы қайта орындауға дайынмын.", "Готов повторить знакомую задачу, чтобы освоить новый подход.", "I would repeat a familiar task to learn a new method."]], "1": [["Кішкентай жетістігімді байқағанда жалғастырғым келеді.", "Когда вижу небольшой прогресс, хочется продолжать.", "Small signs of progress make me want to continue."], ["Өзіме нақты меже қойсам, іске тезірек кірісемін.", "Начинаю быстрее, если ставлю конкретную цель.", "I start faster when I have a specific goal."], ["Бұрын қиын болған істің жеңілдей бастағаны жігер береді.", "Меня вдохновляет, когда трудное дело даётся легче.", "I feel motivated when a difficult task starts to get easier."], ["Не үйренгенімді белгілеп отыру істі аяқтауға көмектеседі.", "Записи о том, чему научился, помогают довести дело до конца.", "Tracking what I learn helps me finish a task."]], "2": [["Жұмысым біреуге көмектесетінін білсем, ықыласпен кірісемін.", "Охотнее начинаю, если знаю, что моя работа кому-то поможет.", "I am more eager to start when I know my work will help someone."], ["Ортақ іске үлес қосу қосымша күш береді.", "Вклад в общее дело даёт мне дополнительную энергию.", "Contributing to a shared goal gives me energy."], ["Біреу менен көмек күтсе, бастаған жұмысымды аяқтауға тырысамын.", "Стараюсь закончить дело, если кто-то рассчитывает на мою помощь.", "I try to finish when someone is counting on my help."], ["Жұмысымның адамдарға нақты пайдасын көргім келеді.", "Мне важно видеть конкретную пользу своего труда для людей.", "I want to see a concrete benefit from my work for others."]]}, "values": {"0": [["Жұмысты өзіме ыңғайлы тәсілмен орындау мен үшін маңызды.", "Мне важно самостоятельно выбирать способ работы.", "It matters to me to choose how I work."], ["Өз идеяма уақыт қалатындай жұмыс іздер едім.", "Я бы искал работу, где остаётся время на свои идеи.", "I would look for work that leaves time for my ideas."], ["Тапсырмадағы шешімге өзім ықпал ете алғым келеді.", "Мне важно влиять на решения по своей задаче.", "I want to influence decisions on my task."], ["Күндік жұмысымды өзім жоспарлау мен үшін құнды.", "Для меня важно самостоятельно планировать рабочий день.", "I value being able to plan my own working day."]], "1": [["Алдын ала белгілі кесте менің жұмыс таңдауыма әсер етеді.", "Предсказуемый график влияет на мой выбор работы.", "A predictable schedule affects my career choice."], ["Міндетімнің басынан түсінікті болғанын қалаймын.", "Я хочу, чтобы мои обязанности были ясны с самого начала.", "I want my responsibilities to be clear from the start."], ["Тұрақты табыс мен үшін маңызды шарт.", "Стабильный доход для меня важен.", "A steady income matters to me."], ["Ұзақ уақыт бір ортада дамуға мүмкіндік болғанын қалаймын.", "Ценю возможность долго развиваться на одном месте.", "I value being able to develop in one place over time."]], "2": [["Басқа адамдарға пайдасы тиетін жұмыс мен үшін маңызды.", "Для меня важна работа, полезная другим.", "Work that benefits others matters to me."], ["Қоғамға пайдалы мәселені шешуге үлес қосқым келеді.", "Мне хочется помогать решать задачи, важные для общества.", "I want to help solve problems that matter to society."], ["Жұмыс орнында бір-біріне көмектесу мәдениетін бағалаймын.", "Ценю культуру взаимопомощи на работе.", "I value a workplace culture of mutual support."], ["Еңбегімнің айналамдағы ортаға қалай әсер ететіні маңызды.", "Мне важно, как моя работа влияет на окружающих.", "It matters how my work affects those around me."]]}, "work_prefs": {"0": [["Идеяны бірге талқылап бастаған маған ыңғайлы.", "Мне удобно начинать с совместного обсуждения идеи.", "I like starting by discussing the idea together."], ["Басқалармен міндет бөліскенде жұмысым жеңіл жүреді.", "Мне проще работать, когда задачи распределены в команде.", "I work more easily when tasks are shared."], ["Жұмыс барысында пікір алмасып отырғанды қалаймын.", "Мне нравится обмениваться мнениями в процессе.", "I like exchanging views while working."], ["Ортақ нәтижені бірге таныстырғанды ұнатамын.", "Мне нравится вместе представлять общий результат.", "I like presenting a shared result together."]], "1": [["Ойымды жинақтау үшін маған тыныш уақыт керек.", "Мне нужно тихое время, чтобы собраться с мыслями.", "I need quiet time to gather my thoughts."], ["Күрделі тапсырманы алдымен өзім қарап шыққанды ұнатамын.", "Сложную задачу предпочитаю сначала изучить самостоятельно.", "I like reviewing a complex task on my own first."], ["Бір міндетке ұзақ уақыт бөлгенде жақсы жұмыс істеймін.", "Мне удобно долго сосредотачиваться на одной задаче.", "I work well when I can focus on one task for a while."], ["Нәтижені толық дайындап барып көрсеткен маған ыңғайлы.", "Мне удобнее сначала подготовить результат и потом показать его.", "I prefer to prepare a result before showing it."]], "2": [["Күн ішінде әртүрлі міндетке ауысқан ұнайды.", "Мне нравится переключаться между разными задачами в течение дня.", "I enjoy switching between different tasks during the day."], ["Кейде жұмыс орнымды ауыстырсам, өзімді сергек сезінемін.", "Меня бодрит возможность иногда менять рабочую обстановку.", "Changing where I work sometimes makes me feel more alert."], ["Отырып істейтін жұмысты қозғалыспен алмастырғанды ұнатамын.", "Мне нравится чередовать работу за столом с активностью.", "I like alternating desk work with active tasks."], ["Жаңа жобаға бейімделу маған қызық.", "Мне интересно приспосабливаться к новому проекту.", "I enjoy adapting to a new project."]]}, "abilities": {"0": [["Кестедегі екі көрсеткішті өзім салыстыра аламын.", "Могу самостоятельно сравнить два показателя в таблице.", "I can compare two figures in a table on my own."], ["Қате жауап шыққанда, есептің қай қадамында шатасқанымды таба аламын.", "При неверном ответе могу найти, на каком шаге ошибся.", "When an answer is wrong, I can identify the step where I went astray."], ["Екі ақпарат көзінің айырмасын түсіндіре аламын.", "Могу объяснить, чем различаются два источника информации.", "I can explain how two sources of information differ."], ["Тапсырманы орындауға қажет ақпаратты өзім іріктей аламын.", "Могу сам отобрать информацию, нужную для задачи.", "I can select the information a task requires."]], "1": [["Таныс тақырыпты сыныптасыма мысалмен түсіндіре аламын.", "Могу объяснить знакомую тему однокласснику на примере.", "I can explain a familiar topic to a classmate using an example."], ["Топтық жұмыста кім не істейтінін келісуге көмектесе аламын.", "Могу помочь группе договориться, кто что делает.", "I can help a group agree on who does what."], ["Түсінбеген жерімді нақты сұрақпен айта аламын.", "Могу сформулировать точный вопрос о том, чего не понял.", "I can ask a specific question about what I did not understand."], ["Басқа адамның ойын қысқаша өз сөзіммен қайталай аламын.", "Могу кратко пересказать чужую мысль своими словами.", "I can briefly restate someone else’s point in my own words."]], "2": [["Сызбаға қарап қарапайым үлгі құрастыра аламын.", "Могу собрать простой макет по схеме.", "I can build a simple model from a diagram."], ["Құралды қолдану жолын нұсқаулықтан тауып, байқап көре аламын.", "Могу найти в инструкции, как пользоваться инструментом, и попробовать.", "I can look up how to use a tool and try it."], ["Бұйымымның қай жерін жақсартуға болатынын байқаймын.", "Могу заметить, что улучшить в сделанном предмете.", "I can spot what needs improving in something I made."], ["Бір материал жетпесе, жарайтын баламасын таба аламын.", "Могу найти подходящую замену недостающему материалу.", "I can find a suitable substitute for a missing material."]]}};
+const T3 = (a) => L(a[0], a[1], a[2]);
+const D = (glyph, color, c2, name, short, about, long, plus, grow, fields, lv) => ({ glyph, color, c2, name: T3(name), short: T3(short), about: T3(about), long: long.map(T3), plus: plus.map(T3), grow: grow.map(T3), fields: fields ? T3(fields) : null, lv: { high: T3(lv[0]), mid: T3(lv[1]), low: T3(lv[2]) } });
 
-const stageTitles = [
-  L('Бастау', 'Старт', 'Start'),
-  L('Жол ортасы', 'Середина пути', 'Midpoint'),
-  L('Мәреге жақын', 'Финиш', 'Final stretch'),
-];
+// picture answers: four steps of the same picture getting brighter / bigger
+function answers(glyphs, labels, shape, pal) {
+  return labels.map((lb, v) => ({ v, label: T3(lb), art: art(glyphs[v], { shape, c1: pal[v][0], c2: pal[v][1], size: 46 + v * 5, ring: v === 3 }) }));
+}
+const GREY = [['#9fb2c9', '#5f7390'], ['#b6c3d6', '#7d8fa8']];
 
-const note = L(
-  'Ұпайлар өз жауаптарыңды жинақтайды. Нәтижені нақты жағдайлармен салыстырып көр.',
-  'Баллы обобщают твои ответы. Сопоставь результат с конкретными ситуациями из жизни.',
-  'Scores summarize your own answers. Compare them with specific situations from your life.',
-);
-
-const levels = {
-  high: L('Осы бағыттағы тұжырымдар саған жиі сәйкес келді.', 'Утверждения по этой шкале часто совпадали с твоим опытом.', 'Statements on this scale often matched your experience.'),
-  mid: L('Осы бағыттағы жауаптарың жағдайға қарай өзгерді.', 'Твои ответы по этой шкале зависели от ситуации.', 'Your answers on this scale varied across situations.'),
-  low: L('Осы бағыттағы тұжырымдар саған сирек сәйкес келді.', 'Утверждения по этой шкале редко совпадали с твоим опытом.', 'Statements on this scale rarely matched your experience.'),
+// progress trail: one token per question, tokens light up in the test's colour
+function trail(glyph, color) {
+  return (i, total) => {
+    const n = Math.min(total, 25), cur = Math.floor((i / total) * n);
+    let out = '';
+    for (let k = 0; k < n; k++) {
+      const x = 18 + k * (584 / (n - 1)), y = 46 + Math.sin(k * 0.75) * 22;
+      out += k < cur ? `<circle cx="${x}" cy="${y}" r="7" fill="${color}"/>` : k === cur
+        ? `<g transform="translate(${x - 14} ${y - 14})"><circle class="q-now" cx="14" cy="14" r="16" fill="${color}" opacity=".25"/><path transform="translate(2 2)" d="${glyph}" fill="none" stroke="${color}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g>`
+        : `<circle cx="${x}" cy="${y}" r="4" fill="#c9d5e6"/>`;
+    }
+    return `<svg viewBox="0 0 620 92" width="100%" height="76" aria-hidden="true">${out}</svg>`;
+  };
+}
+const GL = {
+  mask: 'M3 6c6-2 12-2 18 0 0 7-3.5 13-9 13S3 13 3 6z M7.5 10.5c1-.8 2.2-.8 3 0 M13.5 10.5c1-.8 2.2-.8 3 0',
+  flame: 'M12 21c-3.9 0-6.5-2.7-6.5-6.2 0-3.6 3-5.6 3.5-9.3 2.2 1.4 3 3.3 3 5 1-.8 1.6-2 1.7-3.3 2.6 2 4.8 4.6 4.8 7.6 0 3.5-2.6 6.2-6.5 6.2z',
+  gem: 'M7 3h10l4 6-9 12L3 9z M3 9h18',
+  brief: 'M3 8h18v12H3z M8 8V5h8v3',
+  plant: 'M12 21v-9 M12 12c0-4 3-7 7-7 0 4-3 7-7 7z M12 15c0-3-2.5-5.5-6-5.5 0 3 2.5 5.5 6 5.5z',
 };
 
-function makeAssessment(key, theme, style, title, intro, dimensions) {
-  const ids = dimensions.map((_, index) => String(index));
-  const questions = dimensions[0].items.flatMap((_, row) => ids.map((id) => ({
-    id: `${key}-${id}-${row}`, type: 'likert', required: true,
-    text: L(...dimensions[id].items[row]), options: scale,
-  })));
-
+function build(key, theme, style, title, intro, guide, ans, trailGl, color, stageNames, cheers, dims, newItems, portraitExtra) {
+  const ids = dims.map((_, k) => String(k));
+  const items = ids.map((id) => [...(OLD[key]?.[id] || []), ...(newItems[id] || [])]);
+  const rows = Math.max(...items.map((a) => a.length));
+  const qs = [];
+  for (let r = 0; r < rows; r++) (r % 2 ? [...ids].reverse() : ids).forEach((id) => { if (items[id][r]) qs.push({ id: `${key}-${id}-${r}`, type: 'pics', required: true, options: ans, text: T3(items[id][r]) }); });
+  const types = Object.fromEntries(ids.map((id) => [id, dims[id]]));
   return {
     key, theme, title, intro,
-    levels: stages(questions, stageTitles, [note, note, note], ['compass', 'map', 'star'], 'star'),
+    guideArt: guide,
+    progressArt: trail(trailGl, color),
+    levels: stages(qs, stageNames, cheers, ['compass', 'map', 'star'], 'star'),
     score(answers) {
-      const pct = Object.fromEntries(ids.map((id) => [
-        id, pctOf(answers, questions.filter((question) => question.id.startsWith(`${key}-${id}-`)).map((question) => question.id), 1, 5),
-      ]));
+      const pct = {};
+      ids.forEach((id) => {
+        const v = qs.filter((q) => q.id.startsWith(`${key}-${id}-`)).map((q) => answers[q.id]).filter((x) => typeof x === 'number');
+        // answers are 0..3 (older sessions stored 1..5 on a likert scale)
+        const max = v.some((x) => x > 3) ? 5 : 3, min = max === 5 ? 1 : 0;
+        pct[id] = v.length ? Math.round(((v.reduce((a, b) => a + b, 0) / v.length) - min) / (max - min) * 100) : 0;
+      });
       return { pct, top: [...ids].sort((a, b) => pct[b] - pct[a]) };
     },
     profile: {
-      style, order: ids, shape: 'circle', heroTitle: title, heroArt: 'compass',
-      hint: L('Толығырақ білу үшін көрсеткішті таңда.', 'Нажми на показатель, чтобы узнать больше.', 'Select a scale to read more.'),
-      types: Object.fromEntries(ids.map((id) => {
-        const item = dimensions[id];
-        return [id, { ...item, lv: levels, plus: [item.about], grow: [item.tryIt] }];
-      })),
-      note, pdfIntro: intro, quote: [note, L('BAĞYT', 'BAĞYT', 'BAĞYT')],
-      portrait(result) {
-        const first = dimensions[result.top[0]];
-        return [first.name, first.about, first.tryIt, note];
-      },
+      style, order: ids, shape: style === 'ego' ? 'drop' : style === 'podium' ? 'gem' : style === 'gauge' ? 'circle' : 'square', types,
+      heroTitle: title, heroArt: 'star', fullTop: 2,
+      hint: L('Көрсеткішті бас — толық сипаттамасы ашылады', 'Нажми на показатель — откроется подробное описание', 'Tap a scale to read the full description'),
+      pdfIntro: intro,
+      note: L('Нәтиже — өз жауаптарыңның жинағы, үкім емес. Оны профориентологпен бірге талда және басқа тесттермен салыстыр.', 'Результат — сумма твоих ответов, а не приговор. Обсуди его с профориентологом и сравни с другими тестами.', 'This result sums up your answers — it is not a verdict. Discuss it with your counselor and compare with other tests.'),
+      quote: [L('«Өзіңді таны, сонда әлемді танисың».', '«Познай себя — и ты познаешь мир».', '“Know yourself, and you will know the world.”'), L('— көне даналық', '— древняя мудрость', '— ancient wisdom')],
+      portrait: (res, name) => portrait(types, res, name, portraitExtra),
     },
   };
 }
 
-const part = (name, about, tryIt, glyph, color, items) => ({
-  name: L(...name), about: L(...about), tryIt: L(...tryIt), glyph, color, items,
-});
+function portrait(types, res, name, extra) {
+  const [a, b] = res.top, z = res.top[res.top.length - 1], A = types[a], B = types[b], Z = types[z];
+  const spread = res.pct[a] - res.pct[z];
+  return [
+    fillT(L('{n}, сенде ең айқын көрінетіні — {A} ({p}%). {AB}', '{n}, ярче всего у тебя выражено: {A} ({p}%). {AB}', '{n}, your strongest scale is {A} ({p}%). {AB}'), { n: name, A: A.name, p: res.pct[a], AB: A.about }),
+    A.long[0],
+    fillT(L('Екінші орында — {B} ({p}%): {BB} Бұл екеуі бірге сенің мінезіңнің негізгі «қозғаушы күшін» құрайды.', 'На втором месте — {B} ({p}%): {BB} Вместе они образуют главный «двигатель» твоего характера.', 'Second is {B} ({p}%): {BB} Together they form the main engine of your character.'), { B: B.name, p: res.pct[b], BB: lower(B.about) }),
+    spread < 20 ? L('Көрсеткіштерің бір-біріне жақын — бұл сенің жағдайға қарай әртүрлі мінез көрсете алатыныңды білдіреді. Бұл — икемділік белгісі.', 'Твои показатели близки друг к другу — значит, ты умеешь вести себя по-разному в зависимости от ситуации. Это признак гибкости.', 'Your scales are close together — you can act differently depending on the situation, a sign of flexibility.')
+      : L('Көрсеткіштерің арасында айырма анық — сенің мінезіңде басым бағыт бар. Оны күш ретінде қолдан, ал әлсіз жақтарыңды біртіндеп дамыт.', 'Между показателями есть заметная разница — у тебя есть ярко выраженное направление. Используй его как силу, а слабые стороны развивай постепенно.', 'There is a clear gap between your scales — you have a dominant direction. Use it as a strength and grow the weaker sides gradually.'),
+    fillT(L('Ең аз көрінетіні — {Z} ({p}%). {ZL}', 'Слабее всего выражено: {Z} ({p}%). {ZL}', 'Least expressed: {Z} ({p}%). {ZL}'), { Z: Z.name, p: res.pct[z], ZL: Z.lv.low }),
+    ...(extra ? [extra] : []),
+  ];
+}
 
-const ego = [
-  part(['Талап қоятын Ата-ана', 'Требовательный Родитель', 'Structuring Parent'],
-    ['Ортақ тәртіп пен жауапкершілікке мән беру.', 'Внимание к правилам и ответственности.', 'Paying attention to rules and responsibility.'],
-    ['Топтық жұмыста ережені ұсынғанда оның не үшін керегін түсіндір.', 'Предложив правило в группе, объясни, зачем оно нужно.', 'When proposing a group rule, explain why it matters.'], 'shield', '#6463b0', [
-      ['Ортақ ереже бұзылса, соны байқаймын.', 'Замечаю, когда нарушают общее правило.', 'I notice when a shared rule is broken.'],
-      ['Уәде орындалмаса, бұл туралы ашық айтамын.', 'Открыто говорю, если обещание не выполнено.', 'I say so openly when a promise is broken.'],
-      ['Топпен жұмыс бастағанда ортақ тәртіпті келісіп алуды ұсынамын.', 'Перед групповой работой предлагаю договориться о правилах.', 'I suggest agreeing on rules before group work.'],
-      ['Өз міндетімнің уақытында орындалуын қадағалаймын.', 'Слежу, чтобы выполнить свою задачу вовремя.', 'I make sure my part is done on time.'],
-      ['Қауіп байқасам, басқаларға ескерту жасаймын.', 'Предупреждаю других, если замечаю риск.', 'I warn others if I notice a risk.'],
-      ['Алдын ала қойылған талаптарға сай жұмыс істегенді ұнатамын.', 'Мне удобно работать по заранее оговорённым требованиям.', 'I like working to requirements agreed up front.'],
-      ['Жұмыстың сапасы төмен болса, нені түзету керегін айтамын.', 'Если работа слабая, говорю, что нужно исправить.', 'If work falls short, I say what needs fixing.'],
-      ['Жұмысқа кіріспес бұрын міндеттерді бөліскенді қолдаймын.', 'Поддерживаю распределение обязанностей до начала работы.', 'I support assigning responsibilities before work starts.'],
-      ['Кезек сақталмағанын көрсем, келісімді еске саламын.', 'Напоминаю о договорённости, если кто-то нарушает очередь.', 'I mention the agreement when someone jumps the queue.'],
-      ['Жоба аяқталғанда талаптардың бәрін тексеремін.', 'В конце проекта сверяюсь со всеми требованиями.', 'I check all requirements when a project ends.'],
-    ]),
-  part(['Қамқор Ата-ана', 'Заботливый Родитель', 'Nurturing Parent'],
-    ['Өзіңе және өзгелерге қолдау көрсету.', 'Поддержка себя и других.', 'Offering support to yourself and others.'],
-    ['Көмек ұсынар алдында адамға нақты не керегін сұра.', 'Перед тем как помочь, спроси, какая помощь нужна.', 'Ask what would help before offering support.'], 'heart', '#287b7f', [
-      ['Қиналып отырған адамнан көмек керек пе деп сұраймын.', 'Спрашиваю, нужна ли помощь тому, кому трудно.', 'I ask people who are struggling if they need help.'],
-      ['Досым сәтсіздікке ұшыраса, алдымен тыңдаймын.', 'Если друг потерпел неудачу, сначала выслушиваю.', 'When a friend has a setback, I listen first.'],
-      ['Топқа жаңадан келген адамды әңгімеге қосамын.', 'Помогаю новому человеку включиться в разговор.', 'I help a newcomer join the conversation.'],
-      ['Біреудің еңбегін байқасам, соны айтып қуантып қоямын.', 'Замечаю чужие старания и говорю об этом.', 'I tell others when I notice their effort.'],
-      ['Біреу қателессе, қайта байқап көруге жігерлендіремін.', 'Если кто-то ошибся, подбадриваю попробовать снова.', 'I encourage someone who makes a mistake to try again.'],
-      ['Қиын нәрсені түсіндіргенде адамға уақыт беремін.', 'Даю человеку время, когда объясняю сложное.', 'I give people time when explaining something difficult.'],
-      ['Шаршасам, өзіме үзіліс алуға рұқсат беремін.', 'Когда устаю, разрешаю себе сделать перерыв.', 'I let myself take a break when I feel tired.'],
-      ['Досым жетістікке жетсе, онымен бірге қуанамын.', 'Радуюсь вместе с другом его успеху.', 'I share in a friend’s success.'],
-      ['Біреу өз ойын айтуға қысылса, оған сабырмен уақыт беремін.', 'Терпеливо жду, если человек стесняется высказаться.', 'I wait patiently when someone hesitates to speak.'],
-      ['Біреу ренжісе, оған қалай қолдау көрсете алатынымды сұраймын.', 'Спрашиваю расстроенного человека, как его поддержать.', 'I ask someone who is upset what support they would like.'],
-    ]),
-  part(['Ересек', 'Взрослый', 'Adult'],
-    ['Қолда бар ақпаратты қарап, шешім қабылдау.', 'Решения с опорой на имеющуюся информацию.', 'Making decisions using the information available.'],
-    ['Бір шешімнің екі нұсқасын және әрқайсының салдарын жазып көр.', 'Запиши два варианта решения и возможные последствия каждого.', 'Write down two options and the likely consequences of each.'], 'compass', '#3263a3', [
-      ['Шешім қабылдамас бұрын қолдағы ақпаратты тексеремін.', 'Перед решением проверяю доступную информацию.', 'I check available information before deciding.'],
-      ['Бір пікір естісем, оны растайтын мысал іздеймін.', 'Услышав мнение, ищу пример, который его подтверждает.', 'When I hear an opinion, I look for supporting examples.'],
-      ['Жоспар өзгерсе, қолымдағы уақыт пен ресурсты қайта есептеймін.', 'При изменении плана заново оцениваю время и ресурсы.', 'When plans change, I reassess time and resources.'],
-      ['Келіспеушілікте екі жақтың да айтқанын тыңдаймын.', 'При разногласии выслушиваю обе стороны.', 'In a disagreement, I listen to both sides.'],
-      ['Екі нұсқаның артықшылығы мен қиындығын салыстырамын.', 'Сравниваю плюсы и трудности двух вариантов.', 'I compare the benefits and difficulties of two options.'],
-      ['Ақпарат жетіспесе, нақтылау үшін сұрақ қоямын.', 'Если информации мало, задаю уточняющий вопрос.', 'I ask a clarifying question when information is missing.'],
-      ['Жаңа дәлел табылса, пікірімді өзгерте аламын.', 'Могу изменить мнение, если появляются новые данные.', 'I can change my mind when new evidence appears.'],
-      ['Күрделі тапсырманы бөліктерге бөліп жоспарлаймын.', 'Разбиваю сложную задачу на части.', 'I break a complicated task into parts.'],
-      ['Қателіктен кейін қай жерде шатасқанымды іздеймін.', 'После ошибки выясняю, где именно запутался.', 'After an error, I look for where I got confused.'],
-      ['Естігенімді өзім көрген нәрседен ажыратамын.', 'Различаю то, что видел сам, и то, что услышал.', 'I distinguish what I saw from what I heard.'],
-    ]),
-  part(['Еркін Бала', 'Свободный Ребёнок', 'Free Child'],
-    ['Қызығушылық, ойын және еркін шығармашылық.', 'Любопытство, игра и спонтанное творчество.', 'Curiosity, play, and spontaneous creativity.'],
-    ['Кәдімгі бір тапсырманы жаңа тәсілмен орындап көр.', 'Попробуй выполнить привычное задание новым способом.', 'Try doing a familiar task in a new way.'], 'spark', '#9b5b30', [
-      ['Ойыма қызық идея келсе, оны дереу байқап көргім келеді.', 'Интересную идею хочется сразу попробовать.', 'I want to try an interesting idea right away.'],
-      ['Жаңа ойынды ережесін біліп алғанша зерттей беремін.', 'С интересом исследую новую игру, пока не пойму правила.', 'I enjoy exploring a new game until I understand it.'],
-      ['Бос уақытымда өзім ойлап тапқан іспен айналысамын.', 'В свободное время занимаюсь тем, что придумал сам.', 'In free time I do things I came up with myself.'],
-      ['Топқа күтпеген идея айтқанды ұнатамын.', 'Люблю предлагать группе неожиданные идеи.', 'I enjoy bringing unexpected ideas to a group.'],
-      ['Қуансам, оны ашық көрсетемін.', 'Когда радуюсь, показываю это открыто.', 'I show my excitement openly.'],
-      ['Материалды қолыма алып, байқап көру маған қызық.', 'Мне интересно взять материалы и поэкспериментировать.', 'I enjoy picking up materials and experimenting.'],
-      ['Дайын үлгі болса да, өз нұсқамды жасап көремін.', 'Даже с готовым образцом пробую сделать свой вариант.', 'Even with an example, I try making my own version.'],
-      ['Жаңа ортада алдымен маған қызық тұсын іздеймін.', 'В новой обстановке сначала ищу то, что меня заинтересует.', 'In a new setting, I first look for something interesting.'],
-      ['Істеп отырған жұмысымды ойынға айналдырып жіберемін.', 'Могу превратить текущее занятие в игру.', 'I can turn what I’m doing into a game.'],
-      ['Бір тақырыпқа қызықсам, оған қосымша уақыт бөлемін.', 'Если тема меня захватывает, уделяю ей дополнительное время.', 'When a topic catches my interest, I spend extra time on it.'],
-    ]),
-  part(['Бейімделгіш Бала', 'Адаптирующийся Ребёнок', 'Adapting Child'],
-    ['Ортаның талабын, келісімді және өзге адамның күтуін ескеру.', 'Внимание к ожиданиям других, обстановке и договорённостям.', 'Noticing expectations, context, and group agreements.'],
-    ['Топтың шешіміне қосылғанда өз қалауыңды да бір сөйлеммен айт.', 'Соглашаясь с группой, назови и своё предпочтение одним предложением.', 'When going along with a group, state your own preference in one sentence.'], 'leaf', '#477b53', [
-      ['Жаңа топта алдымен олардың қалай сөйлесетінін байқаймын.', 'В новой группе сначала наблюдаю, как принято общаться.', 'In a new group, I first notice how people communicate.'],
-      ['Топ шешім қабылдаса, жоспарымды соған бейімдей аламын.', 'Если группа уже решила, могу подстроить свой план.', 'I can adapt my plan after a group decision.'],
-      ['Өзім басқа нәрсе қаласам да, кейде ортақ нұсқаны қабылдаймын.', 'Иногда принимаю общий вариант, даже если хочу другого.', 'I sometimes go with the group even when I prefer something else.'],
-      ['Міндет өзгерсе, жаңа талапқа бейімделемін.', 'Если задача меняется, подстраиваюсь под новые требования.', 'When a task changes, I adjust to the new requirements.'],
-      ['Жаңа жерде нені қалай істеу керегін сұрап аламын.', 'На новом месте спрашиваю, как здесь принято действовать.', 'In a new place, I ask how things are done.'],
-      ['Келіспесем, оны қалай жеткізетінімді ойланып аламын.', 'Если я не согласен, обдумываю, как это сказать.', 'When I disagree, I think about how to say so.'],
-      ['Маған ескерту айтылса, әрекетімді қайта қараймын.', 'Получив замечание, пересматриваю своё поведение.', 'When I receive feedback, I reconsider what I did.'],
-      ['Біреу сөйлескісі келмесе, оған орын беремін.', 'Если человек не хочет разговаривать, оставляю ему пространство.', 'When someone does not want to talk, I give them space.'],
-      ['Бір тапсырманы әр мұғаліммен орындағанда тәсілімді бейімдеймін.', 'Подстраиваю способ работы под требования разных учителей.', 'I adapt how I work to different teachers’ requirements.'],
-      ['Ортақ шешім табу үшін бастапқы ұсынысымды өзгерте аламын.', 'Могу изменить своё предложение, чтобы найти общий вариант.', 'I can revise my suggestion to reach a group agreement.'],
-    ]),
+// ================= EGOGRAM =================
+const EGO = [
+  D('shield', '#6f62c9', '#3a2f86', ['Талапшыл Ата-ана (CP)', 'Критикующий Родитель (CP)', 'Critical Parent (CP)'], ['Талапшыл', 'Строгий', 'Strict'],
+    ['Ереже, тәртіп, жауапкершілік және «қалай болу керек» деген ішкі дауыс.', 'Внутренний голос правил, порядка, ответственности и «как должно быть».', 'The inner voice of rules, order, duty and “how things should be”.'],
+    [['Бұл — сенің ішкі «қатаң ұстазың». Ол уәдені орындауға, сапалы жұмыс істеуге, әділетсіздікке қарсы тұруға итермелейді. Жақсы дамыған кезде адам сенімді әрі принципшіл болады.', 'Это твой внутренний «строгий учитель». Он заставляет держать слово, работать качественно и противостоять несправедливости. В меру развитый, он делает человека надёжным и принципиальным.', 'This is your inner strict teacher, pushing you to keep promises, work well and oppose injustice.'],
+      ['Тым күшті болса, адам өзіне де, басқаларға да қатал болып кетеді: сынау, бұйыру, ренжу жиілейді. Тым әлсіз болса — тәртіп пен шекара жетіспейді.', 'Если он слишком силён, человек становится жёстким к себе и другим: чаще критикует, приказывает, обижается. Если слишком слаб — не хватает дисциплины и границ.', 'Too strong — harsh criticism of self and others; too weak — lack of discipline and boundaries.']],
+    [['Жауапкершілік', 'Ответственность', 'Responsibility'], ['Принципшілдік', 'Принципиальность', 'Principles'], ['Тәртіп орната білу', 'Умение навести порядок', 'Creating order'], ['Әділдікті қорғау', 'Защита справедливости', 'Standing for fairness'], ['Сапаға талап', 'Требование к качеству', 'High standards']],
+    [['Сынды «мен» тілімен айт: «Маған ... маңызды»', 'Говори критику через «я»: «Мне важно...»', 'Phrase criticism with “I”'], ['Басқалардың қатесіне шыдамды бол', 'Будь терпимее к чужим ошибкам', 'Be patient with mistakes'], ['Ереже неге керек екенін түсіндір', 'Объясняй, зачем нужно правило', 'Explain why a rule matters'], ['Өзіңді де мақтауды ұмытпа', 'Не забывай хвалить и себя', 'Praise yourself too'], ['Әзіл мен жеңілдікке орын қалдыр', 'Оставляй место юмору и лёгкости', 'Leave room for humour']],
+    ['Судья, заңгер, аудитор, сапа инженері, әскери маман, мектеп директоры, мемлекеттік инспектор', 'Судья, юрист, аудитор, инженер по качеству, военный, директор школы, госинспектор', 'Judge, lawyer, auditor, quality engineer, military, principal, inspector'],
+    [['Ішкі «қатаң ұстазың» күшті: сен тәртіпті, талапшыл әрі принципшілсің. Тек басқаларға тым қатал болып кетпеуді қадағала.', 'Твой внутренний «строгий учитель» силён: ты дисциплинирован, требователен и принципиален. Следи только, чтобы не быть слишком жёстким.', 'Your inner strict teacher is strong: disciplined and principled — just don’t be too harsh.'],
+      ['Талапшылдығың теңгерімді: қажет кезде ережені еске саласың, бірақ қатал емессің.', 'Требовательность сбалансирована: напоминаешь о правилах, когда нужно, но без жёсткости.', 'Balanced: you remind of rules when needed without harshness.'],
+      ['Ережеге қатаң қарамайсың, басқаларға еркіндік бересің. Кейде өз шекараңды нақтырақ белгілеу пайдалы.', 'Ты нестрого относишься к правилам и даёшь свободу другим. Иногда полезно чётче обозначать свои границы.', 'You’re relaxed about rules; set clearer boundaries sometimes.']]),
+  D('heart', '#2f9a8e', '#16615a', ['Қамқор Ата-ана (NP)', 'Заботливый Родитель (NP)', 'Nurturing Parent (NP)'], ['Қамқор', 'Заботливый', 'Caring'],
+    ['Басқаларға қамқорлық, мейірім, қолдау және жанашырлық көрсету.', 'Забота, доброта, поддержка и сочувствие к другим.', 'Care, kindness, support and compassion for others.'],
+    [['Бұл — сенің ішкі «мейірімді ата-анаң». Ол біреу ренжісе — жұбатады, қиналса — көмектеседі, жеңілсе — қолдайды. Адамдар сенің жаныңда қауіпсіз сезінеді.', 'Это твой внутренний «добрый родитель». Когда кто-то расстроен — утешает, в беде — помогает, после неудачи — поддерживает. Рядом с тобой людям безопасно.', 'Your inner kind parent comforts, helps and supports — people feel safe near you.'],
+      ['Тым күшті болса, адам басқаларды шамадан тыс «бағып», олардың орнына бәрін істеп қояды. Тым әлсіз болса — жылулық пен жанашырлық аз көрінеді.', 'Если слишком силён, человек чрезмерно опекает и делает всё за других. Если слаб — мало тепла и сочувствия.', 'Too strong — over-protecting; too weak — little warmth.']],
+    [['Мейірімділік', 'Доброта', 'Kindness'], ['Жанашырлық', 'Сочувствие', 'Compassion'], ['Қолдай білу', 'Умение поддержать', 'Supporting'], ['Сенім ұялату', 'Вызывать доверие', 'Inspiring trust'], ['Командадағы жылулық', 'Тепло в команде', 'Team warmth']],
+    [['Көмекті сұрағанда ғана бер', 'Помогай, когда об этом просят', 'Help when asked'], ['Басқаларға өзі шешуге мүмкіндік бер', 'Давай другим решать самим', 'Let others solve things'], ['Өзіңе де қамқор бол', 'Заботься и о себе', 'Care for yourself'], ['«Жоқ» деуді үйрен', 'Учись говорить «нет»', 'Learn to say no'], ['Шаршауды елеусіз қалдырма', 'Не игнорируй усталость', 'Notice your tiredness']],
+    ['Мұғалім, дәрігер, медбике, психолог, тәрбиеші, әлеуметтік қызметкер, ветеринар', 'Учитель, врач, медсестра, психолог, воспитатель, социальный работник, ветеринар', 'Teacher, doctor, nurse, psychologist, preschool teacher, social worker, vet'],
+    [['Қамқорлығың өте жоғары: сен жылы, жанашыр, қолдауға әрдайым дайынсың.', 'Заботливость очень высокая: ты тёплый, отзывчивый, всегда готов поддержать.', 'Very caring, warm and always ready to support.'],
+      ['Сен қамқорсың, бірақ басқалардың дербестігін де құрметтейсің.', 'Ты заботлив, но уважаешь самостоятельность других.', 'Caring yet respectful of others’ independence.'],
+      ['Қамқорлығыңды сыртқа аз көрсетесің. Достарыңа жылы сөз айту қарым-қатынасты жақындатады.', 'Ты редко показываешь заботу. Тёплое слово друзьям сблизит вас.', 'You rarely show care; warm words would bring friends closer.']]),
+  D('compass', '#3b7dd8', '#1d4a91', ['Ересек (A)', 'Взрослый (A)', 'Adult (A)'], ['Ересек', 'Взрослый', 'Adult'],
+    ['Фактіге сүйеніп, сабырмен ойлау, талдау және ақылмен шешім қабылдау.', 'Спокойно опираться на факты, анализировать и принимать разумные решения.', 'Calm, fact-based thinking and sensible decisions.'],
+    [['Бұл — сенің ішкі «компьютерің». Эмоцияға берілмей, ақпаратты жинап, салыстырып, ең тиімді шешімді табады. Ересек бөлігі күшті адам дағдарыста да салқынқанды қалады.', 'Это твой внутренний «компьютер». Без лишних эмоций собирает информацию, сравнивает и находит лучшее решение. Человек с сильным «Взрослым» сохраняет хладнокровие даже в кризис.', 'Your inner computer gathers facts, compares and finds the best solution, staying calm in a crisis.'],
+      ['Тым күшті болса, адам құрғақ, тек логикаға сүйенетін болып көрінуі мүмкін. Тым әлсіз болса — шешімдер асығыс әрі эмоциямен қабылданады.', 'Если он слишком силён, человек может казаться сухим, живущим только логикой. Если слаб — решения принимаются поспешно и на эмоциях.', 'Too strong — seeming dry; too weak — hasty, emotional decisions.']],
+    [['Логика', 'Логика', 'Logic'], ['Салқынқандылық', 'Хладнокровие', 'Composure'], ['Жоспарлау', 'Планирование', 'Planning'], ['Объективтілік', 'Объективность', 'Objectivity'], ['Шешім табу', 'Поиск решений', 'Problem-solving']],
+    [['Сезімді де «дерек» ретінде есепке ал', 'Учитывай чувства как «данные»', 'Count feelings as data'], ['Кейде ойланбай-ақ ойнап, демал', 'Иногда просто играй и отдыхай', 'Sometimes just play'], ['Пікіріңді жылы сөзбен жеткіз', 'Подавай мнение тепло', 'Share views warmly'], ['Шешімді біреумен талқыла', 'Обсуждай решения с другими', 'Discuss decisions'], ['Жылдам шешім керек кезде тым ұзақ ойланба', 'Не затягивай, когда нужно решать быстро', 'Don’t overthink when speed matters']],
+    ['Инженер, талдаушы, бағдарламашы, дәрігер-диагност, қаржыгер, ғалым, диспетчер', 'Инженер, аналитик, программист, врач-диагност, финансист, учёный, диспетчер', 'Engineer, analyst, programmer, diagnostic doctor, financier, scientist, dispatcher'],
+    [['Ересек бөлігің өте күшті: сен сабырлы, ақылды, фактіге сүйенетін адамсың.', 'Твой «Взрослый» очень силён: ты спокоен, рассудителен, опираешься на факты.', 'Very strong Adult: calm, reasonable, fact-based.'],
+      ['Ой мен сезімнің тепе-теңдігі бар: қажетінде ақылмен шешім қабылдайсың.', 'Есть баланс мысли и чувства: при необходимости решаешь рассудком.', 'Balanced thought and feeling.'],
+      ['Шешімдерің көбіне сезімге сүйенеді. Маңызды істе «плюс-минус» тізімін жасау көмектеседі.', 'Твои решения чаще опираются на чувства. В важных делах помогает список «за и против».', 'Decisions lean on feelings; try a pros/cons list.']]),
+  D('spark', '#e08a3a', '#9a4a0c', ['Еркін Бала (FC)', 'Свободный Ребёнок (FC)', 'Free Child (FC)'], ['Еркін Бала', 'Свободный', 'Free Child'],
+    ['Қуаныш, қызығушылық, шығармашылық, ойын және сезімді еркін білдіру.', 'Радость, любопытство, творчество, игра и свободное выражение чувств.', 'Joy, curiosity, creativity, play and free expression.'],
+    [['Бұл — сенің ішкі «қуанышты балаң». Ол таңғалады, күледі, жаңа ойын ойлап табады, сезімін жасырмайды. Шығармашылық пен шабыттың көзі — осы бөлік.', 'Это твой внутренний «радостный ребёнок». Он удивляется, смеётся, придумывает игры и не прячет чувства. Именно здесь источник творчества и вдохновения.', 'Your inner joyful child wonders, laughs, invents and shows feelings — the source of creativity.'],
+      ['Тым күшті болса, адам ережені елемей, импульспен әрекет етуі мүмкін. Тым әлсіз болса — өмір сұрғылт, қуаныш аз болып көрінеді.', 'Если он слишком силён, человек может игнорировать правила и действовать импульсивно. Если слаб — жизнь кажется серой и безрадостной.', 'Too strong — impulsive; too weak — life feels grey.']],
+    [['Шығармашылық', 'Творчество', 'Creativity'], ['Энергия', 'Энергия', 'Energy'], ['Әзіл сезімі', 'Чувство юмора', 'Humour'], ['Қызығушылық', 'Любопытство', 'Curiosity'], ['Шынайылық', 'Искренность', 'Spontaneity']],
+    [['Шабытты іске ереже мен мерзім қос', 'Добавляй к вдохновению правила и сроки', 'Add structure to inspiration'], ['Сезімді айтпас бұрын бір тыныс ал', 'Сделай вдох, прежде чем выплеснуть чувства', 'Breathe before reacting'], ['Бастағаныңды аяқта', 'Заканчивай начатое', 'Finish what you start'], ['Басқалардың тыныштығын сыйла', 'Уважай чужой покой', 'Respect others’ calm'], ['Хоббиіңді жобаға айналдыр', 'Превращай хобби в проект', 'Turn hobbies into projects']],
+    ['Дизайнер, актер, аниматор, ивент-менеджер, блогер, ойын дизайнері, мұғалім-жаттықтырушы', 'Дизайнер, актёр, аниматор, ивент-менеджер, блогер, геймдизайнер, педагог-тренер', 'Designer, actor, animator, event manager, blogger, game designer, coach'],
+    [['Ішкі қуанышты балаң өте белсенді: сен шығармашыл, көңілді, жаңалыққа ашықсың.', 'Твой внутренний ребёнок очень активен: ты творческий, весёлый, открытый новому.', 'Very active Free Child: creative, fun, open.'],
+      ['Қуаныш пен ойынға орын бар, бірақ сен оны жағдайға қарай реттей аласың.', 'Есть место радости и игре, и ты умеешь их регулировать.', 'Room for joy, kept in balance.'],
+      ['Сен ойын мен көңіл көтеруге аз уақыт бересің. Өзіңе ұнайтын хоббиге уақыт бөл — бұл қуат береді.', 'Ты мало времени уделяешь игре и веселью. Найди время для любимого хобби — это даёт силы.', 'Little time for play; a hobby will recharge you.']]),
+  D('leaf', '#5c9a52', '#2e5f28', ['Бейімделгіш Бала (AC)', 'Адаптивный Ребёнок (AC)', 'Adapted Child (AC)'], ['Бейімделгіш', 'Адаптивный', 'Adapted'],
+    ['Басқалармен санасу, келісімге бару, ережеге бағыну және ыңғайлы болуға тырысу.', 'Считаться с другими, идти на согласие, подчиняться правилам и стараться быть удобным.', 'Considering others, agreeing, following rules and trying to fit in.'],
+    [['Бұл — сенің ішкі «тәрбиелі балаң». Ол сыпайы, ұқыпты, басқалардың күтуіне сай болуға тырысады, жанжалды болдырмайды. Командада бұл — үлкен көмек.', 'Это твой внутренний «воспитанный ребёнок». Он вежлив, аккуратен, старается оправдать ожидания и избегает конфликтов. В команде это большая помощь.', 'Your inner well-mannered child is polite, careful and avoids conflict — a great team asset.'],
+      ['Тым күшті болса, адам өз пікірін айтпай, басқаларға тым тәуелді болып, ішінде реніш жинайды. Тым әлсіз болса — ережемен және басқалармен санаспау байқалады.', 'Если он слишком силён, человек не говорит своё мнение, зависит от других и копит обиды. Если слаб — может не считаться с правилами и людьми.', 'Too strong — silent, dependent, resentful; too weak — ignoring rules and others.']],
+    [['Сыпайылық', 'Вежливость', 'Politeness'], ['Келісімге бару', 'Умение договариваться', 'Compromise'], ['Ұқыптылық', 'Аккуратность', 'Carefulness'], ['Командада жұмыс', 'Командная работа', 'Teamwork'], ['Тәртіп сақтау', 'Соблюдение правил', 'Following rules']],
+    [['Өз пікіріңді батыл айт', 'Смело высказывай мнение', 'Speak up'], ['Басқаның ренжуінен қорықпа', 'Не бойся чужого недовольства', 'Don’t fear disapproval'], ['Қалауыңды жазып жүр', 'Записывай свои желания', 'Write your wishes'], ['Қателескеніңді кешір', 'Прощай себе ошибки', 'Forgive your mistakes'], ['Шағын шешімдерді өзің қабылда', 'Принимай маленькие решения сам', 'Make small decisions yourself']],
+    ['Әкімші, бухгалтер, медбике, зертханашы, логист, кітапханашы, кеңсе маманы', 'Администратор, бухгалтер, медсестра, лаборант, логист, библиотекарь, офис-специалист', 'Administrator, accountant, nurse, lab assistant, logistician, librarian, office specialist'],
+    [['Бейімделгіш бөлігің күшті: сен сыпайы, ұқыпты, басқалармен санасасың. Бірақ өз даусыңды жоғалтпа.', 'Адаптивная часть сильна: ты вежлив, аккуратен, считаешься с другими. Но не теряй свой голос.', 'Strong: polite and considerate — keep your own voice.'],
+      ['Сен ережемен санасасың, бірақ қажет кезде өз пікіріңді де айта аласың.', 'Ты считаешься с правилами, но можешь и высказать своё мнение.', 'You follow rules yet speak up.'],
+      ['Сен басқалардың күтуіне бейімделуге аз тырысасың, өз жолыңмен жүресің. Кейде келісімге бару пайдалы.', 'Ты мало подстраиваешься под ожидания, идёшь своим путём. Иногда полезно идти на компромисс.', 'You go your own way; compromise sometimes helps.']]),
 ];
+const EGO_ANS = answers(['cross', 'question', 'check', 'star'], [['Мен емес', 'Не про меня', 'Not me'], ['Сирек', 'Редко', 'Rarely'], ['Жиі', 'Часто', 'Often'], ['Дәл мен!', 'Точно я!', 'That’s me!']], 'drop', [...GREY, ['#e0607e', '#7a2a4b'], ['#f4c765', '#c0741a']]);
 
-export const EXTRA_ASSESSMENTS = {
-  egogram: makeAssessment('egogram', 'map', 'ego', L('Эгограмма', 'Эгограмма', 'Egogram'),
-    L('Күнделікті жағдайларда қай әрекет тәсілі саған тән екенін байқа. Соңында бес көрсеткіш ашылады.',
-      'Посмотри, какие способы реагирования тебе свойственны в повседневных ситуациях. В конце откроются пять шкал.',
-      'Explore how you respond in everyday situations. Your results show five scales.'), ego),
+// ================= MOTIVATION =================
+const MOT = [
+  D('bulb', '#3b7dd8', '#1d4a91', ['Қызығушылық', 'Интерес', 'Curiosity'], ['Қызығушылық', 'Интерес', 'Curiosity'],
+    ['Жаңа нәрсені білуге, түсінуге, зерттеуге деген ішкі құштарлық.', 'Внутреннее желание узнавать, понимать и исследовать новое.', 'An inner drive to learn, understand and explore.'],
+    [['Сені «неге?» және «қалай?» деген сұрақтар қозғайды. Тапсырма қызық болса, ешкім мәжбүрлемесе де отырып жасайсың. Бұл — ең күшті әрі ұзақ сақталатын ішкі мотивация.', 'Тебя двигают вопросы «почему?» и «как?». Если задача интересна, ты делаешь её без всякого принуждения. Это самая сильная и устойчивая внутренняя мотивация.', '“Why?” and “how?” move you; an interesting task needs no pushing — the strongest inner motivation.'],
+      ['Әлсіз жағы — жалықтыратын, біркелкі жұмыста қуат тез таусылады. Сондықтан қызық емес тапсырмаға да өзіңе ұнайтын бір бөлігін табу маңызды.', 'Слабое место — в скучной, однообразной работе энергия быстро кончается. Поэтому в неинтересной задаче важно найти хоть одну интересную сторону.', 'Weak spot: boring routine drains you, so find one interesting angle in every task.']],
+    [['Өз бетімен үйрену', 'Самообучение', 'Self-learning'], ['Зерттеушілік', 'Исследовательский дух', 'Research spirit'], ['Жаңа идея табу', 'Поиск новых идей', 'New ideas'], ['Терең түсіну', 'Глубокое понимание', 'Deep understanding'], ['Шығармашыл тәсіл', 'Творческий подход', 'Creative approach']],
+    [['Қызық емес тапсырмаға «ойын» қос', 'Добавляй «игру» в скучные задачи', 'Gamify boring tasks'], ['Бір тақырыпты соңына дейін зертте', 'Доводи изучение темы до конца', 'Finish exploring a topic'], ['Білгеніңді басқаға түсіндір', 'Объясняй узнанное другим', 'Teach what you learn'], ['Олимпиада, жобаға қатыс', 'Участвуй в олимпиадах, проектах', 'Join olympiads'], ['Сұрақтар дәптерін жүргіз', 'Веди тетрадь вопросов', 'Keep a question notebook']],
+    ['Ғылым, IT, медицина, инженерия, журналистика, дизайн', 'Наука, IT, медицина, инженерия, журналистика, дизайн', 'Science, IT, medicine, engineering, journalism, design'],
+    [['Қызығушылық — сенің басты қозғаушы күшің. Қызық тақырыпқа шексіз беріле аласың.', 'Интерес — твоя главная движущая сила. Ты можешь бесконечно погружаться в интересную тему.', 'Curiosity is your main driver.'],
+      ['Қызық болса, жақсы жұмыс істейсің, бірақ басқа себептер де сені қозғай алады.', 'Когда интересно — работаешь хорошо, но тебя двигают и другие причины.', 'Interest helps, alongside other drivers.'],
+      ['Сені «қызық» емес, басқа нәрселер (нәтиже, көмек, міндет) көбірек қозғайды. Жаңа хобби сынап көру пайдалы.', 'Тебя больше двигает не интерес, а другое (результат, польза, долг). Попробуй новое хобби.', 'Other things drive you more; try a new hobby.']]),
+  D('mountain', '#2f9a8e', '#16615a', ['Ілгерілеу', 'Прогресс', 'Progress'], ['Ілгерілеу', 'Прогресс', 'Progress'],
+    ['Өз өсуіңді көру, мақсатқа қадам-қадаммен жақындау қуанышы.', 'Радость видеть свой рост и шаг за шагом приближаться к цели.', 'The joy of seeing growth and moving step by step towards a goal.'],
+    [['Сені нәтиженің біртіндеп жақсаруы шабыттандырады: кеше қиын болған нәрсенің бүгін жеңіл болуы. Мақсат, межелер, күнделік — сенің құралдарың.', 'Тебя вдохновляет постепенное улучшение: то, что вчера было трудно, сегодня даётся легче. Цели, вехи, дневник прогресса — твои инструменты.', 'Gradual improvement inspires you; goals, milestones and logs are your tools.'],
+      ['Әлсіз жағы — ілгерілеу көрінбесе, тез көңілің түседі. Сондықтан үлкен мақсатты кішкене, көрінетін қадамдарға бөлу маңызды.', 'Слабое место — если прогресса не видно, быстро опускаются руки. Поэтому важно делить большую цель на маленькие видимые шаги.', 'If progress isn’t visible you lose heart — break goals into visible steps.']],
+    [['Мақсаткерлік', 'Целеустремлённость', 'Drive'], ['Табандылық', 'Упорство', 'Persistence'], ['Жоспарлау', 'Планирование', 'Planning'], ['Өзін-өзі бақылау', 'Самоконтроль', 'Self-control'], ['Тұрақты жұмыс', 'Регулярная работа', 'Consistency']],
+    [['Апталық мақсат қойып, оны белгіле', 'Ставь недельные цели и отмечай их', 'Set weekly goals'], ['Жетістіктер күнделігін жүргіз', 'Веди дневник достижений', 'Keep a wins diary'], ['Өзіңді басқамен емес, кешегі өзіңмен салыстыр', 'Сравнивай себя с собой вчерашним', 'Compare with yesterday’s you'], ['Сәтсіздікті тәжірибе деп қабылда', 'Принимай неудачу как опыт', 'Treat failure as experience'], ['Кішкене жеңісті тойла', 'Празднуй маленькие победы', 'Celebrate small wins']],
+    ['Спорт, медицина, инженерия, IT, бизнес, ғылым', 'Спорт, медицина, инженерия, IT, бизнес, наука', 'Sport, medicine, engineering, IT, business, science'],
+    [['Өсу мен ілгерілеу — сенің басты отың. Мақсат қойсаң, оған жетпей тынбайсың.', 'Рост и прогресс — твоё главное топливо. Поставив цель, ты не успокоишься, пока её не достигнешь.', 'Progress is your fuel.'],
+      ['Ілгерілеу саған маңызды, бірақ жалғыз себеп емес.', 'Прогресс важен, но это не единственная причина.', 'Progress matters, among other things.'],
+      ['Нақты межелер сені онша қозғамайды. Кішкене мақсат қойып көр — жеңіс сезімі жігер береді.', 'Конкретные вехи мало тебя двигают. Попробуй ставить маленькие цели — чувство победы заряжает.', 'Try small goals — wins energise.']]),
+  D('heart', '#d0607e', '#7a2a4b', ['Пайда келтіру', 'Польза другим', 'Helping others'], ['Пайда', 'Польза', 'Helping'],
+    ['Еңбегің біреуге көмектесетінін, қоғамға пайдалы екенін сезіну.', 'Чувствовать, что твой труд помогает людям и полезен обществу.', 'Feeling that your work helps people and society.'],
+    [['Сен үшін «бұл кімге керек?» деген сұрақ маңызды. Біреу сенің көмегіңді күтсе, шаршасаң да бітіресің. Мағыналы жұмыс сені ұзақ уақыт ұстап тұрады.', 'Для тебя важен вопрос «кому это нужно?». Если на тебя рассчитывают, ты закончишь дело даже уставшим. Осмысленная работа держит тебя надолго.', '“Who needs this?” matters to you; meaningful work keeps you going.'],
+      ['Әлсіз жағы — пайдасын көрмеген жұмыстан тез суисың, және басқаларға бола өзіңді ұмытып кетуің мүмкін.', 'Слабое место — быстро остываешь к работе, пользу которой не видишь, и можешь забывать о себе ради других.', 'You cool down on work without visible use and may forget yourself.']],
+    [['Жауапкершілік', 'Ответственность', 'Responsibility'], ['Эмпатия', 'Эмпатия', 'Empathy'], ['Командаға адалдық', 'Преданность команде', 'Team loyalty'], ['Мағына іздеу', 'Поиск смысла', 'Seeking meaning'], ['Волонтерлік рух', 'Волонтёрский дух', 'Volunteer spirit']],
+    [['Волонтерлік жобаға қатыс', 'Участвуй в волонтёрстве', 'Volunteer'], ['Әр тапсырманың пайдасын тауып жаз', 'Находи пользу каждой задачи', 'Find each task’s use'], ['Өз демалысыңды да жоспарла', 'Планируй и свой отдых', 'Plan your own rest'], ['Көмекті шекарамен бер', 'Помогай с границами', 'Help with boundaries'], ['Нәтижеңнің әсерін сұрап біл', 'Спрашивай, как помог твой труд', 'Ask about your impact']],
+    ['Медицина, білім беру, психология, әлеуметтік жұмыс, экология, құтқару қызметі', 'Медицина, образование, психология, социальная работа, экология, спасательная служба', 'Medicine, education, psychology, social work, ecology, rescue'],
+    [['Пайда келтіру — сенің ең күшті мотивің. Мағыналы іс сені шабыттандырады.', 'Польза людям — твой самый сильный мотив. Осмысленное дело вдохновляет тебя.', 'Helping is your strongest motive.'],
+      ['Біреуге көмектесу саған маңызды, бірақ басқа себептер де бар.', 'Помогать важно, но есть и другие причины.', 'Helping matters among others.'],
+      ['Сені басқаларға пайда келтіру емес, басқа нәрселер көбірек қозғайды — бұл да қалыпты.', 'Тебя больше двигает не польза другим, а другое — и это нормально.', 'Other motives move you more — that’s fine.']]),
+  D('medal', '#e0a12e', '#9a640c', ['Мойындалу', 'Признание', 'Recognition'], ['Мойындалу', 'Признание', 'Recognition'],
+    ['Еңбегіңнің бағалануы, мақтау, жоғары баға мен құрмет алу.', 'Признание труда, похвала, высокие оценки и уважение.', 'Having work noticed: praise, grades and respect.'],
+    [['Сені басқалардың бағасы шабыттандырады: мұғалімнің мақтауы, сертификат, көрме, сахна. Нәтижең көпшілікке көрінгенде, күшің еселенеді.', 'Тебя вдохновляет оценка других: похвала учителя, грамота, выставка, сцена. Когда результат видят многие, твои силы удваиваются.', 'Others’ appreciation inspires you — praise, certificates, stages.'],
+      ['Әлсіз жағы — мақтау болмаса, жігерің төмендеуі мүмкін. Ішкі бағаңды да дамыту маңызды: «мен өзіме риза болдым ба?»', 'Слабое место — без похвалы может падать мотивация. Важно развивать и внутреннюю оценку: «доволен ли я собой?»', 'Without praise you may lose drive; build inner approval too.']],
+    [['Нәтижені көрсете білу', 'Умение показать результат', 'Showcasing work'], ['Жоғары стандарт', 'Высокая планка', 'High standards'], ['Сахнадан қорықпау', 'Не боится сцены', 'Stage confidence'], ['Мақсатқа ұмтылу', 'Стремление к цели', 'Ambition'], ['Сапаға назар', 'Внимание к качеству', 'Quality focus']],
+    [['Өзіңді өзің мақтап үйрен', 'Учись хвалить себя сам', 'Praise yourself'], ['Сынды өсу мүмкіндігі деп қабылда', 'Принимай критику как шанс расти', 'Use criticism to grow'], ['Портфолио жина', 'Собирай портфолио', 'Build a portfolio'], ['Байқауларға қатыс', 'Участвуй в конкурсах', 'Enter contests'], ['Басқаларды да мақтап жүр', 'Хвали и других', 'Praise others too']],
+    ['Өнер, спорт, медиа, маркетинг, заң, басқару', 'Искусство, спорт, медиа, маркетинг, право, управление', 'Arts, sport, media, marketing, law, management'],
+    [['Мойындалу саған өте маңызды: мақтау мен бағалау сені қатты шабыттандырады.', 'Признание очень важно: похвала и оценка тебя сильно вдохновляют.', 'Recognition strongly inspires you.'],
+      ['Бағалау жағымды, бірақ сен онсыз да жұмыс істей аласың.', 'Оценка приятна, но ты можешь работать и без неё.', 'Nice, but not required.'],
+      ['Сен мақтау үшін емес, басқа себеппен жұмыс істейсің — бұл ішкі тәуелсіздік белгісі.', 'Ты работаешь не ради похвалы — это признак внутренней независимости.', 'You don’t work for praise — inner independence.']]),
+  D('bolt', '#c9473a', '#7a1f17', ['Сынақ пен жарыс', 'Вызов и соревнование', 'Challenge'], ['Сынақ', 'Вызов', 'Challenge'],
+    ['Қиын тапсырманы жеңу, жарыста өзіңді сынау, шекарадан асу.', 'Преодолевать трудные задачи, испытывать себя в соревновании, выходить за пределы.', 'Beating hard tasks, competing and pushing limits.'],
+    [['Сені «бұл қиын» деген сөз қызықтырады. Жарыс, олимпиада, уақытпен жарысу сенің қуатыңды арттырады. Жеңіске жеткенде ерекше қуанасың.', 'Тебя заводят слова «это трудно». Соревнования, олимпиады, гонка со временем добавляют сил. Победа радует особенно.', '“It’s hard” excites you; contests and racing the clock energise you.'],
+      ['Әлсіз жағы — жеңіліс қатты батуы, ал оңай тапсырма жалықтыруы мүмкін. Жарысты өзіңмен — кешегі өзіңмен өткізу пайдалы.', 'Слабое место — поражение даётся тяжело, а лёгкие задачи скучны. Полезно соревноваться с собой вчерашним.', 'Losses hurt and easy tasks bore — compete with yourself.']],
+    [['Батылдық', 'Смелость', 'Courage'], ['Төзімділік', 'Стойкость', 'Resilience'], ['Жылдамдық', 'Скорость', 'Speed'], ['Стресске төзу', 'Стрессоустойчивость', 'Stress tolerance'], ['Жеңіске ұмтылу', 'Стремление побеждать', 'Will to win']],
+    [['Жеңілістен кейін талдау жаса', 'После поражения разбирай ошибки', 'Analyse after losses'], ['Командамен бірге жеңуді үйрен', 'Учись побеждать командой', 'Win as a team'], ['Оңай тапсырманы да сапалы бітір', 'Делай качественно и лёгкие задачи', 'Do easy tasks well too'], ['Демалуды ұмытпа', 'Не забывай отдыхать', 'Rest'], ['Бәсекелестерді сыйла', 'Уважай соперников', 'Respect rivals']],
+    ['Спорт, бизнес, заң, хирургия, құтқару, IT-стартаптар', 'Спорт, бизнес, право, хирургия, спасательная служба, IT-стартапы', 'Sport, business, law, surgery, rescue, startups'],
+    [['Сынақ пен жарыс — сенің стихияң. Қиын тапсырма сені шабыттандырады.', 'Вызов и соревнование — твоя стихия. Трудная задача вдохновляет.', 'Challenge is your element.'],
+      ['Жарыс кейде сені қызықтырады, бірақ үнемі емес.', 'Соревнование иногда увлекает, но не всегда.', 'Sometimes competitive.'],
+      ['Сен жарыстан гөрі тыныш, өз қарқыныңмен жұмыс істеуді жөн көресің.', 'Ты предпочитаешь спокойную работу в своём темпе, а не соревнование.', 'You prefer your own calm pace.']]),
+];
+const MOT_ANS = answers(['battery', 'battery3', 'bolt', 'flame'], [['Мүлде қозғамайды', 'Совсем не заряжает', 'No energy'], ['Аздап', 'Немного', 'A little'], ['Жақсы қуат береді', 'Хорошо заряжает', 'Energises'], ['Қатты шабыттандырады!', 'Очень вдохновляет!', 'Fires me up!']], 'drop', [...GREY, ['#f0a12e', '#a8620a'], ['#f0603a', '#a8260a']]);
+const MOT_NEW = {
+  3: [['Мұғалім мақтағанда келесі тапсырманы одан да жақсы жасағым келеді.', 'Когда учитель хвалит, хочется сделать следующее задание ещё лучше.', 'Praise makes me want to do the next task even better.'], ['Жұмысымды көрмеге немесе сахнаға шығарғанды ұнатамын.', 'Мне нравится выставлять свою работу или выступать на сцене.', 'I like showing my work at exhibitions or on stage.'], ['Сертификат, марапат маған қосымша жігер береді.', 'Грамоты и награды придают мне дополнительные силы.', 'Certificates and awards give me extra energy.'], ['Басқалардың мені сыйлағаны мен үшін маңызды.', 'Мне важно, чтобы меня уважали.', 'It matters that others respect me.']],
+  4: [['Тапсырма неғұрлым қиын болса, соғұрлым қызық.', 'Чем труднее задача, тем интереснее.', 'The harder the task, the more interesting.'], ['Жарыс пен олимпиадада күшім артады.', 'На соревнованиях и олимпиадах у меня прибавляется сил.', 'Contests make me stronger.'], ['Уақытқа жарысып жұмыс істегенді ұнатамын.', 'Мне нравится работать на время.', 'I like racing the clock.'], ['Біреу «сен мұны істей алмайсың» десе, дәлелдегім келеді.', 'Если говорят «ты не сможешь», хочется доказать обратное.', '“You can’t” makes me want to prove otherwise.']],
 };
 
-const general = [
-  ['motivation', ['Мотивация', 'Мотивация', 'Motivation'],
-    ['Қандай себеп жұмысқа кірісуге және оны аяқтауға күш береді?', 'Что помогает тебе начинать дело и доводить его до конца?', 'What helps you start a task and see it through?'],
-    [
-      [['Қызығушылық', 'Интерес', 'Curiosity'], 'bulb', [
-        ['Қызық тақырыпты ешкім тапсырмаса да зерттеймін.', 'Изучаю интересную тему, даже если её не задали.', 'I explore an interesting topic even if it is not assigned.'],
-        ['Нәтиже белгісіз болса да, тәжірибе жасап көргім келеді.', 'Мне хочется экспериментировать, даже когда результат неизвестен.', 'I want to experiment even when the outcome is unknown.'],
-        ['Бір нәрсенің қалай жұмыс істейтінін түсіну маған күш береді.', 'Понимание того, как что-то устроено, придаёт мне сил.', 'Understanding how something works energizes me.'],
-        ['Жаңа әдісті үйрену үшін таныс тапсырманы қайта орындауға дайынмын.', 'Готов повторить знакомую задачу, чтобы освоить новый подход.', 'I would repeat a familiar task to learn a new method.'],
-      ]],
-      [['Ілгерілеу', 'Прогресс', 'Progress'], 'mountain', [
-        ['Кішкентай жетістігімді байқағанда жалғастырғым келеді.', 'Когда вижу небольшой прогресс, хочется продолжать.', 'Small signs of progress make me want to continue.'],
-        ['Өзіме нақты меже қойсам, іске тезірек кірісемін.', 'Начинаю быстрее, если ставлю конкретную цель.', 'I start faster when I have a specific goal.'],
-        ['Бұрын қиын болған істің жеңілдей бастағаны жігер береді.', 'Меня вдохновляет, когда трудное дело даётся легче.', 'I feel motivated when a difficult task starts to get easier.'],
-        ['Не үйренгенімді белгілеп отыру істі аяқтауға көмектеседі.', 'Записи о том, чему научился, помогают довести дело до конца.', 'Tracking what I learn helps me finish a task.'],
-      ]],
-      [['Пайда келтіру', 'Польза другим', 'Helping others'], 'heart', [
-        ['Жұмысым біреуге көмектесетінін білсем, ықыласпен кірісемін.', 'Охотнее начинаю, если знаю, что моя работа кому-то поможет.', 'I am more eager to start when I know my work will help someone.'],
-        ['Ортақ іске үлес қосу қосымша күш береді.', 'Вклад в общее дело даёт мне дополнительную энергию.', 'Contributing to a shared goal gives me energy.'],
-        ['Біреу менен көмек күтсе, бастаған жұмысымды аяқтауға тырысамын.', 'Стараюсь закончить дело, если кто-то рассчитывает на мою помощь.', 'I try to finish when someone is counting on my help.'],
-        ['Жұмысымның адамдарға нақты пайдасын көргім келеді.', 'Мне важно видеть конкретную пользу своего труда для людей.', 'I want to see a concrete benefit from my work for others.'],
-      ]],
-    ]],
-  ['values', ['Құндылықтар', 'Ценности', 'Values'],
-    ['Болашақ жұмыста нені сақтап қалғың келетінін белгіле.', 'Отметь, что ты хочешь сохранить в своей будущей работе.', 'Reflect on what you want to preserve in your future work.'],
-    [
-      [['Дербестік', 'Самостоятельность', 'Autonomy'], 'compass', [
-        ['Жұмысты өзіме ыңғайлы тәсілмен орындау мен үшін маңызды.', 'Мне важно самостоятельно выбирать способ работы.', 'It matters to me to choose how I work.'],
-        ['Өз идеяма уақыт қалатындай жұмыс іздер едім.', 'Я бы искал работу, где остаётся время на свои идеи.', 'I would look for work that leaves time for my ideas.'],
-        ['Тапсырмадағы шешімге өзім ықпал ете алғым келеді.', 'Мне важно влиять на решения по своей задаче.', 'I want to influence decisions on my task.'],
-        ['Күндік жұмысымды өзім жоспарлау мен үшін құнды.', 'Для меня важно самостоятельно планировать рабочий день.', 'I value being able to plan my own working day.'],
-      ]],
-      [['Тұрақтылық', 'Стабильность', 'Stability'], 'shield', [
-        ['Алдын ала белгілі кесте менің жұмыс таңдауыма әсер етеді.', 'Предсказуемый график влияет на мой выбор работы.', 'A predictable schedule affects my career choice.'],
-        ['Міндетімнің басынан түсінікті болғанын қалаймын.', 'Я хочу, чтобы мои обязанности были ясны с самого начала.', 'I want my responsibilities to be clear from the start.'],
-        ['Тұрақты табыс мен үшін маңызды шарт.', 'Стабильный доход для меня важен.', 'A steady income matters to me.'],
-        ['Ұзақ уақыт бір ортада дамуға мүмкіндік болғанын қалаймын.', 'Ценю возможность долго развиваться на одном месте.', 'I value being able to develop in one place over time.'],
-      ]],
-      [['Адамдарға үлес', 'Вклад в жизнь других', 'Contribution'], 'heart', [
-        ['Басқа адамдарға пайдасы тиетін жұмыс мен үшін маңызды.', 'Для меня важна работа, полезная другим.', 'Work that benefits others matters to me.'],
-        ['Қоғамға пайдалы мәселені шешуге үлес қосқым келеді.', 'Мне хочется помогать решать задачи, важные для общества.', 'I want to help solve problems that matter to society.'],
-        ['Жұмыс орнында бір-біріне көмектесу мәдениетін бағалаймын.', 'Ценю культуру взаимопомощи на работе.', 'I value a workplace culture of mutual support.'],
-        ['Еңбегімнің айналамдағы ортаға қалай әсер ететіні маңызды.', 'Мне важно, как моя работа влияет на окружающих.', 'It matters how my work affects those around me.'],
-      ]],
-    ]],
-  ['work_prefs', ['Жұмыс қалаулары', 'Рабочие предпочтения', 'Work preferences'],
-    ['Қандай жағдайларда жұмыс істеу өзіңе ыңғайлы екенін байқап көр.', 'Подумай, в каких условиях тебе удобнее работать.', 'Consider which working conditions feel comfortable for you.'],
-    [
-      [['Команда', 'Команда', 'Teamwork'], 'people', [
-        ['Идеяны бірге талқылап бастаған маған ыңғайлы.', 'Мне удобно начинать с совместного обсуждения идеи.', 'I like starting by discussing the idea together.'],
-        ['Басқалармен міндет бөліскенде жұмысым жеңіл жүреді.', 'Мне проще работать, когда задачи распределены в команде.', 'I work more easily when tasks are shared.'],
-        ['Жұмыс барысында пікір алмасып отырғанды қалаймын.', 'Мне нравится обмениваться мнениями в процессе.', 'I like exchanging views while working.'],
-        ['Ортақ нәтижені бірге таныстырғанды ұнатамын.', 'Мне нравится вместе представлять общий результат.', 'I like presenting a shared result together.'],
-      ]],
-      [['Тыныш жеке жұмыс', 'Спокойная самостоятельная работа', 'Quiet independent work'], 'moon', [
-        ['Ойымды жинақтау үшін маған тыныш уақыт керек.', 'Мне нужно тихое время, чтобы собраться с мыслями.', 'I need quiet time to gather my thoughts.'],
-        ['Күрделі тапсырманы алдымен өзім қарап шыққанды ұнатамын.', 'Сложную задачу предпочитаю сначала изучить самостоятельно.', 'I like reviewing a complex task on my own first.'],
-        ['Бір міндетке ұзақ уақыт бөлгенде жақсы жұмыс істеймін.', 'Мне удобно долго сосредотачиваться на одной задаче.', 'I work well when I can focus on one task for a while.'],
-        ['Нәтижені толық дайындап барып көрсеткен маған ыңғайлы.', 'Мне удобнее сначала подготовить результат и потом показать его.', 'I prefer to prepare a result before showing it.'],
-      ]],
-      [['Қозғалыс пен өзгеріс', 'Движение и смена задач', 'Variety and movement'], 'bolt', [
-        ['Күн ішінде әртүрлі міндетке ауысқан ұнайды.', 'Мне нравится переключаться между разными задачами в течение дня.', 'I enjoy switching between different tasks during the day.'],
-        ['Кейде жұмыс орнымды ауыстырсам, өзімді сергек сезінемін.', 'Меня бодрит возможность иногда менять рабочую обстановку.', 'Changing where I work sometimes makes me feel more alert.'],
-        ['Отырып істейтін жұмысты қозғалыспен алмастырғанды ұнатамын.', 'Мне нравится чередовать работу за столом с активностью.', 'I like alternating desk work with active tasks.'],
-        ['Жаңа жобаға бейімделу маған қызық.', 'Мне интересно приспосабливаться к новому проекту.', 'I enjoy adapting to a new project.'],
-      ]],
-    ]],
-  ['abilities', ['Қабілеттерді өзіндік бағалау', 'Самооценка навыков', 'Skills self-assessment'],
-    ['Өзің істеп көрген жұмыстарды есіңе түсір. Жауаптарың өз тәжірибеңді қалай бағалайтыныңды көрсетеді.', 'Вспомни задачи, которые ты уже пробовал. Ответы показывают твою оценку собственного опыта.', 'Think about tasks you have already tried. Your answers reflect your view of your own experience.'],
-    [
-      [['Талдау', 'Анализ', 'Analysis'], 'chart', [
-        ['Кестедегі екі көрсеткішті өзім салыстыра аламын.', 'Могу самостоятельно сравнить два показателя в таблице.', 'I can compare two figures in a table on my own.'],
-        ['Қате жауап шыққанда, есептің қай қадамында шатасқанымды таба аламын.', 'При неверном ответе могу найти, на каком шаге ошибся.', 'When an answer is wrong, I can identify the step where I went astray.'],
-        ['Екі ақпарат көзінің айырмасын түсіндіре аламын.', 'Могу объяснить, чем различаются два источника информации.', 'I can explain how two sources of information differ.'],
-        ['Тапсырманы орындауға қажет ақпаратты өзім іріктей аламын.', 'Могу сам отобрать информацию, нужную для задачи.', 'I can select the information a task requires.'],
-      ]],
-      [['Қарым-қатынас', 'Общение', 'Communication'], 'people', [
-        ['Таныс тақырыпты сыныптасыма мысалмен түсіндіре аламын.', 'Могу объяснить знакомую тему однокласснику на примере.', 'I can explain a familiar topic to a classmate using an example.'],
-        ['Топтық жұмыста кім не істейтінін келісуге көмектесе аламын.', 'Могу помочь группе договориться, кто что делает.', 'I can help a group agree on who does what.'],
-        ['Түсінбеген жерімді нақты сұрақпен айта аламын.', 'Могу сформулировать точный вопрос о том, чего не понял.', 'I can ask a specific question about what I did not understand.'],
-        ['Басқа адамның ойын қысқаша өз сөзіммен қайталай аламын.', 'Могу кратко пересказать чужую мысль своими словами.', 'I can briefly restate someone else’s point in my own words.'],
-      ]],
-      [['Жасап көру', 'Практическая работа', 'Making things'], 'tool', [
-        ['Сызбаға қарап қарапайым үлгі құрастыра аламын.', 'Могу собрать простой макет по схеме.', 'I can build a simple model from a diagram.'],
-        ['Құралды қолдану жолын нұсқаулықтан тауып, байқап көре аламын.', 'Могу найти в инструкции, как пользоваться инструментом, и попробовать.', 'I can look up how to use a tool and try it.'],
-        ['Бұйымымның қай жерін жақсартуға болатынын байқаймын.', 'Могу заметить, что улучшить в сделанном предмете.', 'I can spot what needs improving in something I made.'],
-        ['Бір материал жетпесе, жарайтын баламасын таба аламын.', 'Могу найти подходящую замену недостающему материалу.', 'I can find a suitable substitute for a missing material.'],
-      ]],
-    ]],
+// ================= VALUES =================
+const VAL = [
+  D('compass', '#5b6fd6', '#2a3890', ['Дербестік', 'Самостоятельность', 'Autonomy'], ['Дербестік', 'Свобода', 'Autonomy'],
+    ['Өз шешіміңді өзің қабылдау, жұмысты өз тәсіліңмен ұйымдастыру еркіндігі.', 'Свобода самому принимать решения и организовывать работу по-своему.', 'Freedom to decide and organise work your own way.'],
+    [['Сен үшін «өз жолыммен» жүру маңызды. Біреу әр қадамыңды бақыласа, жайсыз сезінесің. Еркіндік берілгенде, ең жақсы идеяларың туады.', 'Для тебя важно идти «своим путём». Когда контролируют каждый шаг — неуютно. Лучшие идеи рождаются, когда есть свобода.', 'Going your own way matters; micromanagement feels bad and freedom breeds ideas.'],
+      ['Мансапта бұл — кәсіпкерлік, фриланс, шығармашыл мамандықтар, зерттеу немесе өз бөлімін басқару сияқты жолдарға сай келеді.', 'В карьере это подходит к предпринимательству, фрилансу, творческим профессиям, науке или руководству своим направлением.', 'Fits entrepreneurship, freelancing, creative work, research or leading your own area.']],
+    [['Дербестік', 'Самостоятельность', 'Independence'], ['Бастамашылдық', 'Инициативность', 'Initiative'], ['Жауапкершілік', 'Ответственность', 'Ownership'], ['Креативтілік', 'Креативность', 'Creativity'], ['Өзін ұйымдастыру', 'Самоорганизация', 'Self-organisation']],
+    [['Еркіндікке жауапкершілікті қоса үйрен', 'Учись сочетать свободу с ответственностью', 'Pair freedom with responsibility'], ['Өз кестеңді өзің құр', 'Составляй своё расписание', 'Plan your own schedule'], ['Командамен келісуді де жаттықтыр', 'Тренируй и умение договариваться', 'Practise agreement'], ['Шағын жобаны өз бетіңше бастап көр', 'Запусти маленький проект сам', 'Start a small project'], ['Кеңес сұраудан қысылма', 'Не стесняйся спрашивать совета', 'Ask for advice']],
+    ['Кәсіпкерлік, IT, дизайн, ғылым, журналистика, фриланс', 'Предпринимательство, IT, дизайн, наука, журналистика, фриланс', 'Entrepreneurship, IT, design, science, journalism, freelance'],
+    [['Дербестік — сенің ең басты құндылықтарыңның бірі. Еркін ортада сен гүлдейсің.', 'Самостоятельность — одна из главных твоих ценностей. В свободе ты расцветаешь.', 'Autonomy is a core value.'],
+      ['Еркіндік саған ұнайды, бірақ анық бағыт пен басшылық та кедергі емес.', 'Свобода нравится, но и чёткое руководство не мешает.', 'You like freedom but accept guidance.'],
+      ['Саған дербестіктен гөрі анық нұсқау мен сенімді басшылық маңыздырақ.', 'Тебе важнее чёткие инструкции и надёжное руководство, чем свобода.', 'Clear guidance matters more to you.']]),
+  D('shield', '#3b7dd8', '#1d4a91', ['Тұрақтылық', 'Стабильность', 'Stability'], ['Тұрақтылық', 'Стабильность', 'Stability'],
+    ['Тұрақты табыс, анық міндет, сенімді жұмыс орны және болжамды болашақ.', 'Стабильный доход, ясные обязанности, надёжное место работы и предсказуемое будущее.', 'Steady income, clear duties and a predictable future.'],
+    [['Сен үшін сенімділік пен қауіпсіздік маңызды. Ертеңгі күннің анық болғаны саған тыныштық береді, ал тыныштық — жақсы жұмыстың негізі.', 'Для тебя важны надёжность и безопасность. Ясность завтрашнего дня даёт спокойствие, а спокойствие — основа хорошей работы.', 'Reliability and safety calm you — the basis of good work.'],
+      ['Мансапта бұл — мемлекеттік қызмет, ірі компаниялар, медицина, білім беру, қаржы сияқты тұрақты салаларға сай келеді.', 'В карьере это подходит к госслужбе, крупным компаниям, медицине, образованию, финансам.', 'Fits public service, big companies, medicine, education and finance.']],
+    [['Сенімділік', 'Надёжность', 'Reliability'], ['Жоспарлау', 'Планирование', 'Planning'], ['Тұрақтылық', 'Постоянство', 'Consistency'], ['Сақтық', 'Осмотрительность', 'Prudence'], ['Адалдық', 'Преданность', 'Loyalty']],
+    [['Кішкене өзгерістерге де бейімделуді жаттықтыр', 'Тренируй гибкость к переменам', 'Practise adapting'], ['Қосымша дағды үйрен — бұл да тұрақтылық', 'Осваивай доп. навыки — это тоже стабильность', 'Learn extra skills'], ['Жаңа мүмкіндіктен бірден бас тартпа', 'Не отказывайся сразу от нового', 'Don’t reject new chances'], ['Қаржылық сауатыңды арттыр', 'Повышай финансовую грамотность', 'Learn about money'], ['Ұзақ мерзімді жоспар құр', 'Составь долгосрочный план', 'Make a long-term plan']],
+    ['Мемлекеттік қызмет, медицина, білім беру, қаржы, энергетика, инженерия', 'Госслужба, медицина, образование, финансы, энергетика, инженерия', 'Public service, medicine, education, finance, energy, engineering'],
+    [['Тұрақтылық — сенің басты құндылығың. Сенімді, анық болашақ саған күш береді.', 'Стабильность — твоя главная ценность. Надёжное, понятное будущее даёт силы.', 'Stability is your core value.'],
+      ['Тұрақтылық маңызды, бірақ сен өзгеріске де дайынсың.', 'Стабильность важна, но ты готов и к переменам.', 'Stability matters, yet you can change.'],
+      ['Сен тұрақтылықтан гөрі жаңалық пен мүмкіндікті бағалайсың.', 'Ты ценишь новизну и возможности больше стабильности.', 'You value novelty over stability.']]),
+  D('heart', '#d0607e', '#7a2a4b', ['Адамдарға үлес', 'Вклад в жизнь других', 'Contribution'], ['Үлес', 'Вклад', 'Contribution'],
+    ['Еңбегің адамдарға, қоғамға, елге нақты пайда әкелуі.', 'Чтобы твой труд приносил реальную пользу людям, обществу, стране.', 'Work that truly benefits people and society.'],
+    [['Сен үшін жұмыстың мағынасы — оның адамдарға тигізетін пайдасы. Жалақы мен атақ жақсы, бірақ «мен біреуге көмектестім» деген сезім одан да маңызды.', 'Для тебя смысл работы — в пользе людям. Зарплата и статус хороши, но чувство «я кому-то помог» важнее.', 'The meaning of work is its use to people — more than pay or status.'],
+      ['Мансапта бұл — медицина, білім беру, әлеуметтік сала, экология, мемлекеттік қызмет, қайырымдылық жобалары сияқты бағыттарға сай келеді.', 'В карьере это подходит к медицине, образованию, социальной сфере, экологии, госслужбе, благотворительности.', 'Fits medicine, education, social work, ecology, public service, charity.']],
+    [['Мейірімділік', 'Доброта', 'Kindness'], ['Жауапкершілік', 'Ответственность', 'Responsibility'], ['Қоғамдық белсенділік', 'Гражданская активность', 'Civic spirit'], ['Командалық рух', 'Командный дух', 'Team spirit'], ['Мағынаға бағыт', 'Ориентация на смысл', 'Purpose']],
+    [['Волонтерлік жобаға қатыс', 'Участвуй в волонтёрских проектах', 'Volunteer'], ['Әлеуметтік жоба ойлап тап', 'Придумай социальный проект', 'Create a social project'], ['Өзіңе де қамқор бол', 'Заботься и о себе', 'Care for yourself'], ['Көмектің нәтижесін өлше', 'Измеряй результат помощи', 'Measure your impact'], ['Мамандықтың пайдасын зертте', 'Изучай пользу профессий', 'Explore careers’ impact']],
+    ['Медицина, білім беру, психология, экология, әлеуметтік жұмыс, мемлекеттік қызмет', 'Медицина, образование, психология, экология, социальная работа, госслужба', 'Medicine, education, psychology, ecology, social work, public service'],
+    [['Адамдарға пайда келтіру — сенің ең терең құндылығың.', 'Польза людям — твоя самая глубокая ценность.', 'Contribution is your deepest value.'],
+      ['Пайда келтіру маңызды, бірақ басқа құндылықтарың да бар.', 'Польза важна, но есть и другие ценности.', 'Important among others.'],
+      ['Сен үшін басқа құндылықтар (еркіндік, табыс, тұрақтылық) бірінші орында.', 'Для тебя на первом месте другие ценности.', 'Other values come first.']]),
+  D('coin', '#e0a12e', '#9a640c', ['Табыс пен игілік', 'Достаток', 'Prosperity'], ['Табыс', 'Достаток', 'Prosperity'],
+    ['Жақсы табыс табу, отбасын қамтамасыз ету және материалдық тәуелсіздік.', 'Хороший заработок, обеспечение семьи и материальная независимость.', 'Good income, providing for family and financial independence.'],
+    [['Сен еңбегіңнің лайықты бағалануын қалайсың: жақсы жалақы, өз үйің, отбасыңа көмек. Бұл — өмірге сенімділік беретін маңызды құндылық.', 'Ты хочешь, чтобы труд достойно оплачивался: хорошая зарплата, своё жильё, помощь семье. Это важная ценность, дающая уверенность.', 'You want work to be well paid — home, family support, confidence.'],
+      ['Мансап таңдағанда жалақы деңгейін, сұранысты және өсу мүмкіндігін зерттеу саған әсіресе пайдалы. Бірақ тек ақшаға қарап таңдаған мамандық тез жалықтыруы мүмкін — қызығушылықты да ескер.', 'При выборе профессии тебе особенно полезно изучать зарплаты, спрос и рост. Но профессия, выбранная только из-за денег, может быстро надоесть — учитывай и интерес.', 'Research pay, demand and growth — but don’t choose by money alone.']],
+    [['Прагматизм', 'Практичность', 'Pragmatism'], ['Мақсаткерлік', 'Целеустремлённость', 'Ambition'], ['Қаржылық ойлау', 'Финансовое мышление', 'Financial sense'], ['Отбасыға жауапкершілік', 'Ответственность за семью', 'Family duty'], ['Еңбекқорлық', 'Трудолюбие', 'Hard work']],
+    [['Қаржылық сауаттылық курсын өт', 'Пройди курс финансовой грамотности', 'Take a money course'], ['Мамандықтардың жалақысын салыстыр', 'Сравни зарплаты профессий', 'Compare salaries'], ['Ақшадан бөлек қызығушылықты да ескер', 'Учитывай не только деньги, но и интерес', 'Weigh interest too'], ['Ақша жинауды қазір баста', 'Начни копить уже сейчас', 'Start saving now'], ['Сұранысы жоғары дағдыны үйрен', 'Осваивай востребованные навыки', 'Learn in-demand skills']],
+    ['IT, қаржы, мұнай-газ, медицина, заң, бизнес, инженерия', 'IT, финансы, нефтегаз, медицина, право, бизнес, инженерия', 'IT, finance, oil and gas, medicine, law, business, engineering'],
+    [['Материалдық игілік саған өте маңызды: сен табысты әрі қамтамасыз етілген болуды мақсат етесің.', 'Достаток очень важен: ты стремишься быть успешным и обеспеченным.', 'Prosperity is very important to you.'],
+      ['Табыс маңызды, бірақ ол жалғыз өлшем емес.', 'Доход важен, но не единственный критерий.', 'Income matters, but not alone.'],
+      ['Сен үшін ақшадан гөрі мағына, еркіндік немесе адамдар маңыздырақ.', 'Для тебя смысл, свобода или люди важнее денег.', 'Meaning or people matter more than money.']]),
+  D('book', '#2f9a8e', '#16615a', ['Білім мен даму', 'Знания и развитие', 'Growth'], ['Даму', 'Развитие', 'Growth'],
+    ['Үнемі жаңа нәрсе үйрену, шеберлікті арттыру және өсу мүмкіндігі.', 'Постоянно учиться новому, повышать мастерство и расти.', 'Always learning, improving and growing.'],
+    [['Сен үшін жұмыс — тек табыс көзі емес, өсу алаңы. Бір орында тұрып қалсаң, жалығасың; жаңа білім мен дағды саған қуаныш сыйлайды.', 'Для тебя работа — не только доход, но и площадка роста. Застой утомляет, а новые знания и навыки радуют.', 'Work is a place to grow; stagnation bores you.'],
+      ['Мансапта бұл — ғылым, IT, медицина, инженерия, білім беру сияқты үнемі жаңаратын салаларға және оқуды жалғастыруға (магистратура, курстар) сай келеді.', 'В карьере это подходит к постоянно обновляющимся сферам — наука, IT, медицина, инженерия, образование — и к продолжению учёбы.', 'Fits fast-changing fields and continued study.']],
+    [['Білімге құштарлық', 'Тяга к знаниям', 'Love of learning'], ['Икемділік', 'Гибкость', 'Adaptability'], ['Өзін дамыту', 'Саморазвитие', 'Self-development'], ['Ізденімпаздық', 'Любознательность', 'Curiosity'], ['Кәсіби өсу', 'Профессиональный рост', 'Career growth']],
+    [['Онлайн курстан бір дағды үйрен', 'Освой навык на онлайн-курсе', 'Learn online'], ['Оқу жоспарын құр', 'Составь план обучения', 'Make a study plan'], ['Шет тілін дамыт', 'Развивай иностранный язык', 'Learn a language'], ['Кітап оқу дағдысын қалыпта', 'Сформируй привычку читать', 'Read regularly'], ['Үйренгеніңді іс жүзінде қолдан', 'Применяй выученное на практике', 'Apply what you learn']],
+    ['Ғылым, IT, медицина, инженерия, білім беру, консалтинг', 'Наука, IT, медицина, инженерия, образование, консалтинг', 'Science, IT, medicine, engineering, education, consulting'],
+    [['Даму — сенің басты құндылығың. Сен үнемі өсуді қалайсың.', 'Развитие — твоя главная ценность. Ты постоянно хочешь расти.', 'Growth is a core value.'],
+      ['Үйрену саған ұнайды, бірақ басқа құндылықтар да маңызды.', 'Учиться нравится, но важны и другие ценности.', 'You like learning among other things.'],
+      ['Сен жаңаны үйренуден гөрі білгеніңді тұрақты қолдануды жөн көресің.', 'Ты предпочитаешь стабильно применять знакомое, а не учиться новому.', 'You prefer applying what you know.']]),
 ];
+const VAL_ANS = answers(['diamond', 'diamond', 'diamond', 'diamond'], [['Маңызды емес', 'Не важно', 'Not important'], ['Аздап маңызды', 'Немного важно', 'A little'], ['Маңызды', 'Важно', 'Important'], ['Өте маңызды!', 'Очень важно!', 'Very important!']], 'gem', [...GREY, ['#3bb0c9', '#1d5f8a'], ['#7b5bd6', '#3e2a8a']]);
+const VAL_NEW = {
+  3: [['Жақсы жалақы мен үшін мамандық таңдаудағы басты шарттың бірі.', 'Хорошая зарплата — одно из главных условий выбора профессии.', 'Good pay is a key condition for my career choice.'], ['Болашақта отбасыма материалдық көмек көрсеткім келеді.', 'В будущем хочу материально помогать семье.', 'I want to support my family financially.'], ['Өз үйім мен көлігім болғанын қалаймын.', 'Хочу иметь своё жильё и машину.', 'I want my own home and car.'], ['Еңбегімнің лайықты бағалануы маған маңызды.', 'Мне важно, чтобы мой труд достойно оплачивался.', 'Fair pay for my work matters to me.']],
+  4: [['Жұмыста үнемі жаңа нәрсе үйрену мүмкіндігі маңызды.', 'Важно постоянно учиться новому на работе.', 'Learning new things at work matters.'], ['Біліктілігімді арттыратын курстарға барғым келеді.', 'Хочу проходить курсы повышения квалификации.', 'I want to take upskilling courses.'], ['Бір орында тұрып қалмай, өсіп отыруды қалаймын.', 'Хочу не стоять на месте, а постоянно расти.', 'I want to keep growing.'], ['Тәжірибелі маманнан үйренуге мүмкіндік болғанын қалаймын.', 'Хочу учиться у опытных специалистов.', 'I want to learn from experts.']],
+};
 
-for (const [key, name, intro, sections] of general) {
-  const dimensions = sections.map(([title, glyph, items], index) => part(
-    title, intro,
-    ['Бұл көрсеткішке қатысты бір нақты мысалды есіңе түсір.', 'Вспомни один конкретный пример, связанный с этой шкалой.', 'Think of one concrete example related to this scale.'],
-    glyph, ['#4269a1', '#397d78', '#9c603e'][index], items,
-  ));
-  EXTRA_ASSESSMENTS[key] = makeAssessment(key, 'map', 'gauge', L(...name), L(...intro), dimensions);
-}
+// ================= WORK PREFERENCES =================
+const WRK = [
+  D('people', '#e08a3a', '#9a4a0c', ['Командалық жұмыс', 'Работа в команде', 'Teamwork'], ['Команда', 'Команда', 'Team'],
+    ['Адамдармен бірге ойлау, міндет бөлісу, ортақ нәтижеге жету.', 'Думать вместе, делить задачи и достигать общего результата.', 'Thinking together, sharing tasks, shared results.'],
+    [['Саған адамдармен бірге жұмыс істеу қуат береді: ми шабуылы, пікір алмасу, бірге қорғау. Командада идеяларың тезірек дамиды.', 'Тебя заряжает совместная работа: мозговые штурмы, обмен мнениями, совместные защиты. В команде твои идеи развиваются быстрее.', 'Working with people energises you; ideas grow faster in a team.'],
+      ['Жұмыс ортасын таңдағанда — жобалық командалар, ашық кеңселер, адамдармен көп жұмыс істейтін салалар саған жайлы болады.', 'При выборе среды тебе подойдут проектные команды, открытые офисы, сферы с большим количеством общения.', 'Project teams and people-heavy fields suit you.']],
+    [['Қарым-қатынас', 'Общение', 'Communication'], ['Ынтымақтастық', 'Сотрудничество', 'Collaboration'], ['Келісімге келу', 'Умение договориться', 'Negotiation'], ['Бірлескен идея', 'Совместные идеи', 'Co-creation'], ['Қолдау', 'Поддержка', 'Support']],
+    [['Жеке жауапкершілікті де ұмытпа', 'Не забывай о личной ответственности', 'Own your part'], ['Тыныш ойлануға да уақыт бөл', 'Оставляй время подумать в тишине', 'Make quiet time'], ['Рөлдерді нақты бөл', 'Чётко распределяй роли', 'Divide roles'], ['Әр мүшенің пікірін тыңда', 'Слушай каждого', 'Hear everyone'], ['Командалық жобаларға қатыс', 'Участвуй в командных проектах', 'Join team projects']],
+    ['Жоба менеджменті, маркетинг, білім беру, медицина, ивент, HR', 'Проектный менеджмент, маркетинг, образование, медицина, ивент, HR', 'Project management, marketing, education, medicine, events, HR'],
+    [['Командалық жұмыс саған өте жақын: адамдармен бірге сен ең жақсы нәтиже бересің.', 'Работа в команде тебе очень близка: с людьми ты даёшь лучший результат.', 'Teamwork suits you strongly.'],
+      ['Командада да, жеке де жұмыс істей аласың.', 'Ты можешь работать и в команде, и один.', 'You can work both ways.'],
+      ['Саған жеке жұмыс жайлырақ. Командада нақты рөл алсаң, оңай болады.', 'Тебе удобнее работать одному. В команде помогает чёткая роль.', 'You prefer solo work; a clear team role helps.']]),
+  D('moon', '#5b6fd6', '#2a3890', ['Тыныш жеке жұмыс', 'Спокойная самостоятельная работа', 'Quiet solo work'], ['Жеке жұмыс', 'Один', 'Solo'],
+    ['Тыныш ортада, өз қарқыныңмен, бір іске терең шоғырланып жұмыс істеу.', 'Работать в тишине, в своём темпе, глубоко сосредоточившись на одной задаче.', 'Working calmly at your own pace, deeply focused.'],
+    [['Сен тыныштықта жақсы ойлайсың. Ешкім алаңдатпаса, күрделі тапсырманы терең әрі сапалы орындайсың. Шулы орта сені тез шаршатады.', 'Ты хорошо думаешь в тишине. Когда никто не отвлекает, сложную задачу делаешь глубоко и качественно. Шум быстро утомляет.', 'You think best in quiet; noise tires you.'],
+      ['Жұмыс ортасын таңдағанда — жеке кабинет, қашықтан жұмыс, зертхана, кітапхана, бағдарламалау, аналитика сияқты салалар саған жайлы.', 'Тебе подойдут отдельный кабинет, удалённая работа, лаборатория, программирование, аналитика.', 'Private offices, remote work, labs, coding and analytics suit you.']],
+    [['Шоғырлану', 'Концентрация', 'Focus'], ['Тереңдік', 'Глубина', 'Depth'], ['Дербестік', 'Самостоятельность', 'Independence'], ['Ұқыптылық', 'Тщательность', 'Thoroughness'], ['Өзін ұйымдастыру', 'Самоорганизация', 'Self-management']],
+    [['Нәтижеңді басқаларға көрсетіп тұр', 'Показывай результаты другим', 'Share results'], ['Командамен байланысты үзбе', 'Не теряй связь с командой', 'Stay connected'], ['Көмек сұраудан қысылма', 'Не стесняйся просить помощи', 'Ask for help'], ['Ұзақ отырғанда үзіліс жаса', 'Делай перерывы', 'Take breaks'], ['Таныстыру дағдысын жаттықтыр', 'Тренируй навык презентации', 'Practise presenting']],
+    ['Бағдарламалау, ғылым, аналитика, дизайн, аударма, бухгалтерия', 'Программирование, наука, аналитика, дизайн, перевод, бухгалтерия', 'Programming, science, analytics, design, translation, accounting'],
+    [['Тыныш, жеке жұмыс саған өте жайлы: сен шоғырланып, терең жұмыс істейсің.', 'Спокойная работа одному тебе очень подходит: ты глубоко сосредотачиваешься.', 'Quiet solo work suits you strongly.'],
+      ['Жеке де, командада да жұмыс істей аласың.', 'Можешь работать и один, и в команде.', 'Both are fine.'],
+      ['Ұзақ жалғыз жұмыс саған қиын — сен адамдармен бірге болғанды жөн көресің.', 'Долгая одиночная работа тебе тяжела — ты предпочитаешь быть с людьми.', 'Long solo work is hard for you.']]),
+  D('bolt', '#c9473a', '#7a1f17', ['Қозғалыс пен өзгеріс', 'Движение и разнообразие', 'Variety'], ['Өзгеріс', 'Разнообразие', 'Variety'],
+    ['Әртүрлі тапсырма, қозғалыс, жаңа орын мен жаңа жобалар.', 'Разные задачи, движение, новые места и проекты.', 'Varied tasks, movement, new places and projects.'],
+    [['Біркелкі күндер сені жалықтырады. Тапсырма ауысып, орын өзгеріп, жаңа адамдармен кездескенде сен сергек әрі белсендісің.', 'Однообразные дни тебя утомляют. Когда задачи меняются, есть движение и новые люди — ты бодр и активен.', 'Routine bores you; change and movement energise you.'],
+      ['Жұмыс ортасын таңдағанда — іссапарлар, далалық жұмыс, жобалық жұмыс, ивенттер, журналистика, туризм сияқты салалар саған жайлы.', 'Тебе подойдут командировки, полевая и проектная работа, ивенты, журналистика, туризм.', 'Travel, fieldwork, projects, events and journalism suit you.']],
+    [['Икемділік', 'Гибкость', 'Flexibility'], ['Жылдам бейімделу', 'Быстрая адаптация', 'Adaptation'], ['Энергия', 'Энергия', 'Energy'], ['Көп тапсырманы қатар жүргізу', 'Многозадачность', 'Multitasking'], ['Жаңалыққа ашықтық', 'Открытость новому', 'Openness']],
+    [['Бастағанды аяқтауға үйрен', 'Учись заканчивать начатое', 'Finish things'], ['Күн тәртібін сақта', 'Соблюдай режим дня', 'Keep a routine'], ['Тізіммен жұмыс істе', 'Работай по спискам', 'Use lists'], ['Бір іске 25 минут шоғырлан', 'Концентрируйся 25 минут на одном', '25-minute focus'], ['Ұзақ жобада да қызық тап', 'Ищи интерес в долгих проектах', 'Find interest in long projects']],
+    ['Журналистика, туризм, ивент, сату, құтқару қызметі, геология, логистика', 'Журналистика, туризм, ивент, продажи, спасательная служба, геология, логистика', 'Journalism, tourism, events, sales, rescue, geology, logistics'],
+    [['Өзгеріс пен қозғалыс саған өте қажет: біркелкі жұмыс сені шаршатады.', 'Разнообразие и движение тебе очень нужны: монотонность утомляет.', 'You need variety and movement.'],
+      ['Аздаған өзгеріс ұнайды, бірақ тұрақтылыққа да қарсы емессің.', 'Немного перемен нравится, но и стабильность не против.', 'Some variety, some stability.'],
+      ['Сен тұрақты, болжамды жұмыс ырғағын жөн көресің.', 'Ты предпочитаешь стабильный, предсказуемый ритм.', 'You prefer a steady rhythm.']]),
+  D('folder', '#3b7dd8', '#1d4a91', ['Анық құрылым', 'Чёткая структура', 'Clear structure'], ['Құрылым', 'Структура', 'Structure'],
+    ['Нақты нұсқаулық, кесте, ереже және түсінікті талаптар бойынша жұмыс.', 'Работа по чётким инструкциям, расписанию, правилам и понятным требованиям.', 'Working with clear instructions, schedules and rules.'],
+    [['Саған тапсырманың басы мен соңы анық болғаны ұнайды. Не істеу керегін, қашанға дейін және қалай бағаланатынын білсең, жұмысың тыныш әрі сапалы жүреді.', 'Тебе нравится, когда у задачи понятны начало и конец. Зная, что делать, к какому сроку и как оценят, ты работаешь спокойно и качественно.', 'Clear start, end and criteria help you work calmly and well.'],
+      ['Жұмыс ортасын таңдағанда — ірі ұйымдар, мемлекеттік мекемелер, қаржы, медицина, өндіріс сияқты ережесі айқын салалар саған жайлы.', 'Тебе подойдут крупные организации, госучреждения, финансы, медицина, производство — сферы с ясными правилами.', 'Organisations with clear rules suit you.']],
+    [['Тәртіп', 'Дисциплина', 'Discipline'], ['Дәлдік', 'Точность', 'Accuracy'], ['Жоспарлау', 'Планирование', 'Planning'], ['Сенімділік', 'Надёжность', 'Reliability'], ['Мерзімді сақтау', 'Соблюдение сроков', 'Meeting deadlines']],
+    [['Нұсқаусыз жағдайда өзің шешім қабылдап көр', 'Пробуй решать без инструкции', 'Decide without instructions'], ['Жаңа тәсілге ашық бол', 'Будь открыт новым подходам', 'Stay open'], ['Ереженің мағынасын түсін', 'Понимай смысл правил', 'Understand rules'], ['Икемділікті жаттықтыр', 'Тренируй гибкость', 'Practise flexibility'], ['Өз жоспарыңды өзің құр', 'Составляй план сам', 'Make your own plan']],
+    ['Қаржы, бухгалтерия, заң, медицина, өндіріс, мемлекеттік қызмет, логистика', 'Финансы, бухгалтерия, право, медицина, производство, госслужба, логистика', 'Finance, accounting, law, medicine, manufacturing, public service, logistics'],
+    [['Анық құрылым саған өте маңызды: ереже мен жоспар болғанда ең жақсы жұмыс істейсің.', 'Чёткая структура тебе очень важна: с правилами и планом ты работаешь лучше всего.', 'Structure matters a lot to you.'],
+      ['Құрылым көмектеседі, бірақ онсыз да жұмыс істей аласың.', 'Структура помогает, но ты справишься и без неё.', 'Helpful, not essential.'],
+      ['Қатаң ереже сені тұншықтырады — сен еркін, икемді ортаны жөн көресің.', 'Жёсткие правила тебя душат — тебе ближе свободная, гибкая среда.', 'Strict rules stifle you.']]),
+  D('flag', '#2fa77a', '#176048', ['Жетекшілік ету', 'Лидерская роль', 'Leading'], ['Жетекші', 'Лидер', 'Leading'],
+    ['Командаға бағыт беру, шешім қабылдау, жауапкершілікті өзіңе алу.', 'Задавать направление команде, принимать решения и брать ответственность.', 'Setting direction, deciding and taking responsibility.'],
+    [['Сен топта шешім қабылдап, жұмысты ұйымдастырғанды ұнатасың. Біреу «не істейміз?» деп сұрағанда, жауап беретін — көбіне сенсің.', 'Тебе нравится принимать решения в группе и организовывать работу. Когда спрашивают «что делаем?», отвечаешь чаще всего ты.', 'You like deciding and organising; people look to you.'],
+      ['Жұмыс ортасын таңдағанда — жоба басқару, кәсіпкерлік, басшылық лауазымдар, мектепте староста, клуб жетекшісі сияқты рөлдер саған жайлы.', 'Тебе подойдут управление проектами, предпринимательство, руководящие должности; уже сейчас — староста, лидер клуба.', 'Project leadership, business and management roles suit you.']],
+    [['Шешімділік', 'Решительность', 'Decisiveness'], ['Ұйымдастыру', 'Организация', 'Organising'], ['Жауапкершілік', 'Ответственность', 'Responsibility'], ['Шабыттандыру', 'Вдохновлять', 'Inspiring'], ['Көрегендік', 'Видение', 'Vision']],
+    [['Команданы тыңдауды үйрен', 'Учись слушать команду', 'Listen to the team'], ['Тапсырманы сеніп бере біл', 'Умей делегировать', 'Delegate'], ['Кері байланыс сұра', 'Проси обратную связь', 'Ask for feedback'], ['Жеңісті командамен бөліс', 'Делись победой с командой', 'Share wins'], ['Көшбасшылық курсына қатыс', 'Пройди курс лидерства', 'Take a leadership course']],
+    ['Басқару, кәсіпкерлік, заң, саясат, білім беру басқармасы, әскери іс', 'Управление, предпринимательство, право, политика, управление образованием, военное дело', 'Management, entrepreneurship, law, politics, military'],
+    [['Жетекшілік рөл саған өте жақын: сен бағыт бере аласың және жауапкершіліктен қашпайсың.', 'Роль лидера тебе очень близка: ты умеешь задать направление и не боишься ответственности.', 'Leading suits you strongly.'],
+      ['Қажет кезде жетекші бола аласың, бірақ орындаушы рөлі де жат емес.', 'Можешь быть лидером, когда нужно, но и роль исполнителя тебе не чужда.', 'You can lead or follow.'],
+      ['Саған басқаруға қарағанда нақты іспен айналысу жайлы. Шағын топта жетекшілікті байқап көр.', 'Тебе удобнее заниматься конкретным делом, чем руководить. Попробуй лидерство в маленькой группе.', 'You prefer doing to leading; try leading a small group.']]),
+];
+const WRK_ANS = answers(['thumbdown', 'question', 'thumbup', 'heart'], [['Маған келмейді', 'Не подходит', 'Not for me'], ['Онша емес', 'Не очень', 'Not really'], ['Келеді', 'Подходит', 'Suits me'], ['Дәл маған керек!', 'То, что нужно!', 'Exactly me!']], 'square', [...GREY, ['#4fb58c', '#227a59'], ['#f08a6a', '#b8432a']]);
+const WRK_NEW = {
+  3: [['Тапсырманың нақты нұсқаулығы болғанда жақсы жұмыс істеймін.', 'Работаю лучше, когда у задачи есть чёткая инструкция.', 'I work better with clear instructions.'], ['Күнімнің кестемен өткенін ұнатамын.', 'Мне нравится, когда день идёт по расписанию.', 'I like days that follow a schedule.'], ['Не күтілетінін алдын ала білгім келеді.', 'Хочу заранее знать, что от меня ждут.', 'I want to know expectations in advance.'], ['Ережесі анық ұйымда жұмыс істеу маған жайлы.', 'Мне удобно в организации с ясными правилами.', 'I’m comfortable where rules are clear.']],
+  4: [['Топтық жұмыста шешімді өзім қабылдағанды ұнатамын.', 'В группе мне нравится принимать решения самому.', 'I like making decisions in a group.'], ['Басқаларға тапсырма бөліп беру маған оңай.', 'Мне легко распределять задачи между людьми.', 'Assigning tasks comes easily.'], ['Жоба нәтижесі үшін жауапкершілікті алуға дайынмын.', 'Готов брать ответственность за результат проекта.', 'I’m ready to own a project’s result.'], ['Адамдарды ортақ мақсатқа жұмылдыра аламын.', 'Могу сплотить людей вокруг общей цели.', 'I can rally people to a goal.']],
+};
+
+// ================= SKILLS SELF-ASSESSMENT =================
+const ABL = [
+  D('chart', '#3b7dd8', '#1d4a91', ['Талдау', 'Анализ', 'Analysis'], ['Талдау', 'Анализ', 'Analysis'],
+    ['Ақпаратты салыстыру, қатені табу, дерекпен жұмыс істеу дағдысы.', 'Навык сравнивать информацию, находить ошибки, работать с данными.', 'Comparing information, finding errors, working with data.'],
+    [['Талдау дағдысы — кез келген мамандықтың «жүйке жүйесі». Ол есеп шығаруда, деректі тексеруде, шешім қабылдауда көмектеседі.', 'Навык анализа — «нервная система» любой профессии. Он помогает решать задачи, проверять факты и принимать решения.', 'Analysis is the nervous system of every career.'],
+      ['Бұл дағды күшті болса, IT, инженерия, қаржы, медицина, ғылым салаларында артықшылық береді.', 'Если он силён — это преимущество в IT, инженерии, финансах, медицине, науке.', 'Strong analysis helps in IT, engineering, finance, medicine, science.']],
+    [['Логикалық ойлау', 'Логическое мышление', 'Logic'], ['Деректермен жұмыс', 'Работа с данными', 'Data handling'], ['Қатені табу', 'Поиск ошибок', 'Error spotting'], ['Сыни ойлау', 'Критическое мышление', 'Critical thinking'], ['Ақпаратты іріктеу', 'Отбор информации', 'Filtering information']],
+    [['Логикалық есептер шығар', 'Решай логические задачи', 'Solve logic puzzles'], ['Excel/кестелерді үйрен', 'Освой таблицы', 'Learn spreadsheets'], ['Ақпаратты екі көзден тексер', 'Проверяй информацию по двум источникам', 'Check two sources'], ['Шахмат ойна', 'Играй в шахматы', 'Play chess'], ['Математиканы күшейт', 'Подтяни математику', 'Boost maths']],
+    ['IT, инженерия, қаржы, медицина, ғылым, заң', 'IT, инженерия, финансы, медицина, наука, право', 'IT, engineering, finance, medicine, science, law'],
+    [['Талдау дағдың жақсы дамыған — сен ақпаратпен сенімді жұмыс істейсің.', 'Навык анализа хорошо развит — ты уверенно работаешь с информацией.', 'Well developed.'],
+      ['Талдау дағдың орташа — тәжірибе жасаған сайын күшейеді.', 'Навык анализа средний — с практикой он укрепится.', 'Average — practice will help.'],
+      ['Талдау дағдыңды дамытуға мүмкіндік көп: логикалық ойындар мен есептерден баста.', 'Есть много возможностей развить анализ: начни с логических игр и задач.', 'Room to grow: start with puzzles.']]),
+  D('chat', '#d0607e', '#7a2a4b', ['Қарым-қатынас', 'Общение', 'Communication'], ['Қарым-қатынас', 'Общение', 'Communication'],
+    ['Түсіндіру, тыңдау, сұрақ қою, келісуге көмектесу дағдысы.', 'Навык объяснять, слушать, задавать вопросы и помогать договориться.', 'Explaining, listening, asking and helping agree.'],
+    [['Қарым-қатынас дағдысы — адамдармен бірге жұмыс істеудің кілті. Ол сабақ түсіндіруде, команда жұмысында, жобаны қорғауда маңызды.', 'Навык общения — ключ к работе с людьми. Он важен при объяснении, в командной работе и на защите проектов.', 'Communication is the key to working with people.'],
+      ['Бұл дағды күшті болса, білім беру, медицина, басқару, маркетинг, заң салаларында артықшылық береді.', 'Если он силён — это преимущество в образовании, медицине, управлении, маркетинге, праве.', 'Strong communication helps in education, medicine, management, marketing, law.']],
+    [['Түсіндіре білу', 'Умение объяснять', 'Explaining'], ['Белсенді тыңдау', 'Активное слушание', 'Active listening'], ['Келіссөз', 'Переговоры', 'Negotiating'], ['Сұрақ қою', 'Умение задавать вопросы', 'Asking questions'], ['Командада жұмыс', 'Командная работа', 'Teamwork']],
+    [['Сыныпта жиі сөз ал', 'Чаще выступай в классе', 'Speak up in class'], ['Дебат клубына қатыс', 'Запишись в дебатный клуб', 'Join debate'], ['Тыңдағанды өз сөзіңмен қайтала', 'Пересказывай услышанное своими словами', 'Paraphrase'], ['Жаңа адамдармен танысып тұр', 'Знакомься с новыми людьми', 'Meet new people'], ['Презентация жасауды жаттықтыр', 'Тренируй презентации', 'Practise presenting']],
+    ['Білім беру, медицина, басқару, маркетинг, заң, журналистика, HR', 'Образование, медицина, управление, маркетинг, право, журналистика, HR', 'Education, medicine, management, marketing, law, journalism, HR'],
+    [['Қарым-қатынас дағдың жақсы дамыған — адамдармен оңай тіл табысасың.', 'Навык общения хорошо развит — ты легко находишь общий язык.', 'Well developed.'],
+      ['Қарым-қатынас дағдың орташа — тәжірибемен күшейеді.', 'Навык общения средний — с практикой укрепится.', 'Average.'],
+      ['Қарым-қатынасты дамытуға мүмкіндік бар: шағын топта сөйлеуден баста.', 'Есть куда расти: начни с выступлений в маленькой группе.', 'Start with small groups.']]),
+  D('tools', '#e08a3a', '#9a4a0c', ['Практикалық жұмыс', 'Практическая работа', 'Making things'], ['Практика', 'Практика', 'Making'],
+    ['Қолмен жасау, құрастыру, құралмен және материалмен жұмыс істеу.', 'Делать руками, собирать, работать с инструментами и материалами.', 'Making, building and working with tools.'],
+    [['Практикалық дағды — идеяны нақты затқа айналдыру қабілеті. Ол зертханада, шеберханада, техникада, аспаздықта, медицинада қажет.', 'Практический навык — умение превращать идею в реальную вещь. Он нужен в лаборатории, мастерской, технике, кулинарии, медицине.', 'Turning ideas into real things — needed in labs, workshops, medicine.'],
+      ['Бұл дағды күшті болса, инженерия, құрылыс, медицина (хирургия, стоматология), дизайн, робототехника салаларында артықшылық береді.', 'Если он силён — преимущество в инженерии, строительстве, медицине (хирургия, стоматология), дизайне, робототехнике.', 'Strong making skills help in engineering, construction, surgery, robotics.']],
+    [['Епті қол', 'Ловкие руки', 'Dexterity'], ['Техниканы түсіну', 'Понимание техники', 'Technical sense'], ['Тапқырлық', 'Изобретательность', 'Resourcefulness'], ['Нұсқаулықпен жұмыс', 'Работа по инструкции', 'Following plans'], ['Нәтижені жақсарту', 'Улучшение результата', 'Improving work']],
+    [['Робототехника үйірмесіне бар', 'Запишись на робототехнику', 'Try robotics'], ['Үйде бір затты жөндеп көр', 'Почини что-то дома', 'Fix something at home'], ['Макет немесе модель жаса', 'Сделай макет или модель', 'Build a model'], ['Технология сабағына көбірек көңіл бөл', 'Больше внимания урокам технологии', 'Focus on technology class'], ['Қауіпсіздік ережесін сақта', 'Соблюдай технику безопасности', 'Follow safety']],
+    ['Инженерия, құрылыс, хирургия, стоматология, робототехника, дизайн, аспаздық', 'Инженерия, строительство, хирургия, стоматология, робототехника, дизайн, кулинария', 'Engineering, construction, surgery, dentistry, robotics, design, cooking'],
+    [['Практикалық дағдың жақсы дамыған — қолыңнан іс келеді.', 'Практический навык хорошо развит — у тебя золотые руки.', 'Well developed.'],
+      ['Практикалық дағдың орташа — көбірек жасап көрген сайын күшейеді.', 'Практический навык средний — чем больше пробуешь, тем сильнее.', 'Average.'],
+      ['Практикалық дағдыны дамытуға мүмкіндік бар: қарапайым құрастырудан баста.', 'Есть куда расти: начни с простой сборки.', 'Start with simple builds.']]),
+  D('palette', '#9b5bd6', '#4e2a8a', ['Шығармашылық', 'Творчество', 'Creativity'], ['Шығармашылық', 'Творчество', 'Creativity'],
+    ['Жаңа идея ойлап табу, әдемі етіп безендіру, ерекше шешім ұсыну.', 'Придумывать новые идеи, красиво оформлять, предлагать необычные решения.', 'Inventing ideas, designing beautifully, unusual solutions.'],
+    [['Шығармашылық дағды — тек сурет салу емес, кез келген мәселеге жаңа көзқараспен қарау. Ол дизайнда, маркетингте, ғылымда, бизнесте баға жетпес.', 'Творческий навык — это не только рисование, но и новый взгляд на любую задачу. Он бесценен в дизайне, маркетинге, науке, бизнесе.', 'Creativity is a fresh view on any problem — priceless everywhere.'],
+      ['Бұл дағды күшті болса, дизайн, медиа, сәулет, жарнама, ойын индустриясы, білім беру салаларында артықшылық береді.', 'Если он силён — преимущество в дизайне, медиа, архитектуре, рекламе, геймдеве, образовании.', 'Strong creativity helps in design, media, architecture, games.']],
+    [['Қиял', 'Воображение', 'Imagination'], ['Жаңа идея', 'Новые идеи', 'Idea generation'], ['Эстетика', 'Эстетика', 'Aesthetics'], ['Ерекше шешім', 'Нестандартные решения', 'Original solutions'], ['Безендіру', 'Оформление', 'Design sense']],
+    [['Күн сайын бір идея жазып жүр', 'Записывай одну идею в день', 'Write one idea a day'], ['Цифрлық дизайн құралын үйрен', 'Освой цифровой инструмент дизайна', 'Learn a design tool'], ['Портфолио жина', 'Собирай портфолио', 'Build a portfolio'], ['Шығармашылық байқауға қатыс', 'Участвуй в творческих конкурсах', 'Enter contests'], ['Бір тапсырмаға 3 түрлі шешім ойлап тап', 'Придумывай 3 решения одной задачи', 'Find 3 solutions']],
+    ['Дизайн, медиа, сәулет, жарнама, ойын индустриясы, білім беру', 'Дизайн, медиа, архитектура, реклама, геймдев, образование', 'Design, media, architecture, advertising, games, education'],
+    [['Шығармашылық дағдың жақсы дамыған — сен идеяға бай адамсың.', 'Творческий навык хорошо развит — ты богат идеями.', 'Well developed.'],
+      ['Шығармашылық дағдың орташа — жаттығу арқылы күшейеді.', 'Творческий навык средний — с тренировкой усилится.', 'Average.'],
+      ['Шығармашылықты дамытуға мүмкіндік бар: күнделікті кішкене идеядан баста.', 'Есть куда расти: начни с маленькой идеи в день.', 'Start small.']]),
+  D('flag', '#2fa77a', '#176048', ['Ұйымдастыру', 'Организация', 'Organising'], ['Ұйымдастыру', 'Организация', 'Organising'],
+    ['Жоспар құру, уақытты басқару, істі және адамдарды ұйымдастыру.', 'Строить планы, управлять временем, организовывать дела и людей.', 'Planning, time management, organising tasks and people.'],
+    [['Ұйымдастыру дағдысы — идеяны уақытында нәтижеге жеткізу қабілеті. Ол оқуда, жобада, іс-шарада, болашақ жұмыста маңызды.', 'Навык организации — умение довести идею до результата в срок. Он важен в учёбе, проектах, мероприятиях и будущей работе.', 'Organising turns ideas into on-time results.'],
+      ['Бұл дағды күшті болса, басқару, логистика, ивент, кәсіпкерлік, мемлекеттік қызмет салаларында артықшылық береді.', 'Если он силён — преимущество в управлении, логистике, ивенте, предпринимательстве, госслужбе.', 'Strong organising helps in management, logistics, events, business.']],
+    [['Жоспарлау', 'Планирование', 'Planning'], ['Уақытты басқару', 'Тайм-менеджмент', 'Time management'], ['Тапсырма бөлу', 'Распределение задач', 'Delegation'], ['Бақылау', 'Контроль', 'Monitoring'], ['Мерзімді сақтау', 'Соблюдение сроков', 'Deadlines']],
+    [['Апталық жоспар жаз', 'Пиши недельный план', 'Write a weekly plan'], ['Сынып іс-шарасын ұйымдастыр', 'Организуй классное мероприятие', 'Organise an event'], ['Тізім мен күнтізбе қолдан', 'Используй списки и календарь', 'Use lists and calendars'], ['Үлкен істі қадамдарға бөл', 'Дели большие дела на шаги', 'Break big tasks down'], ['Кешігудің себебін талда', 'Разбирай причины опозданий', 'Analyse delays']],
+    ['Басқару, логистика, ивент, кәсіпкерлік, мемлекеттік қызмет, жоба менеджменті', 'Управление, логистика, ивент, предпринимательство, госслужба, проектный менеджмент', 'Management, logistics, events, business, public service, project management'],
+    [['Ұйымдастыру дағдың жақсы дамыған — сен істі де, адамдарды да реттей аласың.', 'Навык организации хорошо развит — ты умеешь упорядочить и дела, и людей.', 'Well developed.'],
+      ['Ұйымдастыру дағдың орташа — жоспар құрып үйренсең, күшейеді.', 'Навык организации средний — укрепится, если планировать.', 'Average.'],
+      ['Ұйымдастыруды дамытуға мүмкіндік бар: күнделікті кішкене тізімнен баста.', 'Есть куда расти: начни с маленького ежедневного списка.', 'Start with a daily list.']]),
+];
+const ABL_ANS = answers(['leaf', 'plant', 'tree', 'medal'], [['Әлі істей алмаймын', 'Пока не умею', 'Can’t yet'], ['Көмекпен істеймін', 'С помощью', 'With help'], ['Өзім істеймін', 'Сам(а) умею', 'On my own'], ['Басқаға үйрете аламын!', 'Могу научить других!', 'Can teach others!']], 'circle', [...GREY, ['#4fb58c', '#227a59'], ['#f4c765', '#c0741a']]);
+const ABL_NEW = {
+  3: [['Бір тапсырмаға бірнеше түрлі шешім ойлап таба аламын.', 'Могу придумать несколько решений одной задачи.', 'I can find several solutions to a task.'], ['Презентация немесе плакатты әдемі безендіре аламын.', 'Могу красиво оформить презентацию или плакат.', 'I can design a nice presentation or poster.'], ['Таныс затты жаңаша қолдану жолын таба аламын.', 'Могу найти новое применение знакомой вещи.', 'I can find new uses for familiar things.'], ['Қысқа әңгіме, өлең немесе сценарий құрастыра аламын.', 'Могу сочинить короткий рассказ, стих или сценарий.', 'I can write a short story, poem or script.']],
+  4: [['Бір аптаға арналған істерімді жоспарлай аламын.', 'Могу спланировать свои дела на неделю.', 'I can plan my week.'], ['Топтық жобада кім не істейтінін бөліп бере аламын.', 'Могу распределить, кто что делает в групповом проекте.', 'I can assign roles in a group project.'], ['Тапсырманы мерзімінде бітіре аламын.', 'Могу сдать задание точно в срок.', 'I can finish tasks on time.'], ['Шағын іс-шараны басынан аяғына дейін ұйымдастыра аламын.', 'Могу организовать небольшое мероприятие от начала до конца.', 'I can organise a small event start to finish.']],
+};
+
+const S3 = (a, b, c) => [L(...a), L(...b), L(...c)];
+export const EXTRA_ASSESSMENTS = {
+  egogram: build('egogram', 'ego', 'ego', L('Ішкі театр · Эгограмма', 'Внутренний театр · Эгограмма', 'Inner theatre · Egogram'),
+    L('Әр адамның ішінде бес «кейіпкер» бар: Талапшыл Ата-ана, Қамқор Ата-ана, Ақылды Ересек, Еркін Бала және Бейімделгіш Бала. Әр сахнада бір жағдай көрсетіледі — ол саған қаншалықты тән екенін белгіле. Соңында қай кейіпкерің сахнада жиі ойнайтынын көресің. 50 жағдай, 8–10 минут.',
+      'Внутри каждого человека живут пять «персонажей»: Строгий Родитель, Заботливый Родитель, Мудрый Взрослый, Свободный Ребёнок и Адаптивный Ребёнок. На каждой сцене — одна ситуация: отметь, насколько она про тебя. В конце увидишь, какой персонаж чаще всего на сцене. 50 ситуаций, 8–10 минут.',
+      'Inside everyone live five characters: Strict Parent, Caring Parent, Wise Adult, Free Child and Adapted Child. Mark how true each scene is for you; at the end you’ll see who is most often on stage. 50 scenes, 8–10 minutes.'),
+    art('mask', { shape: 'drop', c1: '#e0607e', c2: '#7a2a4b', size: 110, ring: true }), EGO_ANS, GL.mask, '#e0607e',
+    S3(['Бірінші акт', 'Первый акт', 'Act one'], ['Екінші акт', 'Второй акт', 'Act two'], ['Финал', 'Финал', 'Finale']),
+    S3(['Бірінші акт аяқталды! Антракт — сәл демал.', 'Первый акт окончен! Антракт — немного отдохни.', 'Act one is over! Intermission.'], ['Екінші акт аяқталды. Финалға дайынсың ба?', 'Второй акт окончен. Готов к финалу?', 'Act two is over. Ready for the finale?'], ['Шымылдық жабылды — бес кейіпкерің дайын!', 'Занавес! Пять твоих персонажей готовы!', 'Curtain! Your five characters are ready!']),
+    EGO, {}, L('Эгограмма — Э. Бернның трансакциялық талдауына және Дж. Дьюсидің эгограммасына негізделген модель. Ең жақсы тепе-теңдік — Ересек бөлігі жеткілікті күшті болып, қалған кейіпкерлер жағдайға қарай «сахнаға шығатын» кез.', 'Эгограмма основана на транзактном анализе Э. Берна и эгограмме Дж. Дюссея. Лучший баланс — когда «Взрослый» достаточно силён, а остальные персонажи выходят на сцену по ситуации.', 'The egogram builds on E. Berne’s transactional analysis and J. Dusay’s egogram. The best balance: a strong Adult with others appearing as needed.')),
+  motivation: build('motivation', 'motiv', 'gauge', L('Қуат көзі · Мотивация', 'Источник энергии · Мотивация', 'Power source · Motivation'),
+    L('Әр адамның өз «отыны» бар: біреуді қызығушылық, біреуді жеңіс, біреуді көмек қозғайды. Әр тұжырым саған қаншалықты қуат беретінін батарея арқылы белгіле. Соңында сенің бес қуат көзіңнің қайсысы ең күшті екенін көресің. 20 тұжырым, 4–5 минут.',
+      'У каждого своё «топливо»: кого-то двигает интерес, кого-то победа, кого-то помощь. Отметь батарейкой, насколько каждое утверждение тебя заряжает. В конце увидишь, какой из пяти источников энергии самый сильный. 20 утверждений, 4–5 минут.',
+      'Everyone has their own fuel: curiosity, victory, helping… Mark with a battery how much each statement energises you. 20 statements, 4–5 minutes.'),
+    art('flame', { shape: 'drop', c1: '#f08a3a', c2: '#9a3a0c', size: 110, ring: true }), MOT_ANS, GL.flame, '#f08a3a',
+    S3(['Ұшқын', 'Искра', 'Spark'], ['Жалын', 'Пламя', 'Flame'], ['Алау', 'Костёр', 'Blaze']),
+    S3(['Ұшқын пайда болды!', 'Появилась искра!', 'A spark!'], ['Жалын лаулады!', 'Разгорелось пламя!', 'A flame!'], ['Алау жанды — қуат көздерің табылды!', 'Костёр горит — источники энергии найдены!', 'Blaze! Your power sources are found!']),
+    MOT, MOT_NEW),
+  values: build('values', 'gems', 'podium', L('Қазына сандығы · Құндылықтар', 'Сундук сокровищ · Ценности', 'Treasure chest · Values'),
+    L('Болашақ жұмысыңда не ең құнды? Әр тұжырымды оқып, ол саған қаншалықты маңызды екенін асыл тас арқылы белгіле. Соңында сенің қазына сандығыңдағы ең бағалы бес асыл рет-ретімен тізіледі. 20 тұжырым, 4–5 минут.',
+      'Что самое ценное в твоей будущей работе? Отмечай драгоценным камнем, насколько важно каждое утверждение. В конце пять сокровищ твоего сундука выстроятся по ценности. 20 утверждений, 4–5 минут.',
+      'What is most precious in your future work? Mark each statement with a gem. At the end your five treasures line up by value. 20 statements, 4–5 minutes.'),
+    art('diamond', { shape: 'gem', c1: '#3bb0c9', c2: '#1d5f8a', size: 110, ring: true }), VAL_ANS, GL.gem, '#3bb0c9',
+    S3(['Үңгір', 'Пещера', 'Cave'], ['Жасырын зал', 'Тайный зал', 'Hidden hall'], ['Сандық', 'Сундук', 'The chest']),
+    S3(['Алғашқы асылдар табылды!', 'Первые сокровища найдены!', 'First gems found!'], ['Сандыққа жақындап қалдың!', 'Сундук совсем близко!', 'The chest is near!'], ['Сандық ашылды!', 'Сундук открыт!', 'The chest is open!']),
+    VAL, VAL_NEW),
+  work_prefs: build('work_prefs', 'workday', 'gauge', L('Арман жұмыс күні · Жұмыс қалаулары', 'Рабочий день мечты · Рабочие предпочтения', 'Dream workday · Work preferences'),
+    L('Болашақтағы бір жұмыс күніңді елестет. Әр жағдайды оқып, ол саған келе ме, жоқ па — белгіле. Соңында сенің арман жұмыс ортаң қандай екенін көресің: командамен бе, жалғыз ба, қозғалыста ма, нақты ережемен бе, әлде жетекші рөлде ме. 20 жағдай, 4–5 минут.',
+      'Представь один рабочий день в будущем. Читай ситуации и отмечай, подходят они тебе или нет. В конце увидишь свою идеальную рабочую среду: в команде или одному, в движении или по чётким правилам, в роли лидера или нет. 20 ситуаций, 4–5 минут.',
+      'Picture a future workday. Mark whether each situation suits you. At the end you’ll see your ideal work setting. 20 situations, 4–5 minutes.'),
+    art('briefcase', { shape: 'square', c1: '#7d8fa8', c2: '#34465e', size: 110, ring: true }), WRK_ANS, GL.brief, '#4fb58c',
+    S3(['Таңертең', 'Утро', 'Morning'], ['Түскі уақыт', 'День', 'Afternoon'], ['Кеш', 'Вечер', 'Evening']),
+    S3(['Таңғы жұмыс аяқталды!', 'Утро позади!', 'Morning done!'], ['Түс ауды, жұмыс күні жартысынан асты!', 'Рабочий день перевалил за половину!', 'Past midday!'], ['Жұмыс күні аяқталды — арман ортаң дайын!', 'День окончен — твоя идеальная среда готова!', 'Day over — your ideal setting is ready!']),
+    WRK, WRK_NEW),
+  abilities: build('abilities', 'grow', 'gauge', L('Дағды бағы · Қабілеттерді өзіндік бағалау', 'Сад навыков · Самооценка навыков', 'Skill garden · Skills self-assessment'),
+    L('Әр дағды — бақтағы бір ағаш. Әр тұжырымды оқып, бұл істі қаншалықты жақсы істей алатыныңды белгіле: әлі тұқым ба, өскін бе, ағаш па, әлде жеміс берді ме? Соңында бес дағдыңның қайсысы ең биік өскенін көресің. 20 тұжырым, 4–5 минут.',
+      'Каждый навык — дерево в саду. Отметь, насколько хорошо ты умеешь каждое дело: семечко, росток, дерево или уже плоды? В конце увидишь, какой из пяти навыков вырос выше всех. 20 утверждений, 4–5 минут.',
+      'Each skill is a tree in a garden. Mark how well you can do each thing — seed, sprout, tree or fruit? 20 statements, 4–5 minutes.'),
+    art('plant', { shape: 'circle', c1: '#4fb58c', c2: '#227a59', size: 110, ring: true }), ABL_ANS, GL.plant, '#4fb58c',
+    S3(['Тұқым', 'Семечко', 'Seed'], ['Өскін', 'Росток', 'Sprout'], ['Бау-бақша', 'Сад', 'Garden']),
+    S3(['Тұқымдар отырғызылды!', 'Семена посажены!', 'Seeds planted!'], ['Өскіндер көтерілді!', 'Ростки поднялись!', 'Sprouts are up!'], ['Бағың гүлдеді!', 'Твой сад расцвёл!', 'Your garden is in bloom!']),
+    ABL, ABL_NEW),
+};

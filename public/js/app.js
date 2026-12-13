@@ -1,26 +1,27 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=25';
-import { t, tr, getLang, setLang, TESTS } from './i18n.js?v=26';
-import { isClean, NICK_RE } from './clean.js?v=25';
-import { runQuest } from './quest.js?v=26';
-import { ANKETA } from './tests/anketa.js?v=25';
-import { TYPES16, PORTRAITS, AXES } from './tests/types16.js?v=26';
-import { GARDNER, INTEL, LEVEL_TEXT, levelOf, DEEP, portrait } from './tests/gardner.js?v=25';
-import { downloadPdf, simplePages, radarSvg } from './report.js?v=25';
-import { planetSvg } from './planets.js?v=25';
-import { fl } from './img.js?v=25';
-import { art } from './art.js?v=25';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=27';
+import { t, tr, getLang, setLang, TESTS } from './i18n.js?v=27';
+import { isClean, NICK_RE } from './clean.js?v=27';
+import { runQuest } from './quest.js?v=27';
+import { ANKETA } from './tests/anketa.js?v=27';
+import { TYPES16, PORTRAITS, AXES } from './tests/types16.js?v=27';
+import { GARDNER, INTEL, LEVEL_TEXT, levelOf, DEEP, portrait } from './tests/gardner.js?v=27';
+import { downloadPdf, simplePages, radarSvg } from './report.js?v=27';
+import { planetSvg } from './planets.js?v=27';
+import { fl } from './img.js?v=27';
+import { art } from './art.js?v=27';
 const TART = { anketa: ['map', 'ticket', '#5b8def', '#24499a'], types16: ['compass', 'shield', '#9b7ad8', '#3b2a6b'], gardner: ['globe', 'circle', '#6a5fd8', '#1b1f5c'], klimov: ['mountain', 'square', '#4caf7a', '#1f6f8b'], riasec: ['puzzle', 'hex', '#2fa7a0', '#175e6a'], egogram: ['mask', 'drop', '#e0607e', '#7a2a4b'], enneagram: ['star', 'star', '#3d4f9c', '#141b4d'], motivation: ['flame', 'drop', '#f08a3a', '#9a3a0c'], values: ['diamond', 'gem', '#3bb0c9', '#1d5f8a'], work_prefs: ['briefcase', 'square', '#7d8fa8', '#34465e'], qabilet: ['spark', 'circle', '#f4c765', '#b9841f'] };
 const tArt = (k, size) => { const a = TART[k] || ['star', 'circle', '#5b8def', '#24499a']; return art(a[0], { shape: a[1], c1: a[2], c2: a[3], size }); };
-import { CHARACTERS, avatarHtml, journey, pickerHtml, setCharacter } from './avatar.js?v=26';
-import { KLIMOV, KTYPES, K_LEVEL, K_LEVEL_TEXT, kPortrait } from './tests/klimov.js?v=26';
-import { ENNEA } from './tests/enneagram.js?v=25';
-import { RIASEC } from './tests/riasec.js?v=25';
-import { t16View, t16Pdf, t16Short } from './t16view.js?v=26';
-import { profileView, bindProfile, profilePdf, profileShort } from './profile.js?v=26';
-import { coverOf, storyImage, workScene } from './test-stories.js?v=26';
-import { EXTRA_ASSESSMENTS } from './tests/assessment.js?v=26';
-const DEFS = { ...EXTRA_ASSESSMENTS, anketa: ANKETA, types16: TYPES16, gardner: GARDNER, klimov: KLIMOV, enneagram: ENNEA, riasec: RIASEC };
+import { CHARACTERS, avatarHtml, journey, pickerHtml, setCharacter } from './avatar.js?v=27';
+import { KLIMOV, KTYPES, K_LEVEL, K_LEVEL_TEXT, kPortrait } from './tests/klimov.js?v=27';
+import { ENNEA } from './tests/enneagram.js?v=27';
+import { RIASEC } from './tests/riasec.js?v=27';
+import { t16View, t16Pdf, t16Short } from './t16view.js?v=27';
+import { profileView, bindProfile, profilePdf, profileShort } from './profile.js?v=27';
+import { coverOf, storyImage, workScene } from './test-stories.js?v=27';
+import { EXTRA_ASSESSMENTS } from './tests/assessment.js?v=27';
+import { PSYCHOTYPE } from './tests/psychotype.js?v=27';
+const DEFS = { ...EXTRA_ASSESSMENTS, anketa: ANKETA, types16: TYPES16, gardner: GARDNER, klimov: KLIMOV, enneagram: ENNEA, riasec: RIASEC, psychotype: PSYCHOTYPE };
 
 const sb = SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 const $ = (s, r = document) => r.querySelector(s);
@@ -479,7 +480,7 @@ function gardnerPdf(res, sess) {
   return cover + stats + detail + portraitPage + end;
 }
 
-const colChart = (order, res) => `<div class="cols">${order.map((k) => `<div class="col"><b>${res.pct[k]}%</b><div class="col-bar"><i style="height:${Math.max(res.pct[k], 3)}%;background:linear-gradient(${INTEL[k].color}cc,${INTEL[k].color})"></i></div><span>${planetSvg(k, 28, false)}<br>${L3(INTEL[k].name)}</span></div>`).join('')}</div>`;
+const colChart = (order, res) => `<div class="hbars only-narrow">${order.map((k) => `<div class="hbar">${planetSvg(k, 26, false)}<span class="hb-name">${L3(INTEL[k].name)}</span><span class="hb-track"><i style="width:${Math.max(res.pct[k], 2)}%;background:${INTEL[k].color}"></i></span><b>${res.pct[k]}%</b></div>`).join('')}</div><div class="cols only-wide">${order.map((k) => `<div class="col"><b>${res.pct[k]}%</b><div class="col-bar"><i style="height:${Math.max(res.pct[k], 3)}%;background:linear-gradient(${INTEL[k].color}cc,${INTEL[k].color})"></i></div><span>${planetSvg(k, 28, false)}<br>${L3(INTEL[k].name)}</span></div>`).join('')}</div>`;
 const portraitHtml = (res) => portrait(res, state.me?.first_name || '').map((p) => `<p>${esc(L3(p))}</p>`).join('');
 function gardnerResult(res) {
   const order = res.top;

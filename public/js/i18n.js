@@ -187,10 +187,11 @@ export const TESTS = [
   { key: 'riasec', n: 42, name: ['Кәсіби қызығушылықтар (RIASEC)', 'Профинтересы (RIASEC)', 'Career interests (RIASEC)'], lead: ['Алты қызығушылық типі', 'Шесть типов интересов', 'Six interest types'], icon: 'Puzzle piece' },
   { key: 'egogram', n: 50, name: ['Эгограмма', 'Эгограмма', 'Egogram'], lead: ['Ішкі «Ата-ана», «Ересек» және «Бала»', 'Внутренние «Родитель», «Взрослый» и «Ребёнок»', 'Your inner Parent, Adult and Child'], icon: 'Brain' },
   { key: 'enneagram', n: 60, name: ['Эннеаграмма', 'Эннеаграмма', 'Enneagram'], lead: ['Ішкі мотивацияң мен 9 тип', 'Внутренняя мотивация и 9 типов', 'Inner motivation and 9 types'], icon: 'Glowing star' },
-  { key: 'motivation', n: 12, name: ['Мотивация', 'Мотивация', 'Motivation'], lead: ['Сені не қозғайды', 'Что тебя движет', 'What drives you'], icon: 'Fire' },
-  { key: 'values', n: 12, name: ['Құндылықтар', 'Ценности', 'Values'], lead: ['Өмірде не маңызды', 'Что важно в жизни', 'What matters in life'], icon: 'Gem stone' },
-  { key: 'work_prefs', n: 12, name: ['Жұмыс қалаулары', 'Рабочие предпочтения', 'Work preferences'], lead: ['Қандай ортада жақсы жұмыс істейсің', 'В какой среде тебе лучше работать', 'Where you work best'], icon: 'Office building' },
-  { key: 'abilities', n: 12, name: ['Қабілеттерді өзіндік бағалау', 'Самооценка навыков', 'Skills self-assessment'], lead: ['Қандай істерді өз бетіңше орындай аласың?', 'Какие задачи ты умеешь выполнять самостоятельно?', 'Which tasks can you do independently?'], icon: 'Toolbox' },
+  { key: 'motivation', n: 20, name: ['Мотивация', 'Мотивация', 'Motivation'], lead: ['Сені не қозғайды', 'Что тебя движет', 'What drives you'], icon: 'Fire' },
+  { key: 'values', n: 20, name: ['Құндылықтар', 'Ценности', 'Values'], lead: ['Өмірде не маңызды', 'Что важно в жизни', 'What matters in life'], icon: 'Gem stone' },
+  { key: 'work_prefs', n: 20, name: ['Жұмыс қалаулары', 'Рабочие предпочтения', 'Work preferences'], lead: ['Қандай ортада жақсы жұмыс істейсің', 'В какой среде тебе лучше работать', 'Where you work best'], icon: 'Office building' },
+  { key: 'abilities', n: 20, name: ['Қабілеттерді өзіндік бағалау', 'Самооценка навыков', 'Skills self-assessment'], lead: ['Қандай істерді өз бетіңше орындай аласың?', 'Какие задачи ты умеешь выполнять самостоятельно?', 'Which tasks can you do independently?'], icon: 'Toolbox' },
+  { key: 'psychotype', n: 56, name: ['Психотип (7 радикал)', 'Психотип (7 радикалов)', 'Psychotype (7 radicals)'], lead: ['Жарқын, тәртіпті, жанашыр… мінезіңнің 7 бояуы', 'Яркий, порядочный, чуткий… 7 красок характера', 'Bright, orderly, caring… 7 colours of character'], icon: 'Mirror' },
   { key: 'qabilet', n: 210, name: ['QABILET', 'QABILET', 'QABILET'], lead: ['Таланттар картасы · 13+', 'Карта талантов · 13+', 'Talent map · 13+'], icon: 'Infinity' },
 ];
 

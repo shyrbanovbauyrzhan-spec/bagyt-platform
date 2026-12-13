@@ -2,7 +2,7 @@ const covers = {
   anketa: 'journal', types16: 'compass', gardner: 'planet', klimov: 'map',
   riasec: 'city', egogram: 'masks', enneagram: 'constellation',
   motivation: 'lantern', values: 'crystals', work_prefs: 'workshop',
-  abilities: 'robot', qabilet: 'armillary',
+  abilities: 'watering', psychotype: 'people', qabilet: 'armillary',
 };
 
 const workScenes = { N: 'nature', T: 'robot', H: 'people', S: 'symbols', A: 'studio' };

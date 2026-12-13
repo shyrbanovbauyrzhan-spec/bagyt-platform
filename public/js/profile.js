@@ -1,8 +1,8 @@
 // BAĞYT · shared result screen + designed PDF for "profile" tests (RIASEC, Egogram, Enneagram,
 // Motivation, Values, Work preferences). Each test supplies its types, texts and a hero style.
-import { coverOf, storyImage } from './test-stories.js?v=26';
-import { getLang, t } from './i18n.js?v=26';
-import { art, icon } from './art.js?v=25';
+import { coverOf, storyImage } from './test-stories.js?v=27';
+import { getLang, t } from './i18n.js?v=27';
+import { art, icon } from './art.js?v=27';
 
 const tx = (o) => (o && typeof o === 'object' && 'kk' in o ? o[getLang()] ?? o.kk : o ?? '');
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -124,6 +124,8 @@ export function detailHtml(P, k, res, full = false) {
 }
 export function chartHtml(P, res) {
   if (P.bipolar) return bipolarRows(P, res);
+  if (P.order.length > 6) return `<div class="hbars">${res.top.map((k) => { const T = P.types[k];
+    return `<div class="hbar">${med(P, k, 30)}<span class="hb-name">${esc(tx(T.short || T.name))}</span><span class="hb-track"><i style="width:${Math.max(res.pct[k], 2)}%;background:linear-gradient(90deg,${T.color}aa,${T.color})"></i></span><b>${res.pct[k]}%</b></div>`; }).join('')}</div>`;
   return `<div class="cols">${res.top.map((k) => { const T = P.types[k];
     return `<div class="col"><b>${res.pct[k]}%</b><div class="col-bar"><i style="height:${Math.max(res.pct[k], 3)}%;background:linear-gradient(${T.color}cc,${T.color})"></i></div><span>${med(P, k, 24)}<br>${esc(tx(T.short || T.name))}</span></div>`; }).join('')}</div>`;
 }

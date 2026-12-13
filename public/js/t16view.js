@@ -1,9 +1,9 @@
 // BAĞYT · «16 тұлға типі» result screen and designed PDF.
-import { storyImage } from './test-stories.js?v=26';
-import { getLang, t } from './i18n.js?v=26';
-import { art, icon } from './art.js?v=25';
-import { PORTRAITS, AXES } from './tests/types16.js?v=26';
-import { EXTRA, GROUPS, groupOf, AXIS_TEXT, strengthWord } from './tests/types16more.js?v=25';
+import { storyImage } from './test-stories.js?v=27';
+import { getLang, t } from './i18n.js?v=27';
+import { art, icon } from './art.js?v=27';
+import { PORTRAITS, AXES } from './tests/types16.js?v=27';
+import { EXTRA, GROUPS, groupOf, AXIS_TEXT, strengthWord } from './tests/types16more.js?v=27';
 
 const tx = (o) => (o && typeof o === 'object' && 'kk' in o ? o[getLang()] ?? o.kk : o ?? '');
 const L = (kk, ru, en) => ({ kk, ru, en });

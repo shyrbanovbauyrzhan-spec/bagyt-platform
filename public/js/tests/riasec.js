@@ -1,11 +1,11 @@
 // BAĞYT · «Мамандықтар қаласы» — career interests based on J. Holland's six types (RIASEC).
 // Own items: 8 activities per type (48). Theme: a city of six districts whose windows light up.
-import { art } from '../art.js?v=25';
-import { L, fillT, lower, stages } from '../profile.js?v=26';
+import { art } from '../art.js?v=27';
+import { L, fillT, lower, stages } from '../profile.js?v=27';
 
 const ANS = [
   [0, 'thumbdown', L('Ұнамайды', 'Не нравится', 'Dislike'), '#8aa0c8', '#4f6488'],
-  [1, 'meh', L('Бей-жаймын', 'Всё равно', 'Neutral'), '#9fb2c9', '#6b7f9c'],
+  [1, 'scale', L('Бей-жаймын', 'Всё равно', 'Neutral'), '#9fb2c9', '#6b7f9c'],
   [2, 'thumbup', L('Ұнайды', 'Нравится', 'Like'), '#4fb58c', '#227a59'],
   [3, 'heart', L('Қатты ұнайды!', 'Очень нравится!', 'Love it!'), '#f08a6a', '#b8432a'],
 ].map(([v, g, label, c1, c2]) => ({ v, label, art: art(g, { shape: 'hex', c1, c2, size: 52 }) }));
