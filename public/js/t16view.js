@@ -1,6 +1,6 @@
 // BAĞYT · «16 тұлға типі» result screen and designed PDF.
 import { storyImage } from './test-stories.js?v=26';
-import { getLang, t } from './i18n.js?v=26';
+import { getLang, t } from './i18n.js?v=27';
 import { art, icon } from './art.js?v=25';
 import { PORTRAITS, AXES } from './tests/types16.js?v=26';
 import { EXTRA, GROUPS, groupOf, AXIS_TEXT, strengthWord } from './tests/types16more.js?v=25';
@@ -68,11 +68,13 @@ export function t16Pdf(res, { who, date }) {
     <div class="t16-pdfemb">${emblem(code, 220)}</div><p class="t16-code" style="font-size:64px;margin:6px 0">${code}</p>
     <h2 style="font-size:34px;margin:0">${esc(tx(X.pop))}</h2><p class="pdf-sub">${esc(tx(P.name))} · ${esc(tx(P.tag))}</p>
     <p class="pdf-intro">${tx(L('Бұл есеп сенің энергияңды, ақпаратты қабылдау тәсіліңді, шешім қабылдау стиліңді және өмір салтыңды сипаттайды. Ол сенің мықты тұстарыңды, өсу бағыттарыңды және саған лайық мамандықтарды көрсетеді.', 'Этот отчёт описывает, откуда ты берёшь энергию, как воспринимаешь информацию, принимаешь решения и строишь свою жизнь. Здесь твои сильные стороны, зоны роста и подходящие профессии.', 'This report describes where you get energy, how you take in information, decide and organise life — with strengths, growth areas and fitting careers.'))}</p></section>`;
-  const axes = `<section class="pdf-page">${head(2)}<h2>${icon('compass', 26)} ${tx(U.axes)}</h2><p class="muted">${tx(U.axesHint)}</p>${['EI', 'SN', 'TF', 'JP'].map((a) => axisBlock(res, a, true)).join('')}
-    <div class="pdf-summary" style="grid-template-columns:1fr"><div class="ps top"><h3>${icon('people', 20)} ${tx(U.group)}: ${esc(tx(G.name))}</h3><p>${esc(tx(G.about))}</p></div></div></section>`;
-  const about = `<section class="pdf-page t16-pdftext">${head(3)}<h2>${icon('person', 26)} ${tx(U.about)}</h2><p><b>${esc(tx(P.about))}</b></p>${X.long.map((p) => `<p>${esc(tx(p))}</p>`).join('')}
+  const axes = [['EI', 'SN'], ['TF', 'JP']].map((pair, index) => `<section class="pdf-page">${head(index + 2)}
+    <h2>${icon('compass', 26)} ${tx(U.axes)}</h2>${index === 0 ? `<p class="muted">${tx(U.axesHint)}</p>` : ''}
+    ${pair.map((axis) => axisBlock(res, axis, true)).join('')}
+    ${index === 1 ? `<div class="pdf-summary" style="grid-template-columns:1fr"><div class="ps top"><h3>${icon('people', 20)} ${tx(U.group)}: ${esc(tx(G.name))}</h3><p>${esc(tx(G.about))}</p></div></div>` : ''}</section>`).join('');
+  const about = `<section class="pdf-page t16-pdftext">${head(4)}<h2>${icon('person', 26)} ${tx(U.about)}</h2><p><b>${esc(tx(P.about))}</b></p>${X.long.map((p) => `<p>${esc(tx(p))}</p>`).join('')}
     <div class="pdf-summary"><div class="ps top"><h3>${icon('book', 20)} ${tx(U.study)}</h3><p>${esc(tx(X.study))}</p></div><div class="ps low"><h3>${icon('people', 20)} ${tx(U.team)}</h3><p>${esc(tx(X.team))}</p></div></div></section>`;
-  const sw = `<section class="pdf-page t16-pdftext t16-dense">${head(4)}<h2>${icon('bolt', 26)} ${tx(U.plus)}</h2>${ul(uniq([...P.strengths, ...X.plus]))}
+  const sw = `<section class="pdf-page t16-pdftext t16-dense">${head(5)}<h2>${icon('bolt', 26)} ${tx(U.plus)}</h2>${ul(uniq([...P.strengths, ...X.plus]))}
     <h2 style="margin-top:22px">${icon('plant', 26)} ${tx(U.grow)}</h2>${ul(uniq([...P.growth, ...X.grow]))}
     <h2 style="margin-top:22px">${icon('briefcase', 26)} ${tx(U.careers)}</h2>${chips([P.careers, X.careers])}
     <p class="muted">${tx(L('Мамандықтар тізімі — бағдар. Оларды өз қызығушылығыңмен, ҰБТ пәндеріңмен және басқа тест нәтижелерімен салыстыр.', 'Список профессий — ориентир. Сравни его со своими интересами, предметами ЕНТ и другими результатами.', 'The career list is a guide. Compare it with your interests, exam subjects and other results.'))}</p>

@@ -1,5 +1,5 @@
 // BAĞYT · game-format questionnaire engine (levels → cards, XP, badges, autosave)
-import { getLang } from './i18n.js?v=26';
+import { getLang } from './i18n.js?v=27';
 import { fl } from './img.js?v=25';
 import { coverOf, storyImage, workScene } from './test-stories.js?v=26';
 import { art, icon } from './art.js?v=25';
@@ -89,6 +89,7 @@ export function runQuest(root, def, { answers = {}, onSave, onFinish }) {
     const q = flat[i];
     const stage = stageAt(i);
     const val = draft[q.id] ?? answers[q.id];
+    const confirmPicture = q.type === 'pics' && def.key !== 'anketa';
     let body = '';
     if (q.type === 'single') body = `<div class="q-opts">${q.options.map((o) => `<button class="q-opt ${val === o.v ? 'on' : ''}" data-v="${esc(o.v)}">${esc(tx(o.label))}</button>`).join('')}</div>`;
     if (q.type === 'multi' || q.type === 'rank') {
@@ -107,7 +108,7 @@ export function runQuest(root, def, { answers = {}, onSave, onFinish }) {
     if (q.type === 'likert') body = `<div class="q-likert">${q.options.map((o, k) => `<button class="lk lk${k + 1} ${val === o.v ? 'on' : ''}" data-v="${o.v}" aria-label="${esc(tx(o.label))}"><i></i><small>${esc(tx(o.label))}</small></button>`).join('')}</div>`;
     if (q.type === 'stars') body = `<div class="q-stars">${q.options.map((o) => `<button class="${val >= o.v ? 'on' : ''} ${val === o.v ? 'pick' : ''}" data-v="${o.v}" aria-pressed="${val === o.v}" aria-label="${esc(tx(o.label))}"><i>★</i><small>${esc(tx(o.label))}</small></button>`).join('')}</div>`;
     if (q.type === 'pair') body = `<div class="q-pair">${q.options.map((o, k) => `${k ? `<span class="q-or">${tx({ kk: 'немесе', ru: 'или', en: 'or' })}</span>` : ''}<button class="pair-card ${val === o.v ? 'on' : ''}" data-v="${esc(o.v)}">${def.key === 'klimov' ? storyImage(o.scene || workScene(o.v), 'pair-scene') : o.art ? `<span class="pc-art">${o.art}</span>` : o.img ? fl(o.img, 84, 'pc-img') : `<span class="pc-ic">${k ? 'B' : 'A'}</span>`}<b>${esc(tx(o.label))}</b></button>`).join('')}</div>`;
-    if (q.type === 'pics') body = `<div class="q-pics n${q.options.length}">${q.options.map((o) => `<button class="pic-opt ${val === o.v ? 'on' : ''}" data-v="${esc(o.v)}"><span class="pic-art">${o.art}</span><small>${esc(tx(o.label))}</small></button>`).join('')}</div>`;
+    if (q.type === 'pics') body = `<div class="q-pics n${q.options.length} ${confirmPicture ? 'q-pick-preview' : ''}">${q.options.map((o) => `<button class="pic-opt ${val === o.v ? 'on' : ''}" data-v="${esc(o.v)}" aria-pressed="${val === o.v}">${confirmPicture ? `<span class="q-picked-mark" aria-hidden="true">${icon('check', 14)}</span>` : ''}<span class="pic-art">${o.art}</span><small>${esc(tx(o.label))}</small></button>`).join('')}</div>`;
     if (q.type === 'emoji') body = `<div class="q-emoji">${q.options.map((o) => `<button class="${val === o.v ? 'on' : ''}" data-v="${o.v}"><span>${art(['cloud', 'moon', 'sun', 'bolt'][o.v - 1], { size: 48 })}</span><small>${esc(tx(o.label))}</small></button>`).join('')}</div>`;
     if (q.type === 'text') body = `<textarea id="qt" maxlength="${q.max}" rows="3" placeholder="${esc(tx(q.hint))}">${esc(typeof val === 'string' ? val : '')}</textarea><small class="q-count"><span id="qn">${(typeof val === 'string' ? val : '').length}</span>/${q.max}</small>`;
 
@@ -118,7 +119,7 @@ export function runQuest(root, def, { answers = {}, onSave, onFinish }) {
       </div>
       <div class="q-nav">
         <button class="btn ghost" id="qb" ${i === 0 ? 'disabled' : ''}>← ${tx(UI.back)}</button>
-        <button class="btn primary" id="qn2">${tx(UI.next)} →</button>
+        <button class="btn primary" id="qn2" ${confirmPicture && val == null ? 'disabled' : ''}>${tx(UI.next)} →</button>
       </div></section>`;
 
     let cur = Array.isArray(val) ? [...val] : val;
@@ -148,7 +149,21 @@ export function runQuest(root, def, { answers = {}, onSave, onFinish }) {
         button.classList.add('q-star-pop');
       };
     });
-    root.querySelectorAll('.q-emoji button, .q-likert button, .pair-card, .pic-opt').forEach((b) => (b.onclick = () => commit(isNaN(+b.dataset.v) ? b.dataset.v : +b.dataset.v)));
+    const pictures = [...root.querySelectorAll('.q-pick-preview .pic-opt')];
+    pictures.forEach((button) => {
+      button.onclick = () => {
+        const value = button.dataset.v;
+        cur = Number.isNaN(Number(value)) ? value : Number(value);
+        draft[q.id] = cur;
+        pictures.forEach((option) => {
+          const active = option === button;
+          option.classList.toggle('on', active);
+          option.setAttribute('aria-pressed', String(active));
+        });
+        $('#qn2', root).disabled = false;
+      };
+    });
+    root.querySelectorAll('.q-emoji button, .q-likert button, .pair-card, .q-pics:not(.q-pick-preview) .pic-opt').forEach((b) => (b.onclick = () => commit(isNaN(+b.dataset.v) ? b.dataset.v : +b.dataset.v)));
     const r = $('#qr', root);
     if (r) r.oninput = () => { $('#qo', root).textContent = r.value; cur = +r.value; };
     if (r && cur == null) cur = +r.value;
