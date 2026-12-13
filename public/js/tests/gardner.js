@@ -36,6 +36,9 @@ export const INTEL = {
     about: L('Табиғатты, жануар мен өсімдікті бақылап, топтастырғанды ұнатасың.', 'Ты любишь наблюдать за природой, животными и растениями и классифицировать их.', 'You love observing and classifying nature, animals and plants.'),
     study: L('Тақырыпты топтарға бөл, далада бақыла, табиғаттағы мысалды ізде.', 'Раскладывай тему по группам, наблюдай на природе, ищи примеры в природе.', 'Sort topics into groups, observe outdoors, look for examples in nature.'),
     careers: L('Эколог, биолог, ветеринар, агроном, геолог, фармацевт, ландшафт дизайнері', 'Эколог, биолог, ветеринар, агроном, геолог, фармацевт, ландшафтный дизайнер', 'Ecologist, biologist, vet, agronomist, geologist, pharmacist, landscape designer') },
+  exist: { icon: '🌠', color: '#22a6c9', name: L('Экзистенциалдық', 'Экзистенциальный', 'Existential'),
+    about: L('Өмірдің мәні, әлемнің құрылысы, адамның орны туралы терең сұрақтар қоясың.', 'Ты задаёшь глубокие вопросы о смысле жизни, устройстве мира и месте человека в нём.', 'You ask deep questions about the meaning of life, the universe and our place in it.'),
+    study: L('', '', ''), careers: L('', '', '') },
 };
 const KEYS = Object.keys(INTEL);
 
@@ -137,6 +140,18 @@ const ITEMS = {
     ['Жұлдыздарға, бұлттарға, табиғат құбылыстарына қарап ойланамын.', 'Люблю смотреть на звёзды, облака, природные явления.', 'I like watching stars, clouds and natural phenomena.'],
     ['Қоқысты сұрыптап, табиғатты қорғауға тырысамын.', 'Я сортирую мусор и стараюсь беречь природу.', 'I sort waste and try to protect nature.'],
   ],
+  exist: [
+    ['«Мен неге өмір сүремін?» деген сұрақ туралы жиі ойланамын.', 'Я часто думаю над вопросом «зачем я живу?».', 'I often think about why I exist.'],
+    ['Ғарыш, уақыт, шексіздік туралы ойлау мені қызықтырады.', 'Меня увлекают мысли о космосе, времени и бесконечности.', 'Thinking about space, time and infinity fascinates me.'],
+    ['Жақсылық пен жамандық, әділдік туралы пікірталас ұнайды.', 'Мне нравятся споры о добре, зле и справедливости.', 'I enjoy discussing good, evil and justice.'],
+    ['Философиялық кітаптар мен ұлы адамдардың өмірі қызықты.', 'Мне интересны философские книги и жизнь великих людей.', 'Philosophy books and great people’s lives interest me.'],
+    ['Бір оқиғаның терең мағынасын іздеймін.', 'Я ищу глубокий смысл в событиях.', 'I look for the deeper meaning in events.'],
+    ['Адамзаттың болашағы туралы ойланамын.', 'Я размышляю о будущем человечества.', 'I think about the future of humanity.'],
+    ['Сұраққа жауап бергенде «бұл не үшін маңызды?» деп те ойлаймын.', 'Отвечая на вопрос, думаю ещё и «почему это важно?».', 'When answering, I also ask “why does this matter?”.'],
+    ['Басқа мәдениеттер мен діндердің дүниетанымы қызықтырады.', 'Мне интересно мировоззрение других культур и религий.', 'Other cultures’ and religions’ worldviews interest me.'],
+    ['Табиғат пен әлемнің үйлесімі мені таңғалдырады.', 'Меня восхищает гармония природы и мира.', 'The harmony of nature and the world amazes me.'],
+    ['Өз өмірімде қандай із қалдыратынымды ойлаймын.', 'Я думаю о том, какой след оставлю в жизни.', 'I think about the mark I’ll leave on the world.'],
+  ],
 };
 
 const STARS = [1, 2, 3, 4, 5].map((v) => ({ v, label: [L('Мүлде емес', 'Совсем нет', 'Not at all'), L('Аздап', 'Немного', 'A little'), L('Кейде', 'Иногда', 'Sometimes'), L('Көбіне', 'Часто', 'Often'), L('Дәл мен!', 'Точно я!', 'Totally me!')][v - 1] }));
@@ -155,9 +170,9 @@ export const GARDNER = {
   guideIcon: '🚀',
   title: L('Интеллект түрлері', 'Типы интеллекта', 'Multiple intelligences'),
   intro: L(
-    'Әр адамның санасы — 8 планетадан тұратын жеке галактика. Біреуінде тілдік планета жарқырайды, біреуінде — музыкалық не логикалық. Әр тұжырымға 1-ден 5-ке дейін жұлдыз қой: ол сен туралы қаншалықты дұрыс? Соңында өз галактикаңның картасын көресің. 80 тұжырым, шамамен 12 минут.',
-    'Разум каждого — это собственная галактика из 8 планет. У кого-то ярче всех сияет языковая планета, у кого-то — музыкальная или логическая. Ставь каждому утверждению от 1 до 5 звёзд: насколько это про тебя? В конце увидишь карту своей галактики. 80 утверждений, около 12 минут.',
-    'Every mind is a galaxy of 8 planets. For some the language planet shines brightest, for others music or logic. Give each statement 1–5 stars: how true is it for you? At the end you’ll see your galaxy map. 80 statements, about 12 minutes.'),
+    'Әр адамның санасы — 9 планетадан тұратын жеке галактика. Біреуінде тілдік планета жарқырайды, біреуінде — музыкалық не логикалық. Әр тұжырымға 1-ден 5-ке дейін жұлдыз қой: ол сен туралы қаншалықты дұрыс? Соңында өз галактикаңның картасын көресің. 90 тұжырым, шамамен 13 минут.',
+    'Разум каждого — это собственная галактика из 9 планет. У кого-то ярче всех сияет языковая планета, у кого-то — музыкальная или логическая. Ставь каждому утверждению от 1 до 5 звёзд: насколько это про тебя? В конце увидишь карту своей галактики. 90 утверждений, около 13 минут.',
+    'Every mind is a galaxy of 9 planets. For some the language planet shines brightest, for others music or logic. Give each statement 1–5 stars: how true is it for you? At the end you’ll see your galaxy map. 90 statements, about 13 minutes.'),
   levels: PLANETS.map(([icon, title], li) => ({
     id: 'g' + li, icon, badge: '⭐', title,
     cheer: L(`${li + 1}/10 бекет өтілді! Галактикаң жарқырай түсті.`, `Пройдено ${li + 1}/10 станций! Галактика стала ярче.`, `${li + 1}/10 stations done! Your galaxy is glowing brighter.`),
@@ -209,6 +224,10 @@ export const LEVEL_TEXT = {
     high: L('Табиғат — сенің әлемің: жануар, өсімдік, ауа райы, экология сені шын қызықтырады. Заттарды байқап, топтастыруға шеберсің. Биология, экология, ветеринария, агрономия сенің бағытың болуы мүмкін.', 'Природа — твой мир: животные, растения, погода и экология тебя искренне интересуют. Ты умеешь наблюдать и классифицировать. Биология, экология, ветеринария, агрономия могут быть твоим путём.', 'Nature is your world: animals, plants, weather and ecology truly interest you. You observe and classify well. Biology, ecology, veterinary science or agronomy could be your path.'),
     mid: L('Табиғатты ұнатасың, онда өзіңді жақсы сезінесің, бірақ ол басты қызығушылығың емес. Бақылау мен топтастыру дағдың бар. Табиғатқа жиі шығу мен жоба жасау бұл қабілетті ашады.', 'Ты любишь природу и хорошо себя там чувствуешь, но это не главный твой интерес. У тебя есть навык наблюдать и группировать. Прогулки и проекты на природе раскроют его.', 'You like nature and feel good outdoors, though it isn’t your main interest. You can observe and group things. Time outdoors and nature projects will develop this.'),
     low: L('Табиғат туралы тақырыптар саған онша қызық болмауы мүмкін — сенің назарың адамдарға, техникаға не идеяларға көбірек ауады. Бұл қалыпты. Дегенмен топтастыру мен бақылау дағдысы кез келген ғылымда пайдалы.', 'Темы о природе могут быть тебе не очень интересны — твоё внимание больше направлено на людей, технику или идеи. Это нормально. Но навык группировать и наблюдать полезен в любой науке.', 'Nature topics may not grab you — your attention goes more to people, technology or ideas. That’s fine. Still, observing and classifying are useful in any science.') },
+  exist: {
+    high: L('Сен терең ойшылсың: өмірдің мәні, әлемнің құрылысы, адамның мақсаты туралы сұрақтар сені шын толғандырады. Құбылыстың «неге?» және «не үшін?» деген түп-тамырын іздейсің. Философия, ғылым, психология, педагогика саған жақын болуы мүмкін.', 'Ты глубокий мыслитель: вопросы о смысле жизни, устройстве мира и предназначении человека по-настоящему тебя волнуют. Ты ищешь корень явлений — «почему?» и «зачем?». Философия, наука, психология, педагогика могут быть тебе близки.', 'You are a deep thinker: questions about life’s meaning, the universe and human purpose truly move you. You look for the roots of things — “why?” and “what for?”. Philosophy, science, psychology and teaching may suit you.'),
+    mid: L('Кейде өмір мен әлем туралы терең сұрақтарға ойланасың, бірақ көбіне нақты істерге көңіл бөлесің. Бұл теңгерімді көзқарас. Кітап оқу мен пікірталас бұл қабілетті ашады.', 'Иногда ты задумываешься о глубоких вопросах жизни и мира, но чаще сосредоточен на конкретных делах. Это сбалансированный взгляд. Чтение и дискуссии раскроют этот навык.', 'You sometimes ponder deep questions about life, but mostly focus on concrete things — a balanced view. Reading and discussion will develop this.'),
+    low: L('Философиялық сұрақтардан гөрі нақты, практикалық істер саған қызығырақ — «қалай істеу керек?» сұрағы «неге?» сұрағынан маңыздырақ. Бұл қалыпты жағдай. Уақыт өте келе мұндай сұрақтар өзінен-өзі туындайды.', 'Тебе интереснее конкретные практические дела, чем философские вопросы — «как сделать?» важнее, чем «зачем?». Это нормально. Со временем такие вопросы появляются сами.', 'Concrete practical things interest you more than philosophical questions — “how?” matters more than “why?”. That’s normal; such questions often come with time.') },
 };
 export const levelOf = (p) => (p >= 70 ? 'high' : p >= 40 ? 'mid' : 'low');
 
@@ -246,4 +265,64 @@ export const DEEP = {
     signs: [L('Табиғатта өзіңді жақсы сезінесің', 'На природе тебе хорошо', 'You feel good in nature'), L('Жануарлар мен өсімдіктерге қызығасың', 'Интересуешься животными и растениями', 'Animals and plants interest you'), L('Заттарды топтастырғанды ұнатасың', 'Любишь группировать и классифицировать', 'You like sorting and classifying')],
     develop: [L('Үйде өсімдік өсір не жануар күт', 'Выращивай растения или ухаживай за животным', 'Grow plants or care for a pet'), L('Экологиялық жобаға қатыс', 'Участвуй в экологическом проекте', 'Join an eco project'), L('Табиғатты бақылау күнделігін жүргіз', 'Веди дневник наблюдений за природой', 'Keep a nature observation diary')],
     study: [L('Тақырыпты топ-топқа бөліп жаз', 'Раскладывай тему по группам', 'Sort topics into groups'), L('Табиғаттан, өмірден мысал ізде', 'Ищи примеры в природе и жизни', 'Look for examples in nature and life'), L('Мүмкіндігінше далада, ашық ауада оқы', 'По возможности учись на свежем воздухе', 'Study outdoors when you can')] },
+  exist: {
+    signs: [L('Өмірдің мәні туралы жиі ойланасың', 'Часто думаешь о смысле жизни', 'You often think about life’s meaning'), L('«Неге?» және «не үшін?» деп сұрайсың', 'Спрашиваешь «почему?» и «зачем?»', 'You ask “why?” and “what for?”'), L('Ғарыш пен уақыт туралы ойлар қызықтырады', 'Тебя увлекают мысли о космосе и времени', 'Thoughts about space and time fascinate you')],
+    develop: [L('Философия мен ұлы тұлғалар туралы кітап оқы', 'Читай о философии и великих людях', 'Read philosophy and biographies'), L('«Өмірдің мәні» туралы эссе жазып көр', 'Напиши эссе о смысле жизни', 'Write an essay on the meaning of life'), L('Пікірсайыс клубына не ғылыми үйірмеге қатыс', 'Участвуй в дебатном клубе или научном кружке', 'Join a debate or science club')],
+    study: [L('Әр тақырыптың «өмірге қандай қатысы бар?» деп сұра', 'Спрашивай, как тема связана с жизнью', 'Ask how each topic relates to life'), L('Үлкен сұрақтан бастап, нақтыға қарай жүр', 'Начинай с большого вопроса и иди к конкретному', 'Start with the big question, then go specific'), L('Тақырып туралы пікірталас ұйымдастыр', 'Обсуждай тему в формате дискуссии', 'Discuss topics in a debate format')] },
 };
+
+// ---------- Psychological portrait (built from the whole profile) ----------
+const TRAIT = {
+  ling: L('сөзге шебер, ойын анық әрі бейнелі жеткізе алатын', 'владеющий словом, умеющий ясно и образно выражать мысли', 'skilled with words, able to express ideas clearly and vividly'),
+  logic: L('жүйелі ойлайтын, себеп пен салдарды тез көретін', 'мыслящий системно, быстро видящий причины и следствия', 'a systematic thinker who quickly sees cause and effect'),
+  space: L('бейнемен ойлайтын, әсемдік пен пішінді жақсы сезетін', 'мыслящий образами, тонко чувствующий форму и красоту', 'a visual thinker with a fine sense of form and beauty'),
+  body: L('іс-әрекет арқылы үйренетін, қолынан іс келетін', 'учащийся через действие, с умелыми руками', 'learning by doing, with skilful hands'),
+  music: L('ырғақ пен көңіл күйге сезімтал', 'чуткий к ритму и настроению', 'sensitive to rhythm and mood'),
+  inter: L('адамдарды түсінетін, топты біріктіре алатын', 'понимающий людей и умеющий объединять группу', 'understanding people and able to unite a group'),
+  intra: L('өзін жақсы білетін, ішкі тәртібі мықты', 'хорошо знающий себя, с крепкой внутренней дисциплиной', 'self-aware with strong inner discipline'),
+  nature: L('бақылағыш, табиғат пен жүйелерге қызығатын', 'наблюдательный, интересующийся природой и системами', 'observant and curious about nature and systems'),
+  exist: L('терең ойлайтын, өмірдің мәнін іздейтін', 'глубоко мыслящий, ищущий смысл жизни', 'a deep thinker searching for meaning'),
+};
+const GROUP = { ling: 'mind', logic: 'mind', space: 'create', body: 'act', music: 'create', inter: 'people', intra: 'self', nature: 'world', exist: 'self' };
+const GROUP_TEXT = {
+  mind: L('Сенің негізгі күшің — ақыл-ой: ақпаратты талдау, түсіндіру және дәлелдеу. Оқу орнында бұл саған үлкен артықшылық береді.', 'Твоя главная сила — ум: анализировать, объяснять и доказывать. В учёбе это даёт тебе большое преимущество.', 'Your core strength is the intellect: analysing, explaining and proving. This is a big advantage in study.'),
+  create: L('Сенде шығармашылық бастау басым: әлемді бейне, түс, дыбыс арқылы қабылдап, жаңа нәрсе жасауға ұмтыласың.', 'В тебе сильно творческое начало: ты воспринимаешь мир через образы, цвета и звуки и стремишься создавать новое.', 'Your creative side is strong: you take in the world through images, colours and sounds and like to create.'),
+  act: L('Сен — әрекет адамысың: ойлағаныңды бірден іске асырып, нақты нәтижені көргенді ұнатасың.', 'Ты — человек действия: сразу воплощаешь задуманное и любишь видеть конкретный результат.', 'You are a person of action: you turn ideas into deeds and like seeing concrete results.'),
+  people: L('Сенің күшің — адамдар: олармен бірге жұмыс істегенде, көмектескенде, бағыттағанда ең жақсы қырыңды көрсетесің.', 'Твоя сила — люди: лучшие качества проявляются, когда ты работаешь с ними, помогаешь и ведёшь их.', 'Your strength is people: you show your best side when working with, helping and guiding others.'),
+  self: L('Сен ішкі әлемі бай, терең ойлайтын адамсың: шешімді асықпай, өз құндылығыңа сүйеніп қабылдайсың.', 'Ты человек с богатым внутренним миром и глубоким мышлением: принимаешь решения не спеша, опираясь на свои ценности.', 'You have a rich inner world and think deeply: you decide calmly, guided by your own values.'),
+  world: L('Сен әлемді бақылап, оның заңдылықтарын түсінуге ұмтыласың: табиғат, жүйелер, топтастыру сенің ойлау тәсіліңе тән.', 'Ты наблюдаешь за миром и стремишься понять его законы: природа, системы, классификация свойственны твоему мышлению.', 'You observe the world and seek its laws: nature, systems and classification shape how you think.'),
+};
+const fill = (o, vars) => ({ kk: o.kk.replace(/\{(\w+)\}/g, (_, k) => vars[k]?.kk ?? vars[k] ?? ''), ru: o.ru.replace(/\{(\w+)\}/g, (_, k) => vars[k]?.ru ?? vars[k] ?? ''), en: o.en.replace(/\{(\w+)\}/g, (_, k) => vars[k]?.en ?? vars[k] ?? '') });
+
+/** returns an array of {kk,ru,en} paragraphs */
+const low_ = (o) => ({ kk: o.kk.toLowerCase(), ru: o.ru.toLowerCase(), en: o.en });
+export function portrait(res, name) {
+  const [a, b, c] = res.top, low = res.top.slice(-2);
+  const spread = res.pct[res.top[0]] - res.pct[res.top[res.top.length - 1]];
+  const avg = Math.round(res.top.reduce((x, k) => x + res.pct[k], 0) / res.top.length);
+  const out = [];
+  out.push(fill(L(
+    '{name}, сенің ойлау стилің ең алдымен {A} және {B} интеллектке сүйенеді. Бұл сені {TA} әрі {TB} адам ретінде сипаттайды. Үшінші орындағы {C} интеллект осы қасиеттерді толықтырады: сен сондай-ақ {TC} адамсың.',
+    '{name}, твой стиль мышления прежде всего опирается на {A} и {B} интеллект. Главные черты твоего склада ума: {TA}; {TB}. Третий по силе — {C} интеллект — добавляет ещё одну черту: {TC}.',
+    '{name}, your thinking style rests above all on {A} and {B} intelligence. Key traits of your mind: {TA}; {TB}. Your third strongest, {C} intelligence, adds one more: {TC}.'),
+    { name, A: low_(INTEL[a].name), B: low_(INTEL[b].name), C: low_(INTEL[c].name), TA: TRAIT[a], TB: TRAIT[b], TC: TRAIT[c] }));
+  out.push(GROUP_TEXT[GROUP[a]]);
+  if (GROUP[b] !== GROUP[a]) out.push(fill(L('Сонымен қатар {X}', 'Кроме того, {X}', 'Also, {X}'), { X: { kk: GROUP_TEXT[GROUP[b]].kk.charAt(0).toLowerCase() + GROUP_TEXT[GROUP[b]].kk.slice(1), ru: GROUP_TEXT[GROUP[b]].ru.charAt(0).toLowerCase() + GROUP_TEXT[GROUP[b]].ru.slice(1), en: GROUP_TEXT[GROUP[b]].en.charAt(0).toLowerCase() + GROUP_TEXT[GROUP[b]].en.slice(1) } }));
+  out.push(spread <= 25
+    ? L('Сенің интеллект профилің біркелкі дамыған: бірнеше бағытта қатар табысқа жете аласың. Бұл — әмбебаптықтың белгісі, бірақ бір-екі негізгі бағытты таңдап, соған тереңірек көңіл бөлу маңызды.', 'Твой профиль интеллекта развит равномерно: ты можешь добиться успеха сразу в нескольких направлениях. Это признак универсальности, но важно выбрать одно-два главных направления и углубиться в них.', 'Your profile is evenly developed: you can succeed in several directions at once. That’s versatility — but choose one or two main paths and go deeper.')
+    : L('Сенің профиліңде айқын басым бағыттар бар: күшті интеллектілерің әлсіздерінен анық озып тұр. Бұл — нақты бағыт таңдауға жақсы негіз: күшті жағыңа сүйенген мамандық саған қуаныш әрі табыс әкеледі.', 'В твоём профиле есть явные ведущие направления: сильные интеллекты заметно опережают остальные. Это хорошая основа для выбора: профессия, опирающаяся на сильные стороны, принесёт радость и успех.', 'Your profile has clear leading strengths that stand well above the rest — a good basis for choosing: a career built on them will bring joy and success.'));
+  out.push(fill(L(
+    'Оқуда саған ең тиімді тәсілдер: «{S1}» және «{S2}».',
+    'В учёбе тебе подходят такие приёмы: «{S1}» и «{S2}».',
+    'Study methods that suit you best: “{S1}” and “{S2}”.'),
+    { S1: DEEP[a].study[0], S2: DEEP[b].study[0] }));
+  out.push(fill(L(
+    'Дамыту аймағың — {L1} және {L2} интеллект. Бұл әлсіздік емес, әлі ашылмаған мүмкіндік. Бастау үшін кеңес: «{D1}».',
+    'Твоя зона развития — {L1} и {L2} интеллект. Это не слабость, а ещё не раскрытая возможность. Совет для начала: «{D1}».',
+    'Your growth zone is {L1} and {L2} intelligence. It’s not a weakness but an untapped opportunity. A tip to start: “{D1}”.'),
+    { L1: low_(INTEL[low[0]].name), L2: low_(INTEL[low[1]].name), D1: DEEP[low[1]].develop[0] }));
+  out.push(avg >= 60
+    ? L('Жалпы алғанда, сен көп салада өзіңді сенімді сезінесің. Ең бастысы — қызығушылығыңды сақтап, күшті жақтарыңды мақсатты түрде дамыту.', 'В целом ты уверенно чувствуешь себя во многих областях. Главное — сохранять любопытство и целенаправленно развивать сильные стороны.', 'Overall you feel confident in many areas. The key is to stay curious and develop your strengths on purpose.')
+    : L('Сенің көп қабілетің әлі ашылу үстінде — бұл жасыңа тән қалыпты нәрсе. Жаңа үйірме, жоба, тәжірибе сынап көру өз-өзіңді тануға көмектеседі.', 'Многие твои способности ещё раскрываются — это нормально для твоего возраста. Новые кружки, проекты и опыт помогут лучше узнать себя.', 'Many of your abilities are still unfolding — normal at your age. New clubs, projects and experiences will help you discover yourself.'));
+  return out;
+}

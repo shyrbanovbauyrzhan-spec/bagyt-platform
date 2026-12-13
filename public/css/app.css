@@ -340,3 +340,37 @@ a.test-card{text-decoration:none;color:inherit}
 .pdf-end cite{display:block;font-size:13px;margin-top:8px;color:#5a6b88}
 .pdf-foot{position:absolute;bottom:40px;left:54px;right:54px;text-align:center;font-size:12px;color:#8a99b5}
 .pdf-plain{height:auto;min-height:1123px}
+
+/* 9 planets + column chart + portrait */
+.g-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pl-exist{--glow:#22a6c9aa;background:radial-gradient(circle at 65% 30%,#ffffffcc 0 3%,transparent 4%),radial-gradient(circle at 30% 65%,#ffffffaa 0 2%,transparent 3%),radial-gradient(circle at 40% 35%,#8fe6ff,#22a6c9 45%,#0f4f7a)}
+.pl-exist::after{content:"";position:absolute;inset:-12%;border-radius:50%;border:2px dashed #8fe6ff88}
+.cols{display:flex;align-items:flex-end;justify-content:space-between;gap:6px;height:280px;padding:10px 0 0;border-bottom:2px solid var(--edge)}
+.col{flex:1;display:grid;grid-template-rows:auto 1fr auto;justify-items:center;height:100%;gap:4px;min-width:0}
+.col b{font-size:15px}
+.col-bar{width:100%;max-width:62px;height:100%;display:flex;align-items:flex-end;background:#eef3fb;border-radius:10px 10px 0 0;overflow:hidden}
+.col-bar i{display:block;width:100%;border-radius:10px 10px 0 0}
+.col span{font-size:11px;font-weight:700;text-align:center;line-height:1.15;color:var(--muted);height:4.2em;overflow:hidden;overflow-wrap:anywhere}
+.portrait p{font-size:15.5px;line-height:1.7;margin:0 0 10px}
+.portrait{background:linear-gradient(135deg,#f6f2ff,#eef5ff)}
+.dark .portrait{background:#1e2c4a}
+.pdf-cover .pdf-planets{grid-template-columns:repeat(3,1fr);gap:16px 10px;margin:4px 0 24px}
+.pdf-planets div{min-height:128px}
+.pdf-stats{grid-template-columns:370px 1fr}
+.pdf-summary{grid-template-columns:1fr;margin-top:0}
+.pdf-cols{margin-top:14px}
+.pdf-cols .cols{height:300px}
+.pdf-cols .col span{font-size:10px;color:#33456a}
+.pdf-note{text-align:center;font-size:14px;margin:12px 0 0}
+.pdf-intel{height:auto;margin-bottom:16px;padding:4px 0 4px 16px}
+.pdf-intel p{font-size:12px;line-height:1.45;margin:4px 0}
+.pi-head{gap:14px;margin-bottom:2px}
+.pi-head h3{font-size:18px;margin:0 0 6px}
+.pdf-intel .planet{--size:58px!important}
+.pi-cols{gap:10px;margin-top:4px}
+.pdf-intel .tips{font-size:11px;padding-left:14px}
+.pdf-intel .tips li{margin-bottom:2px}
+.pdf-intel h4{font-size:11.5px;margin:2px 0 4px}
+.pdf-portrait p{font-size:14.5px;line-height:1.75;margin:0 0 12px}
+.pdf-mini{display:flex;justify-content:center;gap:40px;margin-top:20px}
+.pdf-mini div{display:grid;justify-items:center;gap:6px;font-size:13px}

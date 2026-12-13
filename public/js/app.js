@@ -5,8 +5,8 @@ import { isClean, NICK_RE } from './clean.js?v=10';
 import { runQuest } from './quest.js?v=16';
 import { ANKETA } from './tests/anketa.js?v=10';
 import { TYPES16, PORTRAITS, AXES } from './tests/types16.js?v=12';
-import { GARDNER, INTEL, LEVEL_TEXT, levelOf, DEEP } from './tests/gardner.js?v=17';
-import { downloadPdf, simplePages, radarSvg } from './report.js?v=17';
+import { GARDNER, INTEL, LEVEL_TEXT, levelOf, DEEP, portrait } from './tests/gardner.js?v=18';
+import { downloadPdf, simplePages, radarSvg } from './report.js?v=18';
 const DEFS = { anketa: ANKETA, types16: TYPES16, gardner: GARDNER };
 
 const sb = SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KEY) : null;
@@ -410,27 +410,34 @@ function gardnerPdf(res, sess) {
   </section>`;
   const stats = `<section class="pdf-page">${head(2)}
     <h2>📊 ${tr(['Сенің интеллект профилің', 'Твой профиль интеллекта', 'Your intelligence profile'])}</h2>
-    <div class="pdf-stats"><div class="pdf-radar">${radarSvg(order.map((k) => ({ v: res.pct[k], icon: INTEL[k].icon, color: INTEL[k].color })), 380)}</div>
-      <div class="pdf-bars">${order.map((k, i) => `<div class="pb"><span>${i + 1}. ${INTEL[k].icon} ${L3(INTEL[k].name)}</span><div><i style="width:${res.pct[k]}%;background:${INTEL[k].color}"></i></div><b>${res.pct[k]}%</b></div>`).join('')}</div></div>
-    <div class="pdf-summary">
-      <div class="ps top"><h3>🏆 ${tr(['Ең күшті 3 интеллект', 'Три сильнейших интеллекта', 'Top 3 intelligences'])}</h3>${top3.map((k) => `<p><b>${INTEL[k].icon} ${L3(INTEL[k].name)} — ${res.pct[k]}%</b><br>${L3(INTEL[k].about)}</p>`).join('')}</div>
-      <div class="ps low"><h3>🌱 ${tr(['Дамыту аймағы', 'Зона развития', 'Growth zone'])}</h3>${low2.map((k) => `<p><b>${INTEL[k].icon} ${L3(INTEL[k].name)} — ${res.pct[k]}%</b><br>${L3(DEEP[k].develop[0])}; ${L3(DEEP[k].develop[1]).toLowerCase()}.</p>`).join('')}</div>
-    </div>
+    <div class="pdf-stats"><div class="pdf-radar">${radarSvg(order.map((k) => ({ v: res.pct[k], icon: INTEL[k].icon, color: INTEL[k].color })), 360)}</div>
+      <div class="pdf-summary">
+        <div class="ps top"><h3>🏆 ${tr(['Ең күшті 3 интеллект', 'Три сильнейших интеллекта', 'Top 3 intelligences'])}</h3>${top3.map((k) => `<p><b>${INTEL[k].icon} ${L3(INTEL[k].name)} — ${res.pct[k]}%</b></p>`).join('')}</div>
+        <div class="ps low"><h3>🌱 ${tr(['Дамыту аймағы', 'Зона развития', 'Growth zone'])}</h3>${low2.map((k) => `<p><b>${INTEL[k].icon} ${L3(INTEL[k].name)} — ${res.pct[k]}%</b></p>`).join('')}</div>
+      </div></div>
+    <div class="pdf-cols">${colChart(order, res)}</div>
+    <p class="pdf-note">${tr(['Ең айқын көрінетіні', 'Наиболее ярко выражены', 'Most pronounced'])}: <b>${L3(INTEL[order[0]].name)}</b> ${tr(['және', 'и', 'and'])} <b>${L3(INTEL[order[1]].name)}</b>.</p>
     <div class="pdf-legend"><span><i style="background:#2fa77a"></i>70–100% · ${tr(LVL_NAME.high)}</span><span><i style="background:#f0a12e"></i>40–69% · ${tr(LVL_NAME.mid)}</span><span><i style="background:#9fb2c9"></i>0–39% · ${tr(LVL_NAME.low)}</span></div>
   </section>`;
   const block = (k) => { const p = res.pct[k], lv = levelOf(p), d = DEEP[k];
     return `<article class="pdf-intel" style="--c:${INTEL[k].color}"><div class="pi-head"><span class="planet pl-${k}" style="--size:84px"></span><div><h3>${INTEL[k].icon} ${L3(INTEL[k].name)}</h3><div class="pi-pct"><div><i style="width:${p}%"></i></div><b>${p}%</b><span class="tag">${tr(LVL_NAME[lv])}</span></div></div></div>
       <p><b>${tr(GT.what)}</b> ${L3(INTEL[k].about)}</p><p><b>${tr(GT.you)}:</b> ${L3(LEVEL_TEXT[k][lv])}</p>
       <div class="pi-cols"><div><h4>👀 ${tr(GT.signs)}</h4>${ul(d.signs)}</div><div><h4>🌱 ${tr(GT.dev)}</h4>${ul(d.develop)}</div><div><h4>📚 ${tr(GT.study)}</h4>${ul(d.study)}</div></div></article>`; };
-  const detail = [0, 2, 4, 6].map((i, n) => `<section class="pdf-page">${head(n + 3)}${block(order[i])}${block(order[i + 1])}</section>`).join('');
-  const end = `<section class="pdf-page pdf-end">${head(7)}
+  const chunks = []; for (let i = 0; i < order.length; i += 3) chunks.push(order.slice(i, i + 3));
+  const detail = chunks.map((ks, n) => `<section class="pdf-page">${head(n + 3)}${n === 0 ? `<h2>🪐 ${tr(['Әр интеллект туралы', 'О каждом интеллекте', 'About each intelligence'])}</h2>` : ''}${ks.map(block).join('')}</section>`).join('');
+  const pPage = chunks.length + 3;
+  const portraitPage = `<section class="pdf-page pdf-portrait">${head(pPage)}<h2>🧠 ${tr(['Психологиялық портрет', 'Психологический портрет', 'Psychological portrait'])}</h2>${portraitHtml(res)}
+    <div class="pdf-mini">${order.slice(0, 3).map((k) => `<div style="--c:${INTEL[k].color}"><span class="planet pl-${k}" style="--size:64px"></span><b>${L3(INTEL[k].name)}</b><small>${res.pct[k]}%</small></div>`).join('')}</div></section>`;
+  const end = `<section class="pdf-page pdf-end">${head(pPage + 1)}
     <h2>✨ ${tr(['Есіңде болсын', 'Помни', 'Remember'])}</h2>
     <p>${tr(['Интеллект түрлері — тұрақты «жапсырма» емес. Ми өмір бойы дамиды: бүгін әлсіз планетаң ертең ең жарқыны болуы мүмкін. Мамандық таңдау тек бір тестпен шектелмейді — бұл нәтижені басқа тесттермен, анкетаңмен және профориентологпен бірге талда.', 'Типы интеллекта — не постоянный «ярлык». Мозг развивается всю жизнь: сегодняшняя слабая планета завтра может стать самой яркой. Выбор профессии не ограничивается одним тестом — обсуди этот результат вместе с другими тестами, анкетой и профориентологом.', 'Intelligence types are not fixed labels. The brain grows all your life: today’s faint planet may be tomorrow’s brightest. Choosing a career is more than one test — discuss this with your other results, your questionnaire and your counselor.'])}</p>
     <blockquote>${tr(['«Әр адам — данышпан. Бірақ балықты ағашқа өрмелеу қабілетіне қарап бағаласаң, ол өмір бойы өзін ақымақ санайды».', '«Каждый человек — гений. Но если судить рыбу по её способности лазить по деревьям, она всю жизнь будет считать себя глупой».', '“Everybody is a genius. But if you judge a fish by its ability to climb a tree, it will live its whole life believing that it is stupid.”'])}<cite>${tr(['— танымал нақыл сөз', '— известное изречение', '— popular saying'])}</cite></blockquote>
     <p class="pdf-foot">BAĞYT · ${t('brand_sub')} · ${date}</p></section>`;
-  return cover + stats + detail + end;
+  return cover + stats + detail + portraitPage + end;
 }
 
+const colChart = (order, res) => `<div class="cols">${order.map((k) => `<div class="col"><b>${res.pct[k]}%</b><div class="col-bar"><i style="height:${Math.max(res.pct[k], 3)}%;background:linear-gradient(${INTEL[k].color}cc,${INTEL[k].color})"></i></div><span>${INTEL[k].icon}<br>${L3(INTEL[k].name)}</span></div>`).join('')}</div>`;
+const portraitHtml = (res) => portrait(res, state.me?.first_name || '').map((p) => `<p>${esc(L3(p))}</p>`).join('');
 function gardnerResult(res) {
   const order = res.top;
   setTimeout(() => {
@@ -447,7 +454,9 @@ function gardnerResult(res) {
       <span class="g-orbit"><span class="planet pl-${k}" style="--size:${Math.round(54 + res.pct[k] * 0.5)}px"></span></span>
       <span class="g-pct" style="color:${INTEL[k].color}">${INTEL[k].icon} ${res.pct[k]}%</span></button>`).join('')}</div></section>
   <section class="surface pad" id="g-detail">${gardnerDetail(order[0], res.pct[order[0]])}</section>
-  <section class="surface pad"><h2>📊 ${tr(['Барлық интеллект', 'Все интеллекты', 'All intelligences'])}</h2>${order.map((k) => `<div class="g-row"><span>${INTEL[k].icon} ${L3(INTEL[k].name)}</span><div class="ax-bar"><i style="width:${res.pct[k]}%;background:${INTEL[k].color}"></i></div><b>${res.pct[k]}%</b></div>`).join('')}</section>
+  <section class="surface pad"><h2>📊 ${tr(['Барлық интеллект түрлері', 'Все типы интеллекта', 'All intelligence types'])}</h2>${colChart(order, res)}
+    <p class="muted">${tr(['Ең айқын көрінетіні', 'Наиболее ярко выражены', 'Most pronounced'])}: <b>${L3(INTEL[order[0]].name)}</b>, <b>${L3(INTEL[order[1]].name)}</b>.</p></section>
+  <section class="surface pad portrait"><h2>🧠 ${tr(['Психологиялық портрет', 'Психологический портрет', 'Psychological portrait'])}</h2>${portraitHtml(res)}</section>
   <p class="muted small">${tr(['Интеллект түрлері — тұрақты «жапсырма» емес: оларды дамытуға болады. Нәтижені басқа тесттермен бірге талда.', 'Типы интеллекта — не постоянный «ярлык»: их можно развивать. Смотри результат вместе с другими тестами.', 'Intelligence types are not fixed labels — they can grow. Read this together with your other results.'])}</p>`;
 }
 
