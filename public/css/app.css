@@ -286,3 +286,57 @@ a.test-card{text-decoration:none;color:inherit}
 .sec-h{margin:22px 0 12px}
 .g-card p{font-size:14px;line-height:1.5}
 @media(max-width:620px){.g-row{grid-template-columns:1fr 46px}.g-row .ax-bar{grid-column:1/-1;grid-row:2}}
+
+/* detail lists */
+.g-cols,.pi-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:8px}
+.g-cols h4,.pi-cols h4{margin:4px 0 6px;font-size:14px}
+.tips{margin:0;padding-left:18px;font-size:14px;line-height:1.5}
+.tips li{margin-bottom:4px}
+@media(max-width:760px){.g-cols{grid-template-columns:1fr}}
+
+/* ---------- PDF pages (A4 @ 96dpi = 794×1123) ---------- */
+.pdf-host{position:fixed;left:-12000px;top:0;width:794px;z-index:-1}
+.pdf-page{width:794px;height:1123px;overflow:hidden;position:relative;box-sizing:border-box;padding:46px 54px;background:#fff;color:#0d1f3c;font-family:Montserrat,sans-serif;page-break-after:always}
+.pdf-top{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#5a6b88;border-bottom:2px solid #e3ebf7;padding-bottom:10px;margin-bottom:22px}
+.pdf-top b{color:#1d4f8f;font-size:16px;letter-spacing:.05em}
+.pdf-page h2{font-size:26px;margin:0 0 18px}
+.pdf-cover{color:#fff;text-align:center;padding:60px 56px;
+  background:radial-gradient(1.5px 1.5px at 12% 18%,#fff,transparent),radial-gradient(1px 1px at 82% 12%,#fff,transparent),radial-gradient(1.5px 1.5px at 30% 62%,#fff,transparent),radial-gradient(1px 1px at 70% 85%,#fff,transparent),radial-gradient(1px 1px at 90% 45%,#fff,transparent),radial-gradient(circle at 80% 15%,#7b4fd655,transparent 45%),linear-gradient(160deg,#0b1030,#1b1f5c 60%,#3a2a7a)}
+.pdf-brand{font-size:30px;font-weight:800;letter-spacing:.08em;color:#f4c765}
+.pdf-brand small{display:block;font-size:12px;font-weight:500;letter-spacing:.02em;color:#dbe5ff;margin-top:4px}
+.pdf-cover h1{font-size:52px;margin:44px 0 6px}
+.pdf-sub{font-size:18px;color:#dbe5ff;margin:0}
+.pdf-who{font-size:16px;color:#f4c765;font-weight:700;margin:10px 0 30px}
+.pdf-planets{display:grid;grid-template-columns:repeat(4,1fr);gap:22px 10px;margin:10px 0 34px}
+.pdf-planets div{display:grid;justify-items:center;gap:6px;align-content:end;min-height:150px}
+.pdf-planets b{font-size:20px;color:#fff}
+.pdf-planets small{font-size:12px;color:#dbe5ff;line-height:1.2}
+.pdf-planets .planet,.pdf-intel .planet,.pdf-host .planet{animation:none}
+.pdf-intro{font-size:15px;line-height:1.65;color:#e6ecff;max-width:620px;margin:0 auto}
+.pdf-stats{display:grid;grid-template-columns:390px 1fr;gap:16px;align-items:center}
+.pb{display:grid;grid-template-columns:1fr 40px;gap:2px 8px;margin:7px 0;font-size:12.5px;font-weight:600}
+.pb div{grid-column:1/-1;height:9px;border-radius:9px;background:#e6edf8;overflow:hidden;grid-row:2}
+.pb div i{display:block;height:100%}
+.pb b{text-align:right}
+.pdf-summary{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:20px}
+.ps{border-radius:16px;padding:14px 18px;font-size:13px;line-height:1.5}
+.ps h3{margin:0 0 8px;font-size:16px}
+.ps.top{background:#ecf9f2}.ps.low{background:#fff6e2}
+.ps p{margin:0 0 8px}
+.pdf-legend{display:flex;gap:18px;justify-content:center;font-size:12px;color:#5a6b88;margin-top:16px}
+.pdf-legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:middle}
+.pdf-intel{border-left:6px solid var(--c);padding:6px 0 6px 20px;margin-bottom:26px;height:470px;overflow:hidden}
+.pdf-intel p{font-size:13.5px;line-height:1.55;margin:6px 0}
+.pi-head{display:flex;align-items:center;gap:20px;margin-bottom:6px}
+.pi-head h3{margin:0 0 8px;font-size:22px}
+.pi-pct{display:flex;align-items:center;gap:10px}
+.pi-pct>div{width:220px;height:10px;border-radius:10px;background:#e6edf8;overflow:hidden}
+.pi-pct i{display:block;height:100%;background:var(--c)}
+.pi-pct b{font-size:18px;color:var(--c)}
+.pdf-intel .tips{font-size:12.5px;padding-left:16px}
+.pdf-intel h4{font-size:13px}
+.pdf-end p{font-size:15px;line-height:1.7}
+.pdf-end blockquote{margin:30px 0;padding:22px 26px;border-radius:18px;background:linear-gradient(135deg,#f1ecff,#e5effc);font-size:17px;font-style:italic;line-height:1.6}
+.pdf-end cite{display:block;font-size:13px;margin-top:8px;color:#5a6b88}
+.pdf-foot{position:absolute;bottom:40px;left:54px;right:54px;text-align:center;font-size:12px;color:#8a99b5}
+.pdf-plain{height:auto;min-height:1123px}

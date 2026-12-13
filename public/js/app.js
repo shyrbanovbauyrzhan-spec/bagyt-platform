@@ -5,7 +5,8 @@ import { isClean, NICK_RE } from './clean.js?v=10';
 import { runQuest } from './quest.js?v=16';
 import { ANKETA } from './tests/anketa.js?v=10';
 import { TYPES16, PORTRAITS, AXES } from './tests/types16.js?v=12';
-import { GARDNER, INTEL, LEVEL_TEXT, levelOf } from './tests/gardner.js?v=15';
+import { GARDNER, INTEL, LEVEL_TEXT, levelOf, DEEP } from './tests/gardner.js?v=17';
+import { downloadPdf, simplePages, radarSvg } from './report.js?v=17';
 const DEFS = { anketa: ANKETA, types16: TYPES16, gardner: GARDNER };
 
 const sb = SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KEY) : null;
@@ -376,14 +377,60 @@ function types16Result(res) {
 }
 
 const LVL_NAME = { high: ['Жоғары деңгей', 'Высокий уровень', 'High level'], mid: ['Орташа деңгей', 'Средний уровень', 'Medium level'], low: ['Дамып келе жатқан деңгей', 'Развивающийся уровень', 'Developing level'] };
+const ul = (arr) => `<ul class="tips">${arr.map((x) => `<li>${L3(x)}</li>`).join('')}</ul>`;
+const GT = {
+  what: ['Бұл интеллект не?', 'Что это за интеллект?', 'What is it?'],
+  you: ['Сенде қалай көрінеді', 'Как это проявляется у тебя', 'How it shows in you'],
+  signs: ['Күнделікті өмірдегі белгілері', 'Признаки в повседневной жизни', 'Everyday signs'],
+  dev: ['Қалай дамытуға болады', 'Как развивать', 'How to develop it'],
+  study: ['Оқуда қалай пайдаланасың', 'Как использовать в учёбе', 'How to use it when studying'],
+};
 function gardnerDetail(k, p) {
-  const lv = levelOf(p);
+  const lv = levelOf(p), d = DEEP[k];
   return `<div class="g-detail" style="--c:${INTEL[k].color}"><div class="g-detail-head"><span class="planet pl-${k} small"></span><div><h3>${INTEL[k].icon} ${L3(INTEL[k].name)} — ${p}%</h3><span class="tag">${tr(LVL_NAME[lv])}</span></div></div>
-    <p><b>${tr(['Бұл интеллект', 'Этот интеллект', 'This intelligence'])}:</b> ${L3(INTEL[k].about)}</p>
-    <p><b>${tr(['Сенде қалай көрінеді', 'Как это проявляется у тебя', 'How it shows in you'])}:</b> ${L3(LEVEL_TEXT[k][lv])}</p>
-    <p><b>📚 ${tr(['Қалай оқыған тиімді', 'Как лучше учиться', 'How to study'])}:</b> ${L3(INTEL[k].study)}</p>
-    <p><b>🧭 ${tr(['Мамандықтар', 'Профессии', 'Careers'])}:</b> ${L3(INTEL[k].careers)}</p></div>`;
+    <p><b>${tr(GT.what)}</b> ${L3(INTEL[k].about)}</p>
+    <p><b>${tr(GT.you)}:</b> ${L3(LEVEL_TEXT[k][lv])}</p>
+    <div class="g-cols"><div><h4>👀 ${tr(GT.signs)}</h4>${ul(d.signs)}</div><div><h4>🌱 ${tr(GT.dev)}</h4>${ul(d.develop)}</div><div><h4>📚 ${tr(GT.study)}</h4>${ul(d.study)}</div></div></div>`;
 }
+
+function gardnerPdf(res, sess) {
+  const order = res.top, who = displayName(state.me), date = fmtDate(sess.completed_at);
+  const top3 = order.slice(0, 3), low2 = order.slice(-2);
+  const head = (n) => `<header class="pdf-top"><b>BAĞYT</b><span>${tr(['Интеллект түрлері', 'Типы интеллекта', 'Multiple intelligences'])}</span><span>${n}</span></header>`;
+  const cover = `<section class="pdf-page pdf-cover">
+    <div class="pdf-brand">BAĞYT<small>${t('brand_sub')}</small></div>
+    <h1>${tr(['Менің галактикам', 'Моя галактика', 'My galaxy'])}</h1>
+    <p class="pdf-sub">${tr(['Интеллект түрлері бойынша жеке есеп', 'Личный отчёт по типам интеллекта', 'Personal multiple-intelligences report'])}</p>
+    <p class="pdf-who">${who} · ${date}</p>
+    <div class="pdf-planets">${order.map((k) => `<div><span class="planet pl-${k}" style="--size:${Math.round(70 + res.pct[k] * 0.45)}px"></span><b>${res.pct[k]}%</b><small>${L3(INTEL[k].name)}</small></div>`).join('')}</div>
+    <p class="pdf-intro">${tr([
+      'Психолог Говард Гарднердің теориясы бойынша әр адамда 8 түрлі интеллект бар. Олар — сенің галактикаңдағы 8 планета: біреулері жарқырап тұр, енді біреулері әлі жанып келеді. Бұл есеп сенің қай жолмен жақсы ойлап, үйренетініңді көрсетеді.',
+      'По теории психолога Говарда Гарднера у каждого человека 8 видов интеллекта. Это 8 планет твоей галактики: одни уже ярко сияют, другие только разгораются. Этот отчёт показывает, как ты лучше всего думаешь и учишься.',
+      'According to psychologist Howard Gardner, everyone has 8 kinds of intelligence. They are the 8 planets of your galaxy: some already shine, others are still lighting up. This report shows how you think and learn best.'])}</p>
+  </section>`;
+  const stats = `<section class="pdf-page">${head(2)}
+    <h2>📊 ${tr(['Сенің интеллект профилің', 'Твой профиль интеллекта', 'Your intelligence profile'])}</h2>
+    <div class="pdf-stats"><div class="pdf-radar">${radarSvg(order.map((k) => ({ v: res.pct[k], icon: INTEL[k].icon, color: INTEL[k].color })), 380)}</div>
+      <div class="pdf-bars">${order.map((k, i) => `<div class="pb"><span>${i + 1}. ${INTEL[k].icon} ${L3(INTEL[k].name)}</span><div><i style="width:${res.pct[k]}%;background:${INTEL[k].color}"></i></div><b>${res.pct[k]}%</b></div>`).join('')}</div></div>
+    <div class="pdf-summary">
+      <div class="ps top"><h3>🏆 ${tr(['Ең күшті 3 интеллект', 'Три сильнейших интеллекта', 'Top 3 intelligences'])}</h3>${top3.map((k) => `<p><b>${INTEL[k].icon} ${L3(INTEL[k].name)} — ${res.pct[k]}%</b><br>${L3(INTEL[k].about)}</p>`).join('')}</div>
+      <div class="ps low"><h3>🌱 ${tr(['Дамыту аймағы', 'Зона развития', 'Growth zone'])}</h3>${low2.map((k) => `<p><b>${INTEL[k].icon} ${L3(INTEL[k].name)} — ${res.pct[k]}%</b><br>${L3(DEEP[k].develop[0])}; ${L3(DEEP[k].develop[1]).toLowerCase()}.</p>`).join('')}</div>
+    </div>
+    <div class="pdf-legend"><span><i style="background:#2fa77a"></i>70–100% · ${tr(LVL_NAME.high)}</span><span><i style="background:#f0a12e"></i>40–69% · ${tr(LVL_NAME.mid)}</span><span><i style="background:#9fb2c9"></i>0–39% · ${tr(LVL_NAME.low)}</span></div>
+  </section>`;
+  const block = (k) => { const p = res.pct[k], lv = levelOf(p), d = DEEP[k];
+    return `<article class="pdf-intel" style="--c:${INTEL[k].color}"><div class="pi-head"><span class="planet pl-${k}" style="--size:84px"></span><div><h3>${INTEL[k].icon} ${L3(INTEL[k].name)}</h3><div class="pi-pct"><div><i style="width:${p}%"></i></div><b>${p}%</b><span class="tag">${tr(LVL_NAME[lv])}</span></div></div></div>
+      <p><b>${tr(GT.what)}</b> ${L3(INTEL[k].about)}</p><p><b>${tr(GT.you)}:</b> ${L3(LEVEL_TEXT[k][lv])}</p>
+      <div class="pi-cols"><div><h4>👀 ${tr(GT.signs)}</h4>${ul(d.signs)}</div><div><h4>🌱 ${tr(GT.dev)}</h4>${ul(d.develop)}</div><div><h4>📚 ${tr(GT.study)}</h4>${ul(d.study)}</div></div></article>`; };
+  const detail = [0, 2, 4, 6].map((i, n) => `<section class="pdf-page">${head(n + 3)}${block(order[i])}${block(order[i + 1])}</section>`).join('');
+  const end = `<section class="pdf-page pdf-end">${head(7)}
+    <h2>✨ ${tr(['Есіңде болсын', 'Помни', 'Remember'])}</h2>
+    <p>${tr(['Интеллект түрлері — тұрақты «жапсырма» емес. Ми өмір бойы дамиды: бүгін әлсіз планетаң ертең ең жарқыны болуы мүмкін. Мамандық таңдау тек бір тестпен шектелмейді — бұл нәтижені басқа тесттермен, анкетаңмен және профориентологпен бірге талда.', 'Типы интеллекта — не постоянный «ярлык». Мозг развивается всю жизнь: сегодняшняя слабая планета завтра может стать самой яркой. Выбор профессии не ограничивается одним тестом — обсуди этот результат вместе с другими тестами, анкетой и профориентологом.', 'Intelligence types are not fixed labels. The brain grows all your life: today’s faint planet may be tomorrow’s brightest. Choosing a career is more than one test — discuss this with your other results, your questionnaire and your counselor.'])}</p>
+    <blockquote>${tr(['«Әр адам — данышпан. Бірақ балықты ағашқа өрмелеу қабілетіне қарап бағаласаң, ол өмір бойы өзін ақымақ санайды».', '«Каждый человек — гений. Но если судить рыбу по её способности лазить по деревьям, она всю жизнь будет считать себя глупой».', '“Everybody is a genius. But if you judge a fish by its ability to climb a tree, it will live its whole life believing that it is stupid.”'])}<cite>${tr(['— танымал нақыл сөз', '— известное изречение', '— popular saying'])}</cite></blockquote>
+    <p class="pdf-foot">BAĞYT · ${t('brand_sub')} · ${date}</p></section>`;
+  return cover + stats + detail + end;
+}
+
 function gardnerResult(res) {
   const order = res.top;
   setTimeout(() => {
@@ -401,14 +448,29 @@ function gardnerResult(res) {
       <span class="g-pct" style="color:${INTEL[k].color}">${INTEL[k].icon} ${res.pct[k]}%</span></button>`).join('')}</div></section>
   <section class="surface pad" id="g-detail">${gardnerDetail(order[0], res.pct[order[0]])}</section>
   <section class="surface pad"><h2>📊 ${tr(['Барлық интеллект', 'Все интеллекты', 'All intelligences'])}</h2>${order.map((k) => `<div class="g-row"><span>${INTEL[k].icon} ${L3(INTEL[k].name)}</span><div class="ax-bar"><i style="width:${res.pct[k]}%;background:${INTEL[k].color}"></i></div><b>${res.pct[k]}%</b></div>`).join('')}</section>
-  <section class="print-only">${order.map((k) => gardnerDetail(k, res.pct[k])).join('')}</section>
   <p class="muted small">${tr(['Интеллект түрлері — тұрақты «жапсырма» емес: оларды дамытуға болады. Нәтижені басқа тесттермен бірге талда.', 'Типы интеллекта — не постоянный «ярлык»: их можно развивать. Смотри результат вместе с другими тестами.', 'Intelligence types are not fixed labels — they can grow. Read this together with your other results.'])}</p>`;
 }
 
 const resultActions = (key) => `<div class="result-actions no-print">
-  <button class="btn primary" onclick="window.print()">⬇️ ${tr(['Есепті жүктеу (PDF)', 'Скачать отчёт (PDF)', 'Download report (PDF)'])}</button>
+  <button class="btn primary" id="dl" data-k="${key}">⬇️ ${tr(['Есепті жүктеу (PDF)', 'Скачать отчёт (PDF)', 'Download report (PDF)'])}</button>
   ${state.me?.role === 'admin' ? `<button class="btn ghost" id="retake" data-k="${key}">🔁 ${tr(['Қайта тапсыру (әкімші сынағы)', 'Пройти заново (тест админа)', 'Retake (admin test)'])}</button>` : ''}
   <a class="gold-action" href="#/tests">${t('nav_tests')} →</a></div>`;
+function bindDownload(def, sess) {
+  const b = $('#dl'); if (!b) return;
+  b.onclick = async () => {
+    const label = b.innerHTML;
+    const who = displayName(state.me), date = fmtDate(sess.completed_at);
+    let pages;
+    if (def.key === 'gardner') pages = gardnerPdf(sess.result, sess);
+    else {
+      const clone = app().cloneNode(true); clone.querySelectorAll('.no-print').forEach((x) => x.remove());
+      pages = simplePages(tr([def.title.kk, def.title.ru, def.title.en]), who, date, clone.innerHTML);
+    }
+    const name = `BAGYT-${def.key}-${(state.me.first_name || 'report').replace(/[^\p{L}\p{N}]+/gu, '')}.pdf`;
+    try { await downloadPdf(pages, name, (on) => { b.disabled = on; b.innerHTML = on ? '⏳ …' : label; }); }
+    catch (e) { fail(e); }
+  };
+}
 function bindRetake() {
   const b = $('#retake'); if (!b) return;
   b.onclick = async () => {
@@ -424,18 +486,18 @@ function bindRetake() {
 
 function showResult(def, sess) {
   if (def.key === 'gardner' && sess.result?.pct) {
-    app().innerHTML = `<div class="report-head print-only"><b>BAĞYT</b> · ${displayName(state.me)} · ${fmtDate(sess.completed_at)}</div>` + gardnerResult(sess.result) + resultActions(def.key); bindRetake();
+    app().innerHTML = `<div class="report-head print-only"><b>BAĞYT</b> · ${displayName(state.me)} · ${fmtDate(sess.completed_at)}</div>` + gardnerResult(sess.result) + resultActions(def.key); bindRetake(); bindDownload(def, sess);
     return;
   }
   if (def.key === 'types16' && sess.result?.code) {
-    app().innerHTML = `<div class="report-head print-only"><b>BAĞYT</b> · ${displayName(state.me)} · ${fmtDate(sess.completed_at)}</div>` + types16Result(sess.result) + resultActions(def.key); bindRetake();
+    app().innerHTML = `<div class="report-head print-only"><b>BAĞYT</b> · ${displayName(state.me)} · ${fmtDate(sess.completed_at)}</div>` + types16Result(sess.result) + resultActions(def.key); bindRetake(); bindDownload(def, sess);
     return;
   }
   app().innerHTML = `<section class="quest q-level-done"><div class="q-badge">👑</div>
     <h1>${tr([def.title.kk, def.title.ru, def.title.en])}</h1>
     <p class="big">⭐ ${sess.xp_earned} XP · ✓ ${t('done')}</p>
     </section>
-    <section class="surface pad">${answersTable(def, sess.answers)}</section>${resultActions(def.key)}`; bindRetake();
+    <section class="surface pad">${answersTable(def, sess.answers)}</section>${resultActions(def.key)}`; bindRetake(); bindDownload(def, sess);
 }
 
 // ---------- catalog stubs (filled from content_items)
