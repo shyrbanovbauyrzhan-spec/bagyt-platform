@@ -1,8 +1,8 @@
 // BAĞYT · game-format questionnaire engine (levels → cards, XP, badges, autosave)
-import { getLang } from './i18n.js?v=27';
-import { fl } from './img.js?v=27';
-import { coverOf, storyImage, workScene } from './test-stories.js?v=27';
-import { art, icon } from './art.js?v=27';
+import { getLang } from './i18n.js?v=28';
+import { fl } from './img.js?v=28';
+import { coverOf, storyImage, workScene } from './test-stories.js?v=28';
+import { art, icon } from './art.js?v=28';
 
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -53,6 +53,7 @@ export function runQuest(root, def, { answers = {}, onSave, onFinish }) {
   const hud = () => `<div class="q-hud"><b>${icon('star', 16)} ${xpOf()} XP</b><div class="q-bar"><i style="width:${Math.round((i / total) * 100)}%"></i></div><span>${i}/${total}</span></div>`;
 
   function intro() {
+    clearTimeout(tmr);
     screen = intro;
     root.innerHTML = `<section class="quest q-intro theme-${def.theme || 'base'}">
       <div class="q-story-intro">
@@ -66,6 +67,7 @@ export function runQuest(root, def, { answers = {}, onSave, onFinish }) {
   }
 
   function levelDone() {
+    clearTimeout(tmr);
     screen = levelDone;
     const complete = i >= total;
     const title = complete ? UI.done : { kk: 'Демалып ал', ru: 'Сделай паузу', en: 'Take a break' };
@@ -83,7 +85,10 @@ export function runQuest(root, def, { answers = {}, onSave, onFinish }) {
     await onFinish?.(answers, xpOf());
   }
 
+  let tmr = null;
+  const P5 = [{ kk: 'Толық осы', ru: 'Полностью это', en: 'Strongly this' }, { kk: 'Көбіне осы', ru: 'Скорее это', en: 'Somewhat this' }, { kk: 'Екеуі тең', ru: 'Поровну', en: 'Neutral' }, { kk: 'Көбіне осы', ru: 'Скорее это', en: 'Somewhat this' }, { kk: 'Толық осы', ru: 'Полностью это', en: 'Strongly this' }];
   function card() {
+    clearTimeout(tmr);
     if (i >= total) return finish();
     screen = card;
     const q = flat[i];
@@ -109,10 +114,12 @@ export function runQuest(root, def, { answers = {}, onSave, onFinish }) {
     if (q.type === 'pair') body = `<div class="q-pair">${q.options.map((o, k) => `${k ? `<span class="q-or">${tx({ kk: 'немесе', ru: 'или', en: 'or' })}</span>` : ''}<button class="pair-card ${val === o.v ? 'on' : ''}" data-v="${esc(o.v)}">${def.key === 'klimov' ? storyImage(o.scene || workScene(o.v), 'pair-scene') : o.art ? `<span class="pc-art">${o.art}</span>` : o.img ? fl(o.img, 84, 'pc-img') : `<span class="pc-ic">${k ? 'B' : 'A'}</span>`}<b>${esc(tx(o.label))}</b></button>`).join('')}</div>`;
     if (q.type === 'pics') body = `<div class="q-pics n${q.options.length}">${q.options.map((o) => `<button class="pic-opt ${val === o.v ? 'on' : ''}" data-v="${esc(o.v)}"><span class="pic-art">${o.art}</span><small>${esc(tx(o.label))}</small></button>`).join('')}</div>`;
     if (q.type === 'emoji') body = `<div class="q-emoji">${q.options.map((o) => `<button class="${val === o.v ? 'on' : ''}" data-v="${o.v}"><span>${art(['cloud', 'moon', 'sun', 'bolt'][o.v - 1], { size: 48 })}</span><small>${esc(tx(o.label))}</small></button>`).join('')}</div>`;
+    if (q.type === 'pair5') body = `<div class="q-p5"><div class="p5-st a ${val < 0 ? 'on' : ''}"><span class="p5-tag">A</span>${esc(tx(q.a))}</div><div class="p5-st b ${val > 0 ? 'on' : ''}"><span class="p5-tag">B</span>${esc(tx(q.b))}</div></div>
+      <div class="p5-scale">${[-2, -1, 0, 1, 2].map((v) => `<button class="p5 p5-${v + 2} ${val === v ? 'on' : ''}" data-v="${v}"><i>${v < 0 ? 'A' : v > 0 ? 'B' : '='}</i><small>${tx(P5[v + 2])}</small></button>`).join('')}</div>`;
     if (q.type === 'text') body = `<textarea id="qt" maxlength="${q.max}" rows="3" placeholder="${esc(tx(q.hint))}">${esc(typeof val === 'string' ? val : '')}</textarea><small class="q-count"><span id="qn">${(typeof val === 'string' ? val : '').length}</span>/${q.max}</small>`;
 
     root.innerHTML = `<section class="quest theme-${def.theme || 'base'}">${hud()}
-      <div class="q-card" data-type="${q.type}">
+      ${def.timer ? `<div class="q-timer"><i style="animation-duration:${def.timer}s"></i></div>` : ''}<div class="q-card" data-type="${q.type}">
         <div class="q-level">${icon(stageIcons[stage], 20)} ${tx(UI.level)} ${stage + 1}/3 · ${tx(stages[stage])}</div>
         ${def.progressArt ? `<div class="q-prog">${def.progressArt(i, total, q)}</div>` : ''}${q.art ? `<div class="q-scene">${q.art}</div>` : ''}<h2>${esc(tx(q.text))}</h2>${body}
       </div>
@@ -148,13 +155,14 @@ export function runQuest(root, def, { answers = {}, onSave, onFinish }) {
         button.classList.add('q-star-pop');
       };
     });
-    root.querySelectorAll('.q-emoji button, .q-likert button, .pair-card, .pic-opt').forEach((b) => (b.onclick = () => commit(isNaN(+b.dataset.v) ? b.dataset.v : +b.dataset.v)));
+    root.querySelectorAll('.q-emoji button, .q-likert button, .pair-card, .pic-opt, .p5-scale button').forEach((b) => (b.onclick = () => commit(isNaN(+b.dataset.v) ? b.dataset.v : +b.dataset.v)));
     const r = $('#qr', root);
     if (r) r.oninput = () => { $('#qo', root).textContent = r.value; cur = +r.value; };
     if (r && cur == null) cur = +r.value;
     const ta = $('#qt', root);
     if (ta) { ta.oninput = () => { $('#qn', root).textContent = ta.value.length; cur = ta.value; draft[q.id] = ta.value; }; if (draft[q.id] != null) { ta.value = draft[q.id]; cur = draft[q.id]; } ta.focus(); }
 
+    if (def.timer) tmr = setTimeout(() => { if (flat[i] === q && root.isConnected && root.querySelector('.q-card')) commit(answers[q.id] ?? null); }, def.timer * 1000);
     $('#qb', root).onclick = () => { if (i > 0) { i--; card(); } };
     $('#qn2', root).onclick = () => {
       const empty = cur == null || cur === '' || (Array.isArray(cur) && !cur.length);
@@ -164,6 +172,7 @@ export function runQuest(root, def, { answers = {}, onSave, onFinish }) {
   }
 
   function commit(v) {
+    clearTimeout(tmr);
     const q = flat[i];
     answers[q.id] = v;
     delete draft[q.id];
