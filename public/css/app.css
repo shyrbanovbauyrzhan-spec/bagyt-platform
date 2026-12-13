@@ -118,3 +118,11 @@ section.surface:has(> .tbl),section.surface:has(> table){overflow-x:auto}
   .grid-form{grid-template-columns:1fr}
   .list li{flex-wrap:wrap}
 }
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;border:0;padding:0}
+.role-card{position:relative;display:grid!important;gap:4px;padding:16px;border:2px solid var(--edge);border-radius:18px;cursor:pointer;background:var(--panel);font-weight:400!important}
+.role-card input{position:absolute;opacity:0}
+.role-card .rc-ic{font-size:30px}
+.role-card b{font-size:15px}
+.role-card small{color:var(--muted);font-size:12.5px;line-height:1.35}
+.role-card:has(input:checked){border-color:#1d65ae;background:linear-gradient(135deg,#eef5ff,#dbe9fc);box-shadow:0 6px 16px #1d65ae22}
+.dark .role-card:has(input:checked){background:#1e3657}

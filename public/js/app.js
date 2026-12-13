@@ -1,7 +1,7 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=5';
-import { t, tr, getLang, setLang, TESTS } from './i18n.js?v=5';
-import { isClean, NICK_RE } from './clean.js?v=5';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=6';
+import { t, tr, getLang, setLang, TESTS } from './i18n.js?v=6';
+import { isClean, NICK_RE } from './clean.js?v=6';
 
 const sb = SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 const $ = (s, r = document) => r.querySelector(s);
@@ -205,7 +205,7 @@ views.onboarding = async () => {
       <h1>${t('ob_title')}</h1><p class="muted">${t('ob_lead')}</p>
       <form id="f" class="form">
         ${state.me.role === 'admin' ? '' : `<fieldset class="roles"><legend>${t('i_am')}</legend>
-          ${['student', 'adult', ...(invite ? [] : ['counselor'])].map((r) => `<label class="chip"><input type="radio" name="role" value="${r}" ${r === role ? 'checked' : ''}> ${t('role_' + r)}</label>`).join('')}
+          ${['student', 'adult', ...(invite ? [] : ['counselor'])].map((r) => `<label class="role-card"><input type="radio" name="role" value="${r}" ${r === role ? 'checked' : ''}><span class="rc-ic">${{ student: '🎒', adult: '🌱', counselor: '🧭' }[r]}</span><b>${t('role_' + r)}</b><small>${t('role_' + r + '_d')}</small></label>`).join('')}
         </fieldset>`}
         <label>${t('first_name')}<input name="first" required maxlength="40" value="${esc(state.me.first_name)}"></label>
         <label>${t('last_name')}<input name="last" maxlength="60"></label>
