@@ -55,7 +55,7 @@ const D = {
   role_counselor: ['Профориентологпын', 'Профориентолог', 'A career counselor'],
   first_name: ['Аты', 'Имя', 'First name'],
   last_name: ['Тегі (тек бірінші әрпі көрсетіледі)', 'Фамилия (видна только первая буква)', 'Surname (only the initial is shown)'],
-  birth_year: ['Туған жылы', 'Год рождения', 'Year of birth'],
+  birth_year: ['Туған күні (күні, айы, жылы)', 'Дата рождения (день, месяц, год)', 'Date of birth (day, month, year)'],
   grade: ['Сынып', 'Класс', 'Grade'],
   school: ['Мектеп', 'Школа', 'School'],
   city: ['Қала / елді мекен', 'Город / населённый пункт', 'City / town'],

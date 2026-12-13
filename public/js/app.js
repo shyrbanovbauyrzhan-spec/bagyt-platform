@@ -1,6 +1,6 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=3';
-import { t, tr, getLang, setLang, TESTS } from './i18n.js?v=3';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=4';
+import { t, tr, getLang, setLang, TESTS } from './i18n.js?v=4';
 
 const sb = SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 const $ = (s, r = document) => r.querySelector(s);
@@ -208,7 +208,7 @@ views.onboarding = async () => {
         </fieldset>`}
         <label>${t('first_name')}<input name="first" required maxlength="40" value="${esc(state.me.first_name)}"></label>
         <label>${t('last_name')}<input name="last" maxlength="60"></label>
-        <label>${t('birth_year')}<input name="by" type="number" min="1940" max="${thisYear - 10}" required></label>
+        <label>${t('birth_year')}<input name="by" type="date" min="1940-01-01" max="${thisYear - 10}-12-31" value="${esc(state.me.birth_date || '')}" required></label>
         ${isStudent ? `<label>${t('grade')}<select name="grade" required><option value="">—</option>${[8, 9, 10, 11].map((g) => `<option>${g}</option>`).join('')}</select></label>` : ''}
         ${isStudent || isCounselor ? `<label>${t('school')}<input name="school" maxlength="120" ${isStudent ? 'required' : ''}></label>` : ''}
         <label>${t('city')}<input name="city" maxlength="80" required></label>
@@ -223,7 +223,7 @@ views.onboarding = async () => {
       const f = e.target;
       if (!f.ok.checked) return toast(t('fill_required'), true);
       const { error } = await sb.rpc('complete_profile', {
-        p_first: f.first.value.trim(), p_last: f.last.value.trim(), p_birth_year: +f.by.value,
+        p_first: f.first.value.trim(), p_last: f.last.value.trim(), p_birth_date: f.by.value,
         p_grade: isStudent ? +f.grade.value : null, p_school: f.school?.value.trim() || null,
         p_city: f.city.value.trim(), p_lang: getLang(), p_invite: invite || null,
       });
