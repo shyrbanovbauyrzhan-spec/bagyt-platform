@@ -1,17 +1,23 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=10';
-import { t, tr, getLang, setLang, TESTS } from './i18n.js?v=23';
-import { isClean, NICK_RE } from './clean.js?v=10';
-import { runQuest } from './quest.js?v=23';
-import { ANKETA } from './tests/anketa.js?v=23';
-import { TYPES16, PORTRAITS, AXES } from './tests/types16.js?v=23';
-import { GARDNER, INTEL, LEVEL_TEXT, levelOf, DEEP, portrait } from './tests/gardner.js?v=23';
-import { downloadPdf, simplePages, radarSvg } from './report.js?v=20';
-import { planetSvg } from './planets.js?v=21';
-import { fl } from './img.js?v=23';
-import { avatarHtml, journey, pickerHtml, setCharacter } from './avatar.js?v=23';
-import { KLIMOV, KTYPES, K_LEVEL, K_LEVEL_TEXT, kPortrait } from './tests/klimov.js?v=23';
-const DEFS = { anketa: ANKETA, types16: TYPES16, gardner: GARDNER, klimov: KLIMOV };
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=25';
+import { t, tr, getLang, setLang, TESTS } from './i18n.js?v=25';
+import { isClean, NICK_RE } from './clean.js?v=25';
+import { runQuest } from './quest.js?v=25';
+import { ANKETA } from './tests/anketa.js?v=25';
+import { TYPES16, PORTRAITS, AXES } from './tests/types16.js?v=25';
+import { GARDNER, INTEL, LEVEL_TEXT, levelOf, DEEP, portrait } from './tests/gardner.js?v=25';
+import { downloadPdf, simplePages, radarSvg } from './report.js?v=25';
+import { planetSvg } from './planets.js?v=25';
+import { fl } from './img.js?v=25';
+import { art } from './art.js?v=25';
+const TART = { anketa: ['map', 'ticket', '#5b8def', '#24499a'], types16: ['compass', 'shield', '#9b7ad8', '#3b2a6b'], gardner: ['globe', 'circle', '#6a5fd8', '#1b1f5c'], klimov: ['mountain', 'square', '#4caf7a', '#1f6f8b'], riasec: ['puzzle', 'hex', '#2fa7a0', '#175e6a'], egogram: ['mask', 'drop', '#e0607e', '#7a2a4b'], enneagram: ['star', 'star', '#3d4f9c', '#141b4d'], motivation: ['flame', 'drop', '#f08a3a', '#9a3a0c'], values: ['diamond', 'gem', '#3bb0c9', '#1d5f8a'], work_prefs: ['briefcase', 'square', '#7d8fa8', '#34465e'], qabilet: ['spark', 'circle', '#f4c765', '#b9841f'] };
+const tArt = (k, size) => { const a = TART[k] || ['star', 'circle', '#5b8def', '#24499a']; return art(a[0], { shape: a[1], c1: a[2], c2: a[3], size }); };
+import { avatarHtml, journey, pickerHtml, setCharacter } from './avatar.js?v=25';
+import { KLIMOV, KTYPES, K_LEVEL, K_LEVEL_TEXT, kPortrait } from './tests/klimov.js?v=25';
+import { ENNEA } from './tests/enneagram.js?v=25';
+import { t16View, t16Pdf, t16Short } from './t16view.js?v=25';
+import { profileView, bindProfile, profilePdf, profileShort } from './profile.js?v=25';
+const DEFS = { anketa: ANKETA, types16: TYPES16, gardner: GARDNER, klimov: KLIMOV, enneagram: ENNEA };
 
 const sb = SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 const $ = (s, r = document) => r.querySelector(s);
@@ -341,7 +347,7 @@ views.tests = async () => {
     else tag = t('start_test') + ' →';
     const href = DEFS[x.key] && cls !== 'locked' ? `#/test/${x.key}` : '';
     const tag2 = href ? 'a' : 'article';
-    return `<${tag2} ${href ? `href="${href}"` : ''} class="test-card ${cls} t-${x.key} ${href ? 'go' : ''}"><span class="t-icon">${fl(x.icon, 72)}</span><h3>${tr(x.name)}</h3><p>${tr(x.lead)}</p><small>${DEFS[x.key] ? DEFS[x.key].levels.reduce((a, l) => a + l.q.length, 0) : x.n} ${t('questions')}</small><em>${tag}</em></${tag2}>`;
+    return `<${tag2} ${href ? `href="${href}"` : ''} class="test-card ${cls} t-${x.key} ${href ? 'go' : ''}"><span class="t-icon">${tArt(x.key, 72)}</span><h3>${tr(x.name)}</h3><p>${tr(x.lead)}</p><small>${DEFS[x.key] ? DEFS[x.key].levels.reduce((a, l) => a + l.q.length, 0) : x.n} ${t('questions')}</small><em>${tag}</em></${tag2}>`;
   }).join('')}</div>`;
 };
 
@@ -497,7 +503,9 @@ function bindDownload(def, sess) {
     const label = b.innerHTML;
     const who = displayName(state.me), date = fmtDate(sess.completed_at);
     let pages;
-    if (def.key === 'gardner') pages = gardnerPdf(sess.result, sess);
+    if (def.profile && sess.result?.pct) pages = profilePdf(def, sess.result, { who, date, name: state.me?.first_name || '' });
+    else if (def.key === 'types16' && sess.result?.code) pages = t16Pdf(sess.result, { who, date });
+    else if (def.key === 'gardner') pages = gardnerPdf(sess.result, sess);
     else if (def.key === 'klimov') pages = klimovPdf(sess.result, sess);
     else {
       const clone = app().cloneNode(true); clone.querySelectorAll('.no-print').forEach((x) => x.remove());
@@ -565,6 +573,11 @@ function klimovPdf(res, sess) {
 }
 
 function showResult(def, sess) {
+  if (def.profile && sess.result?.pct) {
+    app().innerHTML = profileView(def, sess.result, state.me?.first_name || '') + resultActions(def.key);
+    bindProfile(def, sess.result); bindRetake(); bindDownload(def, sess);
+    return;
+  }
   if (def.key === 'klimov' && sess.result?.count) {
     app().innerHTML = klimovResult(sess.result) + resultActions(def.key); bindRetake(); bindDownload(def, sess);
     return;
@@ -574,7 +587,7 @@ function showResult(def, sess) {
     return;
   }
   if (def.key === 'types16' && sess.result?.code) {
-    app().innerHTML = `<div class="report-head print-only"><b>BAĞYT</b> · ${displayName(state.me)} · ${fmtDate(sess.completed_at)}</div>` + types16Result(sess.result) + resultActions(def.key); bindRetake(); bindDownload(def, sess);
+    app().innerHTML = t16View(sess.result) + resultActions(def.key); bindRetake(); bindDownload(def, sess);
     return;
   }
   app().innerHTML = `<section class="quest q-level-done"><div class="q-badge">👑</div>
@@ -782,7 +795,7 @@ async function counselorStudent(id) {
       </form></section>
     <section class="surface pad"><h2>${t('c_progress')}</h2><ul class="list">${TESTS.map((x) => {
       const ss = (sess || []).filter((q) => q.test_key === x.key && q.status !== 'reset').pop();
-      return `<li><span>${fl(x.icon, 22)} ${tr(x.name)}${ss?.status === 'completed' && x.key === 'types16' && ss.result?.code ? ` · <b>${ss.result.code} ${PORTRAITS[ss.result.code]?.emoji || ''} ${L3(PORTRAITS[ss.result.code]?.name)}</b>` : ''}${ss?.status === 'completed' && x.key === 'gardner' && ss.result?.top ? ` · <b>${ss.result.top.slice(0, 3).map((k) => INTEL[k].icon + ' ' + ss.result.pct[k] + '%').join('  ')}</b>` : ''}</span><span>${ss ? (ss.status === 'completed' ? '✓ ' + t('done') : `${ss.progress}% <button class="btn small ghost" data-rs="${ss.id}">${t('c_allow_restart')}</button>`) : '—'}</span></li>`; }).join('')}</ul></section>
+      return `<li><span>${tArt(x.key, 24)} ${tr(x.name)}${ss?.status === 'completed' && x.key === 'types16' && ss.result?.code ? ` · <b>${esc(t16Short(ss.result))}</b>` : ''}${ss?.status === 'completed' && DEFS[x.key]?.profile && ss.result?.pct ? ` · <b>${esc(profileShort(DEFS[x.key], ss.result))}</b>` : ''}${ss?.status === 'completed' && x.key === 'gardner' && ss.result?.top ? ` · <b>${ss.result.top.slice(0, 3).map((k) => INTEL[k].icon + ' ' + ss.result.pct[k] + '%').join('  ')}</b>` : ''}</span><span>${ss ? (ss.status === 'completed' ? '✓ ' + t('done') : `${ss.progress}% <button class="btn small ghost" data-rs="${ss.id}">${t('c_allow_restart')}</button>`) : '—'}</span></li>`; }).join('')}</ul></section>
     <section class="surface pad"><h2>${t('c_unt')}</h2>
       ${(unt || []).map((u) => `<p><b>${u.total ?? ''}</b> <span class="muted">${esc(u.subject_pair || '')} · ${fmtDate(u.taken_on || u.created_at)}</span></p>`).join('') || `<p class="muted">${t('nothing_yet')}</p>`}
       <form id="un" class="inline wrap"><input name="p" placeholder="math-physics" maxlength="40"><input name="tot" type="number" min="0" max="140" placeholder="Σ" required><input name="d" type="date"><button class="btn">${t('add')}</button></form></section>

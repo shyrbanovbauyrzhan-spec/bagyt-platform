@@ -2,6 +2,7 @@
 // Four axes: E–I (energy), S–N (information), T–F (decisions), J–P (lifestyle).
 // Not affiliated with any commercial personality test; wording and descriptions are our own.
 
+import { art, icon } from '../art.js?v=25';
 const L = (kk, ru, en) => ({ kk, ru, en });
 // [axis, pole that "agree" points to, kk, ru, en]
 const ITEMS = [
@@ -94,17 +95,31 @@ const CHEERS = [
   L('Компас бағытты тапты!', 'Компас нашёл направление!', 'The compass has found its direction!'),
 ];
 
+// steppe journey: a traveller walks from the first hill to the yurt as answers are given
+function steppe(i, total) {
+  const x = 30 + (i / total) * 540;
+  return `<svg viewBox="0 0 620 90" width="100%" height="80" aria-hidden="true">
+    <circle cx="560" cy="22" r="13" fill="#f4c765" opacity=".85"/>
+    <path d="M0 70 Q80 40 160 62 T330 58 T480 52 T620 60 V90 H0Z" fill="#9b7ad8" opacity=".25"/>
+    <path d="M0 78 Q120 60 240 74 T470 70 T620 72 V90 H0Z" fill="#2fa77a" opacity=".3"/>
+    <path d="M30 76 L570 70" stroke="#6f5bd3" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/>
+    <path d="M30 76 L${x} ${76 - (x - 30) / 90}" stroke="#f0a12e" stroke-width="4" stroke-linecap="round"/>
+    <g transform="translate(572 50)"><path d="M-16 20c2-12 30-12 32 0z M-16 20h32" fill="#fff" stroke="#6f5bd3" stroke-width="2"/><path d="M-3 20v-7h6v7" fill="#f4c765"/></g>
+    <g transform="translate(${x} ${70 - (x - 30) / 90})"><circle r="9" fill="#f0a12e" stroke="#fff" stroke-width="3"/><circle class="q-now" r="15" fill="none" stroke="#f0a12e" stroke-opacity=".5" stroke-width="2"/></g></svg>`;
+}
+
 export const TYPES16 = {
   key: 'types16',
   theme: 'compass',
-  guideImg: 'Compass',
+  guideArt: art('compass', { shape: 'circle', c1: '#9b7ad8', c2: '#3b2a6b', size: 110, ring: true }),
+  progressArt: steppe,
   title: L('16 тұлға типі', '16 типов личности', '16 personality types'),
   intro: L(
     'Сен — дала жолаушысысың, ал қолыңда сиқырлы компас бар. Әр тұжырымға қаншалықты келісетініңді белгіле — компас сенің мінезіңді көрсетіп, далалық 16 кейіпкердің қайсысына ұқсайтыныңды табады. Ойланбай, алғашқы сезімің бойынша жауап бер. 60 тұжырым, шамамен 10 минут.',
     'Ты — путник в степи с волшебным компасом. Отмечай, насколько каждое утверждение про тебя — компас прочитает твой характер и покажет, на кого из 16 степных героев ты похож. Отвечай по первому ощущению. 60 утверждений, около 10 минут.',
     'You are a traveller in the steppe with a magic compass. Mark how much you agree with each statement — the compass will read your character and show which of 16 steppe heroes you resemble. Go with your first feeling. 60 statements, about 10 minutes.'),
   levels: [0, 1, 2].map((li) => ({
-    id: 'l' + li, icon: ['🧭', '⛰️', '🌌'][li], badge: '⭐', title: [LEVELS[0][2], LEVELS[2][2], LEVELS[4][2]][li], cheer: [CHEERS[1], CHEERS[3], CHEERS[4]][li],
+    id: 'l' + li, icon: icon(['compass', 'mountain', 'moon'][li], 22), badge: art(['compass', 'mountain', 'star'][li], { shape: 'star', c1: '#f4c765', c2: '#b9841f', size: 72 }), title: [LEVELS[0][2], LEVELS[2][2], LEVELS[4][2]][li], cheer: [CHEERS[1], CHEERS[3], CHEERS[4]][li],
     q: ITEMS.slice(li * 20, li * 20 + 20).map((it, k) => ({
       id: 'q' + (li * 20 + k), type: 'likert', required: true, options: SCALE,
       text: L(it[2], it[3], it[4]), axis: it[0], pole: it[1],
