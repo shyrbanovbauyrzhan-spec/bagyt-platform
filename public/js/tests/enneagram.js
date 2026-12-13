@@ -206,7 +206,7 @@ const ROT = [[3, 7, 1, 5, 9, 2, 6, 4, 8], [8, 2, 6, 1, 4, 9, 3, 7, 5], [5, 9, 4,
 const SKY = [['star', L('Алғашқы жұлдыздар', 'Первые звёзды', 'First stars')], ['moon', L('Ай жарығы', 'Лунный свет', 'Moonlight')], ['compass', L('Темірқазық', 'Полярная звезда', 'The Pole Star')]];
 const QS = ROT.flatMap((row, r) => row.map((t) => ({
   id: `e${t}_${r}`, type: 'pics', required: true, options: ANS, etype: String(t),
-  text: L(...ITEMS[t][r]), art: art(SKY[Math.min(2, Math.floor(r * 3 / 7))][0], { shape: SH, c1: '#3d4f9c', c2: '#141b4d', size: 62 }),
+  text: L(...ITEMS[t][r]),
 })));
 
 export const ENNEA = {

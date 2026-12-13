@@ -100,7 +100,7 @@ export function runQuest(root, def, { answers = {}, onSave, onFinish }) {
     root.innerHTML = `<section class="quest theme-${def.theme || 'base'}">${hud()}
       <div class="q-card" data-type="${q.type}">
         <div class="q-level">${lv.icon} ${tx(UI.level)} ${q.li + 1} · ${tx(lv.title)}</div>
-        ${def.progressArt ? `<div class="q-prog">${def.progressArt(i, total, q)}</div>` : ''}${q.art && !def.progressArt ? `<div class="q-scene">${q.art}${q.scene ? `<p>${esc(tx(q.scene))}</p>` : ''}</div>` : ''}<h2>${esc(tx(q.text))}</h2>${body}
+        ${def.progressArt ? `<div class="q-prog">${def.progressArt(i, total, q)}</div>` : ''}${q.art ? `<div class="q-scene">${q.art}${q.scene ? `<p>${esc(tx(q.scene))}</p>` : ''}</div>` : ''}<h2>${esc(tx(q.text))}</h2>${body}
       </div>
       <div class="q-nav">
         <button class="btn ghost" id="qb" ${i === 0 ? 'disabled' : ''}>← ${tx(UI.back)}</button>

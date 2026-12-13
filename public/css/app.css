@@ -691,3 +691,12 @@ svg.art{display:block;filter:drop-shadow(0 6px 12px #0b1a3a33)}
 .t16-dense h2{font-size:22px;margin-bottom:10px}
 .list li span svg.art{display:inline-block;vertical-align:middle;margin-right:4px}
 .test-card .t-icon svg.art{transition:transform .25s}.test-card.go:hover .t-icon svg.art{transform:rotate(-6deg) scale(1.08)}
+.theme-map.q-intro{background:radial-gradient(circle at 85% 15%,#f4c76566,transparent 40%),radial-gradient(circle at 10% 90%,#7fc8a955,transparent 45%),linear-gradient(160deg,#1d4f8f,#2f7fb8 55%,#3aa6a0)}
+.theme-map .q-card{border-top:5px solid #5b8def}
+.theme-map .q-bar i{background:linear-gradient(90deg,#5b8def,#f4c765)}
+.theme-map .q-scene p{font-style:normal;background:#eef4ff;border-radius:14px 14px 14px 4px;padding:10px 14px;color:#24499a;font-weight:600}
+.dark .theme-map .q-scene p{background:#20324e;color:#cfe0ff}
+.q-scene svg.art{flex:none}
+.theme-city.q-intro,.pf-hero.theme-city,.pdf-cover.theme-city{background:radial-gradient(circle at 80% 12%,#f4c76555,transparent 40%),linear-gradient(170deg,#123a4a,#1f6f7a 55%,#2fa7a0)}
+.theme-city .q-card{border-top:5px solid #2fa7a0}
+.theme-city .q-bar i{background:linear-gradient(90deg,#d9783a,#3b7dd8,#d65a9a,#2fa77a,#e0a12e,#5b6fd6)}

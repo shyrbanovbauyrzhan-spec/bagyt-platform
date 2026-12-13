@@ -3,6 +3,7 @@
 // Every question except the first block can be skipped ("айтқым келмейді").
 // Types: single | multi (max) | scale (min..max with labels) | emoji | text | rank (pick top N)
 
+import { art, icon } from '../art.js?v=25';
 const L = (kk, ru, en) => ({ kk, ru, en });
 
 const SUBJECTS = [
@@ -15,6 +16,7 @@ const SUBJECTS = [
   ['eng', L('Ағылшын тілі', 'Английский язык', 'English')], ['art', L('Көркем еңбек, сурет', 'Труд, рисование', 'Art & design')],
   ['music', L('Музыка', 'Музыка', 'Music')], ['pe', L('Дене шынықтыру', 'Физкультура', 'Physical education')],
 ];
+const BADGE = (g) => art(g, { shape: 'star', c1: '#f4c765', c2: '#b9841f', size: 72 });
 const opts = (arr) => arr.map(([v, label]) => ({ v, label }));
 
 export const ANKETA = {
@@ -27,7 +29,7 @@ export const ANKETA = {
   guideImg: 'Memo',
   levels: [
     {
-      id: 'me', icon: '🧑‍🚀', badge: '🌟',
+      id: 'me', icon: icon('person', 22), badge: BADGE('person'),
       title: L('Мен кіммін', 'Кто я', 'Who I am'),
       cheer: L('Тамаша бастама! Енді мектеп туралы.', 'Отличное начало! Теперь о школе.', 'Great start! Now about school.'),
       q: [
@@ -55,7 +57,7 @@ export const ANKETA = {
       ],
     },
     {
-      id: 'school', icon: '📚', badge: '🎓',
+      id: 'school', icon: icon('book', 22), badge: BADGE('book'),
       title: L('Мектеп', 'Школа', 'School'),
       cheer: L('Жарайсың! Енді армандар туралы.', 'Молодец! Теперь о мечтах.', 'Well done! Now about dreams.'),
       q: [
@@ -80,7 +82,7 @@ export const ANKETA = {
       ],
     },
     {
-      id: 'dreams', icon: '🚀', badge: '💫',
+      id: 'dreams', icon: icon('rocket', 22), badge: BADGE('rocket'),
       title: L('Армандар', 'Мечты', 'Dreams'),
       cheer: L('Армандарың керемет! Енді жұмыс стилің.', 'Классные мечты! Теперь твой стиль работы.', 'Great dreams! Now your work style.'),
       q: [
@@ -106,17 +108,17 @@ export const ANKETA = {
       ],
     },
     {
-      id: 'style', icon: '🛠️', badge: '⚙️',
+      id: 'style', icon: icon('tools', 22), badge: BADGE('tools'),
       title: L('Жұмыс стилім', 'Мой стиль работы', 'My work style'),
       cheer: L('Енді сен үшін ең маңыздысын анықтаймыз!', 'Теперь узнаем, что для тебя важнее всего!', 'Now let’s find what matters most to you!'),
       q: [
         { id: 'object', type: 'single', required: true,
           text: L('Қайсысымен жұмыс істеу саған ұнайды?', 'С чем тебе больше нравится работать?', 'What do you prefer working with?'),
-          options: opts([['people', L('👥 Адамдармен: түсіндіру, көмектесу, келіссөз', '👥 С людьми: объяснять, помогать, договариваться', '👥 People: explaining, helping, negotiating')],
-            ['tech', L('⚙️ Техникамен: құрастыру, жөндеу, бағдарламалау', '⚙️ С техникой: собирать, чинить, программировать', '⚙️ Tech: building, fixing, coding')],
-            ['nature', L('🌿 Табиғатпен: өсімдік, жануар, экология', '🌿 С природой: растения, животные, экология', '🌿 Nature: plants, animals, ecology')],
-            ['signs', L('🔢 Сандар мен мәтіндермен: есеп, талдау, құжат', '🔢 С числами и текстами: расчёты, анализ, документы', '🔢 Numbers & texts: calculating, analysing, documents')],
-            ['art', L('🎨 Бейнелермен: сурет, дизайн, музыка, видео', '🎨 С образами: рисунок, дизайн, музыка, видео', '🎨 Images: art, design, music, video')]]) },
+          options: opts([['people', L('Адамдармен: түсіндіру, көмектесу, келіссөз', 'С людьми: объяснять, помогать, договариваться', 'People: explaining, helping, negotiating')],
+            ['tech', L('Техникамен: құрастыру, жөндеу, бағдарламалау', 'С техникой: собирать, чинить, программировать', 'Tech: building, fixing, coding')],
+            ['nature', L('Табиғатпен: өсімдік, жануар, экология', 'С природой: растения, животные, экология', 'Nature: plants, animals, ecology')],
+            ['signs', L('Сандар мен мәтіндермен: есеп, талдау, құжат', 'С числами и текстами: расчёты, анализ, документы', 'Numbers & texts: calculating, analysing, documents')],
+            ['art', L('Бейнелермен: сурет, дизайн, музыка, видео', 'С образами: рисунок, дизайн, музыка, видео', 'Images: art, design, music, video')]]) },
         { id: 'team', type: 'scale', min: 1, max: 5,
           text: L('Жалғыз жұмыс істеген ұнай ма, командамен бе?', 'Тебе больше нравится работать одному или в команде?', 'Do you prefer working alone or in a team?'),
           labels: [L('Жалғыз', 'Один', 'Alone'), L('Командамен', 'В команде', 'In a team')] },
@@ -133,7 +135,7 @@ export const ANKETA = {
       ],
     },
     {
-      id: 'values', icon: '💎', badge: '🏆',
+      id: 'values', icon: icon('diamond', 22), badge: BADGE('diamond'),
       title: L('Маған маңызды', 'Что мне важно', 'What matters to me'),
       cheer: L('Соңғы деңгей қалды!', 'Остался последний уровень!', 'Just one level left!'),
       q: [
@@ -155,9 +157,9 @@ export const ANKETA = {
       ],
     },
     {
-      id: 'final', icon: '🗝️', badge: '👑',
+      id: 'final', icon: icon('key', 22), badge: BADGE('key'),
       title: L('Ашық әңгіме', 'Откровенно', 'Openly'),
-      cheer: L('Картаң дайын! Сен кереметсің 🎉', 'Твоя карта готова! Ты молодец 🎉', 'Your map is ready! Well done 🎉'),
+      cheer: L('Картаң дайын! Сен кереметсің!', 'Твоя карта готова! Ты молодец!', 'Your map is ready! Well done!'),
       q: [
         { id: 'mood', type: 'emoji',
           text: L('Мамандық таңдау туралы ойласаң, қазір қандай күйдесің?', 'Когда думаешь о выборе профессии, что ты сейчас чувствуешь?', 'When you think about choosing a career, how do you feel?'),
@@ -177,4 +179,71 @@ export const ANKETA = {
       ],
     },
   ],
+};
+
+// ---- game layer: a guide speaks a line on every card; choices get pictures ----
+const C = { me: ['#5b8def', '#24499a'], school: ['#2fa7a0', '#175e6a'], dreams: ['#9b7ad8', '#3b2a6b'], style: ['#f08a3a', '#9a3a0c'], values: ['#3bb0c9', '#1d5f8a'], final: ['#e0607e', '#7a2a4b'] };
+const pic = (g, lv, size = 50) => art(g, { shape: 'circle', c1: C[lv][0], c2: C[lv][1], size });
+const SCENE = {
+  free_time: ['smile', L('Жол серігің Бағыт: «Сәлем! Алдымен сені танып алайын. Бос уақытың қалай өтеді?»', 'Твой проводник Багыт: «Привет! Сначала давай познакомимся. Как проходит твоё свободное время?»', 'Your guide Bagyt: “Hi! Let’s get to know you. How do you spend free time?”')],
+  flow: ['hourglass', L('«Уақытты ұмытып кететін іс — сенің жасырын қазынаң болуы мүмкін»', '«Дело, в котором забываешь о времени, — может быть, твоё скрытое сокровище»', '“The activity that makes you forget time may be your hidden treasure”')],
+  three_words: ['people', L('«Достарың сені қалай көреді? Ең жақын үшеуін таңда»', '«Как тебя видят друзья? Выбери три самых точных»', '“How do your friends see you? Pick the three closest”')],
+  energy: ['flame', L('«Көп адамның ортасы сенің қуатыңды қалай өзгертеді?»', '«Как шумная компания меняет твою энергию?»', '“How does a big crowd change your energy?”')],
+  fav_subjects: ['book', L('«Мектеп аралына келдік! Қай пәндер сені қуантады?»', '«Мы на острове Школы! Какие предметы тебя радуют?»', '“Welcome to School Island! Which subjects make you happy?”')],
+  easy_subjects: ['check', L('«Ал қайсысы саған оңай беріледі?»', '«А какие даются тебе легко?»', '“And which come easily?”')],
+  hard_subjects: ['mountain', L('«Әркімнің өз асуы бар. Сен үшін қай пән қиын?»', '«У каждого свой перевал. Какой предмет трудный для тебя?»', '“Everyone has a mountain pass. Which subject is hard for you?”')],
+  grades: ['medal', L('«Шынайы жауап — ең жақсы жауап»', '«Честный ответ — лучший ответ»', '“An honest answer is the best answer”')],
+  unt_pair: ['target', L('«ҰБТ — болашаққа апаратын көпір. Қай пәндерді таңдайсың?»', '«ЕНТ — мост в будущее. Какие предметы выберешь?»', '“The UNT is a bridge to the future. Which subjects?”')],
+  dream_jobs: ['rocket', L('«Армандар аралы! Қазір қай мамандықтар көзіңе түсіп жүр?»', '«Остров мечты! Какие профессии тебя сейчас манят?»', '“Dream Island! Which careers catch your eye?”')],
+  sure: ['compass', L('«Компасың бағытты қаншалықты нақты көрсетіп тұр?»', '«Насколько точно твой компас показывает направление?»', '“How clearly is your compass pointing?”')],
+  influence: ['chat', L('«Таңдауыңа кімнің дауысы көбірек әсер етеді?»', '«Чей голос сильнее влияет на твой выбор?»', '“Whose voice influences your choice most?”')],
+  parents_view: ['family', L('«Отбасыңның пікірі де маңызды»', '«Мнение семьи тоже важно»', '“Your family’s view matters too”')],
+  after_school: ['road', L('«Мектептің соңғы қоңырауынан кейін жол қайда бұрылады?»', '«Куда повернёт дорога после последнего звонка?»', '“Where does the road turn after the last bell?”')],
+  object: ['tools', L('«Шеберхана аралы! Қандай «материалмен» жұмыс істеу саған ұнайды?»', '«Остров мастерской! С каким «материалом» тебе нравится работать?»', '“Workshop Island! What do you like working with?”')],
+  team: ['people', L('«Жалғыз жүйрік пе, әлде команда ойыншысы ма?»', '«Одиночка или командный игрок?»', '“Solo runner or team player?”')],
+  place: ['house', L('«Көзіңді жұмып, болашақ жұмыс күніңді елестет»', '«Закрой глаза и представь свой будущий рабочий день»', '“Close your eyes and picture your future workday”')],
+  lead: ['flag', L('«Командада сен қай рөлде жарқырайсың?»', '«В какой роли ты сияешь в команде?»', '“Which role makes you shine in a team?”')],
+  top_values: ['diamond', L('«Қазына аралы! Сандықтан ең құнды үш асылды рет-ретімен ал»', '«Остров сокровищ! Возьми из сундука три самых ценных сокровища по порядку»', '“Treasure Island! Take the three most precious gems in order”')],
+  city: ['map', L('«Картадан өз нүктеңді белгіле»', '«Отметь свою точку на карте»', '“Mark your spot on the map”')],
+  grant_need: ['coin', L('«Бұл сұрақ грант талдауы үшін керек»', '«Этот вопрос нужен для анализа грантов»', '“This helps with grant analysis”')],
+  mood: ['moon', L('«Соңғы арал — ашық әңгіме. Мұнда тек шын көңілмен»', '«Последний остров — откровенный разговор. Только искренне»', '“The last island is an open talk. Just be honest”')],
+  strengths: ['bolt', L('«Әр адамның өз күші бар. Сенікі қандай?»', '«У каждого есть своя сила. Какая у тебя?»', '“Everyone has a strength. What’s yours?”')],
+  help_needed: ['hands', L('«Профориентолог саған қалай көмектессін?»', '«Как профориентолог может тебе помочь?»', '“How can your counselor help?”')],
+  note: ['feather', L('«Қаласаң, бірнеше сөз қалдыр. Мұны тек профориентологың оқиды»', '«Если хочешь, оставь пару слов. Это прочитает только твой профориентолог»', '“Leave a few words if you like. Only your counselor reads this”')],
+};
+const OPT_G = {
+  energy: ['battery', 'meh', 'smile', 'bolt'], mood: ['cloud', 'question', 'meh', 'eye', 'sun'],
+  object: ['people', 'gear', 'leaf', 'chart', 'palette'],
+  place: ['laptop', 'mountain', 'flask', 'people', 'house', 'globe'],
+  lead: ['flag', 'bulb', 'tools', 'eye', 'hands', 'megaphone'],
+  after_school: ['book', 'globe', 'tools', 'briefcase', 'question'],
+  parents_view: ['heart', 'target', 'chat', 'clock'],
+  city: ['house', 'star', 'mountain', 'map', 'globe'],
+  grant_need: ['lock', 'medal', 'coin', 'question'],
+  grades: ['star', 'medal', 'check', 'plant', 'leaf'],
+};
+// three words → pick 3 traits (less typing); strengths → pick up to 3
+const TRAITS = [['kind', L('Мейірімді', 'Добрый', 'Kind')], ['funny', L('Көңілді', 'Весёлый', 'Funny')], ['reliable', L('Сенімді', 'Надёжный', 'Reliable')], ['smart', L('Ақылды', 'Умный', 'Smart')], ['calm', L('Сабырлы', 'Спокойный', 'Calm')], ['brave', L('Батыл', 'Смелый', 'Brave')], ['creative', L('Шығармашыл', 'Творческий', 'Creative')], ['active', L('Белсенді', 'Активный', 'Active')], ['careful', L('Ұқыпты', 'Аккуратный', 'Careful')], ['curious', L('Ізденімпаз', 'Любознательный', 'Curious')], ['leader', L('Көшбасшы', 'Лидер', 'Leader')], ['honest', L('Әділ', 'Справедливый', 'Fair')]];
+const STRENGTHS = [['logic', L('Логика, есеп', 'Логика, задачи', 'Logic, problem-solving')], ['words', L('Сөйлеу, жазу', 'Говорить, писать', 'Speaking, writing')], ['hands', L('Қолмен жасау', 'Делать руками', 'Making things')], ['people', L('Адамдармен тіл табысу', 'Ладить с людьми', 'Getting on with people')], ['art', L('Сурет, дизайн, музыка', 'Рисунок, дизайн, музыка', 'Art, design, music')], ['sport', L('Спорт, төзімділік', 'Спорт, выносливость', 'Sport, stamina')], ['order', L('Тәртіп, жоспар', 'Порядок, план', 'Order, planning')], ['ideas', L('Жаңа идеялар', 'Новые идеи', 'New ideas')], ['help', L('Қамқорлық, көмек', 'Забота, помощь', 'Caring, helping')], ['tech', L('Техника, гаджет', 'Техника, гаджеты', 'Tech, gadgets')], ['memory', L('Жақсы есте сақтау', 'Хорошая память', 'Good memory')], ['lead', L('Ұйымдастыру', 'Организовать', 'Organising')]];
+ANKETA.levels.forEach((lv) => lv.q.forEach((q) => {
+  const sc = SCENE[q.id]; if (sc) { q.art = pic(sc[0], lv.id, 58); q.scene = sc[1]; }
+  if (q.id === 'three_words') Object.assign(q, { type: 'multi', max: 3, required: true, options: opts(TRAITS), text: L('Досың сені қандай үш сөзбен сипаттар еді?', 'Какими тремя словами тебя описал бы друг?', 'Which three words would a friend use for you?') });
+  if (q.id === 'strengths') Object.assign(q, { type: 'multi', max: 3, required: true, options: opts(STRENGTHS), text: L('Сенің ең күшті жақтарың қандай? (3-ке дейін)', 'Какие твои самые сильные стороны? (до 3)', 'What are your strongest sides? (up to 3)') });
+  const g = OPT_G[q.id];
+  if (g && q.options) { q.type = 'pics'; q.options.forEach((o, k) => { o.art = pic(g[k] || 'star', lv.id, 46); delete o.e; }); }
+}));
+ANKETA.theme = 'map';
+ANKETA.guideArt = art('map', { shape: 'ticket', c1: '#5b8def', c2: '#24499a', size: 120, ring: true });
+// treasure-map progress: six islands joined by a dotted path; a boat sails along
+ANKETA.progressArt = (i, total) => {
+  const isl = [[40, 56], [140, 30], [250, 58], [360, 28], [470, 56], [575, 32]];
+  const per = ANKETA.levels.map((l) => l.q.length), bounds = per.reduce((a, n) => [...a, a[a.length - 1] + n], [0]);
+  const li = Math.min(5, bounds.findIndex((b, k) => i < bounds[k + 1]));
+  const f = (i - bounds[li]) / per[li];
+  const [x1, y1] = isl[li], [x2, y2] = isl[Math.min(5, li + 1)];
+  const bx = li === 5 ? x1 : x1 + (x2 - x1) * f, by = li === 5 ? y1 : y1 + (y2 - y1) * f;
+  return `<svg viewBox="0 0 620 90" width="100%" height="80" aria-hidden="true">
+    <path d="M${isl.map((p) => p.join(' ')).join(' L')}" fill="none" stroke="#9fb6dc" stroke-width="2.5" stroke-dasharray="3 7" stroke-linecap="round"/>
+    ${isl.map(([x, y], k) => `<g transform="translate(${x} ${y})"><ellipse rx="26" ry="11" fill="${k < li ? '#f4c765' : k === li ? '#7fc8a9' : '#cfe0f5'}"/><path d="M-6 -4 q6 -14 12 0" fill="none" stroke="${k <= li ? '#2f8f6a' : '#9fb6dc'}" stroke-width="3" stroke-linecap="round"/></g>`).join('')}
+    <g transform="translate(${bx} ${by - 16})"><path d="M-12 6h24l-5 7h-14z" fill="#d9652b"/><path d="M0 6V-12l10 12z" fill="#fff" stroke="#24499a" stroke-width="1.5"/><circle class="q-now" r="18" fill="none" stroke="#f0a12e" stroke-opacity=".5" stroke-width="2"/></g></svg>`;
 };

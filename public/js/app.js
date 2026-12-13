@@ -15,9 +15,10 @@ const tArt = (k, size) => { const a = TART[k] || ['star', 'circle', '#5b8def', '
 import { avatarHtml, journey, pickerHtml, setCharacter } from './avatar.js?v=25';
 import { KLIMOV, KTYPES, K_LEVEL, K_LEVEL_TEXT, kPortrait } from './tests/klimov.js?v=25';
 import { ENNEA } from './tests/enneagram.js?v=25';
+import { RIASEC } from './tests/riasec.js?v=25';
 import { t16View, t16Pdf, t16Short } from './t16view.js?v=25';
 import { profileView, bindProfile, profilePdf, profileShort } from './profile.js?v=25';
-const DEFS = { anketa: ANKETA, types16: TYPES16, gardner: GARDNER, klimov: KLIMOV, enneagram: ENNEA };
+const DEFS = { anketa: ANKETA, types16: TYPES16, gardner: GARDNER, klimov: KLIMOV, enneagram: ENNEA, riasec: RIASEC };
 
 const sb = SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 const $ = (s, r = document) => r.querySelector(s);
