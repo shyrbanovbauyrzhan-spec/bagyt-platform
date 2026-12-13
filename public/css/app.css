@@ -154,7 +154,7 @@ a.test-card{text-decoration:none;color:inherit}
 .q-bar{flex:1;height:10px;border-radius:10px;background:#dbe6f5;overflow:hidden}
 .q-bar i{display:block;height:100%;border-radius:10px;background:linear-gradient(90deg,#2fa77a,#1d65ae);transition:width .4s}
 .q-card{background:var(--panel);border:1px solid var(--edge);border-radius:26px;padding:clamp(18px,3vw,34px);box-shadow:0 14px 34px #1d4f8f18;animation:slide .35s ease}
-@keyframes slide{from{opacity:0;transform:translateX(24px)}}
+@keyframes slide{from{opacity:0;transform:translateY(12px)}}
 .q-level{display:inline-block;font-size:12.5px;font-weight:700;color:#1d65ae;background:#e4edfa;padding:5px 12px;border-radius:20px;margin-bottom:10px}
 .dark .q-level{background:#24406a;color:#cfe0ff}
 .q-card h2{font-size:clamp(18px,2.2vw,24px);line-height:1.3;margin:4px 0 18px}
