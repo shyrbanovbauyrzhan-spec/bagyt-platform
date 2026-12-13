@@ -2,14 +2,15 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=10';
 import { t, tr, getLang, setLang, TESTS } from './i18n.js?v=21';
 import { isClean, NICK_RE } from './clean.js?v=10';
-import { runQuest } from './quest.js?v=21';
+import { runQuest } from './quest.js?v=22';
 import { ANKETA } from './tests/anketa.js?v=10';
 import { TYPES16, PORTRAITS, AXES } from './tests/types16.js?v=12';
 import { GARDNER, INTEL, LEVEL_TEXT, levelOf, DEEP, portrait } from './tests/gardner.js?v=18';
 import { downloadPdf, simplePages, radarSvg } from './report.js?v=20';
 import { planetSvg } from './planets.js?v=21';
 import { avatarHtml, journey } from './avatar.js?v=21';
-const DEFS = { anketa: ANKETA, types16: TYPES16, gardner: GARDNER };
+import { KLIMOV, KTYPES, K_LEVEL, K_LEVEL_TEXT, kPortrait } from './tests/klimov.js?v=22';
+const DEFS = { anketa: ANKETA, types16: TYPES16, gardner: GARDNER, klimov: KLIMOV };
 
 const sb = SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 const $ = (s, r = document) => r.querySelector(s);
@@ -473,13 +474,14 @@ const resultActions = (key) => `<div class="result-actions no-print">
   ${state.me?.role === 'admin' ? `<button class="btn ghost" id="retake" data-k="${key}">🔁 ${tr(['Қайта тапсыру (әкімші сынағы)', 'Пройти заново (тест админа)', 'Retake (admin test)'])}</button>` : ''}
   <a class="gold-action" href="#/tests">${t('nav_tests')} →</a></div>`;
 function bindDownload(def, sess) {
-  if (state.me?.role === 'admin') window.__bagytPages = () => (def.key === 'gardner' ? gardnerPdf(sess.result, sess) : '');
+  if (state.me?.role === 'admin') window.__bagytPages = () => (def.key === 'gardner' ? gardnerPdf(sess.result, sess) : def.key === 'klimov' ? klimovPdf(sess.result, sess) : '');
   const b = $('#dl'); if (!b) return;
   b.onclick = async () => {
     const label = b.innerHTML;
     const who = displayName(state.me), date = fmtDate(sess.completed_at);
     let pages;
     if (def.key === 'gardner') pages = gardnerPdf(sess.result, sess);
+    else if (def.key === 'klimov') pages = klimovPdf(sess.result, sess);
     else {
       const clone = app().cloneNode(true); clone.querySelectorAll('.no-print').forEach((x) => x.remove());
       pages = simplePages(tr([def.title.kk, def.title.ru, def.title.en]), who, date, clone.innerHTML);
@@ -502,7 +504,54 @@ function bindRetake() {
   };
 }
 
+// ---------- Klimov result + generic designed PDF ----------
+const pTag = (o) => o.map((p) => `<p>${esc(L3(p))}</p>`).join('');
+function typeCols(keys, map, res) { return `<div class="cols">${keys.map((k) => `<div class="col"><b>${res.pct[k]}%</b><div class="col-bar"><i style="height:${Math.max(res.pct[k], 3)}%;background:linear-gradient(${map[k].color}cc,${map[k].color})"></i></div><span>${map[k].icon}<br>${L3(map[k].name)}</span></div>`).join('')}</div>`; }
+function klimovDetail(k, res) {
+  const T = KTYPES[k], lv = K_LEVEL(res.count[k]);
+  return `<div class="g-detail" style="--c:${T.color}"><div class="g-detail-head"><span class="land-ic">${T.icon}</span><div><h3>${L3(T.land)} · ${L3(T.name)} — ${res.pct[k]}%</h3><span class="tag">${tr(LVL_NAME[lv])}</span></div></div>
+    <p><b>${tr(['Бұл бағыт', 'Это направление', 'This field'])}:</b> ${L3(T.about)}</p><p><b>${tr(GT.you)}:</b> ${L3(K_LEVEL_TEXT[lv])}</p>
+    <div class="g-cols"><div><h4>💪 ${tr(['Қажетті қасиеттер', 'Нужные качества', 'Key qualities'])}</h4>${ul(T.qualities)}</div><div style="grid-column:span 2"><h4>🧭 ${tr(['Осы бағыттағы мамандықтар', 'Профессии этого направления', 'Careers in this field'])}</h4><p>${L3(T.fields)}</p></div></div></div>`;
+}
+function klimovResult(res) {
+  const order = res.top;
+  setTimeout(() => document.querySelectorAll('.land').forEach((c) => (c.onclick = () => {
+    document.querySelectorAll('.land').forEach((x) => x.classList.toggle('active', x === c));
+    c.classList.remove('boost'); void c.offsetWidth; c.classList.add('boost');
+    $('#k-detail').innerHTML = klimovDetail(c.dataset.k, res);
+  })));
+  return `<section class="k-hero"><h1>🗺️ ${tr(['Сенің өлкең', 'Твоя земля', 'Your land'])}</h1><p class="g-hint">${tr(['Өлкені бас — толық сипаттамасы ашылады', 'Нажми на землю — откроется описание', 'Tap a land to see its description'])}</p>
+    <div class="lands">${['N', 'T', 'H', 'S', 'A'].map((k) => `<button class="land ${k === order[0] ? 'active' : ''}" data-k="${k}" style="--c:${KTYPES[k].color};--h:${30 + res.pct[k] * 0.7}%"><span class="land-name">${L3(KTYPES[k].land)}</span><span class="land-hill"><span class="land-ic">${KTYPES[k].icon}</span></span><span class="g-pct" style="color:${KTYPES[k].color}">${res.count[k]}/12</span></button>`).join('')}</div></section>
+  <section class="surface pad" id="k-detail">${klimovDetail(order[0], res)}</section>
+  <section class="surface pad"><h2>📊 ${tr(['Барлық бағыттар', 'Все направления', 'All fields'])}</h2>${typeCols(order, KTYPES, res)}</section>
+  <section class="surface pad portrait"><h2>🧠 ${tr(['Психологиялық портрет', 'Психологический портрет', 'Psychological portrait'])}</h2>${pTag(kPortrait(res, state.me?.first_name || ''))}</section>`;
+}
+function standardPdf({ title, theme, coverHtml, statsHtml, blocks, portraitParas, sess }) {
+  const who = displayName(state.me), date = fmtDate(sess.completed_at);
+  const head = (n) => `<header class="pdf-top"><b>BAĞYT</b><span>${title}</span><span>${n}</span></header>`;
+  const pages = [`<section class="pdf-page pdf-cover theme-${theme}"><div class="pdf-brand">BAĞYT<small>${t('brand_sub')}</small></div><h1>${title}</h1><p class="pdf-sub">${tr(['Жеке есеп', 'Личный отчёт', 'Personal report'])}</p><p class="pdf-who">${who} · ${date}</p>${coverHtml}</section>`,
+    `<section class="pdf-page">${head(2)}${statsHtml}</section>`];
+  for (let i = 0; i < blocks.length; i += 3) pages.push(`<section class="pdf-page">${head(pages.length + 1)}${blocks.slice(i, i + 3).join('')}</section>`);
+  pages.push(`<section class="pdf-page pdf-portrait">${head(pages.length + 1)}<h2>🧠 ${tr(['Психологиялық портрет', 'Психологический портрет', 'Psychological portrait'])}</h2>${pTag(portraitParas)}<p class="pdf-foot">BAĞYT · ${t('brand_sub')} · ${date}</p></section>`);
+  return pages.join('');
+}
+function klimovPdf(res, sess) {
+  const order = res.top;
+  return standardPdf({ sess, theme: 'lands', title: tr([KLIMOV.title.kk, KLIMOV.title.ru, KLIMOV.title.en]),
+    coverHtml: `<div class="pdf-lands">${['N', 'T', 'H', 'S', 'A'].map((k) => `<div style="--c:${KTYPES[k].color};--h:${30 + res.pct[k] * 0.7}%"><span class="land-hill"><span class="land-ic">${KTYPES[k].icon}</span></span><b>${res.count[k]}/12</b><small>${L3(KTYPES[k].land)}</small></div>`).join('')}</div>
+      <p class="pdf-intro">${tr(['Психолог Е. А. Климовтың жіктемесі бойынша кез келген мамандық бес түрлі еңбек нысанының біріне жатады: табиғат, техника, адам, белгі жүйесі немесе көркем бейне. Бұл есеп сені қай бағыт көбірек тартатынын көрсетеді.', 'По классификации психолога Е. А. Климова любая профессия относится к одному из пяти предметов труда: природа, техника, человек, знаковая система или художественный образ. Этот отчёт показывает, какое направление тебя притягивает сильнее.', 'According to psychologist E. A. Klimov, every career relates to one of five objects of work: nature, technology, people, sign systems or artistic images. This report shows which draws you most.'])}</p>`,
+    statsHtml: `<h2>📊 ${tr(['Бағыттар бойынша нәтиже', 'Результат по направлениям', 'Results by field'])}</h2><div class="pdf-cols">${typeCols(order, KTYPES, res)}</div>
+      <div class="pdf-summary" style="grid-template-columns:1fr 1fr;margin-top:24px"><div class="ps top"><h3>🏆 ${tr(['Ең жақын бағыт', 'Самое близкое направление', 'Closest field'])}</h3><p><b>${KTYPES[order[0]].icon} ${L3(KTYPES[order[0]].name)}</b><br>${L3(KTYPES[order[0]].about)}</p></div>
+      <div class="ps low"><h3>🥈 ${tr(['Екінші бағыт', 'Второе направление', 'Second field'])}</h3><p><b>${KTYPES[order[1]].icon} ${L3(KTYPES[order[1]].name)}</b><br>${L3(KTYPES[order[1]].about)}</p></div></div>`,
+    blocks: order.map((k) => `<article class="pdf-intel" style="--c:${KTYPES[k].color}">${klimovDetail(k, res)}</article>`),
+    portraitParas: kPortrait(res, state.me?.first_name || '') });
+}
+
 function showResult(def, sess) {
+  if (def.key === 'klimov' && sess.result?.count) {
+    app().innerHTML = klimovResult(sess.result) + resultActions(def.key); bindRetake(); bindDownload(def, sess);
+    return;
+  }
   if (def.key === 'gardner' && sess.result?.pct) {
     app().innerHTML = `<div class="report-head print-only"><b>BAĞYT</b> · ${displayName(state.me)} · ${fmtDate(sess.completed_at)}</div>` + gardnerResult(sess.result) + resultActions(def.key); bindRetake(); bindDownload(def, sess);
     return;
