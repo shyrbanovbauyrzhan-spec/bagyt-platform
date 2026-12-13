@@ -1,7 +1,7 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=6';
-import { t, tr, getLang, setLang, TESTS } from './i18n.js?v=6';
-import { isClean, NICK_RE } from './clean.js?v=6';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=7';
+import { t, tr, getLang, setLang, TESTS } from './i18n.js?v=7';
+import { isClean, NICK_RE } from './clean.js?v=7';
 
 const sb = SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 const $ = (s, r = document) => r.querySelector(s);
@@ -205,7 +205,7 @@ views.onboarding = async () => {
       <h1>${t('ob_title')}</h1><p class="muted">${t('ob_lead')}</p>
       <form id="f" class="form">
         ${state.me.role === 'admin' ? '' : `<fieldset class="roles"><legend>${t('i_am')}</legend>
-          ${['student', 'adult', ...(invite ? [] : ['counselor'])].map((r) => `<label class="role-card"><input type="radio" name="role" value="${r}" ${r === role ? 'checked' : ''}><span class="rc-ic">${{ student: '🎒', adult: '🌱', counselor: '🧭' }[r]}</span><b>${t('role_' + r)}</b><small>${t('role_' + r + '_d')}</small></label>`).join('')}
+          ${['student', ...(invite ? [] : ['counselor']), 'adult'].map((r) => `<label class="role-card"><input type="radio" name="role" value="${r}" ${r === role ? 'checked' : ''}><span class="rc-ic">${{ student: '🎒', adult: '🌱', counselor: '🧭' }[r]}</span><b>${t('role_' + r)}</b><small>${t('role_' + r + '_d')}</small></label>`).join('')}
         </fieldset>`}
         <label>${t('first_name')}<input name="first" required maxlength="40" value="${esc(state.me.first_name)}"></label>
         <label>${t('last_name')}<input name="last" maxlength="60"></label>
@@ -307,11 +307,62 @@ views.tests = async () => {
     if (s?.status === 'completed') { tag = '✓ ' + t('done'); cls = 'done'; }
     else if (x.key !== 'anketa' && !anketaDone) { tag = '🔒 ' + t('locked_anketa'); cls = 'locked'; }
     else if (x.key !== 'anketa' && !allowed(x.key)) { tag = '🔒 ' + (x.key === 'qabilet' ? t('qabilet_no_code') : t('locked_code')); cls = 'locked'; }
+    else if (!DEFS[x.key]) tag = t('coming_soon');
     else if (s) tag = t('in_progress') + ` · ${s.progress}%`;
-    else tag = t('coming_soon');
-    return `<article class="test-card ${cls} t-${x.key}"><span class="t-icon">${x.icon}</span><h3>${tr(x.name)}</h3><p>${tr(x.lead)}</p><small>${x.n} ${t('questions')}</small><em>${tag}</em></article>`;
+    else tag = t('start_test') + ' →';
+    const href = DEFS[x.key] && cls !== 'locked' ? `#/test/${x.key}` : '';
+    const tag2 = href ? 'a' : 'article';
+    return `<${tag2} ${href ? `href="${href}"` : ''} class="test-card ${cls} t-${x.key} ${href ? 'go' : ''}"><span class="t-icon">${x.icon}</span><h3>${tr(x.name)}</h3><p>${tr(x.lead)}</p><small>${x.key === 'anketa' ? ANKETA.levels.reduce((a, l) => a + l.q.length, 0) : x.n} ${t('questions')}</small><em>${tag}</em></${tag2}>`;
   }).join('')}</div>`;
 };
+
+// ---------- one test (game runner)
+views.test = async (key) => {
+  if (!state.me) { location.hash = '#/auth'; return; }
+  const def = DEFS[key];
+  if (!def) { location.hash = '#/tests'; return; }
+  const { data: done } = await sb.from('test_sessions').select('*').eq('user_id', state.me.id).eq('test_key', key).eq('status', 'completed').order('completed_at', { ascending: false }).limit(1);
+  if (done?.length) return showResult(def, done[0]);
+  const { data: sid, error } = await sb.rpc('start_test', { p_test: key });
+  if (error) { toast(error.message.includes('ANKETA_FIRST') ? t('locked_anketa') : error.message.includes('NO_ACCESS') ? t('locked_code') : error.message, true); location.hash = '#/tests'; return; }
+  const { data: sess } = await sb.from('test_sessions').select('answers').eq('id', sid).maybeSingle();
+  let timer;
+  runQuest(app(), def, {
+    answers: sess?.answers || {},
+    onSave: (answers, progress) => { clearTimeout(timer); timer = setTimeout(() => sb.rpc('save_test', { p_session: sid, p_answers: answers, p_progress: progress }), 400); },
+    onFinish: async (answers, xp) => {
+      clearTimeout(timer);
+      const result = def.score ? def.score(answers) : { answered: Object.values(answers).filter((v) => v !== null).length };
+      const { error: e2 } = await sb.rpc('save_test', { p_session: sid, p_answers: answers, p_progress: 100, p_finish: true, p_result: result, p_xp: xp });
+      if (e2) return fail(e2);
+      const { data: fin } = await sb.from('test_sessions').select('*').eq('id', sid).maybeSingle();
+      showResult(def, fin);
+    },
+  });
+};
+
+function answerText(def, qid, v) {
+  const q = def.levels.flatMap((l) => l.q).find((x) => x.id === qid);
+  if (!q || v === null || v === undefined) return '—';
+  const lab = (val) => { const o = (q.options || []).find((x) => String(x.v) === String(val)); return o ? (o.e ? o.e + ' ' : '') + tr([o.label.kk, o.label.ru, o.label.en]) : val; };
+  if (Array.isArray(v)) return v.map((x, i) => (q.type === 'rank' ? `${i + 1}. ` : '') + lab(x)).join(q.type === 'rank' ? '  ' : ', ');
+  if (q.type === 'scale') return `${v} / ${q.max}`;
+  if (q.options) return lab(v);
+  return v;
+}
+
+function answersTable(def, answers) {
+  return def.levels.map((lv) => `<h3 class="group-h">${lv.icon} ${tr([lv.title.kk, lv.title.ru, lv.title.en])}</h3><dl class="ans">${lv.q.map((q) =>
+    `<dt>${esc(tr([q.text.kk, q.text.ru, q.text.en]))}</dt><dd>${esc(answerText(def, q.id, answers?.[q.id]))}</dd>`).join('')}</dl>`).join('');
+}
+
+function showResult(def, sess) {
+  app().innerHTML = `<section class="quest q-level-done"><div class="q-badge">👑</div>
+    <h1>${tr([def.title.kk, def.title.ru, def.title.en])}</h1>
+    <p class="big">⭐ ${sess.xp_earned} XP · ✓ ${t('done')}</p>
+    <a class="gold-action" href="#/tests">${t('nav_tests')} →</a></section>
+    <section class="surface pad">${answersTable(def, sess.answers)}</section>`;
+}
 
 // ---------- catalog stubs (filled from content_items)
 async function catalog(type, titleKey) {
@@ -515,7 +566,8 @@ async function counselorStudent(id) {
     <section class="surface pad"><h2>${t('c_unt')}</h2>
       ${(unt || []).map((u) => `<p><b>${u.total ?? ''}</b> <span class="muted">${esc(u.subject_pair || '')} · ${fmtDate(u.taken_on || u.created_at)}</span></p>`).join('') || `<p class="muted">${t('nothing_yet')}</p>`}
       <form id="un" class="inline wrap"><input name="p" placeholder="math-physics" maxlength="40"><input name="tot" type="number" min="0" max="140" placeholder="Σ" required><input name="d" type="date"><button class="btn">${t('add')}</button></form></section>
-  </div>`;
+  </div>
+  ${(() => { const a = (sess || []).find((q) => q.test_key === 'anketa' && q.status === 'completed'); return a ? `<section class="surface pad"><h2>📝 ${tr(ANKETA.title ? [ANKETA.title.kk, ANKETA.title.ru, ANKETA.title.en] : 'Анкета')}</h2>${answersTable(ANKETA, a.answers)}</section>` : ''; })()}`;
   const ga = $('#ga');
   ga.k.onchange = () => { $('#tl').hidden = ga.k.value !== 'tests'; };
   ga.onsubmit = async (e) => {

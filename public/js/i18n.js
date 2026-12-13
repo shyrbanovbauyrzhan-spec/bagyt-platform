@@ -55,7 +55,7 @@ const D = {
   role_student_d: ['Тесттер, мамандық таңдау, профориентологпен бірге жұмыс', 'Тесты, выбор профессии, работа с профориентологом', 'Tests, career choice, work with a counselor'],
   role_adult_d: ['Ересек адам: QABILET таланттар тесті, мамандықтар, құндылықтар', 'Взрослый: тест талантов QABILET, профессии, ценности', 'Adult: QABILET talents test, careers, values'],
   role_counselor_d: ['Психолог, мұғалім, профориентолог: оқушылармен жұмыс', 'Психолог, учитель, профориентолог: работа с учениками', 'Psychologist, teacher, counselor: work with students'],
-  role_counselor: ['Мен маманмын', 'Я специалист', 'I am a specialist'],
+  role_counselor: ['Мен профориентологпын', 'Я профориентолог', 'I am a career counselor'],
   first_name: ['Аты', 'Имя', 'First name'],
   last_name: ['Тегі (тек бірінші әрпі көрсетіледі)', 'Фамилия (видна только первая буква)', 'Surname (only the initial is shown)'],
   birth_year: ['Туған күні (күні, айы, жылы)', 'Дата рождения (день, месяц, год)', 'Date of birth (day, month, year)'],
