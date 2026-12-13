@@ -430,10 +430,10 @@ const GT = {
 };
 function gardnerDetail(k, p) {
   const lv = levelOf(p), d = DEEP[k];
-  return `<div class="g-detail" style="--c:${INTEL[k].color}"><div class="g-detail-head">${planetSvg(k, 64)}<div><h3>${INTEL[k].icon} ${L3(INTEL[k].name)} — ${p}%</h3><span class="tag">${tr(LVL_NAME[lv])}</span></div></div>
+  return `<div class="g-detail" style="--c:${INTEL[k].color}"><div class="g-detail-head">${planetSvg(k, 64)}<div><h3>${L3(INTEL[k].name)} — ${p}%</h3><span class="tag">${tr(LVL_NAME[lv])}</span></div></div>
     <p><b>${tr(GT.what)}</b> ${L3(INTEL[k].about)}</p>
     <p><b>${tr(GT.you)}:</b> ${L3(LEVEL_TEXT[k][lv])}</p>
-    <div class="g-cols"><div><h4>👀 ${tr(GT.signs)}</h4>${ul(d.signs)}</div><div><h4>🌱 ${tr(GT.dev)}</h4>${ul(d.develop)}</div><div><h4>📚 ${tr(GT.study)}</h4>${ul(d.study)}</div></div></div>`;
+    <div class="g-cols"><div><h4>${tr(GT.signs)}</h4>${ul(d.signs)}</div><div><h4>${tr(GT.dev)}</h4>${ul(d.develop)}</div><div><h4>${tr(GT.study)}</h4>${ul(d.study)}</div></div></div>`;
 }
 
 function gardnerPdf(res, sess) {
@@ -452,34 +452,34 @@ function gardnerPdf(res, sess) {
       'According to psychologist Howard Gardner, everyone has several kinds of intelligence. We show them as 9 planets of your galaxy: some already shine, others are still lighting up. This report shows how you think and learn best.'])}</p>
   </section>`;
   const stats = `<section class="pdf-page">${head(2)}
-    <h2>📊 ${tr(['Сенің интеллект профилің', 'Твой профиль интеллекта', 'Your intelligence profile'])}</h2>
-    <div class="pdf-stats"><div class="pdf-radar">${radarSvg(order.map((k) => ({ v: res.pct[k], icon: INTEL[k].icon, color: INTEL[k].color })), 360)}</div>
+    <h2>${tr(['Сенің интеллект профилің', 'Твой профиль интеллекта', 'Your intelligence profile'])}</h2>
+    <div class="pdf-stats"><div class="pdf-radar">${radarSvg(order.map((k, index) => ({ v: res.pct[k], icon: String(index + 1), color: INTEL[k].color })), 360)}</div>
       <div class="pdf-summary">
-        <div class="ps top"><h3>🏆 ${tr(['Ең күшті 3 интеллект', 'Три сильнейших интеллекта', 'Top 3 intelligences'])}</h3>${top3.map((k) => `<p><b>${INTEL[k].icon} ${L3(INTEL[k].name)} — ${res.pct[k]}%</b></p>`).join('')}</div>
-        <div class="ps low"><h3>🌱 ${tr(['Дамыту аймағы', 'Зона развития', 'Growth zone'])}</h3>${low2.map((k) => `<p><b>${INTEL[k].icon} ${L3(INTEL[k].name)} — ${res.pct[k]}%</b></p>`).join('')}</div>
+        <div class="ps top"><h3>${tr(['Ең күшті 3 интеллект', 'Три сильнейших интеллекта', 'Top 3 intelligences'])}</h3>${top3.map((k) => `<p><b>${L3(INTEL[k].name)} — ${res.pct[k]}%</b></p>`).join('')}</div>
+        <div class="ps low"><h3>${tr(['Дамыту аймағы', 'Зона развития', 'Growth zone'])}</h3>${low2.map((k) => `<p><b>${L3(INTEL[k].name)} — ${res.pct[k]}%</b></p>`).join('')}</div>
       </div></div>
     <div class="pdf-cols">${colChart(order, res)}</div>
     <p class="pdf-note">${tr(['Ең айқын көрінетіні', 'Наиболее ярко выражены', 'Most pronounced'])}: <b>${L3(INTEL[order[0]].name)}</b> ${tr(['және', 'и', 'and'])} <b>${L3(INTEL[order[1]].name)}</b>.</p>
     <div class="pdf-legend"><span><i style="background:#2fa77a"></i>70–100% · ${tr(LVL_NAME.high)}</span><span><i style="background:#f0a12e"></i>40–69% · ${tr(LVL_NAME.mid)}</span><span><i style="background:#9fb2c9"></i>0–39% · ${tr(LVL_NAME.low)}</span></div>
   </section>`;
   const block = (k) => { const p = res.pct[k], lv = levelOf(p), d = DEEP[k];
-    return `<article class="pdf-intel" style="--c:${INTEL[k].color}"><div class="pi-head">${planetSvg(k, 66, false)}<div><h3>${INTEL[k].icon} ${L3(INTEL[k].name)}</h3><div class="pi-pct"><div><i style="width:${p}%"></i></div><b>${p}%</b><span class="tag">${tr(LVL_NAME[lv])}</span></div></div></div>
+    return `<article class="pdf-intel" style="--c:${INTEL[k].color}"><div class="pi-head">${planetSvg(k, 66, false)}<div><h3>${L3(INTEL[k].name)}</h3><div class="pi-pct"><div><i style="width:${p}%"></i></div><b>${p}%</b><span class="tag">${tr(LVL_NAME[lv])}</span></div></div></div>
       <p><b>${tr(GT.what)}</b> ${L3(INTEL[k].about)}</p><p><b>${tr(GT.you)}:</b> ${L3(LEVEL_TEXT[k][lv])}</p>
-      <div class="pi-cols"><div><h4>👀 ${tr(GT.signs)}</h4>${ul(d.signs)}</div><div><h4>🌱 ${tr(GT.dev)}</h4>${ul(d.develop)}</div><div><h4>📚 ${tr(GT.study)}</h4>${ul(d.study)}</div></div></article>`; };
+      <div class="pi-cols"><div><h4>${tr(GT.signs)}</h4>${ul(d.signs)}</div><div><h4>${tr(GT.dev)}</h4>${ul(d.develop)}</div><div><h4>${tr(GT.study)}</h4>${ul(d.study)}</div></div></article>`; };
   const chunks = []; for (let i = 0; i < order.length; i += 3) chunks.push(order.slice(i, i + 3));
-  const detail = chunks.map((ks, n) => `<section class="pdf-page">${head(n + 3)}${n === 0 ? `<h2>🪐 ${tr(['Әр интеллект туралы', 'О каждом интеллекте', 'About each intelligence'])}</h2>` : ''}${ks.map(block).join('')}</section>`).join('');
+  const detail = chunks.map((ks, n) => `<section class="pdf-page">${head(n + 3)}${n === 0 ? `<h2>${tr(['Әр интеллект туралы', 'О каждом интеллекте', 'About each intelligence'])}</h2>` : ''}${ks.map(block).join('')}</section>`).join('');
   const pPage = chunks.length + 3;
-  const portraitPage = `<section class="pdf-page pdf-portrait">${head(pPage)}<h2>🧠 ${tr(['Психологиялық портрет', 'Психологический портрет', 'Psychological portrait'])}</h2>${portraitHtml(res)}
+  const portraitPage = `<section class="pdf-page pdf-portrait">${head(pPage)}<h2>${tr(['Психологиялық портрет', 'Психологический портрет', 'Psychological portrait'])}</h2>${portraitHtml(res)}
     <div class="pdf-mini">${order.slice(0, 3).map((k) => `<div style="--c:${INTEL[k].color}">${planetSvg(k, 74, false)}<b>${L3(INTEL[k].name)}</b><small>${res.pct[k]}%</small></div>`).join('')}</div></section>`;
   const end = `<section class="pdf-page pdf-end">${head(pPage + 1)}
-    <h2>✨ ${tr(['Есіңде болсын', 'Помни', 'Remember'])}</h2>
+    <h2>${tr(['Есіңде болсын', 'Помни', 'Remember'])}</h2>
     <p>${tr(['Интеллект түрлері — тұрақты «жапсырма» емес. Ми өмір бойы дамиды: бүгін әлсіз планетаң ертең ең жарқыны болуы мүмкін. Мамандық таңдау тек бір тестпен шектелмейді — бұл нәтижені басқа тесттермен, анкетаңмен және профориентологпен бірге талда.', 'Типы интеллекта — не постоянный «ярлык». Мозг развивается всю жизнь: сегодняшняя слабая планета завтра может стать самой яркой. Выбор профессии не ограничивается одним тестом — обсуди этот результат вместе с другими тестами, анкетой и профориентологом.', 'Intelligence types are not fixed labels. The brain grows all your life: today’s faint planet may be tomorrow’s brightest. Choosing a career is more than one test — discuss this with your other results, your questionnaire and your counselor.'])}</p>
     <blockquote>${tr(['«Әр адам — данышпан. Бірақ балықты ағашқа өрмелеу қабілетіне қарап бағаласаң, ол өмір бойы өзін ақымақ санайды».', '«Каждый человек — гений. Но если судить рыбу по её способности лазить по деревьям, она всю жизнь будет считать себя глупой».', '“Everybody is a genius. But if you judge a fish by its ability to climb a tree, it will live its whole life believing that it is stupid.”'])}<cite>${tr(['— танымал нақыл сөз', '— известное изречение', '— popular saying'])}</cite></blockquote>
     <p class="pdf-foot">BAĞYT · ${t('brand_sub')} · ${date}</p></section>`;
   return cover + stats + detail + portraitPage + end;
 }
 
-const colChart = (order, res) => `<div class="cols">${order.map((k) => `<div class="col"><b>${res.pct[k]}%</b><div class="col-bar"><i style="height:${Math.max(res.pct[k], 3)}%;background:linear-gradient(${INTEL[k].color}cc,${INTEL[k].color})"></i></div><span>${INTEL[k].icon}<br>${L3(INTEL[k].name)}</span></div>`).join('')}</div>`;
+const colChart = (order, res) => `<div class="cols">${order.map((k) => `<div class="col"><b>${res.pct[k]}%</b><div class="col-bar"><i style="height:${Math.max(res.pct[k], 3)}%;background:linear-gradient(${INTEL[k].color}cc,${INTEL[k].color})"></i></div><span>${planetSvg(k, 28, false)}<br>${L3(INTEL[k].name)}</span></div>`).join('')}</div>`;
 const portraitHtml = (res) => portrait(res, state.me?.first_name || '').map((p) => `<p>${esc(L3(p))}</p>`).join('');
 function gardnerResult(res) {
   const order = res.top;
@@ -491,21 +491,21 @@ function gardnerResult(res) {
       $('#g-detail').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }));
   });
-  return `<section class="g-hero"><h1>🌌 ${tr(['Сенің галактикаң', 'Твоя галактика', 'Your galaxy'])}</h1>
+  return `<section class="g-hero"><h1>${tr(['Сенің галактикаң', 'Твоя галактика', 'Your galaxy'])}</h1>
     <p class="g-hint">${tr(['Планетаны бас — сол интеллект туралы толық ақпарат ашылады', 'Нажми на планету — откроется подробное описание интеллекта', 'Tap a planet to see the full description'])}</p>
     <div class="g-grid">${order.map((k, i) => `<button class="g-cell ${i === 0 ? 'active' : ''}" data-k="${k}">
       <span class="g-name">${L3(INTEL[k].name)}</span>
       <span class="g-orbit">${planetSvg(k, Math.round(70 + res.pct[k] * 0.55))}</span>
-      <span class="g-pct" style="color:${INTEL[k].color}">${INTEL[k].icon} ${res.pct[k]}%</span></button>`).join('')}</div></section>
+      <span class="g-pct" style="color:${INTEL[k].color}">${res.pct[k]}%</span></button>`).join('')}</div></section>
   <section class="surface pad" id="g-detail">${gardnerDetail(order[0], res.pct[order[0]])}</section>
-  <section class="surface pad"><h2>📊 ${tr(['Барлық интеллект түрлері', 'Все типы интеллекта', 'All intelligence types'])}</h2>${colChart(order, res)}
+  <section class="surface pad"><h2>${tr(['Барлық интеллект түрлері', 'Все типы интеллекта', 'All intelligence types'])}</h2>${colChart(order, res)}
     <p class="muted">${tr(['Ең айқын көрінетіні', 'Наиболее ярко выражены', 'Most pronounced'])}: <b>${L3(INTEL[order[0]].name)}</b>, <b>${L3(INTEL[order[1]].name)}</b>.</p></section>
-  <section class="surface pad portrait"><h2>🧠 ${tr(['Психологиялық портрет', 'Психологический портрет', 'Psychological portrait'])}</h2>${portraitHtml(res)}</section>
+  <section class="surface pad portrait"><h2>${tr(['Психологиялық портрет', 'Психологический портрет', 'Psychological portrait'])}</h2>${portraitHtml(res)}</section>
   <p class="muted small">${tr(['Интеллект түрлері — тұрақты «жапсырма» емес: оларды дамытуға болады. Нәтижені басқа тесттермен бірге талда.', 'Типы интеллекта — не постоянный «ярлык»: их можно развивать. Смотри результат вместе с другими тестами.', 'Intelligence types are not fixed labels — they can grow. Read this together with your other results.'])}</p>`;
 }
 
 const resultActions = (key) => `<div class="result-actions no-print">
-  <button class="btn primary" id="dl" data-k="${key}">⬇️ ${tr(['Есепті жүктеу (PDF)', 'Скачать отчёт (PDF)', 'Download report (PDF)'])}</button>
+  <button class="btn primary" id="dl" data-k="${key}">${tr(['Есепті жүктеу (PDF)', 'Скачать отчёт (PDF)', 'Download report (PDF)'])}</button>
   ${state.me?.role === 'admin' ? `<button class="btn ghost" id="retake" data-k="${key}">🔁 ${tr(['Қайта тапсыру (әкімші сынағы)', 'Пройти заново (тест админа)', 'Retake (admin test)'])}</button>` : ''}
   <a class="gold-action" href="#/tests">${t('nav_tests')} →</a></div>`;
 function bindDownload(def, sess) {
@@ -576,7 +576,7 @@ function standardPdf({ title, theme, coverHtml, statsHtml, blocks, portraitParas
   const pages = [`<section class="pdf-page pdf-cover theme-${theme}"><div class="pdf-brand">BAĞYT<small>${t('brand_sub')}</small></div><h1>${title}</h1><p class="pdf-sub">${tr(['Жеке есеп', 'Личный отчёт', 'Personal report'])}</p><p class="pdf-who">${who} · ${date}</p>${coverHtml}</section>`,
     `<section class="pdf-page">${head(2)}${statsHtml}</section>`];
   for (let i = 0; i < blocks.length; i += 3) pages.push(`<section class="pdf-page">${head(pages.length + 1)}${blocks.slice(i, i + 3).join('')}</section>`);
-  pages.push(`<section class="pdf-page pdf-portrait">${head(pages.length + 1)}<h2>🧠 ${tr(['Психологиялық портрет', 'Психологический портрет', 'Psychological portrait'])}</h2>${pTag(portraitParas)}<p class="pdf-foot">BAĞYT · ${t('brand_sub')} · ${date}</p></section>`);
+  pages.push(`<section class="pdf-page pdf-portrait">${head(pages.length + 1)}<h2>${tr(['Психологиялық портрет', 'Психологический портрет', 'Psychological portrait'])}</h2>${pTag(portraitParas)}<p class="pdf-foot">BAĞYT · ${t('brand_sub')} · ${date}</p></section>`);
   return pages.join('');
 }
 function klimovPdf(res, sess) {
@@ -584,9 +584,9 @@ function klimovPdf(res, sess) {
   return standardPdf({ sess, theme: 'lands', title: tr([KLIMOV.title.kk, KLIMOV.title.ru, KLIMOV.title.en]),
     coverHtml: `<div class="pdf-lands">${['N', 'T', 'H', 'S', 'A'].map((k) => `<div style="--c:${KTYPES[k].color};--h:${30 + res.pct[k] * 0.7}%"><span class="land-hill"><span class="land-ic">${storyImage(workScene(k), 'result-thumb')}</span></span><b>${res.count[k]}/16</b><small>${L3(KTYPES[k].land)}</small></div>`).join('')}</div>
       <p class="pdf-intro">${tr(['Психолог Е. А. Климовтың жіктемесі бойынша кез келген мамандық бес түрлі еңбек нысанының біріне жатады: табиғат, техника, адам, белгі жүйесі немесе көркем бейне. Бұл есеп сені қай бағыт көбірек тартатынын көрсетеді.', 'По классификации психолога Е. А. Климова любая профессия относится к одному из пяти предметов труда: природа, техника, человек, знаковая система или художественный образ. Этот отчёт показывает, какое направление тебя притягивает сильнее.', 'According to psychologist E. A. Klimov, every career relates to one of five objects of work: nature, technology, people, sign systems or artistic images. This report shows which draws you most.'])}</p>`,
-    statsHtml: `<h2>📊 ${tr(['Бағыттар бойынша нәтиже', 'Результат по направлениям', 'Results by field'])}</h2><div class="pdf-cols">${typeCols(order, KTYPES, res)}</div>
-      <div class="pdf-summary" style="grid-template-columns:1fr 1fr;margin-top:24px"><div class="ps top"><h3>🏆 ${tr(['Ең жақын бағыт', 'Самое близкое направление', 'Closest field'])}</h3><p><b>${L3(KTYPES[order[0]].name)}</b><br>${L3(KTYPES[order[0]].about)}</p></div>
-      <div class="ps low"><h3>🥈 ${tr(['Екінші бағыт', 'Второе направление', 'Second field'])}</h3><p><b>${L3(KTYPES[order[1]].name)}</b><br>${L3(KTYPES[order[1]].about)}</p></div></div>`,
+    statsHtml: `<h2>${tr(['Бағыттар бойынша нәтиже', 'Результат по направлениям', 'Results by field'])}</h2><div class="pdf-cols">${typeCols(order, KTYPES, res)}</div>
+      <div class="pdf-summary" style="grid-template-columns:1fr 1fr;margin-top:24px"><div class="ps top"><h3>${tr(['Ең жақын бағыт', 'Самое близкое направление', 'Closest field'])}</h3><p><b>${L3(KTYPES[order[0]].name)}</b><br>${L3(KTYPES[order[0]].about)}</p></div>
+      <div class="ps low"><h3>${tr(['Екінші бағыт', 'Второе направление', 'Second field'])}</h3><p><b>${L3(KTYPES[order[1]].name)}</b><br>${L3(KTYPES[order[1]].about)}</p></div></div>`,
     blocks: order.map((k) => `<article class="pdf-intel" style="--c:${KTYPES[k].color}">${klimovDetail(k, res)}</article>`),
     portraitParas: kPortrait(res, state.me?.first_name || '') });
 }
