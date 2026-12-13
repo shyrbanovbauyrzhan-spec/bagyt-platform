@@ -72,11 +72,11 @@ const ITEMS = [
 ];
 
 const SCALE = [
-  { v: 1, e: '✖️', label: L('Мүлде келіспеймін', 'Совсем не согласен', 'Strongly disagree') },
-  { v: 2, e: '➖', label: L('Келіспеймін', 'Не согласен', 'Disagree') },
-  { v: 3, e: '⚪', label: L('Бейтарап', 'Нейтрально', 'Neutral') },
-  { v: 4, e: '➕', label: L('Келісемін', 'Согласен', 'Agree') },
-  { v: 5, e: '✔️', label: L('Толық келісемін', 'Полностью согласен', 'Strongly agree') },
+  { v: 1, label: L('Мүлде келмейді', 'Совсем не про меня', 'Not me at all') },
+  { v: 2, label: L('Онша келмейді', 'Скорее нет', 'Mostly not') },
+  { v: 3, label: L('Екі ойлымын', 'Не уверен(а)', 'Not sure') },
+  { v: 4, label: L('Көбіне келеді', 'Скорее да', 'Mostly yes') },
+  { v: 5, label: L('Дәл маған келеді', 'Точно про меня', 'That’s me') },
 ];
 
 const LEVELS = [
@@ -97,16 +97,16 @@ const CHEERS = [
 export const TYPES16 = {
   key: 'types16',
   theme: 'compass',
-  guideIcon: '🧭',
+  guideImg: 'Compass',
   title: L('16 тұлға типі', '16 типов личности', '16 personality types'),
   intro: L(
     'Сен — дала жолаушысысың, ал қолыңда сиқырлы компас бар. Әр тұжырымға қаншалықты келісетініңді белгіле — компас сенің мінезіңді көрсетіп, далалық 16 кейіпкердің қайсысына ұқсайтыныңды табады. Ойланбай, алғашқы сезімің бойынша жауап бер. 60 тұжырым, шамамен 10 минут.',
-    'Ты — путник в степи с волшебным компасом. Отмечай, насколько согласен с каждым утверждением — компас прочитает твой характер и покажет, на кого из 16 степных героев ты похож. Отвечай по первому ощущению. 60 утверждений, около 10 минут.',
+    'Ты — путник в степи с волшебным компасом. Отмечай, насколько каждое утверждение про тебя — компас прочитает твой характер и покажет, на кого из 16 степных героев ты похож. Отвечай по первому ощущению. 60 утверждений, около 10 минут.',
     'You are a traveller in the steppe with a magic compass. Mark how much you agree with each statement — the compass will read your character and show which of 16 steppe heroes you resemble. Go with your first feeling. 60 statements, about 10 minutes.'),
-  levels: LEVELS.map(([icon, badge, title], li) => ({
-    id: 'l' + li, icon, badge, title, cheer: CHEERS[li],
-    q: ITEMS.slice(li * 12, li * 12 + 12).map((it, k) => ({
-      id: 'q' + (li * 12 + k), type: 'likert', required: true, options: SCALE,
+  levels: [0, 1, 2].map((li) => ({
+    id: 'l' + li, icon: ['🧭', '⛰️', '🌌'][li], badge: '⭐', title: [LEVELS[0][2], LEVELS[2][2], LEVELS[4][2]][li], cheer: [CHEERS[1], CHEERS[3], CHEERS[4]][li],
+    q: ITEMS.slice(li * 20, li * 20 + 20).map((it, k) => ({
+      id: 'q' + (li * 20 + k), type: 'likert', required: true, options: SCALE,
       text: L(it[2], it[3], it[4]), axis: it[0], pole: it[1],
     })),
   })),

@@ -1,5 +1,6 @@
 // BAĞYT · game-format questionnaire engine (levels → cards, XP, badges, autosave)
-import { getLang } from './i18n.js?v=21';
+import { getLang } from './i18n.js?v=23';
+import { fl } from './img.js?v=23';
 
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -45,7 +46,7 @@ export function runQuest(root, def, { answers = {}, onSave, onFinish }) {
   function intro() {
     screen = intro;
     root.innerHTML = `<section class="quest q-intro theme-${def.theme || 'base'}">
-      <div class="q-guide">${def.guideIcon || '🐆'}</div>
+      <div class="q-guide">${def.guideImg ? fl(def.guideImg, 110) : (def.guideIcon || '')}</div>
       <h1>${tx(def.title)}</h1><p>${tx(def.intro)}</p>
       ${map()}
       ${started ? `<p class="muted">${tx(UI.resume)}</p>` : ''}
@@ -88,10 +89,9 @@ export function runQuest(root, def, { answers = {}, onSave, onFinish }) {
       body = `<div class="q-scale"><input type="range" min="${q.min}" max="${q.max}" value="${v}" id="qr"><output id="qo">${v}</output>
         <div class="q-scale-l"><span>${tx(q.labels[0])}</span><span>${tx(q.labels[1])}</span></div></div>`;
     }
-    if (q.type === 'likert') body = `<div class="q-likert">${q.options.map((o, k) => `<button class="lk lk${k + 1} ${val === o.v ? 'on' : ''}" data-v="${o.v}" title="${esc(tx(o.label))}" aria-label="${esc(tx(o.label))}"></button>`).join('')}</div>
-      <div class="q-likert-l"><span>${esc(tx(q.options[0].label))}</span><span>${esc(tx(q.options[q.options.length - 1].label))}</span></div>`;
+    if (q.type === 'likert') body = `<div class="q-likert">${q.options.map((o, k) => `<button class="lk lk${k + 1} ${val === o.v ? 'on' : ''}" data-v="${o.v}" aria-label="${esc(tx(o.label))}"><i></i><small>${esc(tx(o.label))}</small></button>`).join('')}</div>`;
     if (q.type === 'stars') body = `<div class="q-stars">${q.options.map((o) => `<button class="${val >= o.v ? 'on' : ''} ${val === o.v ? 'pick' : ''}" data-v="${o.v}" aria-label="${esc(tx(o.label))}"><i>★</i><small>${esc(tx(o.label))}</small></button>`).join('')}</div>`;
-    if (q.type === 'pair') body = `<div class="q-pair">${q.options.map((o, k) => `${k ? `<span class="q-or">${tx({ kk: 'немесе', ru: 'или', en: 'or' })}</span>` : ''}<button class="pair-card ${val === o.v ? 'on' : ''}" data-v="${esc(o.v)}"><span class="pc-ic">${k ? 'B' : 'A'}</span><b>${esc(tx(o.label))}</b></button>`).join('')}</div>`;
+    if (q.type === 'pair') body = `<div class="q-pair">${q.options.map((o, k) => `${k ? `<span class="q-or">${tx({ kk: 'немесе', ru: 'или', en: 'or' })}</span>` : ''}<button class="pair-card ${val === o.v ? 'on' : ''}" data-v="${esc(o.v)}">${o.img ? fl(o.img, 84, 'pc-img') : `<span class="pc-ic">${k ? 'B' : 'A'}</span>`}<b>${esc(tx(o.label))}</b></button>`).join('')}</div>`;
     if (q.type === 'emoji') body = `<div class="q-emoji">${q.options.map((o) => `<button class="${val === o.v ? 'on' : ''}" data-v="${o.v}"><span>${o.e}</span><small>${esc(tx(o.label))}</small></button>`).join('')}</div>`;
     if (q.type === 'text') body = `<textarea id="qt" maxlength="${q.max}" rows="3" placeholder="${esc(tx(q.hint))}">${esc(typeof val === 'string' ? val : '')}</textarea><small class="q-count"><span id="qn">${(typeof val === 'string' ? val : '').length}</span>/${q.max}</small>`;
 

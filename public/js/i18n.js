@@ -56,6 +56,11 @@ const D = {
   role_adult_d: ['Ересек адам: QABILET таланттар тесті, мамандықтар, құндылықтар', 'Взрослый: тест талантов QABILET, профессии, ценности', 'Adult: QABILET talents test, careers, values'],
   role_counselor_d: ['Психолог, мұғалім, профориентолог: оқушылармен жұмыс', 'Психолог, учитель, профориентолог: работа с учениками', 'Psychologist, teacher, counselor: work with students'],
   role_counselor: ['Мен профориентологпын', 'Я профориентолог', 'I am a career counselor'],
+  gender: ['Жынысы', 'Пол', 'Gender'],
+  gender_m: ['Ұл бала', 'Мальчик', 'Boy'],
+  gender_f: ['Қыз бала', 'Девочка', 'Girl'],
+  pick_char: ['Өз кейіпкеріңді таңда', 'Выбери своего героя', 'Choose your hero'],
+  pick_char_lead: ['Ол сенімен бірге өзін-өзі тану жолынан өтеді: әр тест сайын өсіп, жаңа заттар алады. Кейін ауыстыруға болады.', 'Он пройдёт с тобой путь самопознания: после каждого теста растёт и получает новые вещи. Потом можно сменить.', 'It will travel your self-discovery path with you, growing and gaining gear after each test. You can change it later.'],
   first_name: ['Аты', 'Имя', 'First name'],
   last_name: ['Тегі (тек бірінші әрпі көрсетіледі)', 'Фамилия (видна только первая буква)', 'Surname (only the initial is shown)'],
   birth_year: ['Туған күні (күні, айы, жылы)', 'Дата рождения (день, месяц, год)', 'Date of birth (day, month, year)'],
@@ -173,16 +178,17 @@ const D = {
 };
 
 export const TESTS = [
-  { key: 'anketa', n: 30, name: ['Анкета', 'Анкета', 'Questionnaire'], lead: ['Өзің туралы қысқаша — бәрі осыдан басталады', 'Коротко о себе — всё начинается здесь', 'About you — everything starts here'], icon: '📝' },
-  { key: 'types16', n: 70, name: ['16 тұлға типі', '16 типов личности', '16 personality types'], lead: ['Энергияң, ойлауың, шешім қабылдауың', 'Энергия, мышление, решения', 'Energy, thinking, decisions'], icon: '🧭' },
-  { key: 'gardner', n: 48, name: ['Интеллект түрлері (Гарднер)', 'Типы интеллекта (Гарднер)', 'Multiple intelligences (Gardner)'], lead: ['Қай жолмен жақсы үйренесің', 'Как ты лучше учишься', 'How you learn best'], icon: '🎯' },
-  { key: 'klimov', n: 20, name: ['Еңбек нысаны (Климов)', 'Предмет труда (Климов)', 'Work object (Klimov)'], lead: ['Адам, техника, табиғат, белгі немесе бейне', 'Человек, техника, природа, знак или образ', 'People, tech, nature, signs or art'], icon: '🛠️' },
-  { key: 'riasec', n: 42, name: ['Кәсіби қызығушылықтар (RIASEC)', 'Профинтересы (RIASEC)', 'Career interests (RIASEC)'], lead: ['Алты қызығушылық типі', 'Шесть типов интересов', 'Six interest types'], icon: '🧩' },
-  { key: 'enneagram', n: 60, name: ['Эннеаграмма', 'Эннеаграмма', 'Enneagram'], lead: ['Ішкі мотивацияң мен 9 тип', 'Внутренняя мотивация и 9 типов', 'Inner motivation and 9 types'], icon: '✳️' },
-  { key: 'motivation', n: 36, name: ['Мотивация', 'Мотивация', 'Motivation'], lead: ['Сені не қозғайды', 'Что тебя движет', 'What drives you'], icon: '🔥' },
-  { key: 'values', n: 30, name: ['Құндылықтар', 'Ценности', 'Values'], lead: ['Өмірде не маңызды', 'Что важно в жизни', 'What matters in life'], icon: '💎' },
-  { key: 'work_prefs', n: 24, name: ['Жұмыс қалаулары', 'Рабочие предпочтения', 'Work preferences'], lead: ['Қандай ортада жақсы жұмыс істейсің', 'В какой среде тебе лучше работать', 'Where you work best'], icon: '🏢' },
-  { key: 'qabilet', n: 210, name: ['QABILET', 'QABILET', 'QABILET'], lead: ['Таланттар картасы · 13+', 'Карта талантов · 13+', 'Talent map · 13+'], icon: '♾️' },
+  { key: 'anketa', n: 30, name: ['Анкета', 'Анкета', 'Questionnaire'], lead: ['Өзің туралы қысқаша — бәрі осыдан басталады', 'Коротко о себе — всё начинается здесь', 'About you — everything starts here'], icon: 'Memo' },
+  { key: 'types16', n: 70, name: ['16 тұлға типі', '16 типов личности', '16 personality types'], lead: ['Энергияң, ойлауың, шешім қабылдауың', 'Энергия, мышление, решения', 'Energy, thinking, decisions'], icon: 'Compass' },
+  { key: 'gardner', n: 90, name: ['Интеллект түрлері (Гарднер)', 'Типы интеллекта (Гарднер)', 'Multiple intelligences (Gardner)'], lead: ['Қай жолмен жақсы үйренесің', 'Как ты лучше учишься', 'How you learn best'], icon: 'Ringed planet' },
+  { key: 'klimov', n: 40, name: ['Еңбек нысаны (Климов)', 'Предмет труда (Климов)', 'Work object (Klimov)'], lead: ['Адам, техника, табиғат, белгі немесе бейне', 'Человек, техника, природа, знак или образ', 'People, tech, nature, signs or art'], icon: 'World map' },
+  { key: 'riasec', n: 42, name: ['Кәсіби қызығушылықтар (RIASEC)', 'Профинтересы (RIASEC)', 'Career interests (RIASEC)'], lead: ['Алты қызығушылық типі', 'Шесть типов интересов', 'Six interest types'], icon: 'Puzzle piece' },
+  { key: 'egogram', n: 50, name: ['Эгограмма', 'Эгограмма', 'Egogram'], lead: ['Ішкі «Ата-ана», «Ересек» және «Бала»', 'Внутренние «Родитель», «Взрослый» и «Ребёнок»', 'Your inner Parent, Adult and Child'], icon: 'Brain' },
+  { key: 'enneagram', n: 60, name: ['Эннеаграмма', 'Эннеаграмма', 'Enneagram'], lead: ['Ішкі мотивацияң мен 9 тип', 'Внутренняя мотивация и 9 типов', 'Inner motivation and 9 types'], icon: 'Glowing star' },
+  { key: 'motivation', n: 36, name: ['Мотивация', 'Мотивация', 'Motivation'], lead: ['Сені не қозғайды', 'Что тебя движет', 'What drives you'], icon: 'Fire' },
+  { key: 'values', n: 30, name: ['Құндылықтар', 'Ценности', 'Values'], lead: ['Өмірде не маңызды', 'Что важно в жизни', 'What matters in life'], icon: 'Gem stone' },
+  { key: 'work_prefs', n: 24, name: ['Жұмыс қалаулары', 'Рабочие предпочтения', 'Work preferences'], lead: ['Қандай ортада жақсы жұмыс істейсің', 'В какой среде тебе лучше работать', 'Where you work best'], icon: 'Office building' },
+  { key: 'qabilet', n: 210, name: ['QABILET', 'QABILET', 'QABILET'], lead: ['Таланттар картасы · 13+', 'Карта талантов · 13+', 'Talent map · 13+'], icon: 'Infinity' },
 ];
 
 let lang = localStorage.getItem('bagyt-lang') || 'kk';

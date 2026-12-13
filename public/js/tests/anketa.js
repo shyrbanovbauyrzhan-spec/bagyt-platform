@@ -24,7 +24,7 @@ export const ANKETA = {
     'Бұл тест емес — дұрыс не бұрыс жауап жоқ. Өзің туралы қысқаша айтып бер: профориентологың сені жақсырақ түсінеді, ал саған лайық мамандықтар дәлірек шығады. 6 деңгей, шамамен 8–10 минут.',
     'Это не тест — правильных и неправильных ответов нет. Расскажи немного о себе: профориентолог лучше тебя поймёт, а подходящие профессии подберутся точнее. 6 уровней, примерно 8–10 минут.',
     'This is not a test — there are no right or wrong answers. Tell us a bit about yourself so your counselor understands you better and your career matches are more accurate. 6 levels, about 8–10 minutes.'),
-  guide: L('Барыс', 'Барыс', 'Barys'),
+  guideImg: 'Memo',
   levels: [
     {
       id: 'me', icon: '🧑‍🚀', badge: '🌟',

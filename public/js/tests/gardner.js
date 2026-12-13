@@ -167,18 +167,18 @@ const PLANETS = [
 export const GARDNER = {
   key: 'gardner',
   theme: 'galaxy',
-  guideIcon: '🚀',
+  guideImg: 'Rocket',
   title: L('Интеллект түрлері', 'Типы интеллекта', 'Multiple intelligences'),
   intro: L(
     'Әр адамның санасы — 9 планетадан тұратын жеке галактика. Біреуінде тілдік планета жарқырайды, біреуінде — музыкалық не логикалық. Әр тұжырымға 1-ден 5-ке дейін жұлдыз қой: ол сен туралы қаншалықты дұрыс? Соңында өз галактикаңның картасын көресің. 90 тұжырым, шамамен 13 минут.',
     'Разум каждого — это собственная галактика из 9 планет. У кого-то ярче всех сияет языковая планета, у кого-то — музыкальная или логическая. Ставь каждому утверждению от 1 до 5 звёзд: насколько это про тебя? В конце увидишь карту своей галактики. 90 утверждений, около 13 минут.',
     'Every mind is a galaxy of 9 planets. For some the language planet shines brightest, for others music or logic. Give each statement 1–5 stars: how true is it for you? At the end you’ll see your galaxy map. 90 statements, about 13 minutes.'),
-  levels: PLANETS.map(([icon, title], li) => ({
-    id: 'g' + li, icon, badge: '⭐', title,
-    cheer: L(`${li + 1}/10 бекет өтілді! Галактикаң жарқырай түсті.`, `Пройдено ${li + 1}/10 станций! Галактика стала ярче.`, `${li + 1}/10 stations done! Your galaxy is glowing brighter.`),
-    q: KEYS.map((k) => ({ id: `${k}${li}`, type: 'stars', required: true, options: STARS, intel: k,
-      text: L(...ITEMS[k][li]) })),
-  })),
+  levels: (() => {
+    const all = PLANETS.flatMap((_, li) => KEYS.map((k) => ({ id: `${k}${li}`, type: 'stars', required: true, options: STARS, intel: k, text: L(...ITEMS[k][li]) })));
+    const T = [L('Ішкі планеталар', 'Внутренние планеты', 'Inner planets'), L('Астероид белдеуі', 'Пояс астероидов', 'Asteroid belt'), L('Алыс жұлдыздар', 'Далёкие звёзды', 'Distant stars')];
+    const C = [L('Галактиканың үштен бірі жарқырады! Сәл демал.', 'Треть галактики засияла! Немного отдохни.', 'A third of your galaxy is shining! Take a short break.'), L('Тағы бір бөлігі ашылды — соңғы сапар қалды!', 'Открыта ещё часть — остался последний полёт!', 'Another part revealed — one last flight to go!'), L('Галактикаң толық жарқырады!', 'Твоя галактика сияет целиком!', 'Your whole galaxy is shining!')];
+    return [0, 1, 2].map((li) => ({ id: 'g' + li, icon: ['🪐', '☄️', '✨'][li], badge: '⭐', title: T[li], cheer: C[li], q: all.slice(li * 30, li * 30 + 30) }));
+  })(),
   score(answers) {
     const pct = {};
     for (const k of KEYS) {

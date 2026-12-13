@@ -1,15 +1,16 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=10';
-import { t, tr, getLang, setLang, TESTS } from './i18n.js?v=21';
+import { t, tr, getLang, setLang, TESTS } from './i18n.js?v=23';
 import { isClean, NICK_RE } from './clean.js?v=10';
-import { runQuest } from './quest.js?v=22';
-import { ANKETA } from './tests/anketa.js?v=10';
-import { TYPES16, PORTRAITS, AXES } from './tests/types16.js?v=12';
-import { GARDNER, INTEL, LEVEL_TEXT, levelOf, DEEP, portrait } from './tests/gardner.js?v=18';
+import { runQuest } from './quest.js?v=23';
+import { ANKETA } from './tests/anketa.js?v=23';
+import { TYPES16, PORTRAITS, AXES } from './tests/types16.js?v=23';
+import { GARDNER, INTEL, LEVEL_TEXT, levelOf, DEEP, portrait } from './tests/gardner.js?v=23';
 import { downloadPdf, simplePages, radarSvg } from './report.js?v=20';
 import { planetSvg } from './planets.js?v=21';
-import { avatarHtml, journey } from './avatar.js?v=21';
-import { KLIMOV, KTYPES, K_LEVEL, K_LEVEL_TEXT, kPortrait } from './tests/klimov.js?v=22';
+import { fl } from './img.js?v=23';
+import { avatarHtml, journey, pickerHtml, setCharacter } from './avatar.js?v=23';
+import { KLIMOV, KTYPES, K_LEVEL, K_LEVEL_TEXT, kPortrait } from './tests/klimov.js?v=23';
 const DEFS = { anketa: ANKETA, types16: TYPES16, gardner: GARDNER, klimov: KLIMOV };
 
 const sb = SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KEY) : null;
@@ -85,6 +86,7 @@ async function loadMe() {
   if (!sb || !state.session) { state.me = null; return; }
   const { data } = await sb.from('profiles').select('*').eq('id', state.session.user.id).maybeSingle();
   state.me = data;
+  if (data) { const { data: av } = await sb.from('avatars').select('species').eq('user_id', data.id).maybeSingle(); state.species = av?.species || null; setCharacter(av?.species || 'Leopard'); }
 }
 const needsOnboarding = () => state.me && !state.me.consent_at;
 
@@ -216,8 +218,9 @@ views.onboarding = async () => {
       <h1>${t('ob_title')}</h1><p class="muted">${t('ob_lead')}</p>
       <form id="f" class="form">
         ${state.me.role === 'admin' ? '' : `<fieldset class="roles"><legend>${t('i_am')}</legend>
-          ${['student', ...(invite ? [] : ['counselor']), 'adult'].map((r) => `<label class="role-card"><input type="radio" name="role" value="${r}" ${r === role ? 'checked' : ''}><span class="rc-ic">${{ student: '🎒', adult: '🌱', counselor: '🧭' }[r]}</span><b>${t('role_' + r)}</b><small>${t('role_' + r + '_d')}</small></label>`).join('')}
+          ${['student', ...(invite ? [] : ['counselor']), 'adult'].map((r) => `<label class="role-card"><input type="radio" name="role" value="${r}" ${r === role ? 'checked' : ''}><span class="rc-ic">${fl({ student: 'Backpack', adult: 'Seedling', counselor: 'Compass' }[r], 48)}</span><b>${t('role_' + r)}</b><small>${t('role_' + r + '_d')}</small></label>`).join('')}
         </fieldset>`}
+        ${role !== 'counselor' && state.me.role !== 'admin' ? `<fieldset class="roles g2"><legend>${t('gender')}</legend>${['m', 'f'].map((g) => `<label class="role-card small"><input type="radio" name="gender" value="${g}" required ${state.me.gender === g ? 'checked' : ''}><span class="rc-ic">${fl(g === 'm' ? 'Boy' : 'Girl', 44)}</span><b>${t('gender_' + g)}</b></label>`).join('')}</fieldset>` : ''}
         <label>${t('first_name')}<input name="first" required maxlength="40" value="${esc(state.me.first_name)}"></label>
         <label>${t('last_name')}<input name="last" maxlength="60"></label>
         <label>${t('birth_year')}<input name="by" type="date" min="1940-01-01" max="${thisYear - 10}-12-31" value="${esc(state.me.birth_date || '')}" required></label>
@@ -243,6 +246,7 @@ views.onboarding = async () => {
       });
       if (error) return fail(error);
       localStorage.removeItem('bagyt-invite');
+      if (f.gender?.value) await sb.from('profiles').update({ gender: f.gender.value }).eq('id', state.me.id);
       if (f.nick) {
         const r = state.me.role === 'admin'
           ? await sb.from('profiles').update({ nickname: f.nick.value.trim().toLowerCase() }).eq('id', state.me.id)
@@ -251,10 +255,23 @@ views.onboarding = async () => {
       }
       await loadMe();
       if (invite) toast(t('invite_joined'));
-      location.hash = state.me.role === 'counselor' || state.me.role === 'admin' ? '#/counselor' : '#/tests';
+      location.hash = state.me.role === 'counselor' || state.me.role === 'admin' ? '#/counselor' : '#/avatar';
     };
   };
   draw();
+};
+
+// ---------- character picker
+views.avatar = async () => {
+  if (!state.me) { location.hash = '#/auth'; return; }
+  app().innerHTML = `<section class="surface pad"><h1>${t('pick_char')}</h1><p class="muted">${t('pick_char_lead')}</p>${pickerHtml(state.species || '')}</section>`;
+  app().querySelectorAll('.char').forEach((b) => (b.onclick = async () => {
+    app().querySelectorAll('.char').forEach((x) => x.classList.toggle('on', x === b));
+    const { error } = await sb.from('avatars').upsert({ user_id: state.me.id, species: b.dataset.c }, { onConflict: 'user_id' });
+    if (error) return fail(error);
+    state.species = b.dataset.c; setCharacter(b.dataset.c); toast(t('saved'));
+    setTimeout(() => { location.hash = '#/tests'; }, 600);
+  }));
 };
 
 // ---------- personal cabinet (student / adult)
@@ -324,7 +341,7 @@ views.tests = async () => {
     else tag = t('start_test') + ' →';
     const href = DEFS[x.key] && cls !== 'locked' ? `#/test/${x.key}` : '';
     const tag2 = href ? 'a' : 'article';
-    return `<${tag2} ${href ? `href="${href}"` : ''} class="test-card ${cls} t-${x.key} ${href ? 'go' : ''}"><span class="t-icon">${x.icon}</span><h3>${tr(x.name)}</h3><p>${tr(x.lead)}</p><small>${DEFS[x.key] ? DEFS[x.key].levels.reduce((a, l) => a + l.q.length, 0) : x.n} ${t('questions')}</small><em>${tag}</em></${tag2}>`;
+    return `<${tag2} ${href ? `href="${href}"` : ''} class="test-card ${cls} t-${x.key} ${href ? 'go' : ''}"><span class="t-icon">${fl(x.icon, 72)}</span><h3>${tr(x.name)}</h3><p>${tr(x.lead)}</p><small>${DEFS[x.key] ? DEFS[x.key].levels.reduce((a, l) => a + l.q.length, 0) : x.n} ${t('questions')}</small><em>${tag}</em></${tag2}>`;
   }).join('')}</div>`;
 };
 
@@ -521,7 +538,7 @@ function klimovResult(res) {
     $('#k-detail').innerHTML = klimovDetail(c.dataset.k, res);
   })));
   return `<section class="k-hero"><h1>🗺️ ${tr(['Сенің өлкең', 'Твоя земля', 'Your land'])}</h1><p class="g-hint">${tr(['Өлкені бас — толық сипаттамасы ашылады', 'Нажми на землю — откроется описание', 'Tap a land to see its description'])}</p>
-    <div class="lands">${['N', 'T', 'H', 'S', 'A'].map((k) => `<button class="land ${k === order[0] ? 'active' : ''}" data-k="${k}" style="--c:${KTYPES[k].color};--h:${30 + res.pct[k] * 0.7}%"><span class="land-name">${L3(KTYPES[k].land)}</span><span class="land-hill"><span class="land-ic">${KTYPES[k].icon}</span></span><span class="g-pct" style="color:${KTYPES[k].color}">${res.count[k]}/12</span></button>`).join('')}</div></section>
+    <div class="lands">${['N', 'T', 'H', 'S', 'A'].map((k) => `<button class="land ${k === order[0] ? 'active' : ''}" data-k="${k}" style="--c:${KTYPES[k].color};--h:${30 + res.pct[k] * 0.7}%"><span class="land-name">${L3(KTYPES[k].land)}</span><span class="land-hill"><span class="land-ic">${KTYPES[k].icon}</span></span><span class="g-pct" style="color:${KTYPES[k].color}">${res.count[k]}/16</span></button>`).join('')}</div></section>
   <section class="surface pad" id="k-detail">${klimovDetail(order[0], res)}</section>
   <section class="surface pad"><h2>📊 ${tr(['Барлық бағыттар', 'Все направления', 'All fields'])}</h2>${typeCols(order, KTYPES, res)}</section>
   <section class="surface pad portrait"><h2>🧠 ${tr(['Психологиялық портрет', 'Психологический портрет', 'Psychological portrait'])}</h2>${pTag(kPortrait(res, state.me?.first_name || ''))}</section>`;
@@ -538,7 +555,7 @@ function standardPdf({ title, theme, coverHtml, statsHtml, blocks, portraitParas
 function klimovPdf(res, sess) {
   const order = res.top;
   return standardPdf({ sess, theme: 'lands', title: tr([KLIMOV.title.kk, KLIMOV.title.ru, KLIMOV.title.en]),
-    coverHtml: `<div class="pdf-lands">${['N', 'T', 'H', 'S', 'A'].map((k) => `<div style="--c:${KTYPES[k].color};--h:${30 + res.pct[k] * 0.7}%"><span class="land-hill"><span class="land-ic">${KTYPES[k].icon}</span></span><b>${res.count[k]}/12</b><small>${L3(KTYPES[k].land)}</small></div>`).join('')}</div>
+    coverHtml: `<div class="pdf-lands">${['N', 'T', 'H', 'S', 'A'].map((k) => `<div style="--c:${KTYPES[k].color};--h:${30 + res.pct[k] * 0.7}%"><span class="land-hill"><span class="land-ic">${KTYPES[k].icon}</span></span><b>${res.count[k]}/16</b><small>${L3(KTYPES[k].land)}</small></div>`).join('')}</div>
       <p class="pdf-intro">${tr(['Психолог Е. А. Климовтың жіктемесі бойынша кез келген мамандық бес түрлі еңбек нысанының біріне жатады: табиғат, техника, адам, белгі жүйесі немесе көркем бейне. Бұл есеп сені қай бағыт көбірек тартатынын көрсетеді.', 'По классификации психолога Е. А. Климова любая профессия относится к одному из пяти предметов труда: природа, техника, человек, знаковая система или художественный образ. Этот отчёт показывает, какое направление тебя притягивает сильнее.', 'According to psychologist E. A. Klimov, every career relates to one of five objects of work: nature, technology, people, sign systems or artistic images. This report shows which draws you most.'])}</p>`,
     statsHtml: `<h2>📊 ${tr(['Бағыттар бойынша нәтиже', 'Результат по направлениям', 'Results by field'])}</h2><div class="pdf-cols">${typeCols(order, KTYPES, res)}</div>
       <div class="pdf-summary" style="grid-template-columns:1fr 1fr;margin-top:24px"><div class="ps top"><h3>🏆 ${tr(['Ең жақын бағыт', 'Самое близкое направление', 'Closest field'])}</h3><p><b>${KTYPES[order[0]].icon} ${L3(KTYPES[order[0]].name)}</b><br>${L3(KTYPES[order[0]].about)}</p></div>
@@ -765,7 +782,7 @@ async function counselorStudent(id) {
       </form></section>
     <section class="surface pad"><h2>${t('c_progress')}</h2><ul class="list">${TESTS.map((x) => {
       const ss = (sess || []).filter((q) => q.test_key === x.key && q.status !== 'reset').pop();
-      return `<li><span>${x.icon} ${tr(x.name)}${ss?.status === 'completed' && x.key === 'types16' && ss.result?.code ? ` · <b>${ss.result.code} ${PORTRAITS[ss.result.code]?.emoji || ''} ${L3(PORTRAITS[ss.result.code]?.name)}</b>` : ''}${ss?.status === 'completed' && x.key === 'gardner' && ss.result?.top ? ` · <b>${ss.result.top.slice(0, 3).map((k) => INTEL[k].icon + ' ' + ss.result.pct[k] + '%').join('  ')}</b>` : ''}</span><span>${ss ? (ss.status === 'completed' ? '✓ ' + t('done') : `${ss.progress}% <button class="btn small ghost" data-rs="${ss.id}">${t('c_allow_restart')}</button>`) : '—'}</span></li>`; }).join('')}</ul></section>
+      return `<li><span>${fl(x.icon, 22)} ${tr(x.name)}${ss?.status === 'completed' && x.key === 'types16' && ss.result?.code ? ` · <b>${ss.result.code} ${PORTRAITS[ss.result.code]?.emoji || ''} ${L3(PORTRAITS[ss.result.code]?.name)}</b>` : ''}${ss?.status === 'completed' && x.key === 'gardner' && ss.result?.top ? ` · <b>${ss.result.top.slice(0, 3).map((k) => INTEL[k].icon + ' ' + ss.result.pct[k] + '%').join('  ')}</b>` : ''}</span><span>${ss ? (ss.status === 'completed' ? '✓ ' + t('done') : `${ss.progress}% <button class="btn small ghost" data-rs="${ss.id}">${t('c_allow_restart')}</button>`) : '—'}</span></li>`; }).join('')}</ul></section>
     <section class="surface pad"><h2>${t('c_unt')}</h2>
       ${(unt || []).map((u) => `<p><b>${u.total ?? ''}</b> <span class="muted">${esc(u.subject_pair || '')} · ${fmtDate(u.taken_on || u.created_at)}</span></p>`).join('') || `<p class="muted">${t('nothing_yet')}</p>`}
       <form id="un" class="inline wrap"><input name="p" placeholder="math-physics" maxlength="40"><input name="tot" type="number" min="0" max="140" placeholder="Σ" required><input name="d" type="date"><button class="btn">${t('add')}</button></form></section>
