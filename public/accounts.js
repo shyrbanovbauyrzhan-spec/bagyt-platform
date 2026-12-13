@@ -136,6 +136,8 @@ function renderLinkedAccount(message = '') {
     return;
   }
 
+  void renderCatalogEditor(area);
+
   if (['student', 'adult'].includes(accountProfile.role)) {
     if (accountProfile.role === 'student') renderLearnerClassroom(area);
     if (standaloneEntry) {

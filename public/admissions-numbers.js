@@ -47,3 +47,37 @@ const grantHistory2025 = {
   "B095": [172,24.13,112,104],
   "BM086": [901,4.66,112,103]
 };
+
+// NTC information sheets, collective university row for the 2024 grant competition.
+const grantHistory2024 = {
+  "B001": [95,18.28,99,90,"https://testcenter.kz/upload/iblock/de5/_-_-_-_.pdf"],
+  "B003": [300,7.65,100,91,"https://testcenter.kz/upload/iblock/de5/_-_-_-_.pdf"],
+  "B009": [471,7.6,123,112,"https://testcenter.kz/upload/iblock/c91/_-_-_-_.pdf"],
+  "B011": [280,11.91,91,77,"https://testcenter.kz/upload/iblock/539/_-_-_-_.pdf"],
+  "B031": [170,9.36,125,null,"https://testcenter.kz/upload/iblock/ea4/_-_-_-_-_-_.pdf"],
+  "B036": [206,30.24,124,null,"https://testcenter.kz/upload/iblock/8ab/_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_.pdf"],
+  "B041": [230,18.25,99,null,"https://testcenter.kz/upload/iblock/de5/_-_-_-_.pdf"],
+  "B042": [240,5.52,127,123,"https://testcenter.kz/upload/iblock/ea4/_-_-_-_-_-_.pdf"],
+  "B044": [290,16.11,126,114,"https://testcenter.kz/upload/iblock/d00/_-_-_-_.pdf"],
+  "B045": [140,24.73,121,113,"https://testcenter.kz/upload/iblock/d00/_-_-_-_.pdf"],
+  "B046": [364,13.11,121,null,"https://testcenter.kz/upload/iblock/d00/_-_-_-_.pdf"],
+  "B047": [90,28.42,118,null,"https://testcenter.kz/upload/iblock/d00/_-_-_-_.pdf"],
+  "B049": [150,11.44,122,null,"https://testcenter.kz/upload/iblock/711/_-_-_-_-_-_.pdf"],
+  "B051": [635,6.91,72,null,"https://testcenter.kz/upload/iblock/de5/_-_-_-_.pdf"],
+  "B055": [885,4.92,92,null,"https://testcenter.kz/upload/iblock/c91/_-_-_-_.pdf"],
+  "B057": [4741,3.01,110,69,"https://testcenter.kz/upload/iblock/539/_-_-_-_.pdf"],
+  "B058": [2743,4.14,76,null,"https://testcenter.kz/upload/iblock/539/_-_-_-_.pdf"],
+  "B062": [1885,4.54,57,50,"https://testcenter.kz/upload/iblock/c91/_-_-_-_.pdf"],
+  "B063": [845,8.32,74,null,"https://testcenter.kz/upload/iblock/c91/_-_-_-_.pdf"],
+  "B064": [1425,2.73,50,null,"https://testcenter.kz/upload/iblock/c91/_-_-_-_.pdf"],
+  "B073": [440,5.7,88,null,"https://testcenter.kz/upload/iblock/ea4/_-_-_-_-_-_.pdf"],
+  "B074": [1670,4.42,61,null,"https://testcenter.kz/upload/iblock/c91/_-_-_-_.pdf"],
+  "B077": [380,6.13,50,null,"https://testcenter.kz/upload/iblock/790/_-_-_-_.pdf"],
+  "B083": [379,6.42,50,null,"https://testcenter.kz/upload/iblock/790/_-_-_-_.pdf"],
+  "B084": [14,10.5,96,92,"https://testcenter.kz/upload/iblock/790/_-_-_-_.pdf"],
+  "B085": [33,14.33,106,97,"https://testcenter.kz/upload/iblock/790/_-_-_-_.pdf"],
+  "B090": [470,7.06,77,72,"https://testcenter.kz/upload/iblock/de5/_-_-_-_.pdf"],
+  "B091": [330,7.03,113,null,"https://testcenter.kz/upload/iblock/1f0/_-_-_-_-_-_-_-_-_-_-_-_-_.pdf"],
+  "B095": [137,23.14,117,109,"https://testcenter.kz/upload/iblock/d00/_-_-_-_.pdf"],
+  "BM086": [908,4.37,111,101,"https://testcenter.kz/upload/iblock/790/_-_-_-_.pdf"]
+};

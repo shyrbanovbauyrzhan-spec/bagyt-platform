@@ -1,4 +1,4 @@
-const cacheName = 'bagyt-shell-v16';
+const cacheName = 'bagyt-shell-v17';
 const shell = ['./', 'index.html', 'app.js', 'accounts.js', 'onboarding.js', 'classroom.js', 'config.js', 'platform.css',
   'logo.png', 'qabilet.png', 'manifest.json', 'icon192.png', 'icon512.png',
   'fonts/montserrat-regular.woff', 'fonts/montserrat-bold.woff',
@@ -8,6 +8,7 @@ const shell = ['./', 'index.html', 'app.js', 'accounts.js', 'onboarding.js', 'cl
   'career-catalog-data.js',
   'career-profiles.js',
   'admissions.js',
+  'catalog-editor.js',
   'admissions-data.js',
   'admissions-numbers.js',
   'admissions.css',

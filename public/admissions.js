@@ -125,16 +125,10 @@ function renderGrantComparison() {
       'Выбери группу, чтобы увидеть условия.', 'Choose a group to see its requirements.');
     return;
   }
-  const historical = grantHistory2025[group.id];
+  const history = grantHistoryFor(group.id);
   const universities = admissionUniversities.filter(uni => Object.hasOwn(uni.thresholds,group.id));
   const chosen = universities.find(uni => uni.id === admissionsSelection.university);
   const label = t('Грант конкурсына өтінім беру шегі','Порог подачи на грант','Minimum to apply for a grant');
-  const stats = historical ? [
-    [t('Грант саны','Грантов','Awards'),historical[0]],
-    [t('Бір орынға конкурс','Конкурс на место','Applicants per place'),historical[1]],
-    [t('Жалпы конкурс балы','Проходной балл общего конкурса','General competition cutoff'),historical[2]],
-    [t('Ауыл квотасының балы','Проходной по сельской квоте','Rural-quota cutoff'),historical[3]],
-  ] : [];
   const absent = t('Жарияланбаған','Не указан','Not listed');
   const number = n => n == null ? absent : new Intl.NumberFormat(['kk-KZ','ru-KZ','en-KZ'][L]).format(n);
   $('grant-comparison').innerHTML = `<div class="admission-split">
@@ -150,15 +144,20 @@ function renderGrantComparison() {
       </label><p id="grant-score-status" role="status"></p>` : ''}
       <p>${admissionsLink(admissionsSources.subjects,t('ҰТО · Бейіндік пәндер','НЦТ · Профильные предметы','NTC · Profile subjects'))}</p>
     </section>
-    <section class="card"><h2>${t('2025 жылғы конкурс қорытындысы','Результаты конкурса 2025','2025 competition results')}</h2>
+    <section class="card"><h2>${t('Грант конкурсының тарихы','История конкурса грантов','Grant competition history')}</h2>
       <p>${t('ҰТО-ның «ЖОО тобы» жолы, ҰБТ тілі — қазақша немесе орысша.',
         'Строка НЦТ «Группа вузов», язык ЕНТ — казахский или русский.',
         'The NTC collective university row for Kazakh or Russian UNT.')}</p>
-      <dl class="admission-stats">${stats.map(([name,value]) => `<div><dt>${name}</dt><dd>${number(value)}</dd></div>`).join('')}</dl>
-      <p>${t('Тарихи нәтиже келесі конкурстың балын болжамайды.',
-        'Исторический балл может измениться в следующем конкурсе.',
-        'A historical cutoff may change in the next competition.')}</p>
-      <p>${admissionsLink(admissionsSources.ntc,t('ҰТО · Ақпараттық парақ','НЦТ · Информационный лист','NTC · Information sheet'))}</p>
+      ${history.map(entry => `<h3>${entry.year}</h3><dl class="admission-stats">
+        <div><dt>${t('Жалпы конкурс балы','Проходной общего конкурса','General cutoff')}</dt><dd>${number(entry.general)}</dd></div>
+        <div><dt>${t('Ауыл квотасының балы','Проходной по сельской квоте','Rural-quota cutoff')}</dt><dd>${number(entry.rural)}</dd></div>
+        <div><dt>${t('Грант саны','Грантов','Awards')}</dt><dd>${number(entry.awards)}</dd></div>
+        ${entry.competition == null ? '' : `<div><dt>${t('Бір орынға конкурс','Конкурс на место','Applicants per place')}</dt><dd>${number(entry.competition)}</dd></div>`}
+      </dl><p>${admissionsLink(entry.source,t('Дереккөз','Источник','Source'))}</p>`).join('')}
+      ${history.some(entry=>entry.year===2026) ? '' : `<p>${t(
+        '2026 жылғы нақты өту балы бұл топқа әзірге енгізілмеген.',
+        'Фактический проходной балл за 2026 год по этой группе пока не внесён.',
+        'The actual 2026 cutoff for this program group has not yet been added.')}</p>`}
     </section></div>`;
   $('grant-university').onchange = () => {
     admissionsSelection.university = $('grant-university').value;
@@ -224,7 +223,7 @@ function grantSearchEntries({subjects,score,city}) {
         && Object.hasOwn(uni.thresholds,group.id)).map(uni => ({
           uni, threshold:uni.thresholds[group.id], meets:group.exam !== 'creative' && Number(score)>=uni.thresholds[group.id],
         })).sort((a,b) => Number(b.meets)-Number(a.meets) || a.threshold-b.threshold),
-      original: grantHistory2025[group.id],
+      history: grantHistoryFor(group.id),
     }))
     .filter(entry => !city || entry.universities.length)
     .sort((a,b) => b.universities.filter(item => item.meets).length-a.universities.filter(item => item.meets).length);
@@ -243,18 +242,25 @@ function showGrantSearch() {
       : t(' · балың төмен',' · твой балл ниже',' · your score is lower');
     return value + comparison;
   };
-  results.innerHTML = `<p>${t('ЖОО шектері 2026 жылғы өтінімге қатысты. 2025 жылғы конкурс балы бағдарлама тобы бойынша көрсетілген.',
-    'Пороги вузов относятся к подаче в 2026 году. Результат конкурса 2025 года указан по группе программ.',
-    'University minima are for 2026 applications. The 2025 result is shown for the program group.')}</p>
-    ${groups.map(({group,universities,original}) => `<article class="card admission-card">
+  results.innerHTML = `<p>${t('ЖОО шектері 2026 жылғы өтінімге қатысты. Тарихи нәтижелер бағдарлама тобы бойынша көрсетілген.',
+    'Пороги вузов относятся к подаче в 2026 году. Исторические результаты приведены по группе программ.',
+    'University minima are for 2026 applications. Historical results are shown for the program group.')}</p>
+    ${groups.map(({group,universities,history}) => {
+      const comparable = history.filter(entry=>entry.general != null);
+      const qualified = comparable.filter(entry=>score>=entry.general).length;
+      const matched = group.exam==='creative' || !comparable.length ? '' : t(
+        'Балың жеткен конкурстар', 'В скольких конкурсах балл достиг порога', 'Past competitions where your score reached the cutoff')
+        + ' · ' + qualified + '/' + comparable.length;
+      return `<article class="card admission-card">
       <h3>${esc(programLabel(group.id))}</h3>
-      <p><strong>${category} · 2025</strong> · ${historical(original?.[2],group.exam)}</p>
-      ${grantQuery.quota==='rural' ? `<p><strong>${t('Ауыл квотасы','Сельская квота','Rural quota')} · 2025</strong> · ${historical(original?.[3],group.exam)}</p>` : ''}
+      ${matched ? `<p><strong>${matched}</strong></p>` : ''}
+      ${history.map(entry=>`<p><strong>${category} · ${entry.year}</strong> · ${historical(entry.general,group.exam)}</p>`).join('')}
+      ${grantQuery.quota==='rural' ? history.map(entry=>`<p><strong>${t('Ауыл квотасы','Сельская квота','Rural quota')} · ${entry.year}</strong> · ${historical(entry.rural,group.exam)}</p>`).join('') : ''}
       ${grantConditions(group) ? `<p>${grantConditions(group)}</p>` : ''}
       <ul class="admission-programs">${universities.map(({uni,threshold,meets}) => `<li><button onclick="openGrantGroup('${group.id}','${uni.id}')">
         <span>${esc(uni.label[L])}</span><strong>${threshold} ${group.exam==='creative' ? '' : meets ? '✓' : ''}</strong></button></li>`).join('')}</ul>
       ${universities.length ? '' : `<p>${t('Каталогта тиісті ЖОО дерегі жоқ.','В каталоге пока нет данных по вузам этой группы.','No universities for this group are listed yet.')}</p>`}
-    </article>`).join('') || `<p>${t('Сәйкес бағыт табылмады.','Нет направлений по выбранным условиям.','No matching groups.')}</p>`}`;
+    </article>`;}).join('') || `<p>${t('Сәйкес бағыт табылмады.','Нет направлений по выбранным условиям.','No matching groups.')}</p>`}`;
 }
 
 function renderGrants() {
@@ -335,4 +341,10 @@ function renderGrants() {
     renderGrantComparison();
   };
   renderGrantComparison();
+  const results = $('grant-comparison');
+  void loadPublishedGrantHistory().then(() => {
+    if (!results.isConnected) return;
+    if (!results.contains(document.activeElement)) renderGrantComparison();
+    if (!$('grant-search-results').contains(document.activeElement)) showGrantSearch();
+  });
 }
