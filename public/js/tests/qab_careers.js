@@ -1,0 +1,50 @@
+// QABILET · in-demand careers in Kazakhstan with the talents that fit them best.
+// Demand notes reflect 2026 labour-market forecasts (healthcare, education, engineering/industry, digital jobs lead).
+const L = (kk, ru, en) => ({ kk, ru, en });
+const D = {
+  med: L('Денсаулық сақтау — 2026 жылы кадр тапшылығы ең айқын сала', 'Здравоохранение — сфера с самым заметным дефицитом кадров в 2026 году', 'Healthcare — the most acute staff shortage in 2026'),
+  edu: L('Білім беру — 2030 жылға дейін ең көп маман қажет ететін салалардың бірі', 'Образование — одна из сфер с наибольшей потребностью в кадрах до 2030 года', 'Education — among the largest staffing needs to 2030'),
+  eng: L('Инженерия, өнеркәсіп және құрылыс — сұраныс тұрақты өсуде', 'Инженерия, промышленность и строительство — спрос стабильно растёт', 'Engineering, industry and construction — demand keeps growing'),
+  it: L('Цифрлық сала — жаңа IT-мамандықтар қарқынды пайда болуда', 'Цифровая сфера — быстро появляются новые IT-профессии', 'Digital — new IT professions emerge fast'),
+  biz: L('Бизнес пен қызмет көрсету — тұрақты сұраныс', 'Бизнес и сервис — стабильный спрос', 'Business and services — steady demand'),
+  pub: L('Мемлекеттік және әлеуметтік сала — тұрақты сұраныс', 'Госсектор и социальная сфера — стабильный спрос', 'Public and social sector — steady demand'),
+};
+const C = (id, kk, ru, en, demand, talents) => ({ id, name: L(kk, ru, en), demand, talents });
+export const CAREERS = [
+  C('doctor', 'Дәрігер (педиатр, терапевт)', 'Врач (педиатр, терапевт)', 'Doctor (paediatrics, GP)', 'med', ['empathy', 'responsibility', 'restorative', 'learner', 'analytical', 'developer']),
+  C('surgeon', 'Хирург', 'Хирург', 'Surgeon', 'med', ['focus', 'self_assurance', 'restorative', 'discipline', 'deliberative', 'achiever']),
+  C('nurse', 'Мейірбике / медбике', 'Медсестра / медбрат', 'Nurse', 'med', ['empathy', 'responsibility', 'harmony', 'adaptability', 'discipline', 'includer']),
+  C('pharm', 'Фармацевт', 'Фармацевт', 'Pharmacist', 'med', ['discipline', 'deliberative', 'analytical', 'responsibility', 'learner', 'consistency']),
+  C('psych', 'Психолог', 'Психолог', 'Psychologist', 'med', ['empathy', 'individualization', 'developer', 'intellection', 'relator', 'connectedness']),
+  C('teacher', 'Пән мұғалімі (STEM, тілдер)', 'Учитель-предметник (STEM, языки)', 'Subject teacher (STEM, languages)', 'edu', ['developer', 'communication', 'learner', 'includer', 'positivity', 'responsibility']),
+  C('presch', 'Тәрбиеші / бастауыш мұғалімі', 'Воспитатель / учитель начальных классов', 'Preschool / primary teacher', 'edu', ['developer', 'positivity', 'empathy', 'includer', 'harmony', 'adaptability']),
+  C('coach', 'Спорт жаттықтырушысы', 'Спортивный тренер', 'Sports coach', 'edu', ['developer', 'competition', 'activator', 'maximizer', 'command', 'achiever']),
+  C('soft', 'Бағдарламашы (software engineer)', 'Программист (software engineer)', 'Software engineer', 'it', ['analytical', 'learner', 'restorative', 'focus', 'intellection', 'ideation']),
+  C('data', 'Деректер талдаушысы / AI маманы', 'Аналитик данных / специалист по ИИ', 'Data analyst / AI specialist', 'it', ['analytical', 'input', 'strategic', 'learner', 'futuristic', 'intellection']),
+  C('cyber', 'Киберқауіпсіздік маманы', 'Специалист по кибербезопасности', 'Cybersecurity specialist', 'it', ['deliberative', 'analytical', 'restorative', 'discipline', 'focus', 'strategic']),
+  C('ux', 'UX/UI дизайнер', 'UX/UI-дизайнер', 'UX/UI designer', 'it', ['empathy', 'ideation', 'individualization', 'maximizer', 'futuristic', 'input']),
+  C('pm', 'IT өнім / жоба менеджері', 'Продакт / проектный менеджер в IT', 'IT product / project manager', 'it', ['arranger', 'strategic', 'communication', 'focus', 'activator', 'achiever']),
+  C('energy', 'Энергетика инженері (оның ішінде жаңартылатын энергия, АЭС)', 'Инженер-энергетик (в т.ч. ВИЭ, АЭС)', 'Power engineer (incl. renewables, nuclear)', 'eng', ['analytical', 'discipline', 'deliberative', 'futuristic', 'responsibility', 'restorative']),
+  C('civil', 'Құрылыс инженері', 'Инженер-строитель', 'Civil engineer', 'eng', ['arranger', 'discipline', 'responsibility', 'strategic', 'achiever', 'analytical']),
+  C('mech', 'Механик-инженер / робототехник', 'Инженер-механик / робототехник', 'Mechanical / robotics engineer', 'eng', ['restorative', 'analytical', 'ideation', 'learner', 'focus', 'achiever']),
+  C('geo', 'Геолог / тау-кен инженері', 'Геолог / горный инженер', 'Geologist / mining engineer', 'eng', ['input', 'analytical', 'context', 'deliberative', 'adaptability', 'focus']),
+  C('arch', 'Сәулетші', 'Архитектор', 'Architect', 'eng', ['ideation', 'maximizer', 'strategic', 'context', 'futuristic', 'arranger']),
+  C('agro', 'Агроном / агротехнолог', 'Агроном / агротехнолог', 'Agronomist / agritech', 'eng', ['learner', 'responsibility', 'restorative', 'deliberative', 'connectedness', 'discipline']),
+  C('eco', 'Эколог', 'Эколог', 'Ecologist', 'pub', ['connectedness', 'belief', 'futuristic', 'input', 'analytical', 'responsibility']),
+  C('logist', 'Логист / жеткізу тізбегі менеджері', 'Логист / менеджер цепей поставок', 'Logistics / supply chain manager', 'biz', ['arranger', 'discipline', 'strategic', 'focus', 'adaptability', 'analytical']),
+  C('fin', 'Қаржы талдаушысы / аудитор', 'Финансовый аналитик / аудитор', 'Financial analyst / auditor', 'biz', ['analytical', 'deliberative', 'discipline', 'consistency', 'responsibility', 'focus']),
+  C('entre', 'Кәсіпкер', 'Предприниматель', 'Entrepreneur', 'biz', ['activator', 'self_assurance', 'strategic', 'competition', 'futuristic', 'woo']),
+  C('market', 'Цифрлық маркетолог', 'Digital-маркетолог', 'Digital marketer', 'biz', ['communication', 'ideation', 'woo', 'futuristic', 'input', 'competition']),
+  C('sales', 'Сату менеджері / бизнесті дамыту', 'Менеджер по продажам / развитию бизнеса', 'Sales / business development', 'biz', ['woo', 'competition', 'communication', 'activator', 'positivity', 'achiever']),
+  C('hr', 'HR-маман / рекрутер', 'HR-специалист / рекрутер', 'HR specialist / recruiter', 'biz', ['individualization', 'woo', 'harmony', 'developer', 'includer', 'relator']),
+  C('tour', 'Туризм және қонақ үй менеджері', 'Менеджер туризма и гостиничного дела', 'Tourism & hospitality manager', 'biz', ['woo', 'positivity', 'adaptability', 'arranger', 'includer', 'communication']),
+  C('law', 'Заңгер', 'Юрист', 'Lawyer', 'pub', ['analytical', 'consistency', 'command', 'communication', 'belief', 'context']),
+  C('civil_s', 'Мемлекеттік қызметші', 'Госслужащий', 'Civil servant', 'pub', ['responsibility', 'consistency', 'discipline', 'belief', 'harmony', 'deliberative']),
+  C('social', 'Әлеуметтік қызметкер', 'Социальный работник', 'Social worker', 'pub', ['empathy', 'includer', 'belief', 'developer', 'harmony', 'responsibility']),
+  C('journ', 'Журналист / контент-продюсер', 'Журналист / контент-продюсер', 'Journalist / content producer', 'biz', ['communication', 'input', 'ideation', 'woo', 'adaptability', 'context']),
+  C('transl', 'Аудармашы', 'Переводчик', 'Translator', 'biz', ['learner', 'input', 'communication', 'discipline', 'context', 'intellection']),
+  C('research', 'Ғалым-зерттеуші', 'Учёный-исследователь', 'Research scientist', 'it', ['intellection', 'learner', 'analytical', 'input', 'focus', 'ideation']),
+  C('vet', 'Ветеринар', 'Ветеринар', 'Veterinarian', 'med', ['empathy', 'restorative', 'responsibility', 'connectedness', 'learner', 'adaptability']),
+  C('rescue', 'Құтқарушы / төтенше жағдай маманы', 'Спасатель / специалист МЧС', 'Rescuer / emergency specialist', 'pub', ['restorative', 'adaptability', 'command', 'responsibility', 'activator', 'self_assurance']),
+];
+export const DEMAND = D;

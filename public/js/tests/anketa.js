@@ -3,7 +3,7 @@
 // Every question except the first block can be skipped ("айтқым келмейді").
 // Types: single | multi (max) | scale (min..max with labels) | emoji | text | rank (pick top N)
 
-import { art, icon } from '../art.js?v=28';
+import { art, icon } from '../art.js?v=29';
 const L = (kk, ru, en) => ({ kk, ru, en });
 
 const SUBJECTS = [

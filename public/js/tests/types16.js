@@ -2,7 +2,7 @@
 // Four axes: E–I (energy), S–N (information), T–F (decisions), J–P (lifestyle).
 // Not affiliated with any commercial personality test; wording and descriptions are our own.
 
-import { art, icon } from '../art.js?v=28';
+import { art, icon } from '../art.js?v=29';
 const L = (kk, ru, en) => ({ kk, ru, en });
 // [axis, pole that "agree" points to, kk, ru, en]
 const ITEMS = [

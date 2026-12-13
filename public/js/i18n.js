@@ -192,7 +192,7 @@ export const TESTS = [
   { key: 'work_prefs', n: 20, name: ['Жұмыс қалаулары', 'Рабочие предпочтения', 'Work preferences'], lead: ['Қандай ортада жақсы жұмыс істейсің', 'В какой среде тебе лучше работать', 'Where you work best'], icon: 'Office building' },
   { key: 'abilities', n: 20, name: ['Қабілеттерді өзіндік бағалау', 'Самооценка навыков', 'Skills self-assessment'], lead: ['Қандай істерді өз бетіңше орындай аласың?', 'Какие задачи ты умеешь выполнять самостоятельно?', 'Which tasks can you do independently?'], icon: 'Toolbox' },
   { key: 'psychotype', n: 56, name: ['Психотип (7 радикал)', 'Психотип (7 радикалов)', 'Psychotype (7 radicals)'], lead: ['Жарқын, тәртіпті, жанашыр… мінезіңнің 7 бояуы', 'Яркий, порядочный, чуткий… 7 красок характера', 'Bright, orderly, caring… 7 colours of character'], icon: 'Mirror' },
-  { key: 'qabilet', n: 210, name: ['QABILET', 'QABILET', 'QABILET'], lead: ['Таланттар картасы · 13+', 'Карта талантов · 13+', 'Talent map · 13+'], icon: 'Infinity' },
+  { key: 'qabilet', n: 204, name: ['QABILET', 'QABILET', 'QABILET'], lead: ['Таланттар картасы · 13+', 'Карта талантов · 13+', 'Talent map · 13+'], icon: 'Infinity' },
 ];
 
 let lang = localStorage.getItem('bagyt-lang') || 'kk';
