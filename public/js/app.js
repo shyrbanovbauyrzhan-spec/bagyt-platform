@@ -2,7 +2,7 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=10';
 import { t, tr, getLang, setLang, TESTS } from './i18n.js?v=12';
 import { isClean, NICK_RE } from './clean.js?v=10';
-import { runQuest } from './quest.js?v=14';
+import { runQuest } from './quest.js?v=16';
 import { ANKETA } from './tests/anketa.js?v=10';
 import { TYPES16, PORTRAITS, AXES } from './tests/types16.js?v=12';
 import { GARDNER, INTEL, LEVEL_TEXT, levelOf } from './tests/gardner.js?v=15';
@@ -15,7 +15,7 @@ const app = () => $('#app');
 const fmtDate = (d) => d ? new Date(d).toLocaleDateString(getLang() === 'en' ? 'en-GB' : 'ru-RU') : '';
 const displayName = (p) => p ? `${esc(p.first_name || '—')}${p.last_initial ? ' ' + esc(p.last_initial) + '.' : ''}` : '—';
 
-const state = { session: null, me: null, chatTimer: null };
+const state = { session: null, me: null, chatTimer: null, quest: null };
 
 // ---------------------------------------------------------------- icons
 const I = {
@@ -332,7 +332,7 @@ views.test = async (key) => {
   if (error) { toast(error.message.includes('ANKETA_FIRST') ? t('locked_anketa') : error.message.includes('NO_ACCESS') ? t('locked_code') : error.message, true); location.hash = '#/tests'; return; }
   const { data: sess } = await sb.from('test_sessions').select('answers').eq('id', sid).maybeSingle();
   let timer;
-  runQuest(app(), def, {
+  state.quest = runQuest(app(), def, {
     answers: sess?.answers || {},
     onSave: (answers, progress) => { clearTimeout(timer); timer = setTimeout(() => sb.rpc('save_test', { p_session: sid, p_answers: answers, p_progress: progress }), 400); },
     onFinish: async (answers, xp) => {
@@ -416,7 +416,7 @@ function bindRetake() {
     const { data: sid, error } = await sb.rpc('start_test', { p_test: b.dataset.k });
     if (error) return fail(error);
     let timer;
-    runQuest(app(), def, { answers: {},
+    state.quest = runQuest(app(), def, { answers: {},
       onSave: (answers, progress) => { clearTimeout(timer); timer = setTimeout(() => sb.rpc('save_test', { p_session: sid, p_answers: answers, p_progress: progress }), 400); },
       onFinish: async (answers, xp) => { clearTimeout(timer); const result = def.score ? def.score(answers) : {}; await sb.rpc('save_test', { p_session: sid, p_answers: answers, p_progress: 100, p_finish: true, p_result: result, p_xp: xp }); route(); } });
   };
@@ -730,6 +730,7 @@ views.admin = async (sub, id) => {
 // ---------------------------------------------------------------- router
 async function route() {
   clearInterval(state.chatTimer);
+  state.quest = null;
   const [, name = '', a, b] = (location.hash || '#/').split('/');
   if (state.me && needsOnboarding() && name !== 'onboarding' && name !== 'join' && name !== 'reset') { location.hash = '#/onboarding'; return; }
   renderShell();
@@ -742,7 +743,7 @@ async function route() {
 const googleLogo = '<svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
 
 // ---------------------------------------------------------------- boot
-$('#lang').onchange = (e) => { setLang(e.target.value); route(); };
+$('#lang').onchange = (e) => { setLang(e.target.value); if (state.quest && location.hash.startsWith('#/test/')) { renderShell(); state.quest.rerender(); } else route(); };
 $('#theme').onclick = () => { document.body.classList.toggle('dark'); localStorage.setItem('bagyt-dark', document.body.classList.contains('dark') ? '1' : ''); };
 $('#menu').onclick = () => $('#side').classList.toggle('open');
 $('#account').onclick = () => { location.hash = state.me ? '#/cabinet' : '#/auth'; };

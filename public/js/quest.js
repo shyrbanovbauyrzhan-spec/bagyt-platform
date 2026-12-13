@@ -30,6 +30,8 @@ export function runQuest(root, def, { answers = {}, onSave, onFinish }) {
   if (i < 0) i = total;
   const xpOf = () => Object.values(answers).filter((v) => v !== null).length * 10 + Object.values(answers).filter((v) => v === null).length * 3;
   let started = Object.keys(answers).length > 0;
+  let screen = () => intro();
+  const draft = {};
 
   const map = () => `<ol class="q-map">${def.levels.map((lv, li) => {
     const qs = flat.filter((q) => q.li === li);
@@ -41,6 +43,7 @@ export function runQuest(root, def, { answers = {}, onSave, onFinish }) {
   const hud = () => `<div class="q-hud"><b>⭐ ${xpOf()} XP</b><div class="q-bar"><i style="width:${Math.round((i / total) * 100)}%"></i></div><span>${i}/${total}</span></div>`;
 
   function intro() {
+    screen = intro;
     root.innerHTML = `<section class="quest q-intro theme-${def.theme || 'base'}">
       <div class="q-guide">${def.guideIcon || '🐆'}</div>
       <h1>${tx(def.title)}</h1><p>${tx(def.intro)}</p>
@@ -51,6 +54,7 @@ export function runQuest(root, def, { answers = {}, onSave, onFinish }) {
   }
 
   function levelDone(li) {
+    screen = () => levelDone(li);
     const lv = def.levels[li];
     root.innerHTML = `<section class="quest q-level-done"><div class="q-badge">${lv.badge}</div>
       <h2>${tx(UI.done)}</h2><p class="big">${tx(lv.title)}</p><p>${tx(lv.cheer)}</p>${hud()}${map()}
@@ -65,6 +69,7 @@ export function runQuest(root, def, { answers = {}, onSave, onFinish }) {
 
   function card() {
     if (i >= total) return finish();
+    screen = card;
     const q = flat[i];
     const lv = def.levels[q.li];
     const val = answers[q.id];
@@ -116,7 +121,7 @@ export function runQuest(root, def, { answers = {}, onSave, onFinish }) {
     if (r) r.oninput = () => { $('#qo', root).textContent = r.value; cur = +r.value; };
     if (r && cur == null) cur = +r.value;
     const ta = $('#qt', root);
-    if (ta) { ta.oninput = () => { $('#qn', root).textContent = ta.value.length; cur = ta.value; }; ta.focus(); }
+    if (ta) { ta.oninput = () => { $('#qn', root).textContent = ta.value.length; cur = ta.value; draft[q.id] = ta.value; }; if (draft[q.id] != null) { ta.value = draft[q.id]; cur = draft[q.id]; } ta.focus(); }
 
     $('#qb', root).onclick = () => { if (i > 0) { i--; card(); } };
     const skip = $('#qk', root);
@@ -150,4 +155,5 @@ export function runQuest(root, def, { answers = {}, onSave, onFinish }) {
   }
 
   intro();
+  return { rerender: () => screen() };
 }
