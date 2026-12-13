@@ -1,0 +1,644 @@
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js';
+import { t, tr, getLang, setLang, TESTS } from './i18n.js';
+
+const sb = SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const app = () => $('#app');
+const fmtDate = (d) => d ? new Date(d).toLocaleDateString(getLang() === 'en' ? 'en-GB' : 'ru-RU') : '';
+const displayName = (p) => p ? `${esc(p.first_name || '—')}${p.last_initial ? ' ' + esc(p.last_initial) + '.' : ''}` : '—';
+
+const state = { session: null, me: null, chatTimer: null };
+
+// ---------------------------------------------------------------- icons
+const I = {
+  home: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  brain: '<path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1V5a2 2 0 0 0-3-1zm6 0a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1"/>',
+  case: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/>',
+  uni: '<path d="M3 10l9-6 9 6M5 10v8m4-8v8m6-8v8m4-8v8M3 20h18"/>',
+  chart: '<path d="M4 20V10m6 10V4m6 16v-7m6 7H2"/>',
+  chat: '<path d="M4 5h16v11H8l-4 4z"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  users: '<circle cx="9" cy="8" r="3.5"/><path d="M2 20a7 7 0 0 1 14 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 4 6"/>',
+  shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
+  arrow: '<path d="M5 12h14m-6-6 6 6-6 6"/>',
+  star: '<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>',
+};
+const icon = (n, s = 22) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${I[n]}</svg>`;
+
+// ---------------------------------------------------------------- shell
+function navItems() {
+  const r = state.me?.role;
+  const items = [
+    ['#/', 'home', t('nav_home')],
+    ['#/tests', 'brain', t('nav_tests')],
+    ['#/specialties', 'case', t('nav_specialties')],
+    ['#/universities', 'uni', t('nav_universities')],
+    ['#/grants', 'chart', t('nav_grants')],
+  ];
+  if (state.me) {
+    items.push(['#/chat', 'chat', t('nav_chat')]);
+    if (r === 'counselor' || r === 'admin') items.push(['#/counselor', 'users', t('nav_counselor')]);
+    if (r === 'admin') items.push(['#/admin', 'shield', t('nav_admin')]);
+    items.push(['#/cabinet', 'user', t('nav_cabinet')]);
+  }
+  return items;
+}
+
+function renderShell() {
+  const here = location.hash || '#/';
+  const active = (h) => (h === '#/' ? here === '#/' || here === '' : here.startsWith(h));
+  $('#nav').innerHTML = navItems().map(([h, ic, label]) =>
+    `<a href="${h}" class="${active(h) ? 'active' : ''}">${icon(ic)}<span>${label}</span></a>`).join('');
+  $('#mobile-nav').innerHTML = navItems().filter((x) => ['home', 'brain', 'chat', 'user', 'case'].includes(x[1])).slice(0, 4)
+    .map(([h, ic, label]) => `<a href="${h}" class="${active(h) ? 'active' : ''}">${icon(ic, 20)}<span>${label}</span></a>`).join('');
+  $('#brand-sub').textContent = t('brand_sub');
+  $('#search').placeholder = t('search_ph');
+  $('#lang').value = getLang();
+  const acc = $('#account');
+  if (state.me) acc.innerHTML = `<span class="avatar">${esc((state.me.first_name || '?')[0])}</span><span id="profile-label">${displayName(state.me)}</span>`;
+  else acc.innerHTML = `<span class="avatar">${icon('user', 18)}</span><span id="profile-label">${t('sign_in')}</span>`;
+}
+
+function toast(msg, bad = false) {
+  const el = document.createElement('div');
+  el.className = 'toast' + (bad ? ' bad' : '');
+  el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 3200);
+}
+const fail = (e) => { console.error(e); toast(t('error') + (e?.message ? ': ' + e.message : ''), true); };
+
+// ---------------------------------------------------------------- data
+async function loadMe() {
+  if (!sb || !state.session) { state.me = null; return; }
+  const { data } = await sb.from('profiles').select('*').eq('id', state.session.user.id).maybeSingle();
+  state.me = data;
+}
+const needsOnboarding = () => state.me && !state.me.consent_at;
+
+async function myAccess() {
+  const { data } = await sb.from('promo_codes').select('*').eq('assigned_to', state.me.id);
+  const now = Date.now();
+  return (data || []).filter((c) => !c.revoked && c.expires_at && Date.parse(c.expires_at) > now);
+}
+
+// ---------------------------------------------------------------- views
+const views = {};
+
+views.home = async () => {
+  let done = [];
+  if (state.me) {
+    const { data } = await sb.from('test_sessions').select('test_key,status').eq('user_id', state.me.id);
+    done = (data || []).filter((s) => s.status === 'completed').map((s) => s.test_key);
+  }
+  const shown = ['anketa', 'types16', 'klimov', 'qabilet'];
+  const pct = Math.round((done.length / TESTS.length) * 100);
+  app().innerHTML = `
+  <div class="bento">
+    <section class="opening">
+      <h1>${t('hero_title')}</h1>
+      <a class="gold-action" href="${state.me ? '#/tests' : '#/auth'}">${t('hero_cta')} ${icon('arrow', 19)}</a>
+    </section>
+    <section class="surface bento-progress">
+      <h2>${t('my_progress')}</h2>
+      <div class="progress-body">
+        <div class="progress-ring" style="--progress:${pct}%"><b>${pct}%</b></div>
+        <ul>${shown.map((k) => `<li><span class="${done.includes(k) ? 'complete' : ''}"></span>${tr(TESTS.find((x) => x.key === k).name)}</li>`).join('')}</ul>
+      </div>
+    </section>
+    <div class="bento-shortcuts">
+      ${[['#/tests', 'brain', 'nav_tests', 'tile_tests', 'blue'], ['#/specialties', 'case', 'nav_specialties', 'tile_specialties', 'gold'],
+         ['#/universities', 'uni', 'nav_universities', 'tile_universities', 'violet'], ['#/grants', 'chart', 'nav_grants', 'tile_grants', 'sky']]
+        .map(([h, ic, a, b, tone]) => `<a class="bento-link tone-${tone}" href="${h}"><span class="tile-icon">${icon(ic, 40)}</span><strong>${t(a)}</strong><small>${t(b)}</small><span class="arrow">${icon('arrow', 18)}</span></a>`).join('')}
+    </div>
+    <div class="bento-middle">
+      <section class="bento-qabilet">
+        <div class="qabilet-logo">∞</div>
+        <div><h2>QABILET</h2><p>${t('qabilet_lead')}</p><a class="gold-action" href="#/tests">${t('start_test')}</a></div>
+      </section>
+      <section class="surface bento-direction"><h2>${t('my_direction')}</h2><p>${t('my_direction_lead')}</p></section>
+    </div>
+  </div>`;
+};
+
+// ---------- auth
+views.auth = async () => {
+  if (!sb) { app().innerHTML = `<section class="surface pad"><p>${t('setup_needed')}</p></section>`; return; }
+  if (state.me) { location.hash = '#/cabinet'; return; }
+  let mode = 'signin';
+  const draw = () => {
+    app().innerHTML = `
+    <section class="surface pad narrow auth">
+      <h1>${t('auth_title')}</h1>
+      <p class="muted">${t('auth_lead')}</p>
+      <button class="btn google" id="g">${googleLogo} ${t('with_google')}</button>
+      <div class="sep"><span>${t('or_email')}</span></div>
+      <form id="f" class="form">
+        <label>${t('email')}<input type="email" name="email" required autocomplete="email"></label>
+        <label>${t('password')}<input type="password" name="password" minlength="8" required autocomplete="${mode === 'signup' ? 'new-password' : 'current-password'}"></label>
+        <button class="btn primary">${mode === 'signup' ? t('create_account') : t('sign_in')}</button>
+      </form>
+      <p class="row"><button class="link" id="sw">${mode === 'signup' ? t('have_account') : t('no_account')}</button>
+      <button class="link" id="fg">${t('forgot')}</button></p>
+    </section>`;
+    $('#g').onclick = () => sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname } }).catch(fail);
+    $('#sw').onclick = () => { mode = mode === 'signup' ? 'signin' : 'signup'; draw(); };
+    $('#fg').onclick = async () => {
+      const email = $('#f').email.value.trim();
+      if (!email) { $('#f').email.focus(); return; }
+      const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname + '#/reset' });
+      error ? fail(error) : toast(t('reset_sent'));
+    };
+    $('#f').onsubmit = async (e) => {
+      e.preventDefault();
+      const email = e.target.email.value.trim(), password = e.target.password.value;
+      if (mode === 'signup') {
+        const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + location.pathname } });
+        if (error) return fail(error);
+        if (!data.session) toast(t('confirm_sent'));
+      } else {
+        const { error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) return fail(error);
+      }
+    };
+  };
+  draw();
+};
+
+views.reset = async () => {
+  app().innerHTML = `<section class="surface pad narrow"><h1>${t('new_password')}</h1>
+    <form id="f" class="form"><label>${t('new_password')}<input type="password" name="p" minlength="8" required autocomplete="new-password"></label>
+    <button class="btn primary">${t('save')}</button></form></section>`;
+  $('#f').onsubmit = async (e) => {
+    e.preventDefault();
+    const { error } = await sb.auth.updateUser({ password: e.target.p.value });
+    if (error) return fail(error);
+    toast(t('saved')); location.hash = '#/cabinet';
+  };
+};
+
+// ---------- invite links: #/join/CODE  (stored until the user finishes sign-up)
+views.join = async (code) => {
+  if (code) localStorage.setItem('bagyt-invite', code);
+  if (!state.me) { location.hash = '#/auth'; return; }
+  if (needsOnboarding()) { location.hash = '#/onboarding'; return; }
+  const { error } = await sb.rpc('join_by_invite', { p_code: code });
+  localStorage.removeItem('bagyt-invite');
+  if (error) return fail(error);
+  toast(t('invite_joined'));
+  location.hash = '#/cabinet';
+};
+
+// ---------- onboarding
+views.onboarding = async () => {
+  if (!state.me) { location.hash = '#/auth'; return; }
+  const invite = localStorage.getItem('bagyt-invite');
+  const thisYear = new Date().getFullYear();
+  let role = invite ? 'student' : 'student';
+  const draw = () => {
+    const isStudent = role === 'student', isCounselor = role === 'counselor';
+    app().innerHTML = `
+    <section class="surface pad narrow">
+      <h1>${t('ob_title')}</h1><p class="muted">${t('ob_lead')}</p>
+      <form id="f" class="form">
+        ${state.me.role === 'admin' ? '' : `<fieldset class="roles"><legend>${t('i_am')}</legend>
+          ${['student', 'adult', ...(invite ? [] : ['counselor'])].map((r) => `<label class="chip"><input type="radio" name="role" value="${r}" ${r === role ? 'checked' : ''}> ${t('role_' + r)}</label>`).join('')}
+        </fieldset>`}
+        <label>${t('first_name')}<input name="first" required maxlength="40" value="${esc(state.me.first_name)}"></label>
+        <label>${t('last_name')}<input name="last" maxlength="60"></label>
+        <label>${t('birth_year')}<input name="by" type="number" min="1940" max="${thisYear - 10}" required></label>
+        ${isStudent ? `<label>${t('grade')}<select name="grade" required><option value="">—</option>${[8, 9, 10, 11].map((g) => `<option>${g}</option>`).join('')}</select></label>` : ''}
+        ${isStudent || isCounselor ? `<label>${t('school')}<input name="school" maxlength="120" ${isStudent ? 'required' : ''}></label>` : ''}
+        <label>${t('city')}<input name="city" maxlength="80" required></label>
+        ${isCounselor || state.me.role === 'admin' ? `<label>${t('nickname')}<input name="nick" pattern="[a-zA-Z0-9_.]{3,30}" required value="${esc(state.me.nickname || '')}"></label>` : ''}
+        <label class="check"><input type="checkbox" name="ok" required> <span>${t('consent')}</span></label>
+        <button class="btn primary">${t('continue')}</button>
+      </form>
+    </section>`;
+    app().querySelectorAll('input[name=role]').forEach((r) => (r.onchange = () => { role = r.value; draw(); }));
+    $('#f').onsubmit = async (e) => {
+      e.preventDefault();
+      const f = e.target;
+      if (!f.ok.checked) return toast(t('fill_required'), true);
+      const { error } = await sb.rpc('complete_profile', {
+        p_first: f.first.value.trim(), p_last: f.last.value.trim(), p_birth_year: +f.by.value,
+        p_grade: isStudent ? +f.grade.value : null, p_school: f.school?.value.trim() || null,
+        p_city: f.city.value.trim(), p_lang: getLang(), p_invite: invite || null,
+      });
+      if (error) return fail(error);
+      localStorage.removeItem('bagyt-invite');
+      if (f.nick) {
+        const r = state.me.role === 'admin'
+          ? await sb.from('profiles').update({ nickname: f.nick.value.toLowerCase() }).eq('id', state.me.id)
+          : await sb.rpc('become_counselor', { p_nickname: f.nick.value });
+        if (r.error) return fail(r.error);
+      }
+      await loadMe();
+      if (invite) toast(t('invite_joined'));
+      location.hash = state.me.role === 'counselor' || state.me.role === 'admin' ? '#/counselor' : '#/tests';
+    };
+  };
+  draw();
+};
+
+// ---------- personal cabinet (student / adult)
+views.cabinet = async () => {
+  if (!state.me) { location.hash = '#/auth'; return; }
+  const me = state.me;
+  let counselor = null;
+  if (me.counselor_id) ({ data: counselor } = await sb.from('profiles').select('first_name,last_initial,nickname').eq('id', me.counselor_id).maybeSingle());
+  const access = await myAccess();
+  const { data: av } = await sb.from('avatars').select('*').eq('user_id', me.id).maybeSingle();
+  app().innerHTML = `
+  <div class="page-head"><h1>${displayName(me)}</h1><span class="badge">${t('role_name_' + me.role)}</span></div>
+  <div class="grid2">
+    ${me.role === 'student' || me.role === 'adult' ? `
+    <section class="surface pad">
+      <h2>${t('my_counselor')}</h2>
+      ${counselor ? `<p class="big">${displayName(counselor)} <span class="muted">@${esc(counselor.nickname || '')}</span></p>
+        <p><span class="status ${me.counselor_confirmed ? 'ok' : 'wait'}">${me.counselor_confirmed ? t('confirmed') : t('pending_confirm')}</span></p>`
+        : `<p class="muted">${t('no_counselor')}</p>`}
+      <form id="cc" class="inline"><input name="nick" placeholder="@nickname" required><button class="btn">${counselor ? t('change') : t('choose')}</button></form>
+    </section>` : ''}
+    <section class="surface pad">
+      <h2>${t('my_access')}</h2>
+      ${access.length ? `<ul class="list">${access.map((c) => `<li><b>${t('kind_' + c.kind)}</b><span class="muted">${t('until')} ${fmtDate(c.expires_at)}</span></li>`).join('')}</ul>` : `<p class="muted">${t('no_access')}</p>`}
+      <details><summary>${t('have_code')}</summary>
+        <form id="rc" class="inline"><input name="code" placeholder="BGT-XXXXXXXX" required><button class="btn">${t('activate')}</button></form>
+      </details>
+    </section>
+    <section class="surface pad xp"><h2>XP</h2><p class="huge">${av?.xp || 0}</p><p class="muted">🪙 ${av?.coins || 0}</p></section>
+  </div>
+  <p><button class="btn ghost" id="out">${t('sign_out')}</button></p>`;
+  const cc = $('#cc');
+  if (cc) cc.onsubmit = async (e) => {
+    e.preventDefault();
+    const { error } = await sb.rpc('choose_counselor', { p_nickname: e.target.nick.value.replace('@', '').trim() });
+    if (error) return toast(t('not_found'), true);
+    await loadMe(); route();
+  };
+  $('#rc').onsubmit = async (e) => {
+    e.preventDefault();
+    const { error } = await sb.rpc('redeem_code', { p_code: e.target.code.value.trim() });
+    if (error) return toast(t('code_bad'), true);
+    toast(t('code_ok')); route();
+  };
+  $('#out').onclick = async () => { await sb.auth.signOut(); };
+};
+
+// ---------- tests hub
+views.tests = async () => {
+  if (!state.me) { location.hash = '#/auth'; return; }
+  const [{ data: sessions }, access] = await Promise.all([
+    sb.from('test_sessions').select('test_key,status,progress').eq('user_id', state.me.id), myAccess()]);
+  const st = (k) => (sessions || []).find((s) => s.test_key === k && s.status !== 'reset');
+  const anketaDone = st('anketa')?.status === 'completed' || state.me.role !== 'student';
+  const allowed = (k) => state.me.role === 'admin' || access.some((c) => (c.kind === 'tests' && (!c.allowed_tests || c.allowed_tests.includes(k))) || (k === 'qabilet' && c.kind === 'qabilet'));
+  app().innerHTML = `
+  <div class="page-head"><h1>${t('tests_title')}</h1></div><p class="muted">${t('tests_lead')}</p>
+  <div class="test-grid">${TESTS.map((x) => {
+    const s = st(x.key);
+    let tag, cls = '';
+    if (s?.status === 'completed') { tag = '✓ ' + t('done'); cls = 'done'; }
+    else if (x.key !== 'anketa' && !anketaDone) { tag = '🔒 ' + t('locked_anketa'); cls = 'locked'; }
+    else if (x.key !== 'anketa' && !allowed(x.key)) { tag = '🔒 ' + (x.key === 'qabilet' ? t('qabilet_no_code') : t('locked_code')); cls = 'locked'; }
+    else if (s) tag = t('in_progress') + ` · ${s.progress}%`;
+    else tag = t('coming_soon');
+    return `<article class="test-card ${cls} t-${x.key}"><span class="t-icon">${x.icon}</span><h3>${tr(x.name)}</h3><p>${tr(x.lead)}</p><small>${x.n} ${t('questions')}</small><em>${tag}</em></article>`;
+  }).join('')}</div>`;
+};
+
+// ---------- catalog stubs (filled from content_items)
+async function catalog(type, titleKey) {
+  const { data } = sb ? await sb.from('content_items').select('slug,data').eq('type', type).limit(500) : { data: [] };
+  const L = getLang();
+  app().innerHTML = `<div class="page-head"><h1>${t(titleKey)}</h1></div>
+    ${data?.length ? `<div class="card-grid">${data.map((r) => `<article class="surface pad"><h3>${esc(r.data?.[L]?.name || r.slug)}</h3><p class="muted">${esc(r.data?.[L]?.summary || '')}</p></article>`).join('')}</div>`
+      : `<section class="surface pad"><p>${t('catalog_soon')}</p></section>`}`;
+}
+views.specialties = () => catalog('specialty', 'nav_specialties');
+views.universities = () => catalog('university', 'nav_universities');
+views.grants = async () => {
+  const ok = state.me && (state.me.role === 'admin' || (await myAccess()).some((c) => c.kind === 'grant'));
+  app().innerHTML = `<div class="page-head"><h1>${t('nav_grants')}</h1></div>
+    <section class="surface pad"><p>${ok ? t('catalog_soon') : '🔒 ' + t('grant_locked')}</p></section>`;
+};
+
+// ---------- chat
+views.chat = async (peerId) => {
+  if (!state.me) { location.hash = '#/auth'; return; }
+  const me = state.me;
+  let peers = [];
+  if (me.role === 'student' || me.role === 'adult') {
+    if (!me.counselor_confirmed) { app().innerHTML = `<section class="surface pad"><p>${t('chat_locked')}</p></section>`; return; }
+    const { data } = await sb.from('profiles').select('id,first_name,last_initial,nickname,role').eq('id', me.counselor_id);
+    peers = data || [];
+  } else if (me.role === 'counselor') {
+    const { data } = await sb.from('profiles').select('id,first_name,last_initial,nickname,role,counselor_confirmed')
+      .or(`counselor_id.eq.${me.id},role.eq.admin`);
+    peers = (data || []).filter((p) => p.role === 'admin' || p.counselor_confirmed);
+  } else if (me.role === 'admin') {
+    const { data } = await sb.from('profiles').select('id,first_name,last_initial,nickname,role,counselor_id,counselor_confirmed')
+      .or(`role.eq.counselor,counselor_id.eq.${me.id}`);
+    peers = (data || []).filter((p) => p.role === 'counselor' || p.counselor_confirmed);
+  }
+  const peer = peers.find((p) => p.id === peerId) || (peers.length === 1 ? peers[0] : null);
+  app().innerHTML = `
+  <div class="page-head"><h1>${t('chat_title')}</h1></div>
+  <div class="chat">
+    <aside class="surface chat-list">${peers.length ? peers.map((p) => `<a href="#/chat/${p.id}" class="${peer?.id === p.id ? 'active' : ''}">${displayName(p)}<small>${p.role === 'admin' ? t('role_name_admin') : p.role === 'counselor' ? '@' + esc(p.nickname || '') : ''}</small></a>`).join('') : `<p class="muted pad">${t('nothing_yet')}</p>`}</aside>
+    <section class="surface chat-box">${peer ? `<div class="msgs" id="msgs"></div>
+      <form id="mf" class="chat-form"><input name="m" maxlength="4000" placeholder="${t('chat_ph')}" autocomplete="off" required><button class="btn primary">${t('send')}</button></form>` : ''}</section>
+  </div>`;
+  if (!peer) return;
+  const load = async () => {
+    const { data } = await sb.from('messages').select('*')
+      .or(`and(sender_id.eq.${me.id},receiver_id.eq.${peer.id}),and(sender_id.eq.${peer.id},receiver_id.eq.${me.id})`)
+      .order('created_at').limit(300);
+    const box = $('#msgs'); if (!box) return;
+    const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
+    box.innerHTML = (data || []).map((m) => `<div class="msg ${m.sender_id === me.id ? 'mine' : ''}"><p>${esc(m.body)}</p><time>${new Date(m.created_at).toLocaleString(getLang() === 'en' ? 'en-GB' : 'ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</time></div>`).join('');
+    if (atBottom) box.scrollTop = box.scrollHeight;
+    const unread = (data || []).filter((m) => m.receiver_id === me.id && !m.read_at).map((m) => m.id);
+    if (unread.length) sb.from('messages').update({ read_at: new Date().toISOString() }).in('id', unread).then(() => {});
+  };
+  await load(); $('#msgs').scrollTop = 1e9;
+  state.chatTimer = setInterval(load, 4000);
+  $('#mf').onsubmit = async (e) => {
+    e.preventDefault();
+    const body = e.target.m.value.trim(); if (!body) return;
+    const { error } = await sb.from('messages').insert({ sender_id: me.id, receiver_id: peer.id, body });
+    if (error) return fail(error);
+    e.target.m.value = ''; await load(); $('#msgs').scrollTop = 1e9;
+  };
+};
+
+// ---------- counselor cabinet
+const DAYS = [7, 14, 30, 90, 365];
+views.counselor = async (sub, id) => {
+  const me = state.me;
+  if (!me || (me.role !== 'counselor' && me.role !== 'admin')) { location.hash = '#/'; return; }
+  if (sub === 'student') return counselorStudent(id);
+  const tab = sub || 'students';
+  const tabs = [['students', t('c_students')], ['codes', t('c_codes')], ['diary', t('c_diary')]];
+  const head = `<div class="page-head"><h1>${t('nav_counselor')}</h1></div>
+    <nav class="tabs">${tabs.map(([k, l]) => `<a href="#/counselor/${k}" class="${k === tab ? 'active' : ''}">${l}</a>`).join('')}</nav>`;
+
+  if (tab === 'students') {
+    let { data: inv } = await sb.from('invites').select('*').eq('counselor_id', me.id).eq('kind', 'student').eq('active', true).limit(1);
+    if (!inv?.length) ({ data: inv } = await sb.from('invites').insert({ counselor_id: me.id, kind: 'student' }).select());
+    const link = `${location.origin}${location.pathname}#/join/${inv?.[0]?.code || ''}`;
+    const [{ data: studs }, { data: groups }] = await Promise.all([
+      sb.from('profiles').select('*').eq('counselor_id', me.id).order('created_at', { ascending: false }),
+      sb.from('class_groups').select('*').eq('counselor_id', me.id).order('name')]);
+    const ids = (studs || []).filter((s) => s.counselor_confirmed).map((s) => s.id);
+    const { data: sess } = ids.length ? await sb.from('test_sessions').select('user_id,test_key,status').in('user_id', ids) : { data: [] };
+    const doneCount = (uid) => (sess || []).filter((s) => s.user_id === uid && s.status === 'completed').length;
+    const pending = (studs || []).filter((s) => !s.counselor_confirmed);
+    const confirmed = (studs || []).filter((s) => s.counselor_confirmed);
+    const byGroup = {};
+    confirmed.forEach((s) => { (byGroup[s.class_group_id || ''] ||= []).push(s); });
+    app().innerHTML = head + `
+    <section class="surface pad invite"><h2>${t('c_invite')}</h2><p class="muted">${t('c_invite_lead')}</p>
+      <div class="inline"><input readonly value="${esc(link)}" id="il"><button class="btn" id="cp">${t('copy')}</button></div></section>
+    ${pending.length ? `<section class="surface pad"><h2>${t('c_pending')} · ${pending.length}</h2><ul class="list">${pending.map((s) => `
+      <li><span>${displayName(s)} <span class="muted">${s.grade ? s.grade + ' · ' : ''}${esc(s.school || '')} · ${esc(s.city || '')}</span></span>
+      <span><button class="btn small primary" data-ok="${s.id}">${t('c_confirm')}</button> <button class="btn small ghost" data-no="${s.id}">${t('c_reject')}</button></span></li>`).join('')}</ul></section>` : ''}
+    <section class="surface pad"><div class="row between"><h2>${t('c_students')} · ${confirmed.length}</h2>
+      <form id="ng" class="inline"><input name="n" placeholder="${t('c_group_name')}" required maxlength="40"><button class="btn small">${t('c_new_group')}</button></form></div>
+      ${confirmed.length ? Object.entries(byGroup).map(([gid, list]) => `
+        <h3 class="group-h">${esc(groups?.find((g) => g.id === gid)?.name || t('c_no_group'))}</h3>
+        <table class="tbl"><thead><tr><th>${t('first_name')}</th><th>${t('grade')}</th><th>${t('school')}</th><th>${t('c_progress')}</th><th>${t('c_groups')}</th><th></th></tr></thead><tbody>
+        ${list.map((s) => `<tr><td>${displayName(s)}</td><td>${s.grade || '—'}</td><td>${esc(s.school || '—')}</td>
+          <td><div class="mini-bar"><i style="width:${Math.round(doneCount(s.id) / TESTS.length * 100)}%"></i></div> ${doneCount(s.id)}/${TESTS.length}</td>
+          <td><select data-g="${s.id}"><option value="">—</option>${(groups || []).map((g) => `<option value="${g.id}" ${g.id === s.class_group_id ? 'selected' : ''}>${esc(g.name)}</option>`).join('')}</select></td>
+          <td><a class="btn small" href="#/counselor/student/${s.id}">${t('open')}</a></td></tr>`).join('')}
+        </tbody></table>`).join('') : `<p class="muted">${t('nothing_yet')}</p>`}
+    </section>`;
+    $('#cp').onclick = () => { navigator.clipboard.writeText(link); toast(t('copied')); };
+    app().querySelectorAll('[data-ok],[data-no]').forEach((b) => (b.onclick = async () => {
+      const { error } = await sb.rpc('confirm_student', { p_student: b.dataset.ok || b.dataset.no, p_ok: !!b.dataset.ok });
+      error ? fail(error) : route();
+    }));
+    app().querySelectorAll('[data-g]').forEach((s) => (s.onchange = async () => {
+      const { error } = await sb.from('profiles').update({ class_group_id: s.value || null }).eq('id', s.dataset.g);
+      error ? fail(error) : toast(t('saved'));
+    }));
+    $('#ng').onsubmit = async (e) => {
+      e.preventDefault();
+      const { error } = await sb.from('class_groups').insert({ counselor_id: me.id, name: e.target.n.value.trim(), school: me.school });
+      error ? fail(error) : route();
+    };
+  }
+
+  if (tab === 'codes') {
+    const [{ data: codes }, { data: reqs }] = await Promise.all([
+      sb.from('promo_codes').select('*').eq('owner_id', me.id).order('created_at', { ascending: false }),
+      sb.from('promo_requests').select('*').eq('counselor_id', me.id).order('created_at', { ascending: false }).limit(10)]);
+    const holderIds = [...new Set((codes || []).map((c) => c.assigned_to).filter(Boolean))];
+    const { data: holders } = holderIds.length ? await sb.from('profiles').select('id,first_name,last_initial').in('id', holderIds) : { data: [] };
+    const statusOf = (c) => c.revoked ? 'expired' : !c.assigned_to ? 'free' : Date.parse(c.expires_at) < Date.now() ? 'expired' : 'active';
+    const count = (k) => (codes || []).filter((c) => c.kind === k && statusOf(c) === 'free').length;
+    app().innerHTML = head + `
+    <div class="grid3">${['tests', 'grant', 'qabilet'].map((k) => `<section class="surface pad stat"><p>${t('kind_' + k)} · ${t('c_free')}</p><b>${count(k)}</b></section>`).join('')}</div>
+    <section class="surface pad"><h2>${t('c_request')}</h2>
+      <form id="rq" class="inline wrap"><select name="k">${['tests', 'grant', 'qabilet'].map((k) => `<option value="${k}">${t('kind_' + k)}</option>`).join('')}</select>
+      <input name="q" type="number" min="1" max="500" value="30" aria-label="${t('c_qty')}"><input name="n" placeholder="${t('c_note')}" maxlength="200"><button class="btn primary">${t('c_send_request')}</button></form>
+      ${reqs?.length ? `<ul class="list">${reqs.map((r) => `<li><span>${t('kind_' + r.kind)} × ${r.quantity}</span><span class="status ${r.status === 'approved' ? 'ok' : r.status === 'rejected' ? 'bad' : 'wait'}">${r.status}</span></li>`).join('')}</ul>` : ''}
+    </section>
+    <section class="surface pad"><h2>${t('c_codes')}</h2>
+      ${codes?.length ? `<table class="tbl"><thead><tr><th>Code</th><th></th><th></th><th></th><th></th></tr></thead><tbody>${codes.map((c) => {
+        const s = statusOf(c), h = holders?.find((x) => x.id === c.assigned_to);
+        return `<tr><td><code>${esc(c.code)}</code></td><td>${t('kind_' + c.kind)}</td><td><span class="status ${s === 'free' ? 'ok' : s === 'active' ? 'wait' : 'bad'}">${t(s === 'free' ? 'c_free' : s === 'active' ? 'c_active' : 'c_expired')}</span></td>
+        <td>${h ? displayName(h) : ''}</td><td>${c.expires_at ? fmtDate(c.expires_at) : ''}</td></tr>`; }).join('')}</tbody></table>` : `<p class="muted">${t('nothing_yet')}</p>`}
+    </section>`;
+    $('#rq').onsubmit = async (e) => {
+      e.preventDefault();
+      const f = e.target;
+      const { error } = await sb.from('promo_requests').insert({ counselor_id: me.id, kind: f.k.value, quantity: +f.q.value, note: f.n.value || null });
+      error ? fail(error) : (toast(t('c_request_sent')), route());
+    };
+  }
+
+  if (tab === 'diary') {
+    const { data: entries } = await sb.from('diary_entries').select('*').eq('counselor_id', me.id).order('due_on', { ascending: true, nullsFirst: false }).limit(200);
+    const today = new Date().toISOString().slice(0, 10);
+    const todays = (entries || []).filter((e) => e.due_on === today && !e.done);
+    app().innerHTML = head + `
+    <section class="surface pad today"><h2>☀️ ${t('c_today')}</h2>${todays.length ? `<ul class="list">${todays.map((e) => `<li><span>${esc(e.title)}</span></li>`).join('')}</ul>` : `<p class="muted">${t('nothing_yet')}</p>`}</section>
+    <section class="surface pad"><h2>${t('c_new_entry')}</h2>
+      <form id="de" class="form grid-form"><select name="k">${['plan', 'report', 'note'].map((k) => `<option value="${k}">${t('k_' + k)}</option>`).join('')}</select>
+      <input name="ti" placeholder="${t('title')}" required maxlength="140"><input name="d" type="date" value="${today}">
+      <textarea name="b" placeholder="${t('text')}" rows="3"></textarea><button class="btn primary">${t('add')}</button></form></section>
+    <section class="surface pad"><ul class="list diary">${(entries || []).map((e) => `
+      <li class="${e.done ? 'is-done' : ''}"><label class="check"><input type="checkbox" data-done="${e.id}" ${e.done ? 'checked' : ''}> <span><b>${esc(e.title)}</b> <span class="tag">${t('k_' + e.kind)}</span><br><span class="muted">${fmtDate(e.due_on)} ${esc(e.body || '')}</span></span></label></li>`).join('') || `<li class="muted">${t('nothing_yet')}</li>`}</ul></section>`;
+    $('#de').onsubmit = async (e) => {
+      e.preventDefault();
+      const f = e.target;
+      const { error } = await sb.from('diary_entries').insert({ counselor_id: me.id, kind: f.k.value, title: f.ti.value.trim(), body: f.b.value || null, due_on: f.d.value || null });
+      error ? fail(error) : route();
+    };
+    app().querySelectorAll('[data-done]').forEach((c) => (c.onchange = async () => {
+      await sb.from('diary_entries').update({ done: c.checked }).eq('id', c.dataset.done); route();
+    }));
+  }
+};
+
+async function counselorStudent(id) {
+  const [{ data: s }, { data: sess }, { data: codes }, { data: unt }] = await Promise.all([
+    sb.from('profiles').select('*').eq('id', id).maybeSingle(),
+    sb.from('test_sessions').select('*').eq('user_id', id).order('started_at'),
+    sb.from('promo_codes').select('*').eq('assigned_to', id),
+    sb.from('unt_scores').select('*').eq('student_id', id).order('created_at', { ascending: false })]);
+  if (!s) { app().innerHTML = `<p>${t('not_found')}</p>`; return; }
+  const live = (codes || []).filter((c) => !c.revoked && Date.parse(c.expires_at) > Date.now());
+  app().innerHTML = `
+  <p><a href="#/counselor/students" class="link">← ${t('back')}</a></p>
+  <div class="page-head"><h1>${displayName(s)}</h1><span class="badge">${s.grade ? s.grade + ' · ' : ''}${esc(s.school || '')} · ${esc(s.city || '')}</span></div>
+  <div class="grid2">
+    <section class="surface pad"><h2>${t('c_give_access')}</h2>
+      ${live.length ? `<ul class="list">${live.map((c) => `<li><b>${t('kind_' + c.kind)}</b><span class="muted">${t('until')} ${fmtDate(c.expires_at)}</span></li>`).join('')}</ul>` : ''}
+      <form id="ga" class="form">
+        <label>${t('kind_tests')}/QABILET/${t('kind_grant')}<select name="k">${['tests', 'qabilet', 'grant'].map((k) => `<option value="${k}">${t('kind_' + k)}</option>`).join('')}</select></label>
+        <label>${t('c_validity')}<select name="d">${DAYS.map((d) => `<option value="${d}" ${d === 30 ? 'selected' : ''}>${t('d' + d)}</option>`).join('')}</select></label>
+        <fieldset id="tl"><legend>${t('c_which_tests')}</legend>${TESTS.filter((x) => !['anketa', 'qabilet'].includes(x.key)).map((x) => `<label class="check"><input type="checkbox" name="t" value="${x.key}" checked> ${tr(x.name)}</label>`).join('')}</fieldset>
+        <button class="btn primary">${t('c_give_access')}</button>
+      </form></section>
+    <section class="surface pad"><h2>${t('c_progress')}</h2><ul class="list">${TESTS.map((x) => {
+      const ss = (sess || []).filter((q) => q.test_key === x.key && q.status !== 'reset').pop();
+      return `<li><span>${x.icon} ${tr(x.name)}</span><span>${ss ? (ss.status === 'completed' ? '✓ ' + t('done') : `${ss.progress}% <button class="btn small ghost" data-rs="${ss.id}">${t('c_allow_restart')}</button>`) : '—'}</span></li>`; }).join('')}</ul></section>
+    <section class="surface pad"><h2>${t('c_unt')}</h2>
+      ${(unt || []).map((u) => `<p><b>${u.total ?? ''}</b> <span class="muted">${esc(u.subject_pair || '')} · ${fmtDate(u.taken_on || u.created_at)}</span></p>`).join('') || `<p class="muted">${t('nothing_yet')}</p>`}
+      <form id="un" class="inline wrap"><input name="p" placeholder="math-physics" maxlength="40"><input name="tot" type="number" min="0" max="140" placeholder="Σ" required><input name="d" type="date"><button class="btn">${t('add')}</button></form></section>
+  </div>`;
+  const ga = $('#ga');
+  ga.k.onchange = () => { $('#tl').hidden = ga.k.value !== 'tests'; };
+  ga.onsubmit = async (e) => {
+    e.preventDefault();
+    const tests = [...ga.querySelectorAll('input[name=t]:checked')].map((c) => c.value);
+    const { error } = await sb.rpc('grant_access', { p_person: id, p_kind: ga.k.value, p_days: +ga.d.value, p_tests: ga.k.value === 'tests' ? ['anketa', ...tests] : null });
+    if (error) return toast(error.message.includes('NO_CODES') ? t('c_no_codes') : error.message, true);
+    toast(t('saved')); route();
+  };
+  app().querySelectorAll('[data-rs]').forEach((b) => (b.onclick = async () => {
+    const { error } = await sb.rpc('allow_restart', { p_session: b.dataset.rs }); error ? fail(error) : route();
+  }));
+  $('#un').onsubmit = async (e) => {
+    e.preventDefault();
+    const f = e.target;
+    const { error } = await sb.from('unt_scores').insert({ student_id: id, subject_pair: f.p.value || null, total: +f.tot.value, scores: {}, taken_on: f.d.value || null, entered_by: state.me.id });
+    error ? fail(error) : route();
+  };
+}
+
+// ---------- admin
+views.admin = async (sub, id) => {
+  const me = state.me;
+  if (me?.role !== 'admin') { location.hash = '#/'; return; }
+  const [{ data: people }, { data: reqs }, { data: codes }] = await Promise.all([
+    sb.from('profiles').select('*').order('created_at', { ascending: false }).limit(2000),
+    sb.from('promo_requests').select('*').eq('status', 'pending').order('created_at'),
+    sb.from('promo_codes').select('kind,owner_id,assigned_to,expires_at,revoked')]);
+  const counselors = (people || []).filter((p) => p.role === 'counselor' || p.role === 'admin');
+  const byId = Object.fromEntries((people || []).map((p) => [p.id, p]));
+  if (sub === 'counselor') {
+    const c = byId[id];
+    const studs = (people || []).filter((p) => p.counselor_id === id);
+    app().innerHTML = `<p><a class="link" href="#/admin">← ${t('back')}</a></p>
+      <div class="page-head"><h1>${displayName(c)} <span class="muted">@${esc(c?.nickname || '')}</span></h1></div>
+      <section class="surface pad"><table class="tbl"><thead><tr><th>${t('first_name')}</th><th>${t('grade')}</th><th>${t('school')}</th><th>${t('city')}</th><th></th><th>${t('a_move')}</th></tr></thead><tbody>
+      ${studs.map((s) => `<tr><td>${displayName(s)}</td><td>${s.grade || '—'}</td><td>${esc(s.school || '')}</td><td>${esc(s.city || '')}</td><td>${s.counselor_confirmed ? '✓' : '…'}</td>
+        <td><select data-mv="${s.id}"><option value="">—</option>${counselors.filter((x) => x.id !== id).map((x) => `<option value="${x.id}">${displayName(x)} @${esc(x.nickname || '')}</option>`).join('')}</select></td></tr>`).join('') || `<tr><td colspan="6" class="muted">${t('nothing_yet')}</td></tr>`}
+      </tbody></table></section>`;
+    app().querySelectorAll('[data-mv]').forEach((s) => (s.onchange = async () => {
+      if (!s.value) return;
+      const { error } = await sb.rpc('admin_move_student', { p_student: s.dataset.mv, p_counselor: s.value });
+      error ? fail(error) : route();
+    }));
+    return;
+  }
+  const count = (role) => (people || []).filter((p) => p.role === role).length;
+  app().innerHTML = `
+  <div class="page-head"><h1>${t('nav_admin')}</h1></div>
+  <div class="grid4">${['counselor', 'student', 'adult'].map((r) => `<section class="surface pad stat"><p>${t('role_name_' + r)}</p><b>${count(r)}</b></section>`).join('')}
+    <section class="surface pad stat"><p>${t('c_codes')}</p><b>${(codes || []).length}</b></section></div>
+  <section class="surface pad"><h2>${t('a_requests')}</h2>${reqs?.length ? `<ul class="list">${reqs.map((r) => `
+    <li><span><b>${displayName(byId[r.counselor_id])}</b> — ${t('kind_' + r.kind)} × ${r.quantity}<br><span class="muted">${esc(r.note || '')}</span></span>
+    <span><button class="btn small primary" data-ap="${r.id}">${t('a_approve')}</button> <button class="btn small ghost" data-rj="${r.id}">${t('a_reject')}</button></span></li>`).join('')}</ul>` : `<p class="muted">${t('nothing_yet')}</p>`}</section>
+  <section class="surface pad"><h2>${t('a_issue')}</h2>
+    <form id="is" class="inline wrap"><select name="c">${counselors.map((c) => `<option value="${c.id}">${displayName(c)} @${esc(c.nickname || '')}</option>`).join('')}</select>
+    <select name="k">${['tests', 'grant', 'qabilet'].map((k) => `<option value="${k}">${t('kind_' + k)}</option>`).join('')}</select>
+    <input name="q" type="number" min="1" max="500" value="10"><button class="btn primary">${t('a_issue')}</button></form></section>
+  <section class="surface pad"><h2>${t('a_counselors')}</h2><table class="tbl"><thead><tr><th>${t('first_name')}</th><th>@</th><th>${t('school')}</th><th>${t('c_students')}</th><th>${t('c_free')}</th><th>${t('a_editor')}</th><th></th></tr></thead><tbody>
+    ${counselors.map((c) => `<tr><td>${displayName(c)}</td><td>${esc(c.nickname || '')}</td><td>${esc(c.school || '')}</td>
+      <td>${(people || []).filter((p) => p.counselor_id === c.id).length}</td>
+      <td>${(codes || []).filter((x) => x.owner_id === c.id && !x.assigned_to).length}</td>
+      <td>${c.role === 'admin' ? '★' : `<input type="checkbox" data-ed="${c.id}" ${c.is_editor ? 'checked' : ''}>`}</td>
+      <td><a class="btn small" href="#/admin/counselor/${c.id}">${t('open')}</a> <a class="btn small ghost" href="#/chat/${c.id}">${icon('chat', 16)}</a></td></tr>`).join('')}
+  </tbody></table></section>`;
+  app().querySelectorAll('[data-ap]').forEach((b) => (b.onclick = async () => {
+    const r = reqs.find((x) => x.id === b.dataset.ap);
+    const { error } = await sb.rpc('admin_issue_codes', { p_counselor: r.counselor_id, p_kind: r.kind, p_qty: r.quantity, p_request: r.id });
+    error ? fail(error) : (toast(t('a_issued')), route());
+  }));
+  app().querySelectorAll('[data-rj]').forEach((b) => (b.onclick = async () => {
+    const { error } = await sb.from('promo_requests').update({ status: 'rejected', decided_at: new Date().toISOString() }).eq('id', b.dataset.rj);
+    error ? fail(error) : route();
+  }));
+  app().querySelectorAll('[data-ed]').forEach((c) => (c.onchange = async () => {
+    const { error } = await sb.rpc('admin_set_editor', { p_user: c.dataset.ed, p_on: c.checked }); error ? fail(error) : toast(t('saved'));
+  }));
+  $('#is').onsubmit = async (e) => {
+    e.preventDefault();
+    const f = e.target;
+    const { error } = await sb.rpc('admin_issue_codes', { p_counselor: f.c.value, p_kind: f.k.value, p_qty: +f.q.value });
+    error ? fail(error) : (toast(t('a_issued')), route());
+  };
+};
+
+// ---------------------------------------------------------------- router
+async function route() {
+  clearInterval(state.chatTimer);
+  const [, name = '', a, b] = (location.hash || '#/').split('/');
+  if (state.me && needsOnboarding() && name !== 'onboarding' && name !== 'join' && name !== 'reset') { location.hash = '#/onboarding'; return; }
+  renderShell();
+  const view = views[name || 'home'] || views.home;
+  if (!sb && name !== '' && name !== 'auth') { app().innerHTML = `<section class="surface pad"><p>${t('setup_needed')}</p></section>`; return; }
+  try { await view(a, b); } catch (e) { fail(e); }
+  window.scrollTo(0, 0);
+}
+
+const googleLogo = '<svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
+
+// ---------------------------------------------------------------- boot
+$('#lang').onchange = (e) => { setLang(e.target.value); route(); };
+$('#theme').onclick = () => { document.body.classList.toggle('dark'); localStorage.setItem('bagyt-dark', document.body.classList.contains('dark') ? '1' : ''); };
+$('#menu').onclick = () => $('#side').classList.toggle('open');
+$('#account').onclick = () => { location.hash = state.me ? '#/cabinet' : '#/auth'; };
+$('#search').onkeydown = (e) => { if (e.key === 'Enter') location.hash = '#/specialties'; };
+document.body.classList.toggle('dark', !!localStorage.getItem('bagyt-dark'));
+setLang(getLang());
+window.addEventListener('hashchange', () => { $('#side').classList.remove('open'); route(); });
+
+(async () => {
+  if (sb) {
+    const { data } = await sb.auth.getSession();
+    state.session = data.session;
+    await loadMe();
+    sb.auth.onAuthStateChange(async (event, session) => {
+      const changed = (session?.user?.id || null) !== (state.session?.user?.id || null);
+      state.session = session;
+      if (event === 'PASSWORD_RECOVERY') { location.hash = '#/reset'; return; }
+      if (changed) {
+        await loadMe();
+        const inv = localStorage.getItem('bagyt-invite');
+        if (state.me && !needsOnboarding() && inv) { location.hash = '#/join/' + inv; return; }
+        location.hash = state.me ? (needsOnboarding() ? '#/onboarding' : '#/cabinet') : '#/';
+        route();
+      }
+    });
+  }
+  route();
+})();

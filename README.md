@@ -1,2 +1,9 @@
-# BAĞYT × QABILET
-Development demo only. Do not enter real personal data. This build contains the v0.4 prototype interface; no production authentication or psychological scoring. Cloudflare Workers static assets: `npx wrangler deploy`. No build command. Original visual assets and full specification are retained in the transfer archive and must be integrated before production. No paid services.
+# BAĞYT · Кәсіби бағдар беру платформасы
+
+Static site (`public/`) + Supabase (auth, Postgres with Row Level Security).
+
+- `public/` — the website (plain HTML/CSS/JS modules, no build step)
+- `supabase/schema.sql` — database: roles, counselor↔student linking, promo codes, tests, chat, planner, content history
+- `docs/SPEC.md` — product decisions from the owner
+
+Free stack: GitHub Pages + Supabase free tier.

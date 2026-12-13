@@ -1,17 +1,10 @@
 {
-  "name": "BAĞYT Demo",
+  "name": "BAĞYT · Кәсіби бағдар беру платформасы",
   "short_name": "BAĞYT",
-  "start_url": "/",
-  "scope": "/",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#f1f5fb",
-  "theme_color": "#102d58",
-  "icons": [
-    {
-      "src": "logo.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    }
-  ]
+  "theme_color": "#132d57",
+  "icons": [{ "src": "logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
 }
