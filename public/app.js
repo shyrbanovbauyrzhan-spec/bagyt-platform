@@ -23,7 +23,7 @@ $('lang').onchange = () => {
     go(page);
   }
 };
-$('theme').onclick=()=>{document.body.classList.toggle('dark');store('dark',document.body.classList.contains('dark'))};$('menu').onclick=()=>$('side').classList.toggle('open');document.body.classList.toggle('dark',load('dark',false));if(new URLSearchParams(location.search).get('test')==='qabilet')openStandalone();else render();if('serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+$('theme').onclick=()=>{document.body.classList.toggle('dark');store('dark',document.body.classList.contains('dark'))};$('menu').onclick=()=>$('side').classList.toggle('open');document.body.classList.toggle('dark',load('dark',false));if(classroomInviteToken())go(6);else if(new URLSearchParams(location.search).get('test')==='qabilet')openStandalone();else render();if('serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 const roles=[['Оқушы','Школьник','Student'],['Ересек','Взрослый','Adult'],['Профориентатор','Профориентатор','Counselor'],['Әкімші','Администратор','Administrator']];
 const tr=(a)=>a[L], esc=(v)=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let demoRole=0,accountTab=0;

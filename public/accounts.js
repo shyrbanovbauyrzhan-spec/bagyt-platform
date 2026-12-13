@@ -99,6 +99,7 @@ function renderLinkedAccount(message = '') {
         <label>${t('Құпиясөз', 'Пароль', 'Password')}<input type="password" name="password" autocomplete="current-password" required></label>
         <button class="gold">${t('Кіру', 'Войти', 'Sign in')}</button>
       </form><button id="open-registration">${t('Тіркелу','Регистрация','Create account')}</button>`;
+    if (classroomInviteToken()) area.prepend(classroomDisclosure());
     $('open-registration').onclick = () => renderRegistration(area);
     $('account-form').addEventListener('submit', async event => {
       event.preventDefault();
@@ -136,7 +137,7 @@ function renderLinkedAccount(message = '') {
   }
 
   if (['student', 'adult'].includes(accountProfile.role)) {
-    if (accountProfile.role === 'student') renderLearnerInvite(area);
+    if (accountProfile.role === 'student') renderLearnerClassroom(area);
     if (standaloneEntry) {
       area.insertAdjacentHTML('beforeend', `<h2>QABILET — Powered by BAĞYT</h2><p>${t(
         'Жеке QABILET промокодын енгізіңіз.',
@@ -202,6 +203,7 @@ function renderLinkedAccount(message = '') {
 
 
   if (accountProfile.role === 'admin') {
+    renderAdminCodeRequests(area);
     area.insertAdjacentHTML('beforeend', `<details><summary>${t('Маман мен мектепті бекіту', 'Закрепить профориентолога за школой', 'Assign a counselor to a school')}</summary>
       <form id="school-form">
         <label>${t('Мектеп', 'Школа', 'School')}<input name="school" maxlength="150" required></label>

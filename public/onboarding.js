@@ -8,8 +8,10 @@ function renderRegistration(area) {
       <button class="gold">${t('Тіркелу','Зарегистрироваться','Create account')}</button>
     </form>
     <button id="back-to-sign-in">${t('Кіруге оралу','Вернуться ко входу','Back to sign in')}</button>`;
+  if (classroomInviteToken()) area.prepend(classroomDisclosure());
   $('back-to-sign-in').onclick = () => renderLinkedAccount();
   wireOnboardingForm($('registration-form'), async ({ email, password }) => {
+    rememberClassroomInvite();
     await accountRequest('/auth/v1/signup', { email: email.trim(), password });
     if (area.isConnected) renderLinkedAccount(t(
       'Поштаңызды тексеріңіз. Растау сілтемесін ашып, содан кейін кіріңіз.',
@@ -33,6 +35,7 @@ function renderLearnerProfile(area) {
     </label>
     <button class="gold">${t('Сақтау','Сохранить','Save')}</button>
   </form>`);
+  if (classroomInviteToken()) area.prepend(classroomDisclosure());
   wireOnboardingForm($('learner-profile-form'), async ({ name, role }) => {
     const created = await accountRpc('learner_onboarding', { p_name: name, p_role: role });
     if (!created) throw new Error('Profile not available');
@@ -61,7 +64,7 @@ function wireOnboardingForm(form, action, errorText) {
 
 function renderLearnerInvite(area) {
   area.insertAdjacentHTML('beforeend', `<details><summary>${t(
-    'Маманның шақыруы','Приглашение профориентолога','Counselor invitation')}</summary>
+    'Бұрынғы шақыру коды','Прежний код приглашения','Previous invitation code')}</summary>
     <form id="learner-invite-form">
       <label>${t('Шақыру коды','Код приглашения','Invitation code')}
         <input name="code" maxlength="45" autocomplete="off" required>
@@ -122,6 +125,8 @@ function renderCounselorRoster(area) {
       const { schools, students } = await accountRpc('counselor_roster', { p_offset: offset });
       if (!section.isConnected) return;
       list.replaceChildren();
+      const access = schools.length ? await accountRpc('access_panel') : { codes: [] };
+      if (!section.isConnected) return;
       const rows = document.createElement('ul');
       for (const student of students.slice(0, 25)) {
         const row = document.createElement('li');
@@ -129,13 +134,25 @@ function renderCounselorRoster(area) {
           ? t('QABILET аяқталды','QABILET завершён','QABILET completed')
           : t('QABILET аяқталмаған','QABILET не завершён','QABILET incomplete');
         row.textContent = [student.student, student.school, student.class_name, progress].filter(Boolean).join(' · ');
+        const assigned = access.codes.some(code => code.student_id === student.id && code.state === 'used');
+        const grant = classroomButton(assigned
+          ? t('Тесттер ашық','Доступ выдан','Access granted')
+          : t('Тесттерді ашу','Открыть доступ к тестам','Grant test access'), async () => {
+            const result = await accountRpc('grant_classroom_tests', { p_student: student.id });
+            if (result === 'empty') return t('Бос код жоқ.','Нет свободных кодов для этой школы.','No codes available for this school.');
+            if (result === 'unconfirmed') return t('Оқушы расталмаған.','Связь с учеником не подтверждена.','Student link not confirmed.');
+            await show(offset);
+            return t('Тесттер ашылды.','Доступ к тестам выдан.','Test access granted.');
+          });
+        grant.disabled = assigned;
+        row.append(' ', grant);
         rows.append(row);
       }
       if (students.length) list.append(rows);
       else list.textContent = t('Тізім бос.','Список пока пуст.','The roster is empty.');
       if (offset > 0) appendPager(t('Алдыңғы','Назад','Previous'), offset - 25);
       if (students.length > 25) appendPager(t('Келесі','Дальше','Next'), offset + 25);
-      if (schools.length) renderCounselorInvite(list, schools);
+      if (schools.length) renderCounselorClassroom(list, schools, access, () => show(offset));
     } catch {
       if (section.isConnected) list.textContent = t('Тізім жүктелмеді.','Не удалось загрузить список.','Could not load the roster.');
     } finally {
@@ -148,32 +165,8 @@ function renderCounselorRoster(area) {
     button.onclick = () => show(offset);
     list.append(button);
   }
+  trigger.textContent = t('Жаңарту','Обновить список','Refresh roster');
   trigger.onclick = () => show(0);
+  void show(0);
 }
 
-function renderCounselorInvite(list, schools) {
-  list.insertAdjacentHTML('beforeend', `<details><summary>${t('Оқушыны шақыру','Пригласить ученика','Invite a student')}</summary>
-    <form id="counselor-invite-form">
-      <label>${t('Мектеп','Школа','School')}<select name="school" required></select></label>
-      <label>${t('Сынып','Класс','Class')}<input name="className" maxlength="40" required></label>
-      <label>${t('Оқушының email-ы','Email ученика','Student email')}<input name="email" type="email" maxlength="254" required></label>
-      <button class="gold">${t('Шақыру кодын жасау','Создать код приглашения','Create invitation code')}</button>
-    </form>
-    <p id="counselor-invite-code" role="status"></p>
-  </details>`);
-  const form = $('counselor-invite-form');
-  for (const school of schools) {
-    const option = document.createElement('option');
-    option.value = school.id;
-    option.textContent = school.name;
-    form.elements.school.append(option);
-  }
-  wireOnboardingForm(form, async ({ school, className, email }) => {
-    $('counselor-invite-code').textContent = '';
-    const code = await accountRpc('issue_learner_invite', { p_school: school, p_class: className, p_email: email });
-    if (form.isConnected) {
-      const label = t('7 күн жарамды','Действует 7 дней','Valid for 7 days');
-      $('counselor-invite-code').textContent = code + ' · ' + label;
-    }
-  }, t('Шақыру коды жасалмады.','Не удалось создать приглашение.','Could not create the invitation.'));
-}
