@@ -1,6 +1,6 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js';
-import { t, tr, getLang, setLang, TESTS } from './i18n.js';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=3';
+import { t, tr, getLang, setLang, TESTS } from './i18n.js?v=3';
 
 const sb = SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 const $ = (s, r = document) => r.querySelector(s);
