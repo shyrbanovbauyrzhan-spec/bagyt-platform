@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="css/design.css?v=7">
-<link rel="stylesheet" href="css/app.css?v=14">
+<link rel="stylesheet" href="css/app.css?v=15">
 </head>
 <body>
 <aside id="side">
@@ -34,12 +34,12 @@
 <nav id="mobile-nav"></nav>
 <script>
 /* auto-update: if a newer site version is published, reload once */
-window.BAGYT_V = '14';
+window.BAGYT_V = '15';
 fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => {
   if (j.v !== window.BAGYT_V && !sessionStorage.getItem('bagyt-reloaded-' + j.v)) { sessionStorage.setItem('bagyt-reloaded-' + j.v, 1); location.reload(); }
 }).catch(() => {});
 setInterval(() => fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => { if (j.v !== window.BAGYT_V) document.body.dataset.update = j.v; }).catch(() => {}), 300000);
 </script>
-<script type="module" src="js/app.js?v=14"></script>
+<script type="module" src="js/app.js?v=15"></script>
 </body>
 </html>

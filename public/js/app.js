@@ -5,7 +5,7 @@ import { isClean, NICK_RE } from './clean.js?v=10';
 import { runQuest } from './quest.js?v=14';
 import { ANKETA } from './tests/anketa.js?v=10';
 import { TYPES16, PORTRAITS, AXES } from './tests/types16.js?v=12';
-import { GARDNER, INTEL } from './tests/gardner.js?v=14';
+import { GARDNER, INTEL, LEVEL_TEXT, levelOf } from './tests/gardner.js?v=15';
 const DEFS = { anketa: ANKETA, types16: TYPES16, gardner: GARDNER };
 
 const sb = SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KEY) : null;
@@ -375,31 +375,67 @@ function types16Result(res) {
   <p class="muted small">${tr(['Бұл нәтиже — бағыт қана. Мамандық таңдау тек бір тестпен шектелмейді: оны басқа тесттермен және профориентологпен бірге талда.', 'Этот результат — лишь ориентир. Выбор профессии не ограничивается одним тестом: обсуди его вместе с другими тестами и профориентологом.', 'This result is a pointer, not a verdict. Choosing a career goes beyond one test — discuss it with your other results and your counselor.'])}</p></section>`;
 }
 
+const LVL_NAME = { high: ['Жоғары деңгей', 'Высокий уровень', 'High level'], mid: ['Орташа деңгей', 'Средний уровень', 'Medium level'], low: ['Дамып келе жатқан деңгей', 'Развивающийся уровень', 'Developing level'] };
+function gardnerDetail(k, p) {
+  const lv = levelOf(p);
+  return `<div class="g-detail" style="--c:${INTEL[k].color}"><div class="g-detail-head"><span class="planet pl-${k} small"></span><div><h3>${INTEL[k].icon} ${L3(INTEL[k].name)} — ${p}%</h3><span class="tag">${tr(LVL_NAME[lv])}</span></div></div>
+    <p><b>${tr(['Бұл интеллект', 'Этот интеллект', 'This intelligence'])}:</b> ${L3(INTEL[k].about)}</p>
+    <p><b>${tr(['Сенде қалай көрінеді', 'Как это проявляется у тебя', 'How it shows in you'])}:</b> ${L3(LEVEL_TEXT[k][lv])}</p>
+    <p><b>📚 ${tr(['Қалай оқыған тиімді', 'Как лучше учиться', 'How to study'])}:</b> ${L3(INTEL[k].study)}</p>
+    <p><b>🧭 ${tr(['Мамандықтар', 'Профессии', 'Careers'])}:</b> ${L3(INTEL[k].careers)}</p></div>`;
+}
 function gardnerResult(res) {
   const order = res.top;
+  setTimeout(() => {
+    document.querySelectorAll('.g-cell').forEach((c) => (c.onclick = () => {
+      document.querySelectorAll('.g-cell').forEach((x) => x.classList.toggle('active', x === c));
+      $('#g-detail').innerHTML = gardnerDetail(c.dataset.k, res.pct[c.dataset.k]);
+      $('#g-detail').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }));
+  });
   return `<section class="g-hero"><h1>🌌 ${tr(['Сенің галактикаң', 'Твоя галактика', 'Your galaxy'])}</h1>
-    <div class="g-planets">${order.map((k, i) => `<div class="g-planet ${i < 3 ? 'top' : ''}" style="--c:${INTEL[k].color};--s:${0.55 + res.pct[k] / 220}"><span>${INTEL[k].icon}</span><b>${res.pct[k]}%</b><small>${L3(INTEL[k].name)}</small></div>`).join('')}</div></section>
-  <section class="surface pad">${order.map((k) => `<div class="g-row"><span>${INTEL[k].icon} ${L3(INTEL[k].name)}</span><div class="ax-bar"><i style="width:${res.pct[k]}%;background:${INTEL[k].color}"></i></div><b>${res.pct[k]}%</b></div>`).join('')}</section>
-  <h2 class="sec-h">🏆 ${tr(['Ең жарқын 3 планетаң', 'Три самые яркие планеты', 'Your 3 brightest planets'])}</h2>
-  <div class="card-grid">${order.slice(0, 3).map((k) => `<article class="surface pad g-card" style="border-top:5px solid ${INTEL[k].color}"><h3>${INTEL[k].icon} ${L3(INTEL[k].name)} · ${res.pct[k]}%</h3><p>${L3(INTEL[k].about)}</p>
-    <p><b>📚 ${tr(['Қалай оқыған тиімді', 'Как лучше учиться', 'How to study'])}:</b> ${L3(INTEL[k].study)}</p><p><b>🧭 ${tr(['Мамандықтар', 'Профессии', 'Careers'])}:</b> ${L3(INTEL[k].careers)}</p></article>`).join('')}</div>
+    <p class="g-hint">${tr(['Планетаны бас — сол интеллект туралы толық ақпарат ашылады', 'Нажми на планету — откроется подробное описание интеллекта', 'Tap a planet to see the full description'])}</p>
+    <div class="g-grid">${order.map((k, i) => `<button class="g-cell ${i === 0 ? 'active' : ''}" data-k="${k}">
+      <span class="g-name">${L3(INTEL[k].name)}</span>
+      <span class="g-orbit"><span class="planet pl-${k}" style="--size:${Math.round(54 + res.pct[k] * 0.5)}px"></span></span>
+      <span class="g-pct" style="color:${INTEL[k].color}">${INTEL[k].icon} ${res.pct[k]}%</span></button>`).join('')}</div></section>
+  <section class="surface pad" id="g-detail">${gardnerDetail(order[0], res.pct[order[0]])}</section>
+  <section class="surface pad"><h2>📊 ${tr(['Барлық интеллект', 'Все интеллекты', 'All intelligences'])}</h2>${order.map((k) => `<div class="g-row"><span>${INTEL[k].icon} ${L3(INTEL[k].name)}</span><div class="ax-bar"><i style="width:${res.pct[k]}%;background:${INTEL[k].color}"></i></div><b>${res.pct[k]}%</b></div>`).join('')}</section>
+  <section class="print-only">${order.map((k) => gardnerDetail(k, res.pct[k])).join('')}</section>
   <p class="muted small">${tr(['Интеллект түрлері — тұрақты «жапсырма» емес: оларды дамытуға болады. Нәтижені басқа тесттермен бірге талда.', 'Типы интеллекта — не постоянный «ярлык»: их можно развивать. Смотри результат вместе с другими тестами.', 'Intelligence types are not fixed labels — they can grow. Read this together with your other results.'])}</p>`;
+}
+
+const resultActions = (key) => `<div class="result-actions no-print">
+  <button class="btn primary" onclick="window.print()">⬇️ ${tr(['Есепті жүктеу (PDF)', 'Скачать отчёт (PDF)', 'Download report (PDF)'])}</button>
+  ${state.me?.role === 'admin' ? `<button class="btn ghost" id="retake" data-k="${key}">🔁 ${tr(['Қайта тапсыру (әкімші сынағы)', 'Пройти заново (тест админа)', 'Retake (admin test)'])}</button>` : ''}
+  <a class="gold-action" href="#/tests">${t('nav_tests')} →</a></div>`;
+function bindRetake() {
+  const b = $('#retake'); if (!b) return;
+  b.onclick = async () => {
+    const def = DEFS[b.dataset.k];
+    const { data: sid, error } = await sb.rpc('start_test', { p_test: b.dataset.k });
+    if (error) return fail(error);
+    let timer;
+    runQuest(app(), def, { answers: {},
+      onSave: (answers, progress) => { clearTimeout(timer); timer = setTimeout(() => sb.rpc('save_test', { p_session: sid, p_answers: answers, p_progress: progress }), 400); },
+      onFinish: async (answers, xp) => { clearTimeout(timer); const result = def.score ? def.score(answers) : {}; await sb.rpc('save_test', { p_session: sid, p_answers: answers, p_progress: 100, p_finish: true, p_result: result, p_xp: xp }); route(); } });
+  };
 }
 
 function showResult(def, sess) {
   if (def.key === 'gardner' && sess.result?.pct) {
-    app().innerHTML = gardnerResult(sess.result) + `<p><a class="gold-action" href="#/tests">${t('nav_tests')} →</a></p>`;
+    app().innerHTML = `<div class="report-head print-only"><b>BAĞYT</b> · ${displayName(state.me)} · ${fmtDate(sess.completed_at)}</div>` + gardnerResult(sess.result) + resultActions(def.key); bindRetake();
     return;
   }
   if (def.key === 'types16' && sess.result?.code) {
-    app().innerHTML = types16Result(sess.result) + `<p><a class="gold-action" href="#/tests">${t('nav_tests')} →</a></p>`;
+    app().innerHTML = `<div class="report-head print-only"><b>BAĞYT</b> · ${displayName(state.me)} · ${fmtDate(sess.completed_at)}</div>` + types16Result(sess.result) + resultActions(def.key); bindRetake();
     return;
   }
   app().innerHTML = `<section class="quest q-level-done"><div class="q-badge">👑</div>
     <h1>${tr([def.title.kk, def.title.ru, def.title.en])}</h1>
     <p class="big">⭐ ${sess.xp_earned} XP · ✓ ${t('done')}</p>
-    <a class="gold-action" href="#/tests">${t('nav_tests')} →</a></section>
-    <section class="surface pad">${answersTable(def, sess.answers)}</section>`;
+    </section>
+    <section class="surface pad">${answersTable(def, sess.answers)}</section>${resultActions(def.key)}`; bindRetake();
 }
 
 // ---------- catalog stubs (filled from content_items)

@@ -1,5 +1,5 @@
 // BAĞYT · «Интеллект түрлері» — based on H. Gardner's theory of multiple intelligences.
-// Original statements (6 per intelligence, 48 total). Theme: a galaxy of 8 planets.
+// Original statements (10 per intelligence, 80 total). Theme: a galaxy of 8 planets.
 
 const L = (kk, ru, en) => ({ kk, ru, en });
 
@@ -39,7 +39,7 @@ export const INTEL = {
 };
 const KEYS = Object.keys(INTEL);
 
-// 6 statements per intelligence
+// 10 statements per intelligence
 const ITEMS = {
   ling: [
     ['Кітап оқығанды ұнатамын, оқыған соң оны басқаға қызықты етіп айтып бере аламын.', 'Люблю читать и могу интересно пересказать прочитанное.', 'I enjoy reading and can retell what I read in an interesting way.'],
@@ -48,6 +48,10 @@ const ITEMS = {
     ['Сөз ойындарын, жұмбақ пен ребусты ұнатамын.', 'Люблю игры со словами, загадки и ребусы.', 'I like word games, riddles and puzzles with words.'],
     ['Ойымды сөзбен дәл жеткізе аламын.', 'Я могу точно выразить мысль словами.', 'I can express my thoughts precisely in words.'],
     ['Шет тілін үйрену маған қызық.', 'Мне интересно изучать иностранные языки.', 'Learning foreign languages interests me.'],
+    ['Дауда өз пікірімді сөзбен дәлелдей аламын.', 'В споре я умею словами доказать свою точку зрения.', 'In a debate I can argue my point well with words.'],
+    ['Өлең, мақал-мәтел немесе дәйексөзді оңай жаттаймын.', 'Мне легко запоминать стихи, пословицы и цитаты.', 'I easily memorise poems, proverbs and quotes.'],
+    ['Сабақта жазбаша тапсырма ауызша тапсырмадан жеңіл.', 'Письменные задания даются мне легче устных.', 'Written tasks are easier for me than oral ones.'],
+    ['Әңгіме, блог не пост жазып көргім келеді немесе жазамын.', 'Я пишу или хотел бы писать рассказы, блог или посты.', 'I write, or would like to write, stories, a blog or posts.'],
   ],
   logic: [
     ['Математикалық есептерді шығарғанды ұнатамын.', 'Мне нравится решать математические задачи.', 'I enjoy solving maths problems.'],
@@ -56,6 +60,10 @@ const ITEMS = {
     ['Деректерді салыстырып, заңдылық табамын.', 'Сравнивая данные, я нахожу закономерности.', 'I find patterns when comparing data.'],
     ['Тәжірибе жасап, болжамымды тексергенді ұнатамын.', 'Люблю ставить опыты и проверять свои гипотезы.', 'I like running experiments to test my guesses.'],
     ['Ойша есептеу маған жеңіл.', 'Мне легко считать в уме.', 'Mental maths is easy for me.'],
+    ['Жоспар құрғанда әр қадамды ретімен ойластырамын.', 'Составляя план, продумываю шаги по порядку.', 'When planning, I think through each step in order.'],
+    ['Ғылыми жаңалықтар мен ашылымдар қызықтырады.', 'Меня интересуют научные новости и открытия.', 'Scientific news and discoveries interest me.'],
+    ['Бағдарламалау немесе алгоритм құру маған қызық.', 'Мне интересно программировать или составлять алгоритмы.', 'I find coding or building algorithms interesting.'],
+    ['Біреу логикасыз сөйлесе, бірден байқаймын.', 'Сразу замечаю, если кто-то рассуждает нелогично.', 'I notice right away when someone’s reasoning is illogical.'],
   ],
   space: [
     ['Сызба, карта, схеманы мәтіннен оңай түсінемін.', 'Чертежи, карты и схемы мне понятнее текста.', 'Drawings, maps and diagrams are easier for me than text.'],
@@ -64,6 +72,10 @@ const ITEMS = {
     ['Бір рет барған жердің жолын оңай табамын.', 'Легко нахожу дорогу туда, где был один раз.', 'I easily find my way to places I’ve been once.'],
     ['Түс пен пішіннің үйлесімін бірден байқаймын.', 'Сразу замечаю, как сочетаются цвета и формы.', 'I immediately notice how colours and shapes go together.'],
     ['Конструктор, Lego немесе 3D-модель құрастыру ұнайды.', 'Нравится собирать конструктор, Lego или 3D-модели.', 'I like building with Lego or making 3D models.'],
+    ['Оқығанымды есте сақтау үшін көз алдыма сурет елестетемін.', 'Чтобы запомнить прочитанное, я представляю картинку.', 'To remember what I read, I picture it in my mind.'],
+    ['Бөлмені немесе затты қалай әдемі орналастыруға болатынын ойлаймын.', 'Я думаю, как красиво расставить вещи или оформить комнату.', 'I think about how to arrange things or a room beautifully.'],
+    ['Фотосурет түсіргенде ракурс пен композицияға мән беремін.', 'Когда фотографирую, обращаю внимание на ракурс и композицию.', 'When I take photos I pay attention to angle and composition.'],
+    ['Дәптерімнің шетіне сурет, белгілер салып отырамын.', 'Рисую картинки и узоры на полях тетради.', 'I doodle pictures and patterns in my notebook margins.'],
   ],
   body: [
     ['Ұзақ уақыт бір орында отыру маған қиын.', 'Мне трудно долго сидеть на одном месте.', 'It’s hard for me to sit still for long.'],
@@ -72,6 +84,10 @@ const ITEMS = {
     ['Жаңа қимылды (жаттығу, би) тез қайталай аламын.', 'Быстро повторяю новые движения (упражнения, танец).', 'I can copy new movements (exercises, dance) quickly.'],
     ['Құралмен жұмыс істеу, жөндеу маған қызық.', 'Мне интересно работать с инструментами и чинить вещи.', 'Working with tools and fixing things interests me.'],
     ['Сөйлегенде қолыммен көп ым-ишара жасаймын.', 'Когда говорю, много жестикулирую.', 'I use a lot of gestures when I talk.'],
+    ['Бір нәрсені түсіндіргенде көрсетіп, қимылмен жеткізгенді ұнатамын.', 'Объясняя, люблю показывать движениями.', 'When explaining, I like to show it with movement.'],
+    ['Ойын-жарыстарда, эстафетада өзімді еркін сезінемін.', 'В подвижных играх и эстафетах я чувствую себя свободно.', 'I feel at ease in active games and relay races.'],
+    ['Ұсақ, дәл қол жұмысы (тігу, құрастыру, жапсыру) маған жақсы беріледі.', 'Мне хорошо даётся тонкая ручная работа (шитьё, сборка, моделирование).', 'I’m good at fine hand work — sewing, assembling, modelling.'],
+    ['Денемнің күйін (шаршау, күш, тепе-теңдік) жақсы сезінемін.', 'Я хорошо чувствую своё тело (усталость, силу, равновесие).', 'I sense my body well — tiredness, strength, balance.'],
   ],
   music: [
     ['Әуенді бір-екі рет естігеннен-ақ есте сақтаймын.', 'Запоминаю мелодию, услышав её раз-два.', 'I remember a melody after hearing it once or twice.'],
@@ -80,6 +96,10 @@ const ITEMS = {
     ['Музыкалық аспапта ойнаймын немесе үйренгім келеді.', 'Играю на музыкальном инструменте или хочу научиться.', 'I play an instrument or want to learn.'],
     ['Оқып отырғанда әуен ырғағымен қолымды қағып отырамын.', 'Во время занятий отстукиваю ритм.', 'I tap rhythms while I study.'],
     ['Дыбыстарға (құс, жаңбыр, қала шуы) мән беремін.', 'Обращаю внимание на звуки (птицы, дождь, шум города).', 'I pay attention to sounds — birds, rain, city noise.'],
+    ['Көңіл күйіме қарай музыка таңдаймын.', 'Я выбираю музыку под своё настроение.', 'I choose music to match my mood.'],
+    ['Ән айтқанды немесе ырғақ ойнағанды ұнатамын.', 'Люблю петь или отбивать ритм.', 'I like singing or keeping a beat.'],
+    ['Адамдарды дауысының ерекшелігінен ажыратамын.', 'Узнаю людей по особенностям голоса.', 'I can recognise people by their voices.'],
+    ['Фильмде фондағы музыка маған қатты әсер етеді.', 'Музыка в фильмах сильно на меня влияет.', 'Background music in films affects me strongly.'],
   ],
   inter: [
     ['Достарым мәселесін айтып, менен кеңес сұрайды.', 'Друзья делятся со мной проблемами и просят совета.', 'Friends share problems with me and ask for advice.'],
@@ -88,6 +108,10 @@ const ITEMS = {
     ['Дауласқан адамдарды татуластыра аламын.', 'Умею мирить поссорившихся.', 'I can make peace between people who argue.'],
     ['Іс-шара ұйымдастыру маған ұнайды.', 'Мне нравится организовывать мероприятия.', 'I enjoy organising events.'],
     ['Басқаға бір нәрсе үйрету мені қуантады.', 'Мне приятно учить других.', 'Teaching others makes me happy.'],
+    ['Жаңа сыныпқа келген оқушыға бірінші болып көмектесемін.', 'Я первым помогаю новенькому в классе.', 'I’m the first to help a new student in class.'],
+    ['Адамдарды бір іске жұмылдыра аламын.', 'Я умею вовлечь людей в общее дело.', 'I can get people involved in a shared task.'],
+    ['Біреумен сөйлескенде оның не ойлап тұрғанын болжай аламын.', 'В разговоре я могу угадать, о чём думает собеседник.', 'In conversation I can guess what the other person thinks.'],
+    ['Волонтерлік немесе қоғамдық істерге қатысқым келеді.', 'Мне хочется участвовать в волонтёрстве или общественных делах.', 'I want to take part in volunteering or community work.'],
   ],
   intra: [
     ['Өзімнің не қалайтынымды және неге екенін жақсы білемін.', 'Я хорошо знаю, чего хочу и почему.', 'I know well what I want and why.'],
@@ -96,6 +120,10 @@ const ITEMS = {
     ['Өзіме мақсат қойып, оған өз бетімше жетемін.', 'Ставлю себе цели и сам их достигаю.', 'I set goals and reach them on my own.'],
     ['Қателігімнен сабақ алып, өзімді талдаймын.', 'Анализирую себя и учусь на своих ошибках.', 'I reflect on myself and learn from mistakes.'],
     ['Күнделік жүргізу немесе ойымды жазып отыру ұнайды.', 'Мне нравится вести дневник или записывать мысли.', 'I like keeping a journal or writing down thoughts.'],
+    ['Шешім қабылдамас бұрын өз ішімде ой елегінен өткіземін.', 'Прежде чем решить, я всё обдумываю наедине с собой.', 'Before deciding I think it over on my own.'],
+    ['Көңіл күйім неге өзгергенін түсіне аламын.', 'Я понимаю, почему у меня меняется настроение.', 'I understand why my mood changes.'],
+    ['Өз құндылықтарым мен принциптерім нақты.', 'У меня есть чёткие ценности и принципы.', 'I have clear values and principles.'],
+    ['Басқалардың пікіріне емес, өз шешіміме сенемін.', 'Я больше доверяю своему решению, чем мнению других.', 'I trust my own decision more than others’ opinions.'],
   ],
   nature: [
     ['Жануарларға қарағанды немесе күткенді ұнатамын.', 'Люблю наблюдать за животными или ухаживать за ними.', 'I like watching or caring for animals.'],
@@ -104,6 +132,10 @@ const ITEMS = {
     ['Ауа райы мен табиғаттағы өзгерістерді байқаймын.', 'Замечаю изменения погоды и природы.', 'I notice changes in weather and nature.'],
     ['Экология мәселелері мені алаңдатады.', 'Меня волнуют проблемы экологии.', 'Environmental problems concern me.'],
     ['Заттарды ортақ белгісі бойынша топтастырғанды ұнатамын.', 'Люблю группировать вещи по общим признакам.', 'I like sorting things by common features.'],
+    ['Үйде гүл өсіргенді немесе бақшада жұмыс істегенді ұнатамын.', 'Мне нравится выращивать цветы или работать в саду.', 'I like growing plants or working in a garden.'],
+    ['Табиғат туралы деректі фильмдерді қызыға көремін.', 'С интересом смотрю документальные фильмы о природе.', 'I enjoy nature documentaries.'],
+    ['Жұлдыздарға, бұлттарға, табиғат құбылыстарына қарап ойланамын.', 'Люблю смотреть на звёзды, облака, природные явления.', 'I like watching stars, clouds and natural phenomena.'],
+    ['Қоқысты сұрыптап, табиғатты қорғауға тырысамын.', 'Я сортирую мусор и стараюсь беречь природу.', 'I sort waste and try to protect nature.'],
   ],
 };
 
@@ -111,8 +143,10 @@ const STARS = [1, 2, 3, 4, 5].map((v) => ({ v, label: [L('Мүлде емес', 
 
 const PLANETS = [
   ['🪐', L('Сатурн шеңбері', 'Кольца Сатурна', 'Saturn’s rings')], ['🌍', L('Жер орбитасы', 'Орбита Земли', 'Earth orbit')],
-  ['🌕', L('Ай базасы', 'Лунная база', 'Moon base')], ['☄️', L('Комета ізі', 'След кометы', 'Comet trail')],
-  ['🌌', L('Құс жолы', 'Млечный путь', 'Milky Way')], ['✨', L('Жаңа жұлдыз', 'Новая звезда', 'New star')],
+  ['🌕', L('Ай базасы', 'Лунная база', 'Moon base')], ['🔴', L('Марс шөлі', 'Пустыня Марса', 'Martian desert')],
+  ['☄️', L('Комета ізі', 'След кометы', 'Comet trail')], ['🌀', L('Юпитер құйыны', 'Вихрь Юпитера', 'Jupiter storm')],
+  ['💫', L('Астероид белдеуі', 'Пояс астероидов', 'Asteroid belt')], ['🌌', L('Құс жолы', 'Млечный путь', 'Milky Way')],
+  ['🔭', L('Обсерватория', 'Обсерватория', 'Observatory')], ['✨', L('Жаңа жұлдыз', 'Новая звезда', 'New star')],
 ];
 
 export const GARDNER = {
@@ -121,22 +155,59 @@ export const GARDNER = {
   guideIcon: '🚀',
   title: L('Интеллект түрлері', 'Типы интеллекта', 'Multiple intelligences'),
   intro: L(
-    'Әр адамның санасы — 8 планетадан тұратын жеке галактика. Біреуінде тілдік планета жарқырайды, біреуінде — музыкалық не логикалық. Әр тұжырымға 1-ден 5-ке дейін жұлдыз қой: ол сен туралы қаншалықты дұрыс? Соңында өз галактикаңның картасын көресің. 48 тұжырым, 7–8 минут.',
-    'Разум каждого — это собственная галактика из 8 планет. У кого-то ярче всех сияет языковая планета, у кого-то — музыкальная или логическая. Ставь каждому утверждению от 1 до 5 звёзд: насколько это про тебя? В конце увидишь карту своей галактики. 48 утверждений, 7–8 минут.',
-    'Every mind is a galaxy of 8 planets. For some the language planet shines brightest, for others music or logic. Give each statement 1–5 stars: how true is it for you? At the end you’ll see your galaxy map. 48 statements, 7–8 minutes.'),
+    'Әр адамның санасы — 8 планетадан тұратын жеке галактика. Біреуінде тілдік планета жарқырайды, біреуінде — музыкалық не логикалық. Әр тұжырымға 1-ден 5-ке дейін жұлдыз қой: ол сен туралы қаншалықты дұрыс? Соңында өз галактикаңның картасын көресің. 80 тұжырым, шамамен 12 минут.',
+    'Разум каждого — это собственная галактика из 8 планет. У кого-то ярче всех сияет языковая планета, у кого-то — музыкальная или логическая. Ставь каждому утверждению от 1 до 5 звёзд: насколько это про тебя? В конце увидишь карту своей галактики. 80 утверждений, около 12 минут.',
+    'Every mind is a galaxy of 8 planets. For some the language planet shines brightest, for others music or logic. Give each statement 1–5 stars: how true is it for you? At the end you’ll see your galaxy map. 80 statements, about 12 minutes.'),
   levels: PLANETS.map(([icon, title], li) => ({
     id: 'g' + li, icon, badge: '⭐', title,
-    cheer: L(`${li + 1}/6 бекет өтілді! Галактикаң жарқырай түсті.`, `Пройдено ${li + 1}/6 станций! Галактика стала ярче.`, `${li + 1}/6 stations done! Your galaxy is glowing brighter.`),
+    cheer: L(`${li + 1}/10 бекет өтілді! Галактикаң жарқырай түсті.`, `Пройдено ${li + 1}/10 станций! Галактика стала ярче.`, `${li + 1}/10 stations done! Your galaxy is glowing brighter.`),
     q: KEYS.map((k) => ({ id: `${k}${li}`, type: 'stars', required: true, options: STARS, intel: k,
       text: L(...ITEMS[k][li]) })),
   })),
   score(answers) {
     const pct = {};
     for (const k of KEYS) {
-      const vals = [0, 1, 2, 3, 4, 5].map((i) => answers[k + i]).filter((v) => v != null);
+      const vals = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => answers[k + i]).filter((v) => v != null);
       pct[k] = vals.length ? Math.round(((vals.reduce((a, b) => a + b, 0) / vals.length) - 1) / 4 * 100) : 0;
     }
     const top = [...KEYS].sort((a, b) => pct[b] - pct[a]);
     return { pct, top };
   },
 };
+
+// How each intelligence shows up at a high (70%+), medium (40–69%) and lower (<40%) level.
+export const LEVEL_TEXT = {
+  ling: {
+    high: L('Сөз — сенің күшті құралың. Ойыңды еркін әрі әдемі жеткізесің, оқу мен жазу саған ләззат береді. Мұғалімдер шығармаңды мақтап, достарың сенен «қалай айтсам екен?» деп кеңес сұрауы мүмкін.', 'Слово — твой сильный инструмент. Ты свободно и красиво выражаешь мысли, чтение и письмо тебе в радость. Учителя могут хвалить твои сочинения, а друзья — спрашивать, «как лучше сказать?».', 'Words are your strong tool. You express yourself freely and beautifully and enjoy reading and writing. Teachers may praise your essays and friends ask you “how should I put this?”.'),
+    mid: L('Сөйлеу мен жазуды жақсы меңгергенсің, бірақ бұл саған әрдайым шабыт бермейді. Қызықты тақырып болса, ойыңды анық жеткізесің. Көбірек оқу мен жазу бұл қабілетті тез күшейтеді.', 'Ты неплохо владеешь речью и письмом, но это не всегда тебя вдохновляет. На интересную тему ты выражаешься ясно. Больше чтения и письма быстро усилят этот навык.', 'You handle speaking and writing well, though it doesn’t always inspire you. On an interesting topic you express yourself clearly. More reading and writing will grow this fast.'),
+    low: L('Ұзақ мәтін оқу не жазу саған қиын немесе жалықтыруы мүмкін — сен ақпаратты басқа жолмен (сурет, іс-әрекет, сан) жақсырақ қабылдайсың. Бұл кемшілік емес: қысқа конспект, аудио мен бейне саған көмектеседі.', 'Длинные тексты могут казаться тебе трудными или скучными — ты лучше воспринимаешь информацию иначе (картинки, действия, числа). Это не недостаток: помогут короткие конспекты, аудио и видео.', 'Long texts may feel hard or boring — you take in information better in other ways (images, action, numbers). That’s not a flaw: short notes, audio and video will help.') },
+  logic: {
+    high: L('Сенің санаң — нақты есептеу машинасы. Заңдылықты бірден көресің, есеп пен жұмбақ сені қызықтырады, «неге?» деген сұраққа жауап таппай тынышталмайсың. Ғылым, IT, инженерия саған табиғи жақын.', 'Твой ум — точная вычислительная машина. Ты сразу видишь закономерности, тебя увлекают задачи и головоломки, и ты не успокоишься, пока не ответишь на «почему?». Наука, IT и инженерия тебе естественно близки.', 'Your mind is a precise engine. You spot patterns instantly, love problems and puzzles, and can’t rest until you answer “why?”. Science, IT and engineering come naturally.'),
+    mid: L('Логикалық есептерді шеше аласың, бірақ оларды тек қажет болғанда ғана шешесің. Нақты мысалмен түсіндірілсе, күрделі тақырыпты да меңгересің. Логикалық ойындар бұл қабілетті шыңдайды.', 'Ты умеешь решать логические задачи, но берёшься за них, когда нужно. С конкретными примерами осваиваешь и сложные темы. Логические игры отточат этот навык.', 'You can solve logic problems but do so mainly when needed. With concrete examples you master complex topics too. Logic games will sharpen this.'),
+    low: L('Сандар мен формулалар саған қызық емес немесе қиын көрінуі мүмкін — сен әлемді сезім, бейне не адамдар арқылы көбірек түсінесің. Математиканы өмірлік мысалдармен, ойын арқылы үйренсең, әлдеқайда жеңіл болады.', 'Числа и формулы могут казаться тебе скучными или трудными — ты больше понимаешь мир через чувства, образы или людей. Математика станет легче через жизненные примеры и игры.', 'Numbers and formulas may seem dull or hard — you understand the world more through feelings, images or people. Maths gets easier through real-life examples and games.') },
+  space: {
+    high: L('Сен бейнемен ойлайсың: көз алдыңа сурет, сызба, бөлме жоспарын оңай елестетесің. Түс пен пішінді жақсы сезінесің, картадан жол табу, дизайн жасау саған оңай. Сәулет, дизайн, инженерия сенің бағытың болуы мүмкін.', 'Ты мыслишь образами: легко представляешь рисунок, чертёж, план комнаты. Хорошо чувствуешь цвет и форму, легко ориентируешься по карте и создаёшь дизайн. Архитектура, дизайн, инженерия могут быть твоим путём.', 'You think in pictures: you easily imagine drawings, plans and layouts, sense colour and form, read maps and design with ease. Architecture, design and engineering may be your path.'),
+    mid: L('Схема мен суретті жақсы түсінесің, кейде өзің де сызып көресің. Көрнекі материал саған оқуды жеңілдетеді. Ментальді карта сызу бұл қабілетті дамытады.', 'Ты хорошо понимаешь схемы и картинки и иногда сам рисуешь. Наглядность облегчает тебе учёбу. Ментальные карты разовьют этот навык.', 'You understand diagrams and pictures well and sometimes draw yourself. Visuals make study easier. Mind maps will develop this further.'),
+    low: L('Сызба мен картаны түсіну, затты ойша айналдыру саған қиынырақ болуы мүмкін — сен ақпаратты сөз не іс-әрекет арқылы жақсы қабылдайсың. Түрлі-түсті белгілер мен қарапайым сызбалар қолдансаң, бұл қабілет біртіндеп өседі.', 'Чертежи и карты, мысленное вращение предметов могут даваться тебе сложнее — ты лучше воспринимаешь через слова или действия. Цветные пометки и простые схемы постепенно разовьют этот навык.', 'Diagrams, maps and mental rotation may be harder for you — you take things in better through words or action. Colour coding and simple sketches will gradually build this.') },
+  body: {
+    high: L('Сен қозғалыс арқылы үйренесің: қолмен жасап, денемен сезінгенде бәрі есте қалады. Спорт, би, құрастыру саған оңай, ұзақ отыру қиын. Қолыңнан іс келеді — бұл үлкен күш.', 'Ты учишься через движение: всё запоминается, когда делаешь руками и чувствуешь телом. Спорт, танцы, сборка даются легко, а долго сидеть трудно. У тебя золотые руки — это большая сила.', 'You learn through movement: things stick when you do them with your hands and body. Sport, dance and building come easily; sitting still is hard. Skilled hands are a real strength.'),
+    mid: L('Қозғалыс пен қол жұмысы саған жат емес, бірақ ол басты қабілетің емес. Тәжірибелік сабақтарда жақсы нәтиже көрсетесің. Оқу кезінде қысқа қозғалыс үзілістері пайдалы.', 'Движение и ручной труд тебе не чужды, но это не главный твой талант. На практических занятиях ты показываешь хорошие результаты. Короткие разминки во время учёбы полезны.', 'Movement and hands-on work suit you, though they aren’t your main gift. You do well in practical lessons. Short movement breaks while studying help.'),
+    low: L('Ақпаратты қозғалыстан гөрі ойлау, тыңдау не көру арқылы қабылдайсың. Спорт не қол жұмысы саған ерекше қызық болмауы мүмкін. Дегенмен денсаулық пен зейін үшін күнделікті қозғалыс пайдалы.', 'Ты воспринимаешь информацию больше через мышление, слух или зрение, чем через движение. Спорт и ручной труд могут быть тебе не особенно интересны. Но ежедневное движение полезно для здоровья и концентрации.', 'You take in information more by thinking, listening or seeing than by moving. Sport or crafts may not excite you. Still, daily movement helps health and focus.') },
+  music: {
+    high: L('Сенде музыкалық құлақ бар: әуенді тез ұстап, ырғақты дәл сезінесің. Музыка көңіл күйіңді басқарады, ал дыбыс әлемі саған басқаларға естілмейтін нәрселерді ашады. Бұл қабілет оқуда да (ырғақпен жаттау) көмектеседі.', 'У тебя музыкальный слух: ты быстро ловишь мелодию и точно чувствуешь ритм. Музыка управляет твоим настроением, а мир звуков открывает то, чего не слышат другие. Это помогает и в учёбе (запоминание с ритмом).', 'You have a musical ear: you catch melodies fast and feel rhythm precisely. Music shapes your mood and sound reveals things others miss. This helps learning too — memorise with rhythm.'),
+    mid: L('Музыканы жақсы көресің, кейде ырғақпен ойнап, әуен айтып отырасың. Бұл саған демалуға және зейін қоюға көмектеседі. Аспапта ойнауды үйренсең, бұл қабілет айқын ашылады.', 'Ты любишь музыку, иногда напеваешь и отбиваешь ритм. Это помогает тебе отдыхать и сосредотачиваться. Игра на инструменте раскроет этот талант ярче.', 'You love music and sometimes hum or tap along. It helps you relax and focus. Learning an instrument would bring this out more.'),
+    low: L('Музыка сенің өміріңде басты орын алмайды — сен үшін мағына, бейне не іс-әрекет маңыздырақ. Бұл қалыпты жағдай. Тыныш фондық музыка кейде оқуға зейін қоюға көмектесуі мүмкін.', 'Музыка не занимает главного места в твоей жизни — для тебя важнее смысл, образы или действия. Это нормально. Иногда спокойная фоновая музыка помогает сосредоточиться.', 'Music isn’t central for you — meaning, images or action matter more. That’s normal. Calm background music may still help you focus.') },
+  inter: {
+    high: L('Сен адамдарды жақсы түсінесің: олардың көңіл күйін сезіп, қалай көмектесу керегін білесің. Командада жарқырайсың, достарың сені сенімді әрі жанашыр деп біледі. Мұғалім, психолог, менеджер сияқты мамандықтарда бұл — алтын қасиет.', 'Ты хорошо понимаешь людей: чувствуешь их настроение и знаешь, как помочь. Ты раскрываешься в команде, друзья считают тебя надёжным и отзывчивым. Для учителя, психолога, менеджера это золотое качество.', 'You understand people well: you sense their mood and know how to help. You shine in teams, and friends see you as reliable and caring. For teachers, psychologists and managers this is gold.'),
+    mid: L('Адамдармен жақсы араласасың, бірақ кейде жалғыз жұмыс істегенді де қалайсың. Жақын ортаңда сені түсінеді әрі сыйлайды. Топтық жобаларға қатысу бұл қабілетті дамытады.', 'Ты хорошо общаешься, но иногда предпочитаешь работать один. Близкие тебя понимают и уважают. Участие в групповых проектах разовьёт этот навык.', 'You get along well with people but sometimes prefer working alone. Those close to you understand and respect you. Group projects will develop this.'),
+    low: L('Үлкен топта жұмыс істеу саған қиын немесе шаршатуы мүмкін — сен өз бетіңше, тыныш ортада тиімдірек жұмыс істейсің. Бұл жақсы қасиет. Дегенмен бір-екі адаммен бірге жұмыс істеу дағдысы болашақта пайдалы.', 'Работа в большой группе может быть для тебя трудной или утомительной — ты эффективнее работаешь сам, в тишине. Это хорошее качество. Но навык работать с одним-двумя людьми пригодится в будущем.', 'Big-group work may be hard or tiring — you’re more effective alone and in calm settings. That’s a strength. Still, practising work with one or two others will pay off.') },
+  intra: {
+    high: L('Сен өзіңді терең білесің: сезіміңді, мақсатыңды, күшті және әлсіз жағыңды. Өз бетіңше шешім қабылдап, мақсатқа табанды түрде жетесің. Бұл — кез келген мамандықта табыстың негізі.', 'Ты глубоко знаешь себя: свои чувства, цели, сильные и слабые стороны. Принимаешь решения самостоятельно и упорно идёшь к цели. Это основа успеха в любой профессии.', 'You know yourself deeply — feelings, goals, strengths and weaknesses. You decide independently and pursue goals persistently. That’s the foundation of success in any career.'),
+    mid: L('Өзіңді біршама түсінесің, бірақ кейде не қалайтыныңды анықтау қиын болады. Күнделік жүргізу немесе күн соңында «бүгін не үйрендім?» деп ойлану бұл қабілетті күшейтеді.', 'Ты неплохо понимаешь себя, но иногда сложно определить, чего хочешь. Дневник или вопрос в конце дня «чему я научился?» усилят этот навык.', 'You understand yourself fairly well, though it’s sometimes hard to know what you want. Journaling or asking “what did I learn today?” will strengthen this.'),
+    low: L('Өз сезімің мен қалауыңды анықтау саған әзірге қиын болуы мүмкін — сен көбіне сыртқы әлемге, іске не адамдарға назар аударасың. Бұл жасыңа тән қалыпты нәрсе. Профориентологпен әңгіме мен осы тесттер өзіңді тануға көмектеседі.', 'Понять свои чувства и желания тебе пока может быть сложно — ты больше смотришь на внешний мир, дела или людей. Это нормально для твоего возраста. Беседа с профориентологом и эти тесты помогут узнать себя.', 'Naming your feelings and wishes may be hard for now — you focus more on the outside world, action or people. That’s normal at your age. Talking with your counselor and these tests will help you know yourself.') },
+  nature: {
+    high: L('Табиғат — сенің әлемің: жануар, өсімдік, ауа райы, экология сені шын қызықтырады. Заттарды байқап, топтастыруға шеберсің. Биология, экология, ветеринария, агрономия сенің бағытың болуы мүмкін.', 'Природа — твой мир: животные, растения, погода и экология тебя искренне интересуют. Ты умеешь наблюдать и классифицировать. Биология, экология, ветеринария, агрономия могут быть твоим путём.', 'Nature is your world: animals, plants, weather and ecology truly interest you. You observe and classify well. Biology, ecology, veterinary science or agronomy could be your path.'),
+    mid: L('Табиғатты ұнатасың, онда өзіңді жақсы сезінесің, бірақ ол басты қызығушылығың емес. Бақылау мен топтастыру дағдың бар. Табиғатқа жиі шығу мен жоба жасау бұл қабілетті ашады.', 'Ты любишь природу и хорошо себя там чувствуешь, но это не главный твой интерес. У тебя есть навык наблюдать и группировать. Прогулки и проекты на природе раскроют его.', 'You like nature and feel good outdoors, though it isn’t your main interest. You can observe and group things. Time outdoors and nature projects will develop this.'),
+    low: L('Табиғат туралы тақырыптар саған онша қызық болмауы мүмкін — сенің назарың адамдарға, техникаға не идеяларға көбірек ауады. Бұл қалыпты. Дегенмен топтастыру мен бақылау дағдысы кез келген ғылымда пайдалы.', 'Темы о природе могут быть тебе не очень интересны — твоё внимание больше направлено на людей, технику или идеи. Это нормально. Но навык группировать и наблюдать полезен в любой науке.', 'Nature topics may not grab you — your attention goes more to people, technology or ideas. That’s fine. Still, observing and classifying are useful in any science.') },
+};
+export const levelOf = (p) => (p >= 70 ? 'high' : p >= 40 ? 'mid' : 'low');
