@@ -1,9 +1,10 @@
 // BAĞYT · PDF reports. Builds A4 pages from HTML and downloads them as a real .pdf file.
-const LIB = 'https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.2/dist/html2pdf.bundle.min.js';
+const LIBS = ['https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js', 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js'];
 let loading;
+const load1 = (src) => new Promise((ok, bad) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => bad(new Error('PDF library failed to load')); document.head.appendChild(s); });
 function loadLib() {
-  if (window.html2pdf) return Promise.resolve();
-  loading ||= new Promise((ok, bad) => { const s = document.createElement('script'); s.src = LIB; s.onload = ok; s.onerror = bad; document.head.appendChild(s); });
+  if (window.jspdf && window.html2canvas) return Promise.resolve();
+  loading ||= Promise.all(LIBS.map(load1));
   return loading;
 }
 
@@ -12,20 +13,26 @@ export async function downloadPdf(pagesHtml, filename, onStatus) {
   onStatus?.(true);
   try {
     await loadLib();
+    // Render pages in a visible (but covered) layer: html2canvas cannot paint off-screen nodes reliably.
+    const cover = document.createElement('div');
+    cover.className = 'pdf-busy'; cover.innerHTML = '<div><span>📄</span><b>PDF…</b></div>';
+    document.body.appendChild(cover);
     const host = document.createElement('div');
     host.className = 'pdf-host';
     host.innerHTML = pagesHtml;
     document.body.appendChild(host);
-    await new Promise((r) => setTimeout(r, 300));
-    await window.html2pdf().set({
-      margin: 0, filename,
-      image: { type: 'jpeg', quality: 0.95 },
-      html2canvas: { scale: 2, useCORS: true, backgroundColor: null, logging: false },
-      jsPDF: { unit: 'px', format: [794, 1123], orientation: 'portrait', hotfixes: ['px_scaling'] },
-      pagebreak: { mode: ['css'], after: '.pdf-page' },
-    }).from(host).save();
-    host.remove();
-  } finally { onStatus?.(false); }
+    if (document.fonts?.ready) await document.fonts.ready;
+    await new Promise((r) => setTimeout(r, 400));
+    const pages = [...host.querySelectorAll('.pdf-page')];
+    const doc = new window.jspdf.jsPDF({ unit: 'px', format: [794, 1123], orientation: 'portrait', hotfixes: ['px_scaling'] });
+    for (let i = 0; i < pages.length; i++) {
+      const canvas = await window.html2canvas(pages[i], { scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false, width: 794, height: 1123, windowWidth: 794 });
+      if (i) doc.addPage([794, 1123], 'portrait');
+      doc.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, 794, 1123);
+    }
+    host.remove(); cover.remove();
+    doc.save(filename);
+  } finally { document.querySelectorAll('.pdf-host,.pdf-busy').forEach((x) => x.remove()); onStatus?.(false); }
 }
 
 /** Generic report for tests without a custom design: wraps the given HTML into pages. */

@@ -6,7 +6,7 @@ import { runQuest } from './quest.js?v=16';
 import { ANKETA } from './tests/anketa.js?v=10';
 import { TYPES16, PORTRAITS, AXES } from './tests/types16.js?v=12';
 import { GARDNER, INTEL, LEVEL_TEXT, levelOf, DEEP, portrait } from './tests/gardner.js?v=18';
-import { downloadPdf, simplePages, radarSvg } from './report.js?v=18';
+import { downloadPdf, simplePages, radarSvg } from './report.js?v=19';
 const DEFS = { anketa: ANKETA, types16: TYPES16, gardner: GARDNER };
 
 const sb = SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KEY) : null;
@@ -465,6 +465,7 @@ const resultActions = (key) => `<div class="result-actions no-print">
   ${state.me?.role === 'admin' ? `<button class="btn ghost" id="retake" data-k="${key}">🔁 ${tr(['Қайта тапсыру (әкімші сынағы)', 'Пройти заново (тест админа)', 'Retake (admin test)'])}</button>` : ''}
   <a class="gold-action" href="#/tests">${t('nav_tests')} →</a></div>`;
 function bindDownload(def, sess) {
+  if (state.me?.role === 'admin') window.__bagytPages = () => (def.key === 'gardner' ? gardnerPdf(sess.result, sess) : '');
   const b = $('#dl'); if (!b) return;
   b.onclick = async () => {
     const label = b.innerHTML;

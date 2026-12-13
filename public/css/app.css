@@ -295,7 +295,9 @@ a.test-card{text-decoration:none;color:inherit}
 @media(max-width:760px){.g-cols{grid-template-columns:1fr}}
 
 /* ---------- PDF pages (A4 @ 96dpi = 794×1123) ---------- */
-.pdf-host{position:fixed;left:-12000px;top:0;width:794px;z-index:-1}
+.pdf-host{position:absolute;left:0;top:0;width:794px;z-index:9990;background:#fff}
+.pdf-busy{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#0b1030ee;color:#fff;font-size:22px}
+.pdf-busy div{display:grid;justify-items:center;gap:10px}.pdf-busy span{font-size:60px;animation:bob 1.2s ease-in-out infinite}
 .pdf-page{width:794px;height:1123px;overflow:hidden;position:relative;box-sizing:border-box;padding:46px 54px;background:#fff;color:#0d1f3c;font-family:Montserrat,sans-serif;page-break-after:always}
 .pdf-top{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#5a6b88;border-bottom:2px solid #e3ebf7;padding-bottom:10px;margin-bottom:22px}
 .pdf-top b{color:#1d4f8f;font-size:16px;letter-spacing:.05em}
