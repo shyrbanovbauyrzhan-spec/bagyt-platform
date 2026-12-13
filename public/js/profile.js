@@ -1,7 +1,7 @@
 // BAĞYT · shared result screen + designed PDF for "profile" tests (RIASEC, Egogram, Enneagram,
 // Motivation, Values, Work preferences). Each test supplies its types, texts and a hero style.
-import { coverOf, storyImage } from './test-stories.js?v=30';
-import { getLang, t } from './i18n.js?v=30';
+import { coverOf, storyImage } from './test-stories.js?v=31';
+import { getLang, t } from './i18n.js?v=31';
 import { art, icon } from './art.js?v=30';
 
 const tx = (o) => (o && typeof o === 'object' && 'kk' in o ? o[getLang()] ?? o.kk : o ?? '');
@@ -69,7 +69,7 @@ function ego(P, res) {
   return `<div class="pf-ego">${P.order.map((k) => { const T = P.types[k];
     return `<button class="pf-node pf-egocol ${k === res.top[0] ? 'active' : ''}" data-k="${k}" style="--c:${T.color}">
       <span class="pf-egobar"><i style="height:${Math.max(res.pct[k], 4)}%">${med(P, k, 46)}</i></span>
-      <b>${res.pct[k]}%</b><span class="pf-name">${esc(tx(T.short || T.name))}</span></button>`; }).join('')}</div>`;
+      <b>${res.pct[k]}${P.showRank === false ? '/100' : '%'}</b><span class="pf-name">${esc(tx(T.short || T.name))}</span></button>`; }).join('')}</div>`;
 }
 function gauge(P, res) {
   const C = 2 * Math.PI * 42;
@@ -94,6 +94,9 @@ function bipolarRows(P, res) {
 }
 function hero(P, res, still = false) {
   if (P.style === 'hex' || P.style === 'ennea') return radial(P, res, still);
+  if (P.style === 'trait-bars') return `<div class="trait-bars">${P.order.map(k => `<button type="button" class="pf-node trait-bar ${k === res.top[0] ? 'active' : ''}" data-k="${k}">
+    ${med(P, k, 32)}<span>${esc(tx(P.types[k].name))}</span><b>${res.pct[k]}/100</b>
+    <span class="hb-track" aria-hidden="true"><i style="width:${res.pct[k]}%;background:#e9c981"></i></span></button>`).join('')}</div>`;
   if (P.style === 'ego') return ego(P, res);
   if (P.style === 'gauge') return gauge(P, res);
   if (P.style === 'podium') return podium(P, res);
@@ -102,7 +105,12 @@ function hero(P, res, still = false) {
 
 // ---------- detail + chart ----------
 export function detailHtml(P, k, res, full = false) {
-  const T = P.types[k], p = res.pct[k], lv = lvOf(P, k, p);
+  const T = P.types[k], p = res.pct[k];
+  if (P.showRank === false) {
+    return `<div class="g-detail pf-detail" style="--c:${T.color}"><div class="g-detail-head">${med(P, k, 52)}<h3>${esc(tx(T.name))} · ${p}/100</h3></div>
+      <p>${esc(tx(T.about))}</p><p>${esc(tx(T.grow[0]))}</p></div>`;
+  }
+  const lv = lvOf(P, k, p);
   if (P.bipolar) {
     const pole = (side) => `<div class="pf-polecard ${lv === side ? 'win' : ''}">${med(P, k, 48, side)}<b>${esc(tx(T[side].name))}</b><p>${esc(tx(T[side].about))}</p></div>`;
     return `<div class="g-detail pf-detail" style="--c:${T.color}"><div class="g-detail-head">${med(P, k, 56)}<div><h3>${esc(tx(T.name))}</h3><span class="tag">${esc(lvName(P, k, lv))}</span></div></div>
@@ -124,8 +132,8 @@ export function detailHtml(P, k, res, full = false) {
 }
 export function chartHtml(P, res) {
   if (P.bipolar) return bipolarRows(P, res);
-  if (P.order.length > 6) return `<div class="hbars">${res.top.map((k) => { const T = P.types[k];
-    return `<div class="hbar">${med(P, k, 30)}<span class="hb-name">${esc(tx(T.short || T.name))}</span><span class="hb-track"><i style="width:${Math.max(res.pct[k], 2)}%;background:linear-gradient(90deg,${T.color}aa,${T.color})"></i></span><b>${res.pct[k]}%</b></div>`; }).join('')}</div>`;
+  if (P.order.length > 6 || P.showRank === false) return `<div class="hbars">${res.top.map((k) => { const T = P.types[k];
+    return `<div class="hbar">${med(P, k, 30)}<span class="hb-name">${esc(tx(T.short || T.name))}</span><span class="hb-track"><i style="width:${Math.max(res.pct[k], 2)}%;background:linear-gradient(90deg,${T.color}aa,${T.color})"></i></span><b>${res.pct[k]}${P.showRank === false ? '/100' : '%'}</b></div>`; }).join('')}</div>`;
   return `<div class="cols">${res.top.map((k) => { const T = P.types[k];
     return `<div class="col"><b>${res.pct[k]}%</b><div class="col-bar"><i style="height:${Math.max(res.pct[k], 3)}%;background:linear-gradient(${T.color}cc,${T.color})"></i></div><span>${med(P, k, 24)}<br>${esc(tx(T.short || T.name))}</span></div>`; }).join('')}</div>`;
 }
@@ -138,7 +146,7 @@ export function profileView(def, res, name) {
       <p class="g-hint">${esc(tx(P.hint))}</p>${hero(P, res)}</section>
     <section class="surface pad" id="pf-detail">${detailHtml(P, P.bipolar ? P.order[0] : res.top[0], res)}</section>
     ${P.bipolar ? '' : `<section class="surface pad"><h2>${icon('chart', 26)} ${tx(UI.all)}</h2>${chartHtml(P, res)}
-      <p class="muted">${tx(UI.top)}: <b>${esc(tx(P.types[res.top[0]].name))}</b>, <b>${esc(tx(P.types[res.top[1]].name))}</b>.</p></section>`}
+      ${P.showRank === false ? '' : `<p class="muted">${tx(UI.top)}: <b>${esc(tx(P.types[res.top[0]].name))}</b>, <b>${esc(tx(P.types[res.top[1]].name))}</b>.</p>`}</section>`}
     <section class="surface pad portrait"><h2>${icon('sun', 26)} ${tx(UI.portrait)}</h2>${portraitHtml(P, res, name)}</section>
     <p class="muted small">${esc(tx(P.note))}</p>`;
 }
@@ -156,7 +164,7 @@ export function bindProfile(def, res) {
 export function profileShort(def, res) {
   const P = def.profile;
   if (P.short) return P.short(res);
-  return res.top.slice(0, 3).map((k) => `${tx(P.types[k].short || P.types[k].name)} ${res.pct[k]}%`).join(' · ');
+  return (P.showRank === false ? res.top : res.top.slice(0, 3)).map((k) => `${tx(P.types[k].short || P.types[k].name)} ${res.pct[k]}${P.showRank === false ? '/100' : '%'}`).join(' · ');
 }
 
 /** Designed PDF: cover → stats → 3 scales per page → portrait → closing page */
@@ -170,11 +178,11 @@ export function profilePdf(def, res, { who, date, name }) {
   const topK = P.bipolar ? null : res.top[0];
   pages.push(`<section class="pdf-page">${head(2)}<h2>${icon('chart', 26)} ${tx(UI.stats)}</h2>
     <div class="pdf-cols ${P.bipolar ? 'pdf-bip' : ''}">${chartHtml(P, res)}</div>
-    ${P.bipolar ? '' : `<div class="pdf-summary" style="grid-template-columns:1fr 1fr;margin-top:24px">
+    ${P.bipolar || P.showRank === false ? '' : `<div class="pdf-summary" style="grid-template-columns:1fr 1fr;margin-top:24px">
       <div class="ps top"><h3>${icon('medal', 20)} ${tx(UI.top)}</h3>${res.top.slice(0, 2).map((k) => `<p><b>${esc(tx(P.types[k].name))} — ${res.pct[k]}%</b><br>${esc(tx(P.types[k].about))}</p>`).join('')}</div>
       <div class="ps low"><h3>${icon('plant', 20)} ${tx(UI.low)}</h3>${res.top.slice(-2).map((k) => `<p><b>${esc(tx(P.types[k].name))} — ${res.pct[k]}%</b><br>${esc(tx(P.types[k].about))}</p>`).join('')}</div></div>`}
     ${topK ? '' : `<div class="pdf-summary" style="margin-top:20px"><div class="ps top"><h3>${icon('bulb', 20)} ${esc(tx(P.heroTitle))}</h3><p>${esc(tx(P.portrait(res, name)[0]))}</p></div></div>`}
-    <div class="pdf-legend">${P.bipolar ? '' : `<span><i style="background:#2fa77a"></i>67–100% · ${tx(LVL.high)}</span><span><i style="background:#f0a12e"></i>34–66% · ${tx(LVL.mid)}</span><span><i style="background:#9fb2c9"></i>0–33% · ${tx(LVL.low)}</span>`}</div></section>`);
+    <div class="pdf-legend">${P.bipolar || P.showRank === false ? '' : `<span><i style="background:#2fa77a"></i>67–100% · ${tx(LVL.high)}</span><span><i style="background:#f0a12e"></i>34–66% · ${tx(LVL.mid)}</span><span><i style="background:#9fb2c9"></i>0–33% · ${tx(LVL.low)}</span>`}</div></section>`);
   const blk = (k, full) => `<article class="pdf-intel pf-pdf ${full ? 'big' : ''}" style="--c:${P.types[k].color}">${detailHtml(P, k, res, full)}</article>`;
   if (P.bipolar) for (let i = 0; i < P.order.length; i += 3) pages.push(`<section class="pdf-page">${head(pages.length + 1)}${i ? '' : `<h2>${icon('book', 26)} ${tx(UI.about)}</h2>`}${P.order.slice(i, i + 3).map((k) => blk(k, true)).join('')}</section>`);
   else {

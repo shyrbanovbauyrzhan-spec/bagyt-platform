@@ -955,3 +955,28 @@ svg.result-thumb{width:62px;height:62px;aspect-ratio:1;border-radius:14px}
 .em-glow,.em-bar{transform-box:fill-box;transform-origin:center}
 @media(prefers-reduced-motion:reduce){svg.story-emblem *{animation:none!important}}
 .pdf-host svg.story-emblem *{animation:none!important}
+
+/* Keep the motion small in test lists. The assessment screens keep their own pace. */
+.test-card .story-emblem *{animation-play-state:paused}
+.test-card:is(:hover,:focus-visible) .story-emblem *{animation-play-state:running}
+.test-card:active .story-emblem{transform:scale(.99)}
+.story-image.qabilet-mark{object-fit:contain;background:#fbf8f6;border-radius:12px}
+.qabilet-logo{background:#fbf8f6;overflow:hidden;text-shadow:none}
+.qabilet-logo img{width:93%;height:93%}
+.test-card img.qabilet-mark{object-fit:contain}
+.qb-title-mark{width:56px;height:40px;display:inline-block;vertical-align:middle;margin-inline-end:8px}
+.pf-hero.theme-personality{background:#193b60}
+.trait-bars{display:grid;gap:6px;max-width:620px;margin:auto}
+.trait-bar{display:grid;grid-template-columns:32px minmax(0,1fr) auto;align-items:center;gap:5px 9px;padding:8px;text-align:start;border:1px solid #ffffff35;border-radius:10px}
+.trait-bar.active,.trait-bar:hover{background:#ffffff22;border-color:#e9c981}
+.trait-bar .hb-track{grid-column:2/-1;display:block;background:#ffffff36}
+
+.career-modes{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.career-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.career-filters label{display:grid;gap:5px;font-size:13px;font-weight:700}
+.career-filters input,.career-filters select{width:100%;min-width:0;padding:9px;border:1px solid var(--edge);border-radius:10px;background:var(--panel);color:var(--ink)}
+.career-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:10px}
+.career-group{display:grid;justify-items:start;align-content:start;gap:6px;padding:13px;border:1px solid var(--edge);border-radius:14px;overflow-wrap:anywhere}
+.career-group h3{margin:0;font-size:15px}.career-group small{color:var(--muted)}
+.career-facts{display:grid;gap:12px}.career-facts dt{font-weight:700}.career-facts dd{margin:4px 0 0;line-height:1.6}
+@media(max-width:540px){.career-filters{grid-template-columns:1fr}}

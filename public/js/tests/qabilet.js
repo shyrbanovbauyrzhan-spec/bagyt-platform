@@ -1,11 +1,13 @@
+import { coverOf, storyImage } from '../test-stories.js?v=31';
 // BAĞYT · QABILET — 34-talent strengths test (paired statements, 20-second timer, Gallup-style report).
 // Talent names follow the widely used 34-theme vocabulary; all descriptions and items are BAĞYT's own.
-import { getLang, t } from '../i18n.js?v=30';
+import { getLang, t } from '../i18n.js?v=31';
 import { art, icon } from '../art.js?v=30';
-import { L, fillT } from '../profile.js?v=30';
+import { L, fillT } from '../profile.js?v=31';
 import { EXE } from './qab_exe.js?v=30';
 import { INF } from './qab_inf.js?v=30';
 import { REL } from './qab_rel.js?v=30';
+import { audienceItem } from './qab-audience.js?v=31';
 import { STR } from './qab_str.js?v=30';
 import { MORE } from './qab_more.js?v=30';
 import { CAREERS, DEMAND } from './qab_careers.js?v=30';
@@ -34,7 +36,7 @@ const ORDER = [];
   ORDER.push(key);
 }));
 
-// ---- pairing: round-robin (circle method) → 10 rounds × 17 pairs = 170 items ----
+// ---- pairing: round-robin (circle method) → 12 rounds × 17 pairs = 204 items ----
 function rounds() {
   const n = ORDER.length, list = [...ORDER], out = [];
   // spread domains around the circle so early pairs mix domains
@@ -86,6 +88,47 @@ export const QABILET = {
     return { pct, rank, top: rank.slice(0, 5), answered: QS.filter((q) => typeof answers[q.id] === 'number').length };
   },
 };
+
+const audienceTitle = {
+  student: L('Оқушыларға арналған нұсқа', 'Версия для школьников', 'Student version'),
+  adult: L('Ересектерге арналған нұсқа', 'Версия для взрослых', 'Adult version'),
+};
+const adultPrompt = L('Сізге қай тұжырым көбірек жақын?', 'Какое утверждение больше похоже на вас?', 'Which statement is more like you?');
+
+function audienceForm(audience) {
+  const prefix = audience + '-';
+  const title = Object.fromEntries(['kk','ru','en'].map(lang => [lang, `${QABILET.title[lang]} · ${audienceTitle[audience][lang]}`]));
+  return {
+    ...QABILET, title,
+    levels: QABILET.levels.map(level => ({
+      ...level,
+      q: level.q.map(q => {
+        const round = Number(q.id.slice(1, q.id.indexOf('_')));
+        return {
+          ...q, id: prefix + q.id,
+          a: audienceItem(q.ta, round, audience, q.a),
+          b: audienceItem(q.tb, round, audience, q.b),
+          text: audience === 'adult' ? adultPrompt : q.text,
+        };
+      }),
+    })),
+    score(answers) {
+      const original = Object.fromEntries(Object.entries(answers)
+        .filter(([id]) => id.startsWith(prefix)).map(([id, value]) => [id.slice(prefix.length), value]));
+      return { ...QABILET.score(original), form: audience };
+    },
+  };
+}
+
+const forms = { student: audienceForm('student'), adult: audienceForm('adult') };
+export function qabiletForSession(role, answers = {}) {
+  const first = Object.keys(answers)[0];
+  if (first) {
+    const prefix = first.split('-')[0];
+    return Object.hasOwn(forms, prefix) ? forms[prefix] : QABILET;
+  }
+  return role === 'student' ? forms.student : forms.adult;
+}
 
 // ---------------- results ----------------
 const U = {
@@ -207,7 +250,7 @@ function portrait(res, name) {
 }
 
 export function qabiletView(res, name) {
-  return `<section class="pf-hero theme-qabilet qb-hero"><h1>${art('spark', { shape: 'star', c1: '#f4c765', c2: '#b9841f', size: 44 })} ${tx(U.map)}</h1><p class="g-hint">${tx(U.hint)}</p>
+  return `<section class="pf-hero theme-qabilet qb-hero"><h1>${storyImage(coverOf('qabilet'), 'qb-title-mark')} ${tx(U.map)}</h1><p class="g-hint">${tx(U.hint)}</p>
       ${top10(res)}${domainGrid(res, 'hero')}</section>
     <section class="surface pad" id="qb-detail">${detail(res, res.rank[0])}</section>
     <section class="surface pad"><h2>${icon('chart', 26)} ${tx(U.balance)}</h2>${balance(res)}</section>
