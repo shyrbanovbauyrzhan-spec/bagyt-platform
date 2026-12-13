@@ -23,9 +23,9 @@ function clearClassroomInvite() {
 function classroomDisclosure() {
   const note = document.createElement('p');
   note.textContent = t(
-    'Маман өтініміңді растаған соң, ол тесттердегі ілгерілеуіңді және QABILET есебіңді көре алады.',
-    'После подтверждения заявки профориентолог сможет видеть твой прогресс и отчёт QABILET.',
-    'Once your counselor confirms the request, they can see your progress and QABILET report.');
+    'Маман өтініміңді растаған соң, ол тесттердегі ілгерілеуіңді және тест есептеріңді, соның ішінде QABILET есебін, көре алады.',
+    'После подтверждения заявки профориентолог сможет видеть твой прогресс и отчёты по тестам, включая QABILET.',
+    'Once your counselor confirms the request, they can see your progress and test reports, including QABILET.');
   return note;
 }
 

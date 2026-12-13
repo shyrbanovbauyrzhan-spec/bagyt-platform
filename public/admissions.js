@@ -187,6 +187,76 @@ function renderGrantComparison() {
   updateScore();
 }
 
+const grantQuery = {subjects:'',score:'',city:'',quota:''};
+
+function grantSearchFields() {
+  const subjects = new Map(Object.values(programGroups).map(group => [group.subjects.join('|'),subjectLabel(group)]));
+  const options = (choices, selected) => [...choices].map(([key,label]) =>
+    `<option value="${esc(key)}" ${selected===key?'selected':''}>${esc(label)}</option>`).join('');
+  return `<section class="card admission-intro">
+    <h2>${t('ҰБТ балы бойынша іздеу','Поиск по баллу ЕНТ','Search by UNT score')}</h2>
+    <form id="grant-search" class="admission-filters">
+      <label>${t('Бейіндік пәндер','Профильные предметы','Profile subjects')}
+        <select name="subjects" required><option value="">${t('Таңда','Выбери','Choose')}</option>${options(subjects,grantQuery.subjects)}</select>
+      </label>
+      <label>${t('ҰБТ балы','Балл ЕНТ','UNT score')}
+        <input name="score" type="number" min="0" max="140" step="1" inputmode="numeric" required value="${esc(grantQuery.score)}">
+      </label>
+      <label>${t('Қала','Город','City')}
+        <select name="city"><option value="">${t('Барлық қалалар','Все города','All cities')}</option>${options(
+          Object.entries(admissionCities).map(([id,city]) => [id,city[L]]),grantQuery.city)}</select>
+      </label>
+      <label>${t('Квота','Квота','Quota')}
+        <select name="quota"><option value="">${t('Жалпы конкурс','Общий конкурс','General competition')}</option>
+          <option value="rural" ${grantQuery.quota==='rural'?'selected':''}>${t('Ауыл квотасы','Сельская квота','Rural quota')}</option></select>
+      </label>
+      <button class="gold">${t('Іздеу','Найти','Search')}</button>
+    </form><div id="grant-search-results" aria-live="polite"></div>
+  </section>`;
+}
+
+function grantSearchEntries({subjects,score,city}) {
+  return Object.values(programGroups)
+    .filter(group => group.subjects.join('|') === subjects)
+    .map(group => ({
+      group,
+      universities: admissionUniversities.filter(uni => (!city || city === uni.city)
+        && Object.hasOwn(uni.thresholds,group.id)).map(uni => ({
+          uni, threshold:uni.thresholds[group.id], meets:group.exam !== 'creative' && Number(score)>=uni.thresholds[group.id],
+        })).sort((a,b) => Number(b.meets)-Number(a.meets) || a.threshold-b.threshold),
+      original: grantHistory2025[group.id],
+    }))
+    .filter(entry => !city || entry.universities.length)
+    .sort((a,b) => b.universities.filter(item => item.meets).length-a.universities.filter(item => item.meets).length);
+}
+
+function showGrantSearch() {
+  const results = $('grant-search-results');
+  if (!grantQuery.subjects || grantQuery.score==='') return;
+  const groups = grantSearchEntries(grantQuery);
+  const score = Number(grantQuery.score);
+  const category = t('Жалпы конкурс','Общий конкурс','General competition');
+  const historical = (value, exam) => {
+    if (value == null) return t('Дерек жоқ','Данных нет','No published value');
+    const comparison = exam === 'creative' ? '' : score >= value
+      ? t(' · балың жетер еді',' · твой балл достиг бы порога',' · your score would meet it')
+      : t(' · балың төмен',' · твой балл ниже',' · your score is lower');
+    return value + comparison;
+  };
+  results.innerHTML = `<p>${t('ЖОО шектері 2026 жылғы өтінімге қатысты. 2025 жылғы конкурс балы бағдарлама тобы бойынша көрсетілген.',
+    'Пороги вузов относятся к подаче в 2026 году. Результат конкурса 2025 года указан по группе программ.',
+    'University minima are for 2026 applications. The 2025 result is shown for the program group.')}</p>
+    ${groups.map(({group,universities,original}) => `<article class="card admission-card">
+      <h3>${esc(programLabel(group.id))}</h3>
+      <p><strong>${category} · 2025</strong> · ${historical(original?.[2],group.exam)}</p>
+      ${grantQuery.quota==='rural' ? `<p><strong>${t('Ауыл квотасы','Сельская квота','Rural quota')} · 2025</strong> · ${historical(original?.[3],group.exam)}</p>` : ''}
+      ${grantConditions(group) ? `<p>${grantConditions(group)}</p>` : ''}
+      <ul class="admission-programs">${universities.map(({uni,threshold,meets}) => `<li><button onclick="openGrantGroup('${group.id}','${uni.id}')">
+        <span>${esc(uni.label[L])}</span><strong>${threshold} ${group.exam==='creative' ? '' : meets ? '✓' : ''}</strong></button></li>`).join('')}</ul>
+      ${universities.length ? '' : `<p>${t('Каталогта тиісті ЖОО дерегі жоқ.','В каталоге пока нет данных по вузам этой группы.','No universities for this group are listed yet.')}</p>`}
+    </article>`).join('') || `<p>${t('Сәйкес бағыт табылмады.','Нет направлений по выбранным условиям.','No matching groups.')}</p>`}`;
+}
+
 function renderGrants() {
   const quotas = [
     ['35%',t('Ауыл жастары · ауылдың дамуына арналған бағдарлама топтары',
@@ -215,6 +285,7 @@ function renderGrants() {
     <label class="admission-input">${t('Бағдарлама тобы','Группа образовательных программ','Program group')}
       <select id="grant-group">${groupOptions(admissionsSelection.group,t('Бағыт таңда','Выбери направление','Select a field'))}</select>
     </label></section>
+    ${grantSearchFields()}
     <div id="grant-comparison"></div>
     <div class="admission-split">
       <section class="card"><h2>${t('Жалпы ең төменгі шектер · 2026','Общие минимумы · 2026','General minimum scores · 2026')}</h2>
@@ -253,6 +324,12 @@ function renderGrants() {
       <dl class="admission-stats">${quotas.map(([rate,label]) => '<div><dt>' + label + '</dt><dd>' + rate + '</dd></div>').join('')}</dl>
       <p>${admissionsLink(admissionsSources.quotas,t('«Әділет» · №357 бұйрық және барлық санаттар','«Әділет» · Приказ №357 и все категории','Adilet · Order No. 357 and all categories'))}</p>
     </section>`;
+  $('grant-search').onsubmit = event => {
+    event.preventDefault();
+    Object.assign(grantQuery,Object.fromEntries(new FormData(event.currentTarget)));
+    showGrantSearch();
+  };
+  showGrantSearch();
   $('grant-group').onchange = () => {
     Object.assign(admissionsSelection,{group:$('grant-group').value,university:'',score:''});
     renderGrantComparison();

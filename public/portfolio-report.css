@@ -37,3 +37,24 @@
   .portfolio-page .talent-domain .talent-result.top-talent {color:#fff;background:#234b77}
   .portfolio-page .talent-domain h2 {font-size:12pt}
 }
+
+.assessment-journey {max-width:860px;margin-inline:auto}
+.assessment-journey,.assessment-tile {--journey:#235187}
+.journey-workstyle {--journey:#564592}
+.journey-gardner {--journey:#236a56}
+.journey-klimov {--journey:#84501d}
+.journey-ennea {--journey:#803857}
+.journey-holland {--journey:#354c72}
+.assessment-tile {border-top:3px solid var(--journey)}
+.assessment-tile>span {font-size:1.6rem}
+.journey-hero {display:flex;justify-content:space-between;align-items:center;gap:16px;padding:clamp(16px,4vw,28px);border-radius:16px;background:var(--journey);color:#fff}
+.journey-hero :is(p,h1) {margin:0;color:inherit}
+.journey-hero>span {font-size:clamp(2rem,7vw,4rem)}
+.journey-hero img {width:clamp(64px,18vw,128px);border-radius:14px;aspect-ratio:1;object-fit:cover}
+.journey-progress {display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px;margin-block:18px}
+.journey-progress progress {width:100%;accent-color:var(--journey)}
+.journey-options {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:10px}
+.journey-options button {text-align:start}
+.assessment-scales {padding:0;list-style:none;margin-block:12px}
+.assessment-scales li {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;margin-bottom:6px}
+.assessment-scales meter {width:100%;grid-column:1/-1;accent-color:#267154}

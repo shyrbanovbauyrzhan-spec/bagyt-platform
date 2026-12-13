@@ -58,10 +58,10 @@ async function refreshAssessmentRuns() {
 function renderAssessmentMenu() {
   const runs = assessmentRuns();
   const hasCore = assessmentCoreAccess();
-  const modules = ['interests', ...Object.keys(assessmentBank)];
+  const modules = ['interests','workstyle','gardner','klimov','ennea','holland'];
   const box = document.createElement('section');
   box.className = 'card assessment-menu';
-  box.innerHTML = `<h2>${t('Қосымша тесттер','Дополнительные тесты','Additional assessments')}</h2>
+  box.innerHTML = `<h2>${t('Кәсіби бағдар тесттері','Профориентационные тесты','Career exploration assessments')}</h2>
     <p>${t('Өзін зерттеуге арналған бастапқы сауалнамалар.', 'Пилотные анкеты для самоисследования.', 'Pilot questionnaires for self-exploration.')}</p>
     ${hasCore ? '' : `<p>${t('Тіркелгіде қосымша тесттер үшін негізгі промокод керек.',
       'Для дополнительных тестов в аккаунте нужен основной промокод.',
@@ -71,8 +71,9 @@ function renderAssessmentMenu() {
       const locked = module !== 'interests' && !hasCore;
       const state = locked && !completed ? t('Промокод қажет','Нужен промокод','Code required')
         : completed ? t('Нәтижені ашу','Открыть результат','View result')
-        : t('Анкетаны ашу','Открыть анкету','Open questionnaire');
-      return `<div class="card"><h3>${assessmentTitle(module)}</h3>
+        : module === 'interests' ? t('Анкетаны ашу','Открыть анкету','Open questionnaire')
+          : t('Бастау немесе жалғастыру','Начать или продолжить','Start or resume');
+      return `<div class="card assessment-tile journey-${module}"><span aria-hidden="true">${assessmentScenes[module].icon}</span><h3>${assessmentTitle(module)}</h3>
         <p>${assessmentItems(module).length} ${t('сұрақ','вопросов','questions')}</p>
         <button data-module="${module}" ${locked && !completed ? 'disabled' : ''}>${state}</button></div>`;
     }).join('')}</div>
@@ -98,87 +99,218 @@ function renderAssessmentMenu() {
   }
 }
 
-function startAssessment(module) {
-  if (module !== 'interests' && !assessmentCoreAccess()) return;
-  assessmentView = { module, values: [], submission: crypto.randomUUID(), render: renderAssessmentForm };
-  renderAssessmentForm();
+const assessmentGoals = {
+  explore: ['Өз қызығушылығымды түсіну','Понять свои интересы','Understand my interests'],
+  compare: ['Бағыттарды салыстыру','Сравнить несколько направлений','Compare a few directions'],
+  prepare: ['Оқуға түсуге дайындалу','Подготовиться к поступлению','Prepare to apply'],
+  change: ['Кәсібімді ауыстыру','Сменить профессию','Change careers'],
+};
+
+function assessmentError(message) {
+  const status = $('assessment-save-status');
+  if (status) status.textContent = message || t(
+    'Жауап сақталмады. Қайталап көр.', 'Не удалось сохранить ответ. Попробуй ещё раз.', 'Could not save. Try again.');
+}
+
+function assessmentIntakeValue() {
+  return learnerAccountActive() ? authenticatedAccountRpc('intake') : Promise.resolve(load('assessment-intake-v1', null));
+}
+
+function renderAssessmentIntake(view) {
+  const school = learnerAccountActive() ? accountProfile.role === 'student' : view.intake?.grade != null;
+  const adultsOnly = learnerAccountActive() && !school;
+  const studentOnly = learnerAccountActive() && school;
+  $('app').innerHTML = notice() + `<section class="card assessment-form"><h1>${t(
+    'Алдымен танысайық','Для начала познакомимся','Tell us about yourself')}</h1>
+    <form id="assessment-intake-form" class="account">
+      <label>${t('Жасың','Возраст','Age')}<input type="number" name="age" required min="13" max="120" value="${view.intake?.age ?? ''}"></label>
+      ${adultsOnly ? '' : `<label>${t('Сынып','Класс','Grade')}<select name="grade" required>
+        <option value="" disabled ${view.intake?.grade == null ? 'selected' : ''}>${t('Таңда','Выбери','Choose')}</option>
+        ${studentOnly ? '' : `<option value="adult" ${view.intake?.age && view.intake.grade === null ? 'selected' : ''}>${t('Мектепте оқымаймын','Уже не учусь в школе','I no longer attend school')}</option>`}
+        ${[8,9,10,11].map(grade => `<option value="${grade}" ${view.intake?.grade === grade ? 'selected' : ''}>${grade}</option>`).join('')}
+      </select></label>`}
+      <label>${t('Басты мақсатың','Главная цель','Main goal')}<select name="goal" required>
+        <option value="" disabled selected>${t('Таңда','Выбери','Choose')}</option>
+        ${Object.entries(assessmentGoals).map(([id, label]) => `<option value="${id}" ${view.intake?.goal === id ? 'selected' : ''}>${esc(label[L])}</option>`).join('')}
+      </select></label>
+      <button class="gold" ${view.pending ? 'disabled' : ''}>${t('Жалғастыру','Продолжить','Continue')}</button>
+    </form><p id="assessment-save-status" role="status"></p>
+    <button onclick="go(1)">${t('Тесттерге','К тестам','Back to tests')}</button></section>`;
+  $('assessment-intake-form').onsubmit = async event => {
+    event.preventDefault();
+    if (view.pending) return;
+    captureAssessmentDraft();
+    if (!view.intake.age || !view.intake.goal) return;
+    view.pending = true;
+    renderAssessmentIntake(view);
+    try {
+      if (learnerAccountActive()) await authenticatedAccountRpc('intake', {
+        p_age: view.intake.age, p_grade: view.intake.grade, p_goal: view.intake.goal,
+      });
+      else store('assessment-intake-v1', view.intake);
+      if (assessmentView === view) await startAssessment(view.module, view.restart);
+    } catch {
+      view.pending = false;
+      if (assessmentView === view) {
+        renderAssessmentIntake(view);
+        assessmentError();
+      }
+    }
+  };
 }
 
 function captureAssessmentDraft() {
-  const form = $('assessment-form');
-  if (assessmentView?.render === renderAssessmentForm && form) {
-    assessmentView.values = Array.from(new FormData(form).values());
+  const form = $('assessment-intake-form');
+  if (!form || !assessmentView || assessmentView.pending) return;
+  const fields = new FormData(form);
+  assessmentView.intake = {
+    age: Number(fields.get('age')), grade: Number(fields.get('grade')) || null, goal: fields.get('goal'),
+  };
+}
+
+async function startAssessment(module, restart = false) {
+  if (module !== 'interests' && !assessmentCoreAccess()) return;
+  const view = { module, restart, pending: false, values: [], submission: crypto.randomUUID(), revision: 0 };
+  view.render = () => {
+    $('app').innerHTML = card(assessmentTitle(module),
+      t('Жүктелуде…','Загрузка…','Loading…'));
+  };
+  assessmentView = view;
+  view.render();
+  try {
+    const intake = await assessmentIntakeValue();
+    if (assessmentView !== view) return;
+    if (!intake) {
+      view.render = () => renderAssessmentIntake(view);
+      view.render();
+      return;
+    }
+    const draft = learnerAccountActive()
+      ? await authenticatedAccountRpc('assessment_draft', {p_module: module})
+      : load('assessment-draft-' + module, null);
+    if (assessmentView !== view) return;
+    if (draft) {
+      view.revision = draft.revision;
+      if (!restart && !draft.completed && draft.submission) {
+        view.values = draft.answers;
+        view.submission = draft.submission;
+      }
+    }
+    view.render = () => renderAssessmentForm(view);
+    view.render();
+  } catch {
+    if (assessmentView !== view) return;
+    view.render = () => {
+      $('app').innerHTML = card(assessmentTitle(module),
+        t('Сақталған жауаптар жүктелмеді.','Не удалось загрузить сохранённые ответы.','Saved answers could not be loaded.'),
+        `startAssessment('${module}',${restart})`, t('Қайталау','Повторить','Retry'));
+    };
+    view.render();
   }
 }
 
-function renderAssessmentForm() {
-  const view = assessmentView;
+async function advanceAssessment(view, answer) {
+  if (view.pending) return;
+  const values = answer === undefined ? view.values : [...view.values, answer];
+  const needSave = answer !== undefined;
+  const owner = accountSession?.user?.id;
+  view.pending = true;
+  view.render();
+  try {
+    if (needSave) {
+      const draft = learnerAccountActive()
+        ? await authenticatedAccountRpc('assessment_draft', {
+          p_module: view.module, p_answers: values, p_submission: view.submission, p_revision: view.revision,
+        })
+        : {saved:true, revision:view.revision+1, answers: values, submission:view.submission};
+      if (accountSession?.user?.id !== owner) return;
+      if (draft.saved !== true) {
+        view.pending = false;
+        if (assessmentView === view) {
+          view.render();
+          assessmentError(t('Басқа құрылғыда жаңа жауаптар бар. Тестті қайта аш.',
+            'На другом устройстве есть более свежие ответы. Открой тест заново.',
+            'Newer answers exist on another device. Reopen the test.'));
+          document.querySelectorAll('.journey-options button, #finish-assessment').forEach(button => button.disabled = true);
+        }
+        return;
+      }
+      if (!owner) store('assessment-draft-' + view.module, draft);
+      view.values = values;
+      view.revision = draft.revision;
+    }
+    if (values.length === assessmentItems(view.module).length && assessmentView === view) {
+      let result = {module:view.module, version:1, answers:values, completed_at:new Date().toISOString()};
+      if (learnerAccountActive()) {
+        const rows = await assessmentAccountRpc({
+          p_module: view.module, p_answers: values, p_submission: view.submission,
+        });
+        if (accountSession?.user?.id !== owner) return;
+        accountAssessments = rows;
+        assessmentProgressAccount = owner;
+        result = rows.find(row => row.module === view.module);
+      } else {
+        store(assessmentKey, [result, ...assessmentRuns().filter(run => run.module !== view.module)]);
+        store('assessment-draft-' + view.module, null);
+      }
+      if (assessmentView === view) displayAssessment(result);
+    }
+  } catch {
+    if (assessmentView === view) {
+      view.pending = false;
+      view.render();
+      assessmentError();
+      return;
+    }
+  } finally {
+    if (view.pending) {
+      view.pending = false;
+      if (assessmentView === view) view.render();
+    }
+  }
+}
+
+function renderAssessmentForm(view) {
   const items = assessmentItems(view.module);
+  const scene = assessmentScenes[view.module];
+  const index = view.values.length;
+  const current = items[index];
   const labels = view.module === 'interests'
     ? [t('Қызық емес','Неинтересно','Not interested'),t('Әлі білмеймін','Пока не знаю','Unsure'),t('Қызық','Интересно','Interested')]
     : [t('Мүлде келіспеймін','Совсем не согласен','Strongly disagree'),t('Келіспеймін','Скорее не согласен','Disagree'),
       t('Бейтарап','Нейтрально','Neutral'),t('Келісемін','Скорее согласен','Agree'),
       t('Толық келісемін','Полностью согласен','Strongly agree')];
-  $('app').innerHTML = notice() + `<section class="card assessment-form">
-    <h1>${assessmentTitle(view.module)}</h1>
-    <form id="assessment-form" class="account">
-      ${items.map(({prompt}, i) => `<label>${i + 1}. ${esc(prompt[L])}<select name="q${i}" required>
-      <option value="">${t('Таңда','Выбери','Select')}</option>
-      ${labels.map((name, n) => `<option value="${n}" ${view.values[i] === String(n) ? 'selected' : ''}>${name}</option>`).join('')}
-      </select></label>`).join('')}
-      <button class="gold" ${view.pending ? 'disabled' : ''}>${t('Нәтижені көру','Посмотреть результат','See result')}</button>
-    </form><p id="assessment-save-status" role="status"></p>
-    <button onclick="go(1)">${t('Тесттерге оралу','К тестам','Back to tests')}</button>
-  </section>`;
-  $('assessment-form').onsubmit = async event => {
-    event.preventDefault();
-    if (view.pending) return;
-    captureAssessmentDraft();
-    if (view.values.length !== items.length || view.values.some(answer => answer === '')) return;
-    const answers = view.values.map(Number);
-    const module = view.module;
-    let result = {module, version:1, answers, completed_at:new Date().toISOString()};
-    try {
-      if (learnerAccountActive()) {
-        view.pending = true;
-        event.currentTarget.querySelector('button').disabled = true;
-        const owner = accountSession.user?.id;
-        const rows = await assessmentAccountRpc({
-          p_module: module, p_answers: answers, p_submission: view.submission,
-        });
-        if (accountSession?.user?.id !== owner) return;
-        accountAssessments = rows;
-        assessmentProgressAccount = owner;
-        result = rows.find(row => row.module === module);
-      } else {
-        store(assessmentKey, [result, ...assessmentRuns().filter(run => run.module !== module)]);
-      }
-      if (assessmentView === view) displayAssessment(result);
-    } catch {
-      if (assessmentView === view) {
-        $('assessment-save-status').textContent = t(
-          'Нәтиже сақталмады. Қайталап көр.', 'Не удалось сохранить результат. Попробуй ещё раз.',
-          'Could not save the result. Please retry.');
-      }
-    } finally {
-      view.pending = false;
-      if (assessmentView === view) $('assessment-form').querySelector('button').disabled = false;
-    }
-  };
+  $('app').innerHTML = notice() + `<section class="card assessment-journey journey-${view.module}">
+    <div class="journey-hero"><div><p>${assessmentTitle(view.module)}</p><h1>${esc(scene.title[L])}</h1></div>
+      <span aria-hidden="true">${scene.icon}</span></div>
+    <div class="journey-progress"><progress max="${items.length}" value="${index}" aria-label="${t('Ілгерілеу','Прогресс','Progress')}"></progress>
+      <span>${index} / ${items.length}</span><strong>${index * 10} HP</strong></div>
+    ${current ? `<h2 id="journey-question" tabindex="-1">${esc(current.prompt[L])}</h2>
+      <div class="journey-options">${labels.map((label,n) => `<button data-answer="${n}" ${view.pending ? 'disabled' : ''}>${label}</button>`).join('')}</div>`
+      : `<button id="finish-assessment" class="gold" ${view.pending ? 'disabled' : ''}>${t(
+        'Нәтижені көру','Открыть результат','See result')}</button>`}
+    <p id="assessment-save-status" role="status">${view.pending ? t('Сақталуда…','Сохраняю…','Saving…') : ''}</p>
+    <button onclick="go(1)">${t('Тесттерге оралу','К тестам','Back to tests')}</button></section>`;
+  for (const button of $('app').querySelectorAll('[data-answer]')) {
+    button.onclick = () => advanceAssessment(view, Number(button.dataset.answer));
+  }
+  if (!current) $('finish-assessment').onclick = () => advanceAssessment(view);
+  if (!view.pending) $('journey-question')?.focus();
 }
 
 function displayAssessment(run) {
   assessmentView = { render: () => displayAssessment(run) };
-  const bipolar = !!assessmentBank[run.module]?.bipolar;
-  $('app').innerHTML = `<section class="card">
-    <h1>${assessmentTitle(run.module)}</h1>
-    <p>${bipolar ? t('0 — сол жақтағы, 8 — оң жақтағы нұсқаға бейімділік, 4 — тепе-теңдік.',
-      '0 — ближе левый вариант, 8 — правый, 4 — баланс.', '0 favors the left option, 8 the right, and 4 indicates balance.')
-      : t('Ұпайлар осы сауалнамадағы жауаптарыңды көрсетеді.', 'Баллы отражают ответы в этой анкете.', 'Scores summarize your responses to this questionnaire.')}</p>
-    <ul>${assessmentProfile(run).map(({title,value,max}) =>
-      `<li>${esc(title)} · <b>${value}/${max}</b></li>`).join('')}</ul>
+  const scene = assessmentScenes[run.module];
+  const source = assessmentSources[run.module];
+  $('app').innerHTML = `<section class="card assessment-journey journey-${run.module}">
+    <div class="journey-hero"><div><p>${esc(scene.title[L])} · ${assessmentItems(run.module).length * 10} HP</p>
+      <h1>${assessmentTitle(run.module)}</h1></div><img src="assets/${scene.portrait}" alt=""></div>
+    ${assessmentInsightMarkup(run)}
+    ${source ? `<p><a href="${source}" target="_blank" rel="noopener noreferrer">${t(
+      'Әдістеменің негізі','Об основе методики','About the underlying framework')}</a></p>` : ''}
     <button onclick="openCombinedAssessments()">${t('Жалпы талдау','Общий результат','Combined result')}</button>
-    ${run.module === 'interests' || assessmentCoreAccess() ? `<button onclick="startAssessment('${run.module}')">${t('Қайта өту','Пройти снова','Retake')}</button>` : ''}
+    ${run.module === 'interests' || assessmentCoreAccess() ? `<button onclick="startAssessment('${run.module}')">${t(
+      'Қайта өту','Пройти снова','Retake')}</button>` : ''}
     <button onclick="go(1)">${t('Кері оралу','К тестам','Back to tests')}</button>
   </section>`;
 }

@@ -19,6 +19,7 @@ const careerAlternatives = [
     activity: ['Жабдықтың жағдайын тексереді, ақауды анықтап, жұмысын қалпына келтіреді.','Проверяет оборудование, находит неисправности и восстанавливает его работу.','Checks equipment, identifies faults and restores operation.'],
     practice: ['Қауіпсіз оқу үлгісінде құрылғының бөлшектерін белгілеп, істен шықса нені тексеретініңді жаз.','На безопасной учебной модели отметь компоненты и составь порядок проверки при поломке.','Label the parts of a safe training model and plan how you would check it if it failed.'],
   },
+
 ];
 
 function careerDirectory() {
@@ -29,13 +30,14 @@ function careerDirectory() {
 const careerSignals = {
   interests: [[0],[1],[2],[3],[4],[5]],
   holland: [[1,9],[0,5,6],[4,7],[2,3],[8],[5,8]],
-  klimov: [[2,3,8],[0,1,9],[6],[0,5],[4,7]],
+  klimov: [[2,3,8],[0,1,9],[6,11],[0,5,10],[4,7]],
   gardner: [[3,7],[0,1,5],[1,4],[1,9],[4,7],[2,3,8],[2,7],[6]],
   ennea: [[1,9],[2,3],[8],[4,7],[0,5,6],[1,8],[4,6],[8],[2,3]],
 };
 
 function recommendationsFor(runs, qabilet) {
-  const careers = careerDirectory().map((career, index) => ({ career, index, evidence: [] }));
+  const supplemental = additionalCareers.filter(career => ['B046','B077'].includes(career.groups[0]));
+  const careers = [...careerDirectory(),...supplemental].map((career, index) => ({ career, index, evidence: [] }));
   function add(indexes, label, detail) {
     for (const index of indexes) careers[index].evidence.push({label,detail});
   }
@@ -96,6 +98,22 @@ function talentContext(id) {
 const reportText = (a,b,c) => esc(t(a,b,c));
 const reportP = content => `<p>${content}</p>`;
 
+function portfolioPortrait(runs, recommendations) {
+  const grounded = runs.filter(run => run.module !== 'interests' && run.module !== 'holland')
+    .map(run => ({method:assessmentTitle(run.module), ...assessmentInsight(run)}))
+    .filter(entry => entry.names.length);
+  const overlap = recommendations.find(item => new Set(item.evidence.map(signal => signal.label)).size > 1);
+  return [
+    ...grounded.map(entry => `<h2>${esc(entry.method)}</h2>${reportP(esc(entry.lead))}
+      ${entry.practice ? reportP(esc(entry.practice)) : ''}`),
+    reportP(overlap
+      ? reportText('Кемінде екі дерек мына бағытты байқап көруге негіз береді:', 'Как минимум два результата подсказывают попробовать направление', 'At least two results point to a direction worth trying') + ' · ' + esc(overlap.career.names[L]) + '.'
+      : reportText('Нәтижелер бір кәсіпке жиналмаса, екі түрлі тапсырманы байқап, қайсысына қайта оралғың келетінін салыстыр.',
+        'Если результаты расходятся, попробуй два разных задания и сравни, к какому хочется вернуться.',
+        'When the results diverge, try two activities and see which one you would return to.')),
+  ].join('');
+}
+
 function renderPortfolioReport(data) {
   const { qabilet, runs = [], student = '', exitPage = 1 } = data;
   const pages = [];
@@ -125,8 +143,6 @@ function renderPortfolioReport(data) {
       'Положение в списке отражает ответы в конкретной попытке. Сопоставь его с реальным опытом.',
       'A position in the ranking reflects this attempt. Compare it with your lived experience.'),
   ]));
-  const contents = pages.length;
-  add(reportText('Мазмұны','Оглавление','Contents'), '');
   add(reportText('Нәтиже шолуы','Обзор результатов','Results overview'), list([
     ...runs.map(run => `${esc(assessmentTitle(run.module))} · ${esc(accountDate(run.completed_at))}`),
     ...(qabilet ? [`QABILET · ${qabilet.answered}/${qabilet.total} ${reportText('жауап','ответов','responses')}`] : []),
@@ -136,21 +152,11 @@ function renderPortfolioReport(data) {
       ? list(talents.slice(0,5).map(entry => `<b>${ranked.get(entry.id)}. ${esc(talentContext(entry.id).name)}</b> · ${esc(talentContext(entry.id).domain)}`))
       : reportP(reportText('Айқын рейтинг жоқ.','Выраженного ранжирования нет.','No clear ranking emerged.')));
     add(reportText('34 таланттың картасы','Карта 34 талантов','Map of 34 talents'), designTalentGrid(ranked,false));
-    for (const entry of talents) {
+    for (const entry of talents.slice(0,3)) {
       const info = talentContext(entry.id);
       add(esc(info.name), `<p>${esc(info.domain)} · ${reportText('Орын','Место','Rank')} ${ranked.get(entry.id)}</p>
         <h2>${reportText('Жауап үлгісі','Пример поведения','Behavior example')}</h2>${reportP(esc(info.example))}
         <h2>${reportText('Іс жүзінде','На практике','In practice')}</h2>${reportP(esc(info.exercise))}`, 'portfolio-detail');
-      add(`${esc(info.name)} · ${reportText('Рефлексия','Рефлексия','Reflection')}`, list([
-        reportText('Бұл әрекетті соңғы рет қай кезде өз еркіңмен жасадың?',
-          'Когда ты в последний раз сам выбрал такое действие?', 'When did you last choose to do something like this?'),
-        reportText('Кімнен нақты кері байланыс сұрай аласың және нені сұрайсың?',
-          'У кого ты можешь попросить конкретную обратную связь и какой вопрос задашь?',
-          'Who could give you specific feedback, and what would you ask?'),
-        reportText('Жаттығудан кейін не ұнағанын және нені өзгерткің келетінін жаз.',
-          'После упражнения запиши, что понравилось и что ты изменишь в следующей попытке.',
-          'After the activity, note what you enjoyed and what you would change next time.'),
-      ]), 'portfolio-detail');
     }
     for (const [key, heading] of Object.entries(domainTitle)) {
       const values = qabilet.scores[key];
@@ -162,11 +168,13 @@ function renderPortfolioReport(data) {
     }
   }
   for (const run of runs) {
-    add(esc(assessmentTitle(run.module)), list(assessmentProfile(run).map(entry =>
-      `${esc(entry.title)} · <b>${entry.value}/${entry.max}</b>`)));
+    add(esc(assessmentTitle(run.module)), assessmentInsightMarkup(run));
   }
-  for (let index = 0; index < recommendations.length; index += 4) {
-    const slice = recommendations.slice(index,index+4);
+  if (runs.length) add(reportText('Кәсіби бағдар портреті','Профориентационный портрет','Career exploration portrait'),
+    portfolioPortrait(runs,recommendations));
+  const careersPerPage = qabilet || !runs.length ? 2 : 1;
+  for (let index = 0; index < recommendations.length; index += careersPerPage) {
+    const slice = recommendations.slice(index,index+careersPerPage);
     add(`${reportText('Байқап көруге болатын бағыттар','Направления для пробы','Directions to try')} · ${index+1}–${index+slice.length}`,
       slice.map(({career,evidence}) => `<section class="portfolio-career">
       <h2>${esc(career.names[L])}</h2><p>${esc(career.activity[L])}</p>
@@ -196,15 +204,16 @@ function renderPortfolioReport(data) {
       'Какие сведения стоит проверить на официальном сайте программы или учебного заведения?',
       'What information should you verify on the official program or institution website?'),
   ]));
-  pages[contents].body = list(pages.flatMap(({heading,kind},index) =>
-    index <= contents || (kind === 'portfolio-detail' && pages[index-1].kind === 'portfolio-detail') ? []
-      : [`<a href="#portfolio-${index+1}">${heading}</a> · ${index+1}`]));
   const dismiss = `<button onclick="go(${exitPage})">${reportText('Кері оралу','Вернуться','Back')}</button>`;
   $('app').innerHTML = `<article class="portfolio-report">
-    <div class="portfolio-actions"><button class="gold" onclick="window.print()">${reportText(
+    <div class="portfolio-actions"><label>${reportText('Есеп тілі','Язык отчёта','Report language')} <select id="portfolio-language"><option value="0" ${L===0?'selected':''}>Қазақша</option><option value="1" ${L===1?'selected':''}>Русский</option><option value="2" ${L===2?'selected':''}>English</option></select></label><button class="gold" onclick="window.print()">${reportText(
       'PDF ретінде сақтау','Сохранить в PDF','Save as PDF')}</button>${dismiss}</div>
     ${pages.map(({heading,body,kind},index) => `<section id="portfolio-${index+1}" class="surface portfolio-page ${kind}">
       <header><span>BAĞYT · QABILET</span><span>${index+1} / ${pages.length}</span></header>
       <h1>${heading}</h1><div>${body}</div></section>`).join('')}
   </article>`;
+  $('portfolio-language').onchange = event => {
+    $('lang').value = event.target.value;
+    $('lang').dispatchEvent(new Event('change'));
+  };
 }

@@ -145,7 +145,17 @@ function renderCounselorRoster(area) {
             return t('Тесттер ашылды.','Доступ к тестам выдан.','Test access granted.');
           });
         grant.disabled = assigned;
-        row.append(' ', grant);
+        const actions = document.createElement('div');
+        actions.className = 'role-switch';
+        actions.append(grant, classroomButton(t('Жалпы есеп','Общий отчёт','Combined report'), async () => {
+          const data = await authenticatedAccountRpc('counselor_portfolio', {p_student:student.id});
+          if (!data || !(data.runs?.length || data.qabilet)) return t(
+            'Оқушының сақталған нәтижесі әлі жоқ.','У ученика пока нет сохранённых результатов.','This student has no saved results yet.');
+          if (!row.isConnected) return;
+          assessmentView = {render: () => renderPortfolioReport({...data,exitPage:6})};
+          assessmentView.render();
+        }));
+        row.append(actions);
         rows.append(row);
       }
       if (students.length) list.append(rows);
