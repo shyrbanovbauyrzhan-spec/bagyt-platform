@@ -15,7 +15,7 @@ const responseArt = {
   motivation: ['moon', 'spark', 'bulb', 'flame', 'sun'],
   values: ['cloud', 'compass', 'leaf', 'heart', 'diamond'],
   work_prefs: ['moon', 'map', 'compass', 'briefcase', 'flag'],
-  abilities: ['book', 'puzzle', 'tool', 'bolt', 'medal'],
+  abilities: ['book', 'puzzle', 'tools', 'bolt', 'medal'],
 };
 const responseColors = [
   ['#8296b3', '#425573'], ['#7a80b8', '#484c86'], ['#589cb3', '#285b7b'],
@@ -274,7 +274,7 @@ const general = [
         ["Бірнеше ұсынысты тыңдап, ортақ ойды қысқаша айта аламын.", "Могу выслушать несколько предложений и коротко сформулировать, что в них общего.", "I can listen to several ideas and summarize what they have in common."],
         ["Нақты көмек керек болғанда, не істеп көргенімді және қай тұста тоқтағанымды айта аламын.", "Когда мне нужна помощь, могу объяснить, что уже пробовал и на чём остановился.", "When I need help, I can explain what I have tried and where I got stuck."],
       ]],
-      [['Жасап көру', 'Практическая работа', 'Making things'], 'tool', [
+      [['Жасап көру', 'Практическая работа', 'Making things'], 'tools', [
         ['Сызбаға қарап қарапайым үлгі құрастыра аламын.', 'Могу собрать простой макет по схеме.', 'I can build a simple model from a diagram.'],
         ['Құралды қолдану жолын нұсқаулықтан тауып, байқап көре аламын.', 'Могу найти в инструкции, как пользоваться инструментом, и попробовать.', 'I can look up how to use a tool and try it.'],
         ['Бұйымымның қай жерін жақсартуға болатынын байқаймын.', 'Могу заметить, что улучшить в сделанном предмете.', 'I can spot what needs improving in something I made.'],

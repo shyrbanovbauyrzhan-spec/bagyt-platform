@@ -112,7 +112,7 @@ export function runQuest(root, def, { answers = {}, onSave, onFinish }) {
     if (q.type === 'emoji') body = `<div class="q-emoji">${q.options.map((o) => `<button class="${val === o.v ? 'on' : ''}" data-v="${o.v}"><span>${art(['cloud', 'moon', 'sun', 'bolt'][o.v - 1], { size: 48 })}</span><small>${esc(tx(o.label))}</small></button>`).join('')}</div>`;
     if (q.type === 'text') body = `<textarea id="qt" maxlength="${q.max}" rows="3" placeholder="${esc(tx(q.hint))}">${esc(typeof val === 'string' ? val : '')}</textarea><small class="q-count"><span id="qn">${(typeof val === 'string' ? val : '').length}</span>/${q.max}</small>`;
 
-    root.innerHTML = `<section class="quest theme-${def.theme || 'base'}" data-quest="${def.key}">${hud()}
+    root.innerHTML = `<section class="quest theme-${def.theme || 'base'}">${hud()}
       <div class="q-card" data-type="${q.type}">
         <div class="q-level">${icon(stageIcons[stage], 20)} ${tx(UI.level)} ${stage + 1}/3 · ${tx(stages[stage])}</div>
         ${def.progressArt ? `<div class="q-prog">${def.progressArt(i, total, q)}</div>` : ''}${q.art ? `<div class="q-scene">${q.art}</div>` : ''}<h2>${esc(tx(q.text))}</h2>${body}
