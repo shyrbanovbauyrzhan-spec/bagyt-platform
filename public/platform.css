@@ -30,3 +30,8 @@ body{min-height:100vh}
 .account :is(form,li)>*{min-width:0}
 .account li span{overflow-wrap:anywhere}
 .qabilet-mark{width:clamp(64px,12vw,114px)}
+
+.classroom-thread {list-style:none;padding:0}
+.account .classroom-thread li {display:block;padding:12px 0;border-top:1px solid #8898ae66}
+.classroom-thread p {white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:0}
+.account textarea {font:inherit;border:1px solid #8ba0b9;border-radius:12px;padding:10px;background:Canvas;color:CanvasText;resize:vertical}

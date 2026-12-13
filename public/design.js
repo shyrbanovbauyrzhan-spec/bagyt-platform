@@ -130,6 +130,10 @@ function openDesignTalent(index, rank) {
 }
 
 function renderExtraPage() {
+  if (page === 9 && accountSession && accountProfile?.role === 'student') {
+    openCounselorThread();
+    return;
+  }
   const items = {
     9: t('Чат үшін маманға байланыстырылған тіркелгі қажет.', 'Для чата нужен аккаунт, связанный с профориентологом.', 'Chat requires an account linked to a counselor.'),
     10: t('Маманның тапсырмалары мен даму жоспары кабинетте көрсетіледі.', 'Назначенные задания и план развития отображаются в кабинете.', 'Assigned tasks and the development plan appear in your account.'),
@@ -137,7 +141,7 @@ function renderExtraPage() {
     12: t('Тілді және түсті жоғарғы мәзірден ауыстыра аласыз.', 'Язык и тему можно изменить в верхнем меню.', 'Change the language and theme in the top bar.'),
   };
   const [, , label] = sections.find(([index]) => index === page);
-  const accountLink = [9, 10].includes(page) ? `<button onclick="go(5)">${t('Кабинеттер','Кабинеты','Accounts')}</button>` : '';
+  const accountLink = [9, 10].includes(page) ? `<button onclick="go(6)">${t('Кабинеттер','Кабинеты','Accounts')}</button>` : '';
   $('app').innerHTML = `<section class="card"><h1>${t(...label)}</h1><p>${items[page]}</p>${accountLink}${page === 12 ? '<button onclick="go(4)">BAĞYT Friends</button>' : ''}</section>`;
 }
 

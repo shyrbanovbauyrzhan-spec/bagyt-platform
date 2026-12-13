@@ -79,6 +79,7 @@ function catalog() {
 function openCareer(index) {
   const career = expandedCareerDirectory()[index];
   $('app').innerHTML = catalogAdmissionNav(3) + card(career.names[L], career.activity[L])
+    + careerProfileMarkup(career)
     + card(t('Өзің байқап көр','Попробуй на практике','Try it'), career.practice[L])
     + `<section class="card admission-intro"><h2>${t('Қайда оқуға болады','Где учиться','Where to study')}</h2>
       <p>${t('Бағдарлама топтарының мысалдары · 2026','Примеры групп программ · 2026','Example program groups · 2026')}</p>

@@ -133,7 +133,8 @@ function renderCounselorRoster(area) {
         const progress = student.completed_at
           ? t('QABILET аяқталды','QABILET завершён','QABILET completed')
           : t('QABILET аяқталмаған','QABILET не завершён','QABILET incomplete');
-        row.textContent = [student.student, student.school, student.class_name, progress].filter(Boolean).join(' · ');
+        row.textContent = [student.student, student.school, student.class_name, progress,
+          student.assessments == null ? '' : student.assessments + '/5 ' + t('сауалнама','анкет','questionnaires')].filter(Boolean).join(' · ');
         const assigned = access.codes.some(code => code.student_id === student.id && code.state === 'used');
         const grant = classroomButton(assigned
           ? t('Тесттер ашық','Доступ выдан','Access granted')
@@ -155,6 +156,9 @@ function renderCounselorRoster(area) {
           assessmentView = {render: () => renderPortfolioReport({...data,exitPage:6})};
           assessmentView.render();
         }));
+        actions.append(
+          classroomButton(t('Чат','Чат','Chat'), () => openCounselorThread(student)),
+          classroomButton(t('Күнделік','Дневник','Diary'), () => openCounselorThread(student,'diary')));
         row.append(actions);
         rows.append(row);
       }

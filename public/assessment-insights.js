@@ -10,7 +10,7 @@ const assessmentScenes = {
 const assessmentSources = {
   workstyle: 'https://www.myersbriggs.org/type-in-my-life/personality-type-and-careers/',
   gardner: 'https://www.howardgardner.com/faq',
-  klimov: 'https://pps.kaznu.kz/kz/Main/FileShow/2517722/105/446/13432/',
+  klimov: 'https://www.kasbiy-metodika.uz/storage/professionaledus/June2023/YVZSM5IUwo8gzGyrztQp.pdf#page=188',
   ennea: 'https://pubmed.ncbi.nlm.nih.gov/33332604/',
 };
 
