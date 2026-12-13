@@ -1,8 +1,8 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=30';
-import { t, tr, getLang, setLang, TESTS } from './i18n.js?v=30';
+import { t, tr, getLang, setLang, TESTS } from './i18n.js?v=31';
 import { isClean, NICK_RE } from './clean.js?v=30';
-import { runQuest } from './quest.js?v=30';
+import { runQuest } from './quest.js?v=31';
 import { ANKETA } from './tests/anketa.js?v=30';
 import { TYPES16, PORTRAITS, AXES } from './tests/types16.js?v=30';
 import { GARDNER, INTEL, LEVEL_TEXT, levelOf, DEEP, portrait } from './tests/gardner.js?v=30';
@@ -12,17 +12,19 @@ import { fl } from './img.js?v=30';
 import { art } from './art.js?v=30';
 const TART = { anketa: ['map', 'ticket', '#5b8def', '#24499a'], types16: ['compass', 'shield', '#9b7ad8', '#3b2a6b'], gardner: ['globe', 'circle', '#6a5fd8', '#1b1f5c'], klimov: ['mountain', 'square', '#4caf7a', '#1f6f8b'], riasec: ['puzzle', 'hex', '#2fa7a0', '#175e6a'], egogram: ['mask', 'drop', '#e0607e', '#7a2a4b'], enneagram: ['star', 'star', '#3d4f9c', '#141b4d'], motivation: ['flame', 'drop', '#f08a3a', '#9a3a0c'], values: ['diamond', 'gem', '#3bb0c9', '#1d5f8a'], work_prefs: ['briefcase', 'square', '#7d8fa8', '#34465e'], qabilet: ['spark', 'circle', '#f4c765', '#b9841f'] };
 const tArt = (k, size) => { const a = TART[k] || ['star', 'circle', '#5b8def', '#24499a']; return art(a[0], { shape: a[1], c1: a[2], c2: a[3], size }); };
-import { CHARACTERS, avatarHtml, journey, pickerHtml, setCharacter } from './avatar.js?v=30';
+import { CHARACTERS, avatarHtml, journey, pickerHtml, setCharacter } from './avatar.js?v=31';
 import { KLIMOV, KTYPES, K_LEVEL, K_LEVEL_TEXT, kPortrait } from './tests/klimov.js?v=30';
-import { ENNEA } from './tests/enneagram.js?v=30';
-import { RIASEC } from './tests/riasec.js?v=30';
-import { t16View, t16Pdf, t16Short } from './t16view.js?v=30';
-import { profileView, bindProfile, profilePdf, profileShort } from './profile.js?v=30';
-import { coverOf, storyImage, workScene } from './test-stories.js?v=30';
-import { EXTRA_ASSESSMENTS } from './tests/assessment.js?v=30';
-import { PSYCHOTYPE } from './tests/psychotype.js?v=30';
-import { QABILET, qabiletView, bindQabilet, qabiletPdf, qabiletShort } from './tests/qabilet.js?v=30';
-const DEFS = { ...EXTRA_ASSESSMENTS, anketa: ANKETA, types16: TYPES16, gardner: GARDNER, klimov: KLIMOV, enneagram: ENNEA, riasec: RIASEC, psychotype: PSYCHOTYPE, qabilet: QABILET };
+import { ENNEA } from './tests/enneagram.js?v=31';
+import { RIASEC } from './tests/riasec.js?v=31';
+import { t16View, t16Pdf, t16Short } from './t16view.js?v=31';
+import { profileView, bindProfile, profilePdf, profileShort } from './profile.js?v=31';
+import { coverOf, storyImage, workScene } from './test-stories.js?v=31';
+import { EXTRA_ASSESSMENTS } from './tests/assessment.js?v=31';
+import { PSYCHOTYPE } from './tests/psychotype.js?v=31';
+import { QABILET, qabiletForSession, qabiletView, bindQabilet, qabiletPdf, qabiletShort } from './tests/qabilet.js?v=31';
+import { PERSONALITY } from './tests/personality.js?v=31';
+import { careerCatalog } from './career-catalog.js?v=31';
+const DEFS = { ...EXTRA_ASSESSMENTS, personality: PERSONALITY, anketa: ANKETA, types16: TYPES16, gardner: GARDNER, klimov: KLIMOV, enneagram: ENNEA, riasec: RIASEC, psychotype: PSYCHOTYPE, qabilet: QABILET };
 
 const sb = SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 const $ = (s, r = document) => r.querySelector(s);
@@ -144,7 +146,7 @@ views.home = async () => {
     </div>
     <div class="bento-middle">
       <section class="bento-qabilet">
-        <div class="qabilet-logo">∞</div>
+        <div class="qabilet-logo">${storyImage(coverOf('qabilet'))}</div>
         <div><h2>QABILET</h2><p>${t('qabilet_lead')}</p><a class="gold-action" href="#/tests">${t('start_test')}</a></div>
       </section>
       <section class="surface bento-direction"><h2>${t('my_direction')}</h2>${state.me ? avatarHtml(done.length, avXp) : `<p>${t('my_direction_lead')}</p>`}</section>
@@ -374,14 +376,17 @@ views.test = async (key) => {
   if (done?.length) return showResult(def, done[0]);
   const { data: sid, error } = await sb.rpc('start_test', { p_test: key });
   if (error) { toast(error.message.includes('ANKETA_FIRST') ? t('locked_anketa') : error.message.includes('NO_ACCESS') ? t('locked_code') : error.message, true); location.hash = '#/tests'; return; }
-  const { data: sess } = await sb.from('test_sessions').select('answers').eq('id', sid).maybeSingle();
+  const { data: sess, error: readError } = await sb.from('test_sessions').select('answers').eq('id', sid).maybeSingle();
+  if (readError) return fail(readError);
+  const answers = sess?.answers || {};
+  const form = key === 'qabilet' ? qabiletForSession(state.me.role, answers) : def;
   let timer;
-  state.quest = runQuest(app(), def, {
-    answers: sess?.answers || {},
+  state.quest = runQuest(app(), form, {
+    answers,
     onSave: (answers, progress) => { clearTimeout(timer); timer = setTimeout(() => sb.rpc('save_test', { p_session: sid, p_answers: answers, p_progress: progress }), 400); },
     onFinish: async (answers, xp) => {
       clearTimeout(timer);
-      const result = def.score ? def.score(answers) : { answered: Object.values(answers).filter((v) => v !== null).length };
+      const result = form.score ? form.score(answers) : { answered: Object.values(answers).filter((v) => v !== null).length };
       const { error: e2 } = await sb.rpc('save_test', { p_session: sid, p_answers: answers, p_progress: 100, p_finish: true, p_result: result, p_xp: xp });
       if (e2) return fail(e2);
       const { data: fin } = await sb.from('test_sessions').select('*').eq('id', sid).maybeSingle();
@@ -535,7 +540,7 @@ function bindDownload(def, sess) {
 function bindRetake() {
   const b = $('#retake'); if (!b) return;
   b.onclick = async () => {
-    const def = DEFS[b.dataset.k];
+    const def = b.dataset.k === 'qabilet' ? qabiletForSession(state.me.role) : DEFS[b.dataset.k];
     const { data: sid, error } = await sb.rpc('start_test', { p_test: b.dataset.k });
     if (error) return fail(error);
     let timer;
@@ -602,7 +607,8 @@ function showResult(def, sess) {
     return;
   }
   if (def.profile && sess.result?.pct) {
-    app().innerHTML = profileView(def, sess.result, state.me?.first_name || '') + resultActions(def.key);
+    const careerLink = def.key === 'riasec' ? `<p><a class="btn primary" href="#/specialties/riasec">${tr(['Мамандықтарды зерттеу', 'Посмотреть профессии', 'Explore careers'])}</a></p>` : '';
+    app().innerHTML = profileView(def, sess.result, state.me?.first_name || '') + careerLink + resultActions(def.key);
     bindProfile(def, sess.result); bindRetake(); bindDownload(def, sess);
     return;
   }
@@ -633,7 +639,17 @@ async function catalog(type, titleKey) {
     ${data?.length ? `<div class="card-grid">${data.map((r) => `<article class="surface pad"><h3>${esc(r.data?.[L]?.name || r.slug)}</h3><p class="muted">${esc(r.data?.[L]?.summary || '')}</p></article>`).join('')}</div>`
       : `<section class="surface pad"><p>${t('catalog_soon')}</p></section>`}`;
 }
-views.specialties = () => catalog('specialty', 'nav_specialties');
+views.specialties = async (mode) => {
+  const { data } = await sb.from('content_items').select('slug,data').eq('type', 'specialty').limit(500);
+  let result;
+  if (mode === 'riasec' && state.me) {
+    const { data: session } = await sb.from('test_sessions').select('result')
+      .eq('user_id', state.me.id).eq('test_key', 'riasec').eq('status', 'completed')
+      .order('completed_at', { ascending: false }).limit(1).maybeSingle();
+    result = session?.result;
+  }
+  careerCatalog(app(), data || [], result, mode === 'riasec');
+};
 views.universities = () => catalog('university', 'nav_universities');
 views.grants = async () => {
   const ok = state.me && (state.me.role === 'admin' || (await myAccess()).some((c) => c.kind === 'grant'));

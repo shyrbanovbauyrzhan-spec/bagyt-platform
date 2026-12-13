@@ -1,0 +1,121 @@
+import { getLang, tr } from './i18n.js?v=31';
+import { grantResults2026, grantResultsSource, physicsMathFields, physicsMathGroups, powerCareer, subjectSource } from './physics-math.js?v=31';
+
+const escape = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({
+  '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;',
+}[char]));
+
+export function careerCatalog(root, published, interestResult, resultMode) {
+  const lang = getLang();
+  const orderedInterests = (interestResult?.top || []).filter((code) => ['R','I','A','S','E','C'].includes(code));
+  const scores = interestResult?.pct || {};
+  const highest = scores[orderedInterests[0]];
+  const strongest = orderedInterests.filter(code => scores[code] === highest);
+  const meaningful = strongest.length > 0 && strongest.length < orderedInterests.length;
+  const sources = powerCareer.sources;
+  const queryMode = resultMode && meaningful;
+  root.innerHTML = `
+    <div class="page-head"><h1>${tr(['Мамандықтар', 'Профессии', 'Careers'])}</h1></div>
+    <section class="surface pad">
+      <h2>${tr(['Математика және физика', 'Математика и физика', 'Mathematics and physics'])}</h2>
+      <p class="muted">${tr(['ҰБТ-дағы осы екі пәннен кейін таңдауға болатын білім беру бағдарламаларының топтары.',
+        'Группы образовательных программ, доступные с этими двумя профильными предметами ЕНТ.',
+        'Degree program groups available with these two UNT profile subjects.'])}</p>
+      <div class="career-modes">
+        <a class="btn ${resultMode ? 'ghost' : 'primary'}" href="#/specialties">${tr(['Барлық бағыт', 'Все направления', 'All fields'])}</a>
+        <a class="btn ${resultMode ? 'primary' : 'ghost'}" href="#/specialties/riasec">${tr(['RIASEC нәтижесі бойынша', 'По результату RIASEC', 'By RIASEC result'])}</a>
+      </div>
+      ${queryMode ? `<p>${tr(['Қызығушылығыңа жақын бағыттар', 'Направления для изучения по твоим интересам', 'Fields to explore based on your interests'])} · ${strongest.join(' · ')}</p>` : ''}
+      ${resultMode && !meaningful ? `<p class="muted">${interestResult ? tr(['RIASEC ұпайлары тең. Барлық бағытты қарап көр.',
+        'Баллы RIASEC равны. Можно посмотреть все направления.', 'Your RIASEC scores are tied. Explore all fields.']) : `${tr(['Жеке іріктеу үшін RIASEC тестін аяқта.', 'Для личной подборки пройди RIASEC.', 'Complete RIASEC to see suggestions.'])} <a href="#/tests" class="link">RIASEC →</a>`}</p>` : ''}
+      <div class="career-filters">
+        <label>${tr(['Атауы немесе коды', 'Название или код', 'Name or code'])}<input id="career-query" type="search"></label>
+        <label>${tr(['Сала', 'Отрасль', 'Field'])}<select id="career-field">
+          <option value="">${tr(['Барлық сала', 'Все отрасли', 'All fields'])}</option>
+          ${Object.entries(physicsMathFields).map(([id, title]) => `<option value="${id}">${tr(title)}</option>`).join('')}
+        </select></label>
+      </div>
+      <p id="career-count" class="muted" aria-live="polite"></p>
+      <p class="muted">${tr(['Көрсетілген грант балдары — 2026 жылы грант алғандардың ең төменгі балы. Келесі қабылдау балы конкурс нәтижесіне қарай анықталады.',
+        'Баллы на карточках — минимальные среди обладателей гранта в 2026 году. Балл следующего набора определит новый конкурс.',
+        'Grant scores are the lowest scores among 2026 award recipients. The next round will have its own results.'])}</p>
+      <div id="career-groups" class="career-groups"></div>
+      <p><a class="link" href="${subjectSource}">${tr(['Ұлттық тестілеу орталығының тізімі', 'Список Национального центра тестирования', 'National Testing Center list'])}</a> · <a class="link" href="${grantResultsSource}">${tr(['2026 жылғы қорытынды деректері · GrantKZ','Сводка результатов 2026 · GrantKZ','2026 results summary · GrantKZ'])}</a></p>
+    </section>
+    <section class="surface pad" id="career-power">
+      <h2>${tr(powerCareer.name)} · ${powerCareer.group}</h2>
+      <p>${tr(powerCareer.work)}</p>
+      <dl class="career-facts">
+        <div><dt>${tr(['Қажет дағдылар', 'Что нужно уметь', 'Skills'])}</dt><dd>${tr(powerCareer.skills)}</dd></div>
+        <div><dt>${tr(['Қайда жұмыс істейді', 'Где можно работать', 'Career paths'])}</dt><dd>${tr(powerCareer.paths)}</dd></div>
+        <div><dt>${tr(['Қазақстандағы орташа жалақы', 'Средняя зарплата в Казахстане', 'Average pay in Kazakhstan'])}</dt>
+          <dd>${tr(['615 100 ₸/ай · 2026 жылғы сәуірдегі орташа есептелген жалақы.', '615 100 ₸/мес. · средняя начисленная зарплата за апрель 2026 года.', '₸615,100/month · average gross pay in April 2026.'])} <a class="link" href="${sources.wages}">${tr(['Ұлттық статистика бюросы', 'Бюро национальной статистики', 'Bureau of National Statistics'])}</a></dd></div>
+        <div><dt>${tr(['Оқу нұсқасы · Астана', 'Вариант обучения · Астана', 'Study option · Astana'])}</dt>
+          <dd>${tr(['ЕҰУ, «Электр энергетикасы» (6B07118). ҰБТ шегі — 95. 2026 жылғы қабылдау үшін оқу ақысы — ҚР азаматтарына 1 750 000 ₸/жыл.',
+            'ЕНУ, «Электроэнергетика» (6B07118). Порог ЕНТ — 95. Стоимость для граждан РК при приёме 2026 года — 1 750 000 ₸/год.',
+            'ENU, Electric Power Engineering (6B07118). The UNT threshold is 95. Tuition for Kazakhstani citizens entering in 2026 is ₸1,750,000 per academic year.'])} <a class="link" href="${sources.programs}">${tr(['Бағдарлама және шек', 'Программа и порог', 'Program and threshold'])}</a> · <a class="link" href="${sources.tuition}">${tr(['Оқу ақысының ресми кестесі', 'Официальный прейскурант', 'Official tuition schedule'])}</a></dd></div>
+        <div><dt>${tr(['Оқу нұсқасы · Алматы','Вариант обучения · Алматы','Study option · Almaty'])}</dt>
+          <dd>Satbayev University · ${tr(['Энергетика','Энергетика','Power Engineering'])} (6B07101).
+            <a class="link" href="https://satbayev.university/ru/specialties/energetika">${tr(['Бағдарлама','Программа','Program'])}</a> ·
+            <a class="link" href="https://official.satbayev.university/ru/dlya-studentov/stoimost-obucheniya">${tr(['Оқу ақысының кестесі','Прейскурант','Tuition schedule'])}</a></dd></div>
+        <div><dt>${tr(['2026 жылғы грант нәтижесі · Қазақстан', 'Результат конкурса грантов 2026 · Казахстан', '2026 grant results · Kazakhstan'])}</dt>
+          <dd>${tr(['B062 тобында жалпы конкурстың ең төменгі балы — 88, ауыл квотасы бойынша — 71. Бұл барлық ЖОО бойынша 2026 жылғы нәтижелер.',
+            'По B062 минимум общего конкурса — 88, сельской квоты — 71. Это результаты 2026 года по всем вузам.',
+            'For B062, the lowest scores were 88 in the general competition and 71 for the rural quota, across universities in 2026.'])} <a class="link" href="${sources.grants}">GrantKZ</a> · <a class="link" href="${sources.officialGrants}">${tr(['Министрлік жарияланымы', 'Публикация министерства', 'Ministry publication'])}</a></dd></div>
+        <div><dt>${tr(['Қабылдау квоталары', 'Квоты при поступлении', 'Admissions quotas'])}</dt>
+          <dd>${tr(['Квотаның талаптары санат пен білім беру бағдарламаларының тобына байланысты.',
+            'Условия различаются по категории поступающего и группе образовательных программ.',
+            'Eligibility depends on the applicant category and the group of degree programs.'])} <a class="link" href="https://adilet.zan.kz/rus/docs/V2300033174">${tr(['Ресми тізім', 'Официальный перечень', 'Official list'])}</a></dd></div>
+      </dl>
+    </section>
+    <section class="surface pad" id="career-science">
+      <h2>${tr(['Физика, математика және статистика', 'Физика, математика и статистика', 'Physics, mathematics and statistics'])}</h2>
+      <dl class="career-facts">
+        <div><dt>B054 · ${tr(['Физик және зертхана маманы', 'Физик и специалист лаборатории', 'Physicist and laboratory specialist'])}</dt><dd>
+          ${tr(['Өлшеу жүргізеді, тәжірибе нәтижелерін тексереді, физикалық құбылыстарды модельдейді. ЕҰУ бағдарламалары: физика, ядролық физика және техникалық физика. ЖОО жариялаған ҰБТ шегі — 95.',
+            'Проводит измерения, проверяет результаты экспериментов и моделирует физические явления. Программы ЕНУ: физика, ядерная и техническая физика. Опубликованный вузом порог ЕНТ — 95.',
+            'Takes measurements, checks experimental results and models physical phenomena. ENU programs: physics, nuclear physics and technical physics. The published university UNT threshold is 95.'])}</dd></div>
+        <div><dt>B055 · ${tr(['Математик және статистик', 'Математик и статистик', 'Mathematician and statistician'])}</dt><dd>
+          ${tr(['Деректерді талдайды, статистикалық модель құрады және нәтижедегі белгісіздікті түсіндіреді. ЕҰУ бағдарламалары: математика және статистика. ЖОО жариялаған ҰБТ шегі — 110.',
+            'Анализирует данные, строит статистические модели и объясняет неопределённость результатов. Программы ЕНУ: математика и статистика. Опубликованный вузом порог ЕНТ — 110.',
+            'Analyses data, builds statistical models and interprets uncertainty. ENU programs: mathematics and statistics. The published university UNT threshold is 110.'])}</dd></div>
+      </dl>
+      <p>${tr(['ЕҰУ-дың 2026 жылғы қабылдау прейскурантында 6B05 саласы үшін ҚР азаматтарына оқу ақысы жылына 1 750 000 ₸ деп көрсетілген.',
+        'По прейскуранту ЕНУ для приёма 2026 года стоимость по области 6B05 для граждан РК — 1 750 000 ₸ за учебный год.',
+        'ENU lists tuition for the 6B05 field for Kazakhstani citizens entering in 2026 at ₸1,750,000 per academic year.'])}</p>
+      <p><a class="link" href="${sources.programs}">${tr(['Бағдарламалар және ҰБТ шектері','Программы и пороги ЕНТ','Programs and UNT thresholds'])}</a> ·
+        <a class="link" href="${sources.tuition}">${tr(['Оқу ақысының кестесі','Прейскурант','Tuition schedule'])}</a></p>
+    </section>
+    ${published.length ? `<section class="surface pad"><h2>${tr(['Каталогтағы басқа мамандықтар', 'Другие профессии каталога', 'Other catalog careers'])}</h2>
+      <div class="card-grid">${published.map(item => `<article><h3>${escape(item.data?.[lang]?.name || item.slug)}</h3><p>${escape(item.data?.[lang]?.summary || '')}</p></article>`).join('')}</div></section>` : ''}`;
+
+  const query = root.querySelector('#career-query');
+  const field = root.querySelector('#career-field');
+  const grid = root.querySelector('#career-groups');
+  const counter = root.querySelector('#career-count');
+  const draw = () => {
+    const term = query.value.trim().toLocaleLowerCase(lang).replace(/^в(?=\d)/, 'b');
+    const fields = physicsMathGroups.filter(([code, sector, interests, title]) =>
+      (!field.value || sector === field.value) &&
+      (!queryMode || strongest.some(interest => interests.includes(interest))) &&
+      (!term || [code, ...title, ...physicsMathFields[sector]].some(value => value.toLocaleLowerCase(lang).includes(term))));
+    counter.textContent = `${tr(['Бағыттар', 'Направления', 'Fields'])} · ${fields.length}/${physicsMathGroups.length}`;
+    grid.innerHTML = fields.map(([code, sector, , title]) => {
+      const [general, rural] = grantResults2026[code] || [];
+      const detail = code === powerCareer.group ? 'career-power' : ['B054','B055'].includes(code) ? 'career-science' : '';
+      const grant = general ? `${tr(['Жалпы конкурс','Общий конкурс','General competition'])} · ${general}` :
+        tr(['Салыстыруға келетін грант балы жоқ','Нет сопоставимого балла гранта','No comparable grant score']);
+      return `<article class="career-group">
+      <span class="tag">${code}</span><h3>${tr(title)}</h3><small>${tr(physicsMathFields[sector])}</small>
+      <small>${grant}${rural ? ` · ${tr(['ауыл квотасы','сельская квота','rural quota'])} ${rural}` : ''}</small>
+      ${detail ? `<button type="button" class="btn ghost career-example" data-target="${detail}">${tr(['Мамандық мысалы', 'Пример профессии', 'Career example'])} →</button>` : ''}
+    </article>`; }).join('');
+  };
+  query.oninput = draw;
+  field.onchange = draw;
+  grid.onclick = (event) => {
+    const detailLink = event.target.closest('.career-example');
+    if (detailLink) root.querySelector('#' + detailLink.dataset.target).scrollIntoView({ block: 'start' });
+  };
+  draw();
+}

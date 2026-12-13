@@ -6,7 +6,7 @@ const covers = {
   anketa: 'journal', types16: 'compass', gardner: 'planet', klimov: 'map',
   riasec: 'city', egogram: 'masks', enneagram: 'constellation',
   motivation: 'lantern', values: 'crystals', work_prefs: 'workshop',
-  abilities: 'watering', psychotype: 'people', qabilet: 'armillary',
+  abilities: 'watering', psychotype: 'people', personality: 'traits', qabilet: 'qabilet-mark',
 };
 const workScenes = { N: 'nature', T: 'robot', H: 'people2', S: 'symbols', A: 'studio' };
 export const coverOf = (key) => covers[key] || 'map';
@@ -29,6 +29,7 @@ const S = {
   armillary: ['#12163d', '#2d2a5e', '#f4c765', 'spark', 'rings'],
   nature: ['#1f6a3a', '#5fb36a', '#f4e27a', 'leaf', 'grow'],
   robot: ['#1d3550', '#4a7fb0', '#9fe0ff', 'gear', 'spin'],
+  traits: ['#254264', '#37618a', '#e9c981', 'person', 'pulse'],
   people2: ['#7a2a4b', '#d0607e', '#ffd6a0', 'people', 'pulse'],
   symbols: ['#1d3a6b', '#3b7dd8', '#bfe0ff', 'chart', 'bars'],
   studio: ['#4e2a8a', '#9b5bd6', '#ffd6f0', 'palette', 'sparkle'],
@@ -58,6 +59,7 @@ function deco(kind, acc) {
 }
 
 export function storyImage(scene, className = '') {
+  if (scene === 'qabilet-mark') return `<img class="story-image qabilet-mark ${className}" src="media/qabilet-mark.webp" alt="" width="246" height="179">`;
   // avatar characters keep their own picture files
   if (!S[scene] && /^[A-Z]/.test(scene || '')) return `<img class="story-image ${className}" src="media/test-stories/${scene}.webp" alt="" width="350" height="350" decoding="async">`;
   const s = S[scene] || S.map, id = 'em' + (++uid);
