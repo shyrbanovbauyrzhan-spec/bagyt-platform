@@ -59,6 +59,8 @@ const D = {
   gender: ['Жынысы', 'Пол', 'Gender'],
   gender_m: ['Ұл бала', 'Мальчик', 'Boy'],
   gender_f: ['Қыз бала', 'Девочка', 'Girl'],
+  gender_adult_m: ['Ер адам', 'Мужчина', 'Man'],
+  gender_adult_f: ['Әйел', 'Женщина', 'Woman'],
   pick_char: ['Өз кейіпкеріңді таңда', 'Выбери своего героя', 'Choose your hero'],
   pick_char_lead: ['Ол сенімен бірге өзін-өзі тану жолынан өтеді: әр тест сайын өсіп, жаңа заттар алады. Кейін ауыстыруға болады.', 'Он пройдёт с тобой путь самопознания: после каждого теста растёт и получает новые вещи. Потом можно сменить.', 'It will travel your self-discovery path with you, growing and gaining gear after each test. You can change it later.'],
   first_name: ['Аты', 'Имя', 'First name'],
@@ -185,9 +187,10 @@ export const TESTS = [
   { key: 'riasec', n: 42, name: ['Кәсіби қызығушылықтар (RIASEC)', 'Профинтересы (RIASEC)', 'Career interests (RIASEC)'], lead: ['Алты қызығушылық типі', 'Шесть типов интересов', 'Six interest types'], icon: 'Puzzle piece' },
   { key: 'egogram', n: 50, name: ['Эгограмма', 'Эгограмма', 'Egogram'], lead: ['Ішкі «Ата-ана», «Ересек» және «Бала»', 'Внутренние «Родитель», «Взрослый» и «Ребёнок»', 'Your inner Parent, Adult and Child'], icon: 'Brain' },
   { key: 'enneagram', n: 60, name: ['Эннеаграмма', 'Эннеаграмма', 'Enneagram'], lead: ['Ішкі мотивацияң мен 9 тип', 'Внутренняя мотивация и 9 типов', 'Inner motivation and 9 types'], icon: 'Glowing star' },
-  { key: 'motivation', n: 36, name: ['Мотивация', 'Мотивация', 'Motivation'], lead: ['Сені не қозғайды', 'Что тебя движет', 'What drives you'], icon: 'Fire' },
-  { key: 'values', n: 30, name: ['Құндылықтар', 'Ценности', 'Values'], lead: ['Өмірде не маңызды', 'Что важно в жизни', 'What matters in life'], icon: 'Gem stone' },
-  { key: 'work_prefs', n: 24, name: ['Жұмыс қалаулары', 'Рабочие предпочтения', 'Work preferences'], lead: ['Қандай ортада жақсы жұмыс істейсің', 'В какой среде тебе лучше работать', 'Where you work best'], icon: 'Office building' },
+  { key: 'motivation', n: 12, name: ['Мотивация', 'Мотивация', 'Motivation'], lead: ['Сені не қозғайды', 'Что тебя движет', 'What drives you'], icon: 'Fire' },
+  { key: 'values', n: 12, name: ['Құндылықтар', 'Ценности', 'Values'], lead: ['Өмірде не маңызды', 'Что важно в жизни', 'What matters in life'], icon: 'Gem stone' },
+  { key: 'work_prefs', n: 12, name: ['Жұмыс қалаулары', 'Рабочие предпочтения', 'Work preferences'], lead: ['Қандай ортада жақсы жұмыс істейсің', 'В какой среде тебе лучше работать', 'Where you work best'], icon: 'Office building' },
+  { key: 'abilities', n: 12, name: ['Қабілеттерді өзіндік бағалау', 'Самооценка навыков', 'Skills self-assessment'], lead: ['Қандай істерді өз бетіңше орындай аласың?', 'Какие задачи ты умеешь выполнять самостоятельно?', 'Which tasks can you do independently?'], icon: 'Toolbox' },
   { key: 'qabilet', n: 210, name: ['QABILET', 'QABILET', 'QABILET'], lead: ['Таланттар картасы · 13+', 'Карта талантов · 13+', 'Talent map · 13+'], icon: 'Infinity' },
 ];
 
