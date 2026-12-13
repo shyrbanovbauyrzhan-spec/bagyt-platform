@@ -2,10 +2,10 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=10';
 import { t, tr, getLang, setLang, TESTS } from './i18n.js?v=12';
 import { isClean, NICK_RE } from './clean.js?v=10';
-import { runQuest } from './quest.js?v=10';
+import { runQuest } from './quest.js?v=14';
 import { ANKETA } from './tests/anketa.js?v=10';
 import { TYPES16, PORTRAITS, AXES } from './tests/types16.js?v=12';
-import { GARDNER, INTEL } from './tests/gardner.js?v=12';
+import { GARDNER, INTEL } from './tests/gardner.js?v=14';
 const DEFS = { anketa: ANKETA, types16: TYPES16, gardner: GARDNER };
 
 const sb = SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KEY) : null;
