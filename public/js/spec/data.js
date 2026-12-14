@@ -21,6 +21,7 @@ export const SRC = {
 export const PAIRS = {
   MI: ['Математика + Информатика', 'Математика + Информатика', 'Mathematics + Informatics'],
   MF: ['Математика + Физика', 'Математика + Физика', 'Mathematics + Physics'],
+  BG: ['Биология + География', 'Биология + География', 'Biology + Geography'],
 };
 
 export const QUOTA = {

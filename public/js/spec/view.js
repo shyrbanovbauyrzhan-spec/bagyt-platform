@@ -188,7 +188,7 @@ export function specPage(app, code) {
   Object.values(g.tuition || {}).forEach((t) => used.add(t[1]));
   const sources = `<details class="sp-sources"><summary>${w('sources')}</summary><ul>${[...used].filter((k) => SRC[k]).map((k) => `<li>${srcLink(k)}</li>`).join('')}</ul></details>`;
 
-  app.innerHTML = `<div class="sp-page" style="--c1:${c1};--c2:${c2}"><a class="sp-back" href="#/specialties/${({ MI: 'math-informatics', MF: 'physics-math' })[g.pair] || ''}">${w('back')}</a>
+  app.innerHTML = `<div class="sp-page" style="--c1:${c1};--c2:${c2}"><a class="sp-back" href="#/specialties/${({ MI: 'math-informatics', MF: 'physics-math', BG: 'biology-geography' })[g.pair] || ''}">${w('back')}</a>
     ${hero}${nav}${about}${roles}${work}${skills}${salary}${grants}${quotas}${unisHtml}${sources}</div>`;
 
   app.querySelector('.sp-nav').addEventListener('click', (e) => { const a = e.target.closest('[data-go]'); if (!a) return; e.preventDefault(); document.getElementById(a.dataset.go)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
