@@ -1,6 +1,10 @@
 // BAĞYT · own SVG illustrations (no emoji). Glyphs are drawn on a 24×24 grid with round strokes,
 // then placed inside a test-specific medallion shape with a soft gradient.
 const G = {
+  code: 'M8 7l-5 5 5 5 M16 7l5 5-5 5 M13.5 5l-3 14',
+  server: 'M4 4h16v6H4z M4 14h16v6H4z M8 7h.01 M8 17h.01 M12 7h5 M12 17h5',
+  bug: 'M12 8a4 4 0 0 1 4 4v3a4 4 0 0 1-8 0v-3a4 4 0 0 1 4-4z M12 8V6 M9.5 6.5l-1.5-2 M14.5 6.5l1.5-2 M8 12H4 M20 12h-4 M8 16l-3 2 M16 16l3 2 M12 11v8',
+  robot: 'M6 8h12v10H6z M12 8V4 M10 4h4 M9.5 12.5h.01 M14.5 12.5h.01 M9.5 15.5h5 M3 12v3 M21 12v3',
   star: 'M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z',
   heart: 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z',
   shield: 'M12 3l7 3v5c0 4.6-3 8.3-7 10-4-1.7-7-5.4-7-10V6z M9 12l2 2 4-4',
