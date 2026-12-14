@@ -1192,3 +1192,9 @@ svg.result-thumb{width:62px;height:62px;aspect-ratio:1;border-radius:14px}
 .combo.on{border-color:#2f5fd0;box-shadow:0 0 0 3px rgba(47,95,208,.2)}
 .combo.soon{opacity:.55;cursor:default}.combo.soon:hover{transform:none;box-shadow:none}
 .career-card .cthumb{width:100%;height:120px;object-fit:cover;border-radius:12px;margin-bottom:8px;display:block}
+/* v38: compact catalog icons, smaller specialty photo */
+.cg-head{display:flex;gap:10px;align-items:center;margin-bottom:6px}.cg-head svg{flex:none}.cg-head h3{margin:2px 0 0}
+.sp-hero2{grid-template-columns:1fr auto}
+.sp-photo{width:340px;max-width:100%;aspect-ratio:auto;height:210px;max-height:none}
+.sp-hero-pic .sp-scene{max-width:300px}
+@media(max-width:720px){.sp-hero2{grid-template-columns:1fr}.sp-photo{width:100%;height:180px}}

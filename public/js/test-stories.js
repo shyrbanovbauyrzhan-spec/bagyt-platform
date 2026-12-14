@@ -1,6 +1,6 @@
 // BAĞYT · animated emblems for every test (own SVG drawings, no generated pictures).
 // storyImage(scene, cls) keeps its old name so every screen that used covers now gets the emblem.
-import { GLYPH_PATH } from './art.js?v=37';
+import { GLYPH_PATH } from './art.js?v=38';
 
 const covers = {
   anketa: 'journal', types16: 'compass', gardner: 'planet', klimov: 'map',

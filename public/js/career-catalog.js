@@ -1,14 +1,16 @@
-import { getLang, tr } from './i18n.js?v=37';
-import { icon } from './art.js?v=37';
-import { grantResults2026, grantResultsSource, physicsMathFields, physicsMathGroups, powerCareer, subjectSource } from './physics-math.js?v=37';
-import { GROUPS as MI_GROUPS } from './spec/data.js?v=37';
-import { GROUPS2 } from './spec/data2.js?v=37';
-import { specPhoto } from './spec/view.js?v=37';
-import { biologyGeographyGroups, psychologyCareerPage, psychologyProfiles } from './psychology-careers.js?v=37';
+import { getLang, tr } from './i18n.js?v=38';
+import { icon } from './art.js?v=38';
+import { grantResults2026, grantResultsSource, physicsMathFields, physicsMathGroups, powerCareer, subjectSource } from './physics-math.js?v=38';
+import { GROUPS as MI_GROUPS } from './spec/data.js?v=38';
+import { GROUPS2 } from './spec/data2.js?v=38';
+import { art } from './art.js?v=38';
+import { biologyGeographyGroups, psychologyCareerPage, psychologyProfiles } from './psychology-careers.js?v=38';
 
 const MI_SECTOR = { B011: ['education', 'SI'], B057: ['it', 'IC'], B058: ['it', 'IC'], B157: ['science', 'IC'], B158: ['science', 'IC'] };
 const miGroups = MI_GROUPS.filter(g => g.pair === 'MI').map(g => [g.code, MI_SECTOR[g.code]?.[0] || 'it', MI_SECTOR[g.code]?.[1] || 'IC', g.name]);
 const detailed = new Set([...MI_GROUPS, ...GROUPS2].map(g => g.code));
+const GLYPHS = Object.fromEntries([...MI_GROUPS, ...GROUPS2].map(g => [g.code, [g.glyph, g.color[0], g.color[1]]]));
+const SECTOR_ICON = { it: 'laptop', education: 'book', science: 'flask', psychology: 'heart', environment: 'tree', energy: 'bolt', engineering: 'gear', construction: 'house', transport: 'map', mining: 'mountain', telecom: 'globe' };
 const bgScore = Object.fromEntries(GROUPS2.map(g => { const y = g.grants.at(-1); return [g.code, [y[2], y[3]]]; }));
 const miScore = Object.fromEntries(MI_GROUPS.map(g => { const y = g.grants.at(-1); return [g.code, [y[2], y[3]]]; }));
 const subjectPairs = {
@@ -173,9 +175,9 @@ export function careerCatalog(root, published, interestResult, resultMode, selec
       const detail = code === powerCareer.group ? 'career-power' : ['B054','B055'].includes(code) ? 'career-science' : '';
       const grant = general ? `${tr(['Жалпы конкурс','Общий конкурс','General competition'])} · ${general}` :
         tr(['Салыстыруға келетін грант балы жоқ','Нет сопоставимого балла гранта','No comparable grant score']);
-      const ph = specPhoto(code);
-      return `<article class="career-group">${ph ? `<a href="#/specialties/${code}"><img class="cthumb" src="${ph[0]}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></a>` : ''}
-      <span class="tag">${code}</span><h3>${tr(title)}</h3><small>${tr(catalogFields[sector])} · ${tr(subjectPairs[pair].title)}</small>
+      const gi = GLYPHS[code] || [SECTOR_ICON[sector] || 'compass', '#5b6b85', '#2f3d55'];
+      return `<article class="career-group">
+      <div class="cg-head">${art(gi[0], { shape: 'circle', c1: gi[1], c2: gi[2], size: 40 })}<div><span class="tag">${code}</span><h3>${tr(title)}</h3></div></div><small>${tr(catalogFields[sector])} · ${tr(subjectPairs[pair].title)}</small>
       <small>${grant}${rural ? ` · ${tr(['ауыл квотасы','сельская квота','rural quota'])} ${rural}` : ''}</small>
       ${detailed.has(code) ? `<a class="btn ghost" href="#/specialties/${code}">${tr(['Толық ашу','Подробнее','Open details'])} →</a>` : ''}
       ${profile && !detailed.has(code) ? `<a class="btn ghost" href="${linkTo(filter || pair)}/${code}">${tr(['Карточканы ашу','Открыть карточку','Open profile'])} →</a>` : ''}

@@ -1,7 +1,7 @@
 // BAĞYT · the student's companion. The student picks a character; it grows and gains gear with every finished test.
-import { getLang } from './i18n.js?v=37';
-import { storyImage } from './test-stories.js?v=37';
-import { art, icon } from './art.js?v=37';
+import { getLang } from './i18n.js?v=38';
+import { storyImage } from './test-stories.js?v=38';
+import { art, icon } from './art.js?v=38';
 const tx = (o) => o[getLang()] ?? o.kk;
 const L = (kk, ru, en) => ({ kk, ru, en });
 

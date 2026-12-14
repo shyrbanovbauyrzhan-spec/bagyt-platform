@@ -1,10 +1,10 @@
-import { getLang } from '../i18n.js?v=37';
-import { art, icon } from '../art.js?v=37';
-import { GROUPS as G1, PAIRS, UNIS as U1, SALARY as S1, SRC, QUOTA, QINFO, SCENE, subjectsFor } from './data.js?v=37';
-import { GROUPS2, SALARY2, UNIS2, PHOTOS } from './data2.js?v=37';
-import { PROGRAMS2 } from './programs2.js?v=37';
-import { scene } from './scenes.js?v=37';
-import { PROGRAMS as P1 } from './programs.js?v=37';
+import { getLang } from '../i18n.js?v=38';
+import { art, icon } from '../art.js?v=38';
+import { GROUPS as G1, PAIRS, UNIS as U1, SALARY as S1, SRC, QUOTA, QINFO, SCENE, subjectsFor } from './data.js?v=38';
+import { GROUPS2, SALARY2, UNIS2, PHOTOS } from './data2.js?v=38';
+import { PROGRAMS2 } from './programs2.js?v=38';
+import { scene } from './scenes.js?v=38';
+import { PROGRAMS as P1 } from './programs.js?v=38';
 const GROUPS = [...G1, ...GROUPS2];
 const UNIS = { ...U1, ...UNIS2 };
 const SALARY = { ...S1, ...SALARY2 };
