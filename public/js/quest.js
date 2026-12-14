@@ -1,8 +1,8 @@
 // BAĞYT · game-format questionnaire engine (levels → cards, XP, badges, autosave)
-import { getLang } from './i18n.js?v=34';
-import { fl } from './img.js?v=34';
-import { coverOf, storyImage, workScene } from './test-stories.js?v=34';
-import { art, icon } from './art.js?v=34';
+import { getLang } from './i18n.js?v=35';
+import { fl } from './img.js?v=35';
+import { coverOf, storyImage, workScene } from './test-stories.js?v=35';
+import { art, icon } from './art.js?v=35';
 
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

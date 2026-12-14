@@ -1,7 +1,8 @@
-import { getLang } from '../i18n.js?v=34';
-import { art, icon } from '../art.js?v=34';
-import { GROUPS, PAIRS, UNIS, SALARY, SRC, QUOTA } from './data.js?v=34';
-import { PROGRAMS } from './programs.js?v=34';
+import { getLang } from '../i18n.js?v=35';
+import { art, icon } from '../art.js?v=35';
+import { GROUPS, PAIRS, UNIS, SALARY, SRC, QUOTA, QINFO, SCENE, subjectsFor } from './data.js?v=35';
+import { scene } from './scenes.js?v=35';
+import { PROGRAMS } from './programs.js?v=35';
 
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const li = () => ({ kk: 0, ru: 1, en: 2 }[getLang()] ?? 0);
@@ -35,6 +36,18 @@ const W = {
   programs: ['Білім беру бағдарламалары', 'Образовательные программы', 'Educational programmes'], noProg: ['Бағдарламалар тізімі әзірге жоқ', 'Список программ пока недоступен', 'Programme list not available yet'],
   tuition: ['Ақылы бөлім, 2026–2027', 'Платное отделение, 2026–2027', 'Paid tuition, 2026–2027'], noTuition: ['Ресми баға әлі табылмады — университет сайтынан нақтыла', 'Официальная цена пока не найдена — уточни на сайте вуза', 'Official price not found yet — check the university website'],
   dorm: ['Жатақхана', 'Общежитие', 'Dormitory'], mil: ['Әскери кафедра', 'Военная кафедра', 'Military department'], yes: ['бар', 'есть', 'yes'], no: ['жоқ', 'нет', 'no'],
+  gSum: ['Қысқаша:', 'Коротко:', 'In short:'],
+  sumGrMore: ['гранттар саны {n}-ға көбейді', 'грантов стало больше на {n}', 'grants grew by {n}'], sumGrLess: ['гранттар саны {n}-ға азайды', 'грантов стало меньше на {n}', 'grants fell by {n}'],
+  sumScUp: ['жалпы конкурстың ең төмен балы {n} балға өсті — түсу сәл қиындады', 'минимальный балл общего конкурса вырос на {n} — поступить чуть сложнее', 'the general min score rose by {n} — slightly harder'],
+  sumScDn: ['жалпы конкурстың ең төмен балы {n} балға төмендеді — түсу жеңілдеді', 'минимальный балл общего конкурса снизился на {n} — поступить легче', 'the general min score fell by {n} — easier'],
+  sumScEq: ['ең төмен балл өзгерген жоқ', 'минимальный балл не изменился', 'the min score did not change'],
+  vs: ['{y} жылмен салыстырғанда', 'по сравнению с {y} годом', 'compared with {y}'],
+  qShare: ['Көлемі', 'Размер', 'Size'], qWho: ['Кімге арналған', 'Для кого', 'Who is it for'], qDocs: ['Қандай құжат керек', 'Какие документы нужны', 'Documents'],
+  qBelow: ['жалпы конкурстан {n} балл төмен', 'на {n} баллов ниже общего конкурса', '{n} points below the general competition'],
+  qBy3: ['Соңғы 3 жыл', 'Последние 3 года', 'Last 3 years'], qMinAt: ['ең төмен балл', 'мин. балл', 'min score'],
+  qHint: ['Квотаға лайық болсаң, грантқа жалпы конкурстан әлдеқайда төмен балмен түсуге мүмкіндік бар. Құжатты өтінішпен бірге уақытында тапсыр.', 'Если ты подходишь под квоту, можно получить грант с баллом заметно ниже общего конкурса. Подай документы вместе с заявлением вовремя.', 'If you qualify for a quota, you can win a grant with a much lower score than the general competition. Submit documents with your application on time.'],
+  dirs: ['Осы университетте тереңдетіп оқытатын бағыттар', 'Направления, которые вуз изучает углублённо', 'Directions taught in depth here'],
+  dirsLead: ['Әр бағыт — 6B кодымен берілген білім беру бағдарламасы. Астында — сол бағытта әдетте оқытылатын негізгі пәндер (университетке қарай аздап өзгеруі мүмкін).', 'Каждое направление — образовательная программа с кодом 6B. Ниже — основные предметы, которые обычно изучают (в разных вузах может немного отличаться).', 'Each direction is a 6B programme. Below are subjects usually studied (may differ slightly by university).'],
   sources: ['Дереккөздер', 'Источники', 'Sources'], src: ['Дереккөз', 'Источник', 'Source'], close: ['Жабу', 'Закрыть', 'Close'], rural: ['ауыл', 'село', 'rural'],
 };
 const w = (k) => T(W[k]);
@@ -54,19 +67,13 @@ export function specPage(app, code) {
   const yrs = g.grants;
   const last = yrs[yrs.length - 1], prev = yrs[yrs.length - 2];
   const ladder = SALARY[g.salaryKind];
-  const heroSal = g.salaryKind === 'edu' ? ladder[0] : ladder[ladder.length - 1];
   const top = Math.max(...ladder.map((s) => s[1]));
   const used = new Set(['grants']);
   const medal = (gl, size = 46) => art(gl, { shape: 'circle', c1, c2, size });
 
   const hero = `<section class="sp-hero2">
-    <div class="sp-hero-art">${art(g.glyph, { shape: 'hex', c1: 'rgba(255,255,255,.28)', c2: 'rgba(255,255,255,.08)', size: 128, ring: true })}</div>
     <div class="sp-hero-txt"><span class="sp-chip">${g.code} · ${esc(T(PAIRS[g.pair]))}</span><h1>${esc(T(g.name))}</h1><p>${esc(T(g.tag))}</p></div>
-    <div class="sp-hero-kpi">
-      <div><small>${w('gCount')}, ${last[0]}</small><b>${num(last[1])}</b>${prev ? arrow(last[1] - prev[1]) : ''}</div>
-      <div><small>${w('gGen')}</small><b>${num(last[2])}</b>${prev && prev[2] != null && last[2] != null ? arrow(last[2] - prev[2], true) : ''}</div>
-      <div><small>${esc(T(heroSal[0]))}</small><b>${num(heroSal[1])} ₸</b></div>
-    </div></section>`;
+    <div class="sp-hero-pic">${scene(SCENE[g.code])}</div></section>`;
 
   const nav = `<nav class="sp-nav">${W.nav.map((n, i) => `<a href="#" data-go="s${i}">${esc(T(n))}</a>`).join('')}</nav>`;
 
@@ -93,25 +100,39 @@ export function specPage(app, code) {
     ${eduNote}
     <div class="sp-demand ${g.demand}"><div><small>${w('demand')}</small><b>${T(W.dem[g.demand])}</b></div><p>${esc(T(g.demandText))}</p></div></section>`;
 
-  const maxG = Math.max(...yrs.map((y) => y[1]));
+  const metric = (label, idx, invert) => {
+    const cells = yrs.map((y, i) => { const p = yrs[i - 1]; const d = p && p[idx] != null && y[idx] != null ? y[idx] - p[idx] : null;
+      return `${i ? `<span class="sp-mstep">${arrow(d, invert) || '<span class="sp-d0">·</span>'}</span>` : ''}<span class="sp-mval ${i === yrs.length - 1 ? 'now' : ''}"><small>${y[0]}</small><b>${num(y[idx])}</b></span>`; }).join('');
+    return `<div class="sp-metric"><div class="sp-mlabel">${label}</div><div class="sp-mrow">${cells}</div></div>`; };
+  let sum = '';
+  if (prev) { const parts = []; const dg = last[1] - prev[1];
+    if (dg) parts.push(T(W[dg > 0 ? 'sumGrMore' : 'sumGrLess']).replace('{n}', num(Math.abs(dg))));
+    if (last[2] != null && prev[2] != null) { const ds = last[2] - prev[2]; parts.push(ds ? T(W[ds > 0 ? 'sumScUp' : 'sumScDn']).replace('{n}', Math.abs(ds)) : w('sumScEq')); }
+    sum = `<div class="sp-gsum">${icon('bulb', 18)}<p><b>${w('gSum')}</b> ${last[0]} — ${T(W.vs).replace('{y}', prev[0])} ${parts.join(', ')}.</p></div>`; }
   const grants = `<section class="sp-sec" id="s5"><h2>${icon('medal', 22)} ${w('grants')}</h2><p class="sp-lead">${w('grantLead')}</p>
-    ${g.newGroup ? `<p class="sp-note2">${icon('bulb', 16)} ${esc(T(g.newGroup))}</p>` : ''}
-    <div class="sp-years">${yrs.map((y, i) => { const p = yrs[i - 1]; return `<div class="sp-year ${i === yrs.length - 1 ? 'now' : ''}">
-      <div class="sp-yh">${y[0]}</div>
-      <div class="sp-ybar"><i style="height:${Math.max(10, Math.round((y[1] / maxG) * 100))}%"></i></div>
-      <div class="sp-yrow"><small>${w('gCount')}</small><b>${num(y[1])}</b>${p ? arrow(y[1] - p[1]) : ''}</div>
-      <div class="sp-yrow"><small>${w('gGen')}</small><b>${num(y[2])}</b>${p && p[2] != null && y[2] != null ? arrow(y[2] - p[2], true) : ''}</div>
-      <div class="sp-yrow"><small>${w('gRural')}</small><b>${num(y[3])}</b>${p && p[3] != null && y[3] != null ? arrow(y[3] - p[3], true) : ''}</div></div>`; }).join('')}</div>
+    ${g.newGroup ? `<p class="sp-note2">${icon('bulb', 16)} ${esc(T(g.newGroup))}</p>` : ''}${sum}
+    <div class="sp-metrics">${metric(w('gCount'), 1, false)}${metric(w('gGen'), 2, true)}${yrs.some((y) => y[3] != null) ? metric(w('gRural'), 3, true) : ''}</div>
     <p class="sp-note">${w('scoreNote')} ${w('src')}: ${srcLink('grants')}</p></section>`;
 
   const qKeys = Object.keys(g.quotas);
   if (qKeys.length) { used.add('eduser'); used.add('official'); }
   const qYears = [2024, 2025, 2026];
+  const genMin = last[2];
   const quotas = `<section class="sp-sec" id="s6"><h2>${icon('key', 22)} ${w('quotas')}</h2><p class="sp-lead">${w('quotaLead')}</p>
-    <div class="sp-acc">${qKeys.map((k) => { const q = g.quotas[k];
-      return `<details class="sp-q"><summary><span class="sp-qn">${esc(T(QUOTA[k][0]))}</span><span class="sp-qs">${qYears.filter((y) => q[y]).map((y) => `<em>${y}: ${num(q[y][0])}</em>`).join('') || `<em>${w('qNone')}</em>`}</span><i class="sp-qi">+</i></summary>
-        <p>${esc(T(QUOTA[k][1]))}</p>
-        <div class="sp-qgrid">${qYears.map((y) => { const v = q[y]; return `<div><b>${y}</b>${v === undefined ? `<span class="muted">${w('qNoData')}</span>` : v === null ? `<span class="muted">${w('qNone')}</span>` : `<span><strong>${num(v[0])}</strong> ${w('qGrants')}</span><span>${v[1] != null ? `${w('qMin')}: <strong>${v[1]}</strong>` : `<span class="muted">${w('qNoScore')}</span>`}</span>`}</div>`; }).join('')}</div></details>`; }).join('')}
+    ${qKeys.length ? `<div class="sp-note2">${icon('bulb', 16)} ${w('qHint')}</div>` : ''}
+    <div class="sp-acc">${qKeys.map((k) => { const q = g.quotas[k]; const info = QINFO[k]; if (info) used.add(info.src);
+      const lastY = [2026, 2025, 2024].find((y) => q[y]); const lv = lastY ? q[lastY] : null;
+      const below = lv && lv[1] != null && genMin != null && genMin - lv[1] > 0 ? genMin - lv[1] : 0;
+      return `<details class="sp-q"><summary>
+        <span class="sp-qtitle"><span class="sp-qn">${esc(T(QUOTA[k][0]))}</span>${info?.share ? `<span class="sp-qshare">${esc(T(info.share))}</span>` : ''}</span>
+        <span class="sp-qkpi">${lv ? `<em><b>${num(lv[0])}</b> ${w('qGrants')} · ${lastY}</em>${lv[1] != null ? `<em>${w('qMinAt')}: <b>${lv[1]}</b></em>` : ''}` : `<em>${w('qNone')}</em>`}
+          ${below ? `<em class="sp-qgood">▼ ${T(W.qBelow).replace('{n}', below)}</em>` : ''}</span><i class="sp-qi">+</i></summary>
+        <div class="sp-qbody">
+          <div class="sp-qinfo"><b>${w('qWho')}</b><p>${esc(T(QUOTA[k][1]))}</p></div>
+          ${info?.docs ? `<div class="sp-qinfo"><b>${w('qDocs')}</b><p>${esc(T(info.docs))}</p></div>` : ''}
+          <b class="sp-qby">${w('qBy3')}</b>
+          <div class="sp-qgrid">${qYears.map((y) => { const v = q[y]; return `<div><b>${y}</b>${v === undefined ? `<span class="muted">${w('qNoData')}</span>` : v === null ? `<span class="muted">${w('qNone')}</span>` : `<span><strong>${num(v[0])}</strong> ${w('qGrants')}</span><span>${v[1] != null ? `${w('qMin')}: <strong>${v[1]}</strong>` : `<span class="muted">${w('qNoScore')}</span>`}</span>`}</div>`; }).join('')}</div>
+          ${info ? `<small class="sp-src2">${w('src')}: ${srcLink(info.src)}</small>` : ''}</div></details>`; }).join('')}
     </div>
     ${g.noQuota.length ? `<div class="sp-noq"><small>${w('noQ')}:</small>${g.noQuota.map((k) => `<span>${icon('cross', 13)} ${esc(T(QUOTA[k][0]))}</span>`).join('')}</div>` : ''}</section>`;
 
@@ -155,7 +176,8 @@ export function specPage(app, code) {
         <div class="sp-ud-box wide"><small>${w('tuition')}</small><b class="${t ? '' : 'muted'}">${t ? esc(T(t[0])) : w('noTuition')}</b>${t ? `<em class="sp-src2">${w('src')}: ${srcLink(t[1])}</em>` : ''}</div>
       </div>
       ${m ? `<div class="sp-ud-tags"><span class="${m[1] ? 'y' : 'n'}">${icon('house', 14)} ${w('dorm')}: ${m[1] ? w('yes') : w('no')}</span><span class="${m[2] ? 'y' : 'n'}">${icon('shield', 14)} ${w('mil')}: ${m[2] ? w('yes') : w('no')}</span>${m[3] ? `<a href="https://${esc(m[3])}" target="_blank" rel="noopener">${icon('globe', 14)} ${esc(m[3])}</a>` : ''}</div>` : ''}
-      <h4>${w('programs')}</h4>${progs.length ? `<ul class="sp-progs">${progs.map((p) => `<li><code>${p[0]}</code> ${esc(L === 1 ? p[2] : p[1])}</li>`).join('')}</ul>` : `<p class="muted">${w('noProg')}</p>`}`;
+      <h4>${icon('compass', 18)} ${w('dirs')}</h4>${progs.length ? `<p class="sp-dlead">${w('dirsLead')}</p><div class="sp-dirs">${progs.map((p) => { const subj = subjectsFor(p[1], g.code) || [];
+        return `<div class="sp-dir"><code>${p[0]}</code><b>${esc(L === 1 ? p[2] : p[1])}</b>${subj.length ? `<div class="sp-dsub">${subj.map((x) => `<span>${esc(T(x))}</span>`).join('')}</div>` : ''}</div>`; }).join('')}</div>` : `<p class="muted">${w('noProg')}</p>`}`;
     const cards = [...box.querySelectorAll('.sp-uni')]; const top0 = b.offsetTop; let after = b;
     for (const x of cards) if (x.offsetTop === top0) after = x;
     after.after(d);

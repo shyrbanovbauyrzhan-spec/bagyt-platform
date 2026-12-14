@@ -1,16 +1,16 @@
-import { coverOf, storyImage } from '../test-stories.js?v=34';
+import { coverOf, storyImage } from '../test-stories.js?v=35';
 // BAĞYT · QABILET — 34-talent strengths test (paired statements, 20-second timer, Gallup-style report).
 // Talent names follow the widely used 34-theme vocabulary; all descriptions and items are BAĞYT's own.
-import { getLang, t } from '../i18n.js?v=34';
-import { art, icon } from '../art.js?v=34';
-import { L, fillT } from '../profile.js?v=34';
-import { EXE } from './qab_exe.js?v=34';
-import { INF } from './qab_inf.js?v=34';
-import { REL } from './qab_rel.js?v=34';
-import { audienceItem } from './qab-audience.js?v=34';
-import { STR } from './qab_str.js?v=34';
-import { MORE } from './qab_more.js?v=34';
-import { CAREERS, DEMAND } from './qab_careers.js?v=34';
+import { getLang, t } from '../i18n.js?v=35';
+import { art, icon } from '../art.js?v=35';
+import { L, fillT } from '../profile.js?v=35';
+import { EXE } from './qab_exe.js?v=35';
+import { INF } from './qab_inf.js?v=35';
+import { REL } from './qab_rel.js?v=35';
+import { audienceItem } from './qab-audience.js?v=35';
+import { STR } from './qab_str.js?v=35';
+import { MORE } from './qab_more.js?v=35';
+import { CAREERS, DEMAND } from './qab_careers.js?v=35';
 
 const tx = (o) => (o && typeof o === 'object' && 'kk' in o ? o[getLang()] ?? o.kk : o ?? '');
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
