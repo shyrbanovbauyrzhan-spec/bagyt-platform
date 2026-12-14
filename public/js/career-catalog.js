@@ -1,10 +1,10 @@
-import { getLang, tr } from './i18n.js?v=36';
-import { icon } from './art.js?v=36';
-import { grantResults2026, grantResultsSource, physicsMathFields, physicsMathGroups, powerCareer, subjectSource } from './physics-math.js?v=36';
-import { GROUPS as MI_GROUPS } from './spec/data.js?v=36';
-import { GROUPS2 } from './spec/data2.js?v=36';
-import { specPhoto } from './spec/view.js?v=36';
-import { biologyGeographyGroups, psychologyCareerPage, psychologyProfiles } from './psychology-careers.js?v=36';
+import { getLang, tr } from './i18n.js?v=37';
+import { icon } from './art.js?v=37';
+import { grantResults2026, grantResultsSource, physicsMathFields, physicsMathGroups, powerCareer, subjectSource } from './physics-math.js?v=37';
+import { GROUPS as MI_GROUPS } from './spec/data.js?v=37';
+import { GROUPS2 } from './spec/data2.js?v=37';
+import { specPhoto } from './spec/view.js?v=37';
+import { biologyGeographyGroups, psychologyCareerPage, psychologyProfiles } from './psychology-careers.js?v=37';
 
 const MI_SECTOR = { B011: ['education', 'SI'], B057: ['it', 'IC'], B058: ['it', 'IC'], B157: ['science', 'IC'], B158: ['science', 'IC'] };
 const miGroups = MI_GROUPS.filter(g => g.pair === 'MI').map(g => [g.code, MI_SECTOR[g.code]?.[0] || 'it', MI_SECTOR[g.code]?.[1] || 'IC', g.name]);
