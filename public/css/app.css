@@ -1155,3 +1155,40 @@ svg.result-thumb{width:62px;height:62px;aspect-ratio:1;border-radius:14px}
 .sp-udetail h4{display:flex;gap:8px;align-items:center}
 @media (prefers-reduced-motion:reduce){.sc-float,.sc-float2,.sc-float3,.sc-blink,.sc-spin,.sc-pulse,.sc-scan,.sc-draw,.sc-dash,.sc-fade{animation:none}}
 .sp-qtitle .sp-qn{flex:none}.sp-q summary{align-items:center}
+/* ===== v36: photo hero, grant chart, region filter, combos ===== */
+.sp-photo{position:relative;z-index:1;margin:0;border-radius:20px;overflow:hidden;box-shadow:0 14px 30px -12px rgba(0,0,0,.45);aspect-ratio:4/3;max-height:300px;background:rgba(255,255,255,.12)}
+.sp-photo img{width:100%;height:100%;object-fit:cover;display:block;animation:spIn .5s ease-out}
+.sp-photo figcaption{position:absolute;left:0;right:0;bottom:0;padding:14px 10px 6px;font-size:.68rem;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.55))}
+.sp-photo-fb{display:none;padding:10px}.sp-photo.broken img,.sp-photo.broken figcaption{display:none}.sp-photo.broken .sp-photo-fb{display:block}
+.sp-chart{border-radius:18px;padding:12px 12px 8px;border:1px solid color-mix(in srgb,var(--c1) 18%,transparent);margin-bottom:12px}
+.sp-chart svg{width:100%;height:auto;display:block}
+.sp-cbar{fill:color-mix(in srgb,var(--c1) 30%,transparent)}.sp-cbar.now{fill:var(--c1)}
+.sp-cval{font-size:15px;font-weight:800;fill:currentColor}.sp-cyear{font-size:15px;font-weight:700;fill:currentColor;opacity:.75}
+.sp-cdelta{font-size:12px;font-weight:700}.sp-cdelta.good{fill:#1f7a49}.sp-cdelta.bad{fill:#b0412d}
+.sp-cline{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.sp-cline.gen{stroke:#e08a3c}.sp-cline.rur{stroke:#2e9f62;stroke-dasharray:6 6}
+.sp-cpt circle{stroke-width:3;fill:var(--card,#fff)}.dark .sp-cpt circle{fill:#16223a}
+.sp-cpt.gen circle{stroke:#e08a3c}.sp-cpt.rur circle{stroke:#2e9f62}
+.sp-cpt text{font-size:12px;font-weight:800;fill:currentColor}
+.sp-cleg{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;font-size:.8rem;opacity:.8;margin-top:4px}
+.sp-cleg span{display:inline-flex;align-items:center;gap:6px}.sp-cleg i{display:inline-block;width:18px;height:10px;border-radius:4px}
+.lg-bar{background:var(--c1)}.lg-gen{background:#e08a3c;height:3px!important}.lg-rur{background:repeating-linear-gradient(90deg,#2e9f62 0 5px,transparent 5px 9px);height:3px!important}
+.sp-srows{display:grid;gap:8px}
+.sp-srow{display:grid;grid-template-columns:minmax(150px,1.2fr) repeat(3,1fr);gap:8px;align-items:center;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--c1) 6%,transparent)}
+.sp-srow>b{font-size:.88rem}.sp-srow span{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.sp-srow small{font-size:.72rem;opacity:.65}.sp-srow strong{font-size:1.15rem}
+@media(max-width:560px){.sp-srow{grid-template-columns:repeat(3,1fr)}.sp-srow>b{grid-column:1/-1}}
+.sp-regs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:12px}
+.sp-reglbl{display:inline-flex;gap:5px;align-items:center;font-weight:700;font-size:.88rem;margin-right:4px}
+.sp-reg{all:unset;cursor:pointer;font-size:.82rem;padding:6px 12px;border-radius:999px;background:color-mix(in srgb,var(--c1) 9%,transparent);transition:background .15s}
+.sp-reg small{opacity:.6;margin-left:3px}.sp-reg:hover{background:color-mix(in srgb,var(--c1) 20%,transparent)}
+.sp-reg.on{background:var(--c1);color:#fff}.sp-reg.on small{opacity:.85}
+.combo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin:8px 0 14px}
+.combo{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:18px;border:1px solid var(--line,#dfe5ee);background:var(--card,#fff);transition:transform .15s,box-shadow .15s,border-color .15s}
+.dark .combo{background:#1a2843}
+.combo:hover{transform:translateY(-3px);box-shadow:0 12px 24px -16px rgba(20,40,80,.5)}
+.combo .ci{display:flex;gap:4px}.combo .ci span{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:#fff}
+.combo b{font-size:.92rem;line-height:1.25}.combo small{font-size:.75rem;opacity:.65}
+.combo.on{border-color:#2f5fd0;box-shadow:0 0 0 3px rgba(47,95,208,.2)}
+.combo.soon{opacity:.55;cursor:default}.combo.soon:hover{transform:none;box-shadow:none}
+.career-card .cthumb{width:100%;height:120px;object-fit:cover;border-radius:12px;margin-bottom:8px;display:block}

@@ -10,8 +10,8 @@
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="css/design.css?v=35">
-<link rel="stylesheet" href="css/app.css?v=35">
+<link rel="stylesheet" href="css/design.css?v=36">
+<link rel="stylesheet" href="css/app.css?v=36">
 </head>
 <body>
 <aside id="side">
@@ -37,12 +37,12 @@
 <nav id="mobile-nav"></nav>
 <script>
 /* auto-update: if a newer site version is published, reload once */
-window.BAGYT_V = '35';
+window.BAGYT_V = '36';
 fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => {
   if (j.v !== window.BAGYT_V && !sessionStorage.getItem('bagyt-reloaded-' + j.v)) { sessionStorage.setItem('bagyt-reloaded-' + j.v, 1); location.reload(); }
 }).catch(() => {});
 setInterval(() => fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => { if (j.v !== window.BAGYT_V) document.body.dataset.update = j.v; }).catch(() => {}), 300000);
 </script>
-<script type="module" src="js/app.js?v=35"></script>
+<script type="module" src="js/app.js?v=36"></script>
 </body>
 </html>

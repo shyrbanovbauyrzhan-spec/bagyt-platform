@@ -1,17 +1,35 @@
-import { getLang, tr } from './i18n.js?v=35';
-import { grantResults2026, grantResultsSource, physicsMathFields, physicsMathGroups, powerCareer, subjectSource } from './physics-math.js?v=35';
-import { GROUPS as MI_GROUPS } from './spec/data.js?v=35';
-import { biologyGeographyGroups, psychologyCareerPage, psychologyProfiles } from './psychology-careers.js?v=35';
+import { getLang, tr } from './i18n.js?v=36';
+import { icon } from './art.js?v=36';
+import { grantResults2026, grantResultsSource, physicsMathFields, physicsMathGroups, powerCareer, subjectSource } from './physics-math.js?v=36';
+import { GROUPS as MI_GROUPS } from './spec/data.js?v=36';
+import { GROUPS2 } from './spec/data2.js?v=36';
+import { specPhoto } from './spec/view.js?v=36';
+import { biologyGeographyGroups, psychologyCareerPage, psychologyProfiles } from './psychology-careers.js?v=36';
 
 const MI_SECTOR = { B011: ['education', 'SI'], B057: ['it', 'IC'], B058: ['it', 'IC'], B157: ['science', 'IC'], B158: ['science', 'IC'] };
 const miGroups = MI_GROUPS.filter(g => g.pair === 'MI').map(g => [g.code, MI_SECTOR[g.code]?.[0] || 'it', MI_SECTOR[g.code]?.[1] || 'IC', g.name]);
-const detailed = new Set(MI_GROUPS.map(g => g.code));
+const detailed = new Set([...MI_GROUPS, ...GROUPS2].map(g => g.code));
+const bgScore = Object.fromEntries(GROUPS2.map(g => { const y = g.grants.at(-1); return [g.code, [y[2], y[3]]]; }));
 const miScore = Object.fromEntries(MI_GROUPS.map(g => { const y = g.grants.at(-1); return [g.code, [y[2], y[3]]]; }));
 const subjectPairs = {
   'math-informatics': { title: ['Математика + информатика','Математика + информатика','Mathematics + informatics'], subjects: ['math','informatics'], groups: miGroups },
   'physics-math': { title: ['Математика + физика','Математика + физика','Mathematics + physics'], subjects: ['math','physics'], groups: physicsMathGroups },
   'biology-geography': { title: ['Биология + география','Биология + география','Biology + geography'], subjects: ['biology','geography'], groups: biologyGeographyGroups },
 };
+const COMBOS = [
+  ['math-informatics', ['Математика + Информатика','Математика + Информатика','Maths + Informatics'], ['laptop','#3f6fd8'], ['code','#1d3a8a']],
+  ['physics-math', ['Математика + Физика','Математика + Физика','Maths + Physics'], ['puzzle','#3f6fd8'], ['bolt','#e08a3c']],
+  ['math-geography', ['Математика + География','Математика + География','Maths + Geography'], ['puzzle','#3f6fd8'], ['globe','#2f7d4f']],
+  ['biology-chemistry', ['Биология + Химия','Биология + Химия','Biology + Chemistry'], ['tree','#3f9b52'], ['flask','#7b5cd6']],
+  ['biology-geography', ['Биология + География','Биология + География','Biology + Geography'], ['tree','#3f9b52'], ['globe','#2f7d4f']],
+  ['history-foreign', ['Дүниежүзі тарихы + Шетел тілі','Всемирная история + Иностранный язык','World history + Foreign language'], ['book','#c2577a'], ['chat','#4f86b8']],
+  ['history-geography', ['Дүниежүзі тарихы + География','Всемирная история + География','World history + Geography'], ['book','#c2577a'], ['globe','#2f7d4f']],
+  ['history-law', ['Дүниежүзі тарихы + Құқық негіздері','Всемирная история + Основы права','World history + Law'], ['book','#c2577a'], ['scale','#46607f']],
+  ['geography-foreign', ['География + Шетел тілі','География + Иностранный язык','Geography + Foreign language'], ['globe','#2f7d4f'], ['chat','#4f86b8']],
+  ['kazakh-lit', ['Қазақ тілі + Қазақ әдебиеті','Казахский язык + литература','Kazakh language + literature'], ['book','#d0673f'], ['spark','#e08a3c']],
+  ['russian-lit', ['Орыс тілі + Орыс әдебиеті','Русский язык + литература','Russian language + literature'], ['book','#5b8def'], ['spark','#e08a3c']],
+  ['creative', ['Шығармашылық емтихан','Творческий экзамен','Creative exam'], ['sun','#f0a03c'], ['heart','#c2577a']],
+];
 const subjectNames = {
   math: ['Математика','Математика','Mathematics'],
   informatics: ['Информатика','Информатика','Informatics'],
@@ -61,8 +79,12 @@ export function careerCatalog(root, published, interestResult, resultMode, selec
     <div class="page-head"><h1>${tr(['Мамандықтар', 'Профессии', 'Careers'])}</h1></div>
     <section class="surface pad">
       <h2>${tr(['ҰБТ пәндері','Предметы ЕНТ','UNT subjects'])}</h2>
-      <div class="career-modes">
-        ${filters.map(([id,title]) => `<a class="btn ${(filter || '') === id ? 'primary' : 'ghost'}" href="${linkTo(id)}"${(filter || '') === id ? ' aria-current="page"' : ''}>${tr(title)}</a>`).join('')}
+      <p class="muted">${tr(['Пәндер комбинациясын таңда — сол комбинацияның мамандықтары шығады.','Выбери комбинацию предметов — появятся её специальности.','Pick a subject combination to see its specialties.'])}</p>
+      <div class="combo-grid">
+        <a class="combo ${filter ? '' : 'on'}" href="${linkTo('')}"><span class="ci"><span style="background:#64748b">${icon('compass', 18)}</span></span><b>${tr(['Барлық мамандық','Все специальности','All specialties'])}</b><small>${Object.values(subjectPairs).reduce((a, p) => a + p.groups.length, 0)} ${tr(['топ','групп','groups'])}</small></a>
+        ${COMBOS.map(([id, t, a, b]) => { const pair = subjectPairs[id]; const n = pair?.groups.length || 0;
+          return n ? `<a class="combo ${filter === id ? 'on' : ''}" href="${linkTo(id)}"><span class="ci"><span style="background:${a[1]}">${icon(a[0], 18)}</span><span style="background:${b[1]}">${icon(b[0], 18)}</span></span><b>${tr(t)}</b><small>${n} ${tr(['топ','групп','groups'])}</small></a>`
+            : `<span class="combo soon"><span class="ci"><span style="background:${a[1]}">${icon(a[0], 18)}</span><span style="background:${b[1]}">${icon(b[0], 18)}</span></span><b>${tr(t)}</b><small>${tr(['дайындалуда','готовится','coming soon'])}</small></span>`; }).join('')}
       </div>
       <div class="career-modes">
         <a class="btn ${resultMode ? 'ghost' : 'primary'}" href="#/specialties">${tr(['Барлық бағыт', 'Все направления', 'All fields'])}</a>
@@ -147,15 +169,16 @@ export function careerCatalog(root, published, interestResult, resultMode, selec
     grid.innerHTML = fields.map(([code, sector, , title, pair]) => {
       const profile = psychologyProfiles[code];
       const historical = profile?.grants.at(-1);
-      const [general, rural] = historical ? [historical[1], historical[2] === '—' ? null : historical[2]] : grantResults2026[code] || miScore[code] || [];
+      const [general, rural] = historical ? [historical[1], historical[2] === '—' ? null : historical[2]] : bgScore[code] || grantResults2026[code] || miScore[code] || [];
       const detail = code === powerCareer.group ? 'career-power' : ['B054','B055'].includes(code) ? 'career-science' : '';
       const grant = general ? `${tr(['Жалпы конкурс','Общий конкурс','General competition'])} · ${general}` :
         tr(['Салыстыруға келетін грант балы жоқ','Нет сопоставимого балла гранта','No comparable grant score']);
-      return `<article class="career-group">
+      const ph = specPhoto(code);
+      return `<article class="career-group">${ph ? `<a href="#/specialties/${code}"><img class="cthumb" src="${ph[0]}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></a>` : ''}
       <span class="tag">${code}</span><h3>${tr(title)}</h3><small>${tr(catalogFields[sector])} · ${tr(subjectPairs[pair].title)}</small>
       <small>${grant}${rural ? ` · ${tr(['ауыл квотасы','сельская квота','rural quota'])} ${rural}` : ''}</small>
-      ${detailed.has(code) && !profile ? `<a class="btn ghost" href="#/specialties/${code}">${tr(['Толық ашу','Подробнее','Open details'])} →</a>` : ''}
-      ${profile ? `<a class="btn ghost" href="${linkTo(filter || pair)}/${code}">${tr(['Карточканы ашу','Открыть карточку','Open profile'])} →</a>` : ''}
+      ${detailed.has(code) ? `<a class="btn ghost" href="#/specialties/${code}">${tr(['Толық ашу','Подробнее','Open details'])} →</a>` : ''}
+      ${profile && !detailed.has(code) ? `<a class="btn ghost" href="${linkTo(filter || pair)}/${code}">${tr(['Карточканы ашу','Открыть карточку','Open profile'])} →</a>` : ''}
       ${detail ? `<button type="button" class="btn ghost career-example" data-target="${detail}">${tr(['Мамандық мысалы', 'Пример профессии', 'Career example'])} →</button>` : ''}
     </article>`; }).join('');
   };
