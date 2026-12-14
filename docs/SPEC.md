@@ -90,3 +90,14 @@ NOT yet done: the extra ~30 values/priorities items for QABILET (Values test cov
 
 ## Status — 13 Dec 2026, ~23:45 (v29)
 QABILET v2: 12 statements per talent (`qab_more.js` adds 2 + per-talent `hi`/`mid` texts) → 204 pair items (each talent 12×, no repeats). Result = Gallup-style: top-10 chips + 4 domain columns where top-10 are coloured and 11–34 uniformly muted; click any talent → «Талант туралы» (general) + «Сенің нәтижең бойынша» (individual: rank, hi/mid/low text, partner talent from top-5 or compensation by #1, domain context). Portrait describes the person without talent names. Careers: `qab_careers.js` (35 in-demand KZ careers with talent tags + demand note, 2026 forecasts: healthcare shortage, education, engineering, digital) → top 12 with «почему тебе». PDF ≈27 pages: cover (top-10), map + domain balance, full ranking, top-10 one page each, 11–34 two per page, portrait, careers. Bug fix: language switch right after finishing a test now re-renders the result (state.quest cleared).
+## Статус v30 (2026-12-13)
+- Тест мұқабалары: AI-суреттер алынды, орнына өзіміз салған анимациялы SVG эмблемалар (test-stories.js). 16 аватар суреті қалды.
+
+## Статус v33 (2026-12-14) — Мамандықтар бөлімі басталды
+- Жаңа модуль: `public/js/spec/data.js` (деректер) + `public/js/spec/view.js` (тізім + топ беті). Маршрут: `#/specialties`, `#/specialties/B057`.
+- Деңгей: білім беру бағдарламаларының топтары (B-код). Кезек ҰБТ жұбы бойынша: алдымен Математика+Информатика (B011, B057, B058, B157, B158 — дайын), келесі Математика+Физика.
+- Топ беті: сипаттама (өз мәтініміз, kk/ru/en), кім боласың + қайда, не істейді/не істемейді, қасиеттер, айлық, сұраныс, грант кестесі (2021–2026) және университеттер бойынша 2026 (жалпы конкурс және ауыл квотасы мин. балы).
+- Дерек көздері: грант/балл — GrantKZ (ресми тізімдерден, 09.12.2026); айлық — Ұлттық статистика бюросы, 2026 III тоқсан (саланың орташа атаулы жалақысы).
+- Ескерту: әр көздегі грант саны әртүрлі (мыс. B057 2026: GrantKZ 6912, ескі mamandyk-kartasy 5842). Қайсысын негізгі деп алатыны иесімен келісілуі керек.
+- Әлі жоқ: ақылы оқу бағасы 2026, 6B бағдарламалар тізімі, Серпін/педагогикалық/т.б. квоталар, университеттер бөлімі.
+- Басқа агент (e7291f9, 897e766) `career-catalog.js` каталогын жасады (Математика+физика, Биология+география, RIASEC сүзгісі). v33-те біріктірілді: каталогқа «Математика + информатика» жұбы мен «Информатика» пәні қосылды; `#/specialties/B0xx` (spec/data.js-та бар код) → толық топ беті (`spec/view.js`). Барлық `?v=` бір нұсқаға (33) келтірілді — бұрын 30/31/32 аралас еді (i18n екі рет жүктелу қаупі).

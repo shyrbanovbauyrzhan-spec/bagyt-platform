@@ -1,19 +1,27 @@
-import { getLang, tr } from './i18n.js?v=31';
-import { grantResults2026, grantResultsSource, physicsMathFields, physicsMathGroups, powerCareer, subjectSource } from './physics-math.js?v=31';
-import { biologyGeographyGroups, psychologyCareerPage, psychologyProfiles } from './psychology-careers.js?v=32';
+import { getLang, tr } from './i18n.js?v=33';
+import { grantResults2026, grantResultsSource, physicsMathFields, physicsMathGroups, powerCareer, subjectSource } from './physics-math.js?v=33';
+import { GROUPS as MI_GROUPS } from './spec/data.js?v=33';
+import { biologyGeographyGroups, psychologyCareerPage, psychologyProfiles } from './psychology-careers.js?v=33';
 
+const MI_SECTOR = { B011: ['education', 'SI'], B057: ['it', 'IC'], B058: ['it', 'IC'], B157: ['science', 'IC'], B158: ['science', 'IC'] };
+const miGroups = MI_GROUPS.filter(g => g.pair === 'MI').map(g => [g.code, MI_SECTOR[g.code]?.[0] || 'it', MI_SECTOR[g.code]?.[1] || 'IC', g.name]);
+const detailed = new Set(MI_GROUPS.map(g => g.code));
+const miScore = Object.fromEntries(MI_GROUPS.map(g => { const y = g.grants.at(-1); return [g.code, [y[2], y[3]]]; }));
 const subjectPairs = {
+  'math-informatics': { title: ['Математика + информатика','Математика + информатика','Mathematics + informatics'], subjects: ['math','informatics'], groups: miGroups },
   'physics-math': { title: ['Математика + физика','Математика + физика','Mathematics + physics'], subjects: ['math','physics'], groups: physicsMathGroups },
   'biology-geography': { title: ['Биология + география','Биология + география','Biology + geography'], subjects: ['biology','geography'], groups: biologyGeographyGroups },
 };
 const subjectNames = {
   math: ['Математика','Математика','Mathematics'],
+  informatics: ['Информатика','Информатика','Informatics'],
   physics: ['Физика','Физика','Physics'],
   biology: ['Биология','Биология','Biology'],
   geography: ['География','География','Geography'],
 };
 const catalogFields = {
   ...physicsMathFields,
+  it: ['Ақпараттық технологиялар','Информационные технологии','Information technology'],
   psychology: ['Психология және әлеуметтік қолдау','Психология и социальная поддержка','Psychology and social support'],
   environment: ['Қоршаған орта','Окружающая среда','Environment'],
 };
@@ -139,13 +147,14 @@ export function careerCatalog(root, published, interestResult, resultMode, selec
     grid.innerHTML = fields.map(([code, sector, , title, pair]) => {
       const profile = psychologyProfiles[code];
       const historical = profile?.grants.at(-1);
-      const [general, rural] = historical ? [historical[1], historical[2] === '—' ? null : historical[2]] : grantResults2026[code] || [];
+      const [general, rural] = historical ? [historical[1], historical[2] === '—' ? null : historical[2]] : grantResults2026[code] || miScore[code] || [];
       const detail = code === powerCareer.group ? 'career-power' : ['B054','B055'].includes(code) ? 'career-science' : '';
       const grant = general ? `${tr(['Жалпы конкурс','Общий конкурс','General competition'])} · ${general}` :
         tr(['Салыстыруға келетін грант балы жоқ','Нет сопоставимого балла гранта','No comparable grant score']);
       return `<article class="career-group">
       <span class="tag">${code}</span><h3>${tr(title)}</h3><small>${tr(catalogFields[sector])} · ${tr(subjectPairs[pair].title)}</small>
       <small>${grant}${rural ? ` · ${tr(['ауыл квотасы','сельская квота','rural quota'])} ${rural}` : ''}</small>
+      ${detailed.has(code) && !profile ? `<a class="btn ghost" href="#/specialties/${code}">${tr(['Толық ашу','Подробнее','Open details'])} →</a>` : ''}
       ${profile ? `<a class="btn ghost" href="${linkTo(filter || pair)}/${code}">${tr(['Карточканы ашу','Открыть карточку','Open profile'])} →</a>` : ''}
       ${detail ? `<button type="button" class="btn ghost career-example" data-target="${detail}">${tr(['Мамандық мысалы', 'Пример профессии', 'Career example'])} →</button>` : ''}
     </article>`; }).join('');
