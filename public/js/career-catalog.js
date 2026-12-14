@@ -1,10 +1,10 @@
-import { getLang, tr } from './i18n.js?v=38';
-import { icon } from './art.js?v=38';
-import { grantResults2026, grantResultsSource, physicsMathFields, physicsMathGroups, powerCareer, subjectSource } from './physics-math.js?v=38';
-import { GROUPS as MI_GROUPS } from './spec/data.js?v=38';
-import { GROUPS2 } from './spec/data2.js?v=38';
-import { art } from './art.js?v=38';
-import { biologyGeographyGroups, psychologyCareerPage, psychologyProfiles } from './psychology-careers.js?v=38';
+import { getLang, tr } from './i18n.js?v=39';
+import { icon } from './art.js?v=39';
+import { grantResults2026, grantResultsSource, physicsMathFields, physicsMathGroups, powerCareer, subjectSource } from './physics-math.js?v=39';
+import { GROUPS as MI_GROUPS } from './spec/data.js?v=39';
+import { GROUPS2 } from './spec/data2.js?v=39';
+import { art } from './art.js?v=39';
+import { biologyGeographyGroups, psychologyCareerPage, psychologyProfiles } from './psychology-careers.js?v=39';
 
 const MI_SECTOR = { B011: ['education', 'SI'], B057: ['it', 'IC'], B058: ['it', 'IC'], B157: ['science', 'IC'], B158: ['science', 'IC'] };
 const miGroups = MI_GROUPS.filter(g => g.pair === 'MI').map(g => [g.code, MI_SECTOR[g.code]?.[0] || 'it', MI_SECTOR[g.code]?.[1] || 'IC', g.name]);
@@ -18,6 +18,7 @@ const subjectPairs = {
   'physics-math': { title: ['Математика + физика','Математика + физика','Mathematics + physics'], subjects: ['math','physics'], groups: physicsMathGroups },
   'biology-geography': { title: ['Биология + география','Биология + география','Biology + geography'], subjects: ['biology','geography'], groups: biologyGeographyGroups },
 };
+const shade = (h) => { const n = parseInt(h.slice(1), 16); const f = (v) => Math.max(0, Math.round(v * 0.62)); return '#' + [f(n >> 16), f((n >> 8) & 255), f(n & 255)].map((v) => v.toString(16).padStart(2, '0')).join(''); };
 const COMBOS = [
   ['math-informatics', ['Математика + Информатика','Математика + Информатика','Maths + Informatics'], ['laptop','#3f6fd8'], ['code','#1d3a8a']],
   ['physics-math', ['Математика + Физика','Математика + Физика','Maths + Physics'], ['puzzle','#3f6fd8'], ['bolt','#e08a3c']],
@@ -79,35 +80,23 @@ export function careerCatalog(root, published, interestResult, resultMode, selec
   const queryMode = resultMode && meaningful;
   root.innerHTML = `
     <div class="page-head"><h1>${tr(['Мамандықтар', 'Профессии', 'Careers'])}</h1></div>
-    <section class="surface pad">
-      <h2>${tr(['ҰБТ пәндері','Предметы ЕНТ','UNT subjects'])}</h2>
-      <p class="muted">${tr(['Пәндер комбинациясын таңда — сол комбинацияның мамандықтары шығады.','Выбери комбинацию предметов — появятся её специальности.','Pick a subject combination to see its specialties.'])}</p>
-      <div class="combo-grid">
-        <a class="combo ${filter ? '' : 'on'}" href="${linkTo('')}"><span class="ci"><span style="background:#64748b">${icon('compass', 18)}</span></span><b>${tr(['Барлық мамандық','Все специальности','All specialties'])}</b><small>${Object.values(subjectPairs).reduce((a, p) => a + p.groups.length, 0)} ${tr(['топ','групп','groups'])}</small></a>
-        ${COMBOS.map(([id, t, a, b]) => { const pair = subjectPairs[id]; const n = pair?.groups.length || 0;
-          return n ? `<a class="combo ${filter === id ? 'on' : ''}" href="${linkTo(id)}"><span class="ci"><span style="background:${a[1]}">${icon(a[0], 18)}</span><span style="background:${b[1]}">${icon(b[0], 18)}</span></span><b>${tr(t)}</b><small>${n} ${tr(['топ','групп','groups'])}</small></a>`
-            : `<span class="combo soon"><span class="ci"><span style="background:${a[1]}">${icon(a[0], 18)}</span><span style="background:${b[1]}">${icon(b[0], 18)}</span></span><b>${tr(t)}</b><small>${tr(['дайындалуда','готовится','coming soon'])}</small></span>`; }).join('')}
+    <section class="surface pad combo-sec">
+      <h2>${tr(['ҰБТ-дағы бейіндік пәндерің қандай?','Какие у тебя профильные предметы ЕНТ?','Which UNT profile subjects do you take?'])}</h2>
+      <p class="muted">${tr(['Комбинацияны таңда — төменде сол пәндермен түсуге болатын мамандықтар шығады.','Выбери комбинацию — ниже появятся специальности, куда можно поступить с этими предметами.','Pick a combination to see the specialties it opens.'])}</p>
+      <div class="combo-grid2">
+        <a class="combo2 all ${filter ? '' : 'on'}" href="${linkTo('')}" style="--a:#64748b;--b:#334155"><span class="c2-pics">${art('compass', { shape: 'circle', c1: '#64748b', c2: '#334155', size: 46 })}</span><span class="c2-names"><b>${tr(['Барлық мамандық','Все специальности','All specialties'])}</b></span><small>${Object.values(subjectPairs).reduce((a, p) => a + p.groups.length, 0)} ${tr(['топ','групп','groups'])}</small></a>
+        ${COMBOS.map(([id, t, a, b]) => { const pair = subjectPairs[id]; const n = pair?.groups.length || 0; const [x, y] = tr(t).split(' + ');
+          const pics = `<span class="c2-pics">${art(a[0], { shape: 'circle', c1: a[1], c2: shade(a[1]), size: 46 })}${y ? `<i>+</i>${art(b[0], { shape: 'circle', c1: b[1], c2: shade(b[1]), size: 46 })}` : ''}</span>`;
+          const names = `<span class="c2-names"><b>${x}</b>${y ? `<b>${y}</b>` : ''}</span>`;
+          return n ? `<a class="combo2 ${filter === id ? 'on' : ''}" href="${linkTo(id)}" style="--a:${a[1]};--b:${b[1]}">${pics}${names}<small>${n} ${tr(['мамандық тобы','групп','groups'])}</small></a>`
+            : `<span class="combo2 soon" style="--a:${a[1]};--b:${b[1]}">${pics}${names}<small>${tr(['дайындалуда','готовится','coming soon'])}</small></span>`; }).join('')}
       </div>
-      <div class="career-modes">
-        <a class="btn ${resultMode ? 'ghost' : 'primary'}" href="#/specialties">${tr(['Барлық бағыт', 'Все направления', 'All fields'])}</a>
-        <a class="btn ${resultMode ? 'primary' : 'ghost'}" href="#/specialties/riasec">${tr(['RIASEC нәтижесі бойынша', 'По результату RIASEC', 'By RIASEC result'])}</a>
-      </div>
-      ${queryMode ? `<p>${tr(['Қызығушылығыңа жақын бағыттар', 'Направления для изучения по твоим интересам', 'Fields to explore based on your interests'])} · ${strongest.join(' · ')}</p>` : ''}
-      ${resultMode && !meaningful ? `<p class="muted">${interestResult ? tr(['RIASEC ұпайлары тең. Барлық бағытты қарап көр.',
-        'Баллы RIASEC равны. Можно посмотреть все направления.', 'Your RIASEC scores are tied. Explore all fields.']) : `${tr(['Жеке іріктеу үшін RIASEC тестін аяқта.', 'Для личной подборки пройди RIASEC.', 'Complete RIASEC to see suggestions.'])} <a href="#/tests" class="link">RIASEC →</a>`}</p>` : ''}
-      <div class="career-filters">
-        <label>${tr(['Атауы немесе коды', 'Название или код', 'Name or code'])}<input id="career-query" type="search"></label>
-        <label>${tr(['Сала', 'Отрасль', 'Field'])}<select id="career-field">
-          <option value="">${tr(['Барлық сала', 'Все отрасли', 'All fields'])}</option>
-          ${Object.entries(catalogFields).filter(([id]) => sectors.has(id)).map(([id, title]) => `<option value="${id}">${tr(title)}</option>`).join('')}
-        </select></label>
-      </div>
-      <p id="career-count" class="muted" aria-live="polite"></p>
-      <p class="muted">${tr(['Көрсетілген грант балдары — 2026 жылы грант алғандардың ең төменгі балы. Келесі қабылдау балы конкурс нәтижесіне қарай анықталады.',
-        'Баллы на карточках — минимальные среди обладателей гранта в 2026 году. Балл следующего набора определит новый конкурс.',
-        'Grant scores are the lowest scores among 2026 award recipients. The next round will have its own results.'])}</p>
+    </section>
+    <section class="surface pad" id="career-list">
+      <div class="career-listhead"><h2>${filter && subjectPairs[filter] ? tr(subjectPairs[filter].title) : tr(['Барлық мамандықтар','Все специальности','All specialties'])}</h2>
+        <label class="career-search">${icon('eye', 16)}<input id="career-query" type="search" placeholder="${tr(['Мамандық атауы немесе коды','Название или код','Name or code'])}"></label></div>
+      <p id="career-count" class="muted small" aria-live="polite"></p>
       <div id="career-groups" class="career-groups"></div>
-      <p><a class="link" href="${subjectSource}">${tr(['Ұлттық тестілеу орталығының тізімі', 'Список Национального центра тестирования', 'National Testing Center list'])}</a> · <a class="link" href="${grantResultsSource}">${tr(['2026 жылғы қорытынды деректері · GrantKZ','Сводка результатов 2026 · GrantKZ','2026 results summary · GrantKZ'])}</a></p>
     </section>
     ${showPhysics ? `<section class="surface pad" id="career-power">
       <h2>${tr(powerCareer.name)} · ${powerCareer.group}</h2>
@@ -158,7 +147,7 @@ export function careerCatalog(root, published, interestResult, resultMode, selec
       <div class="card-grid">${published.map(item => `<article><h3>${escape(item.data?.[lang]?.name || item.slug)}</h3><p>${escape(item.data?.[lang]?.summary || '')}</p></article>`).join('')}</div></section>` : ''}`;
 
   const query = root.querySelector('#career-query');
-  const field = root.querySelector('#career-field');
+  const field = { value: '' };
   const grid = root.querySelector('#career-groups');
   const counter = root.querySelector('#career-count');
   const draw = () => {
@@ -185,7 +174,6 @@ export function careerCatalog(root, published, interestResult, resultMode, selec
     </article>`; }).join('');
   };
   query.oninput = draw;
-  field.onchange = draw;
   grid.onclick = (event) => {
     const detailLink = event.target.closest('.career-example');
     if (detailLink) root.querySelector('#' + detailLink.dataset.target).scrollIntoView({ block: 'start' });
