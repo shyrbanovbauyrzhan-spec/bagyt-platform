@@ -1,3 +1,4 @@
+import {added,pairs,institutes} from './more.js?v=41';
 import {extended,hfPair,fallbackNames} from './extended.js?v=40';
 import { getLang } from '../i18n.js?v=39';
 import { art, icon } from '../art.js?v=39';
@@ -7,8 +8,8 @@ import { PROGRAMS2 } from './programs2.js?v=39';
 import { scene } from './scenes.js?v=39';
 import { PROGRAMS as P1 } from './programs.js?v=39';
 SRC.sectorQ2=['stat.gov.kz · 2026 Q2','https://stat.gov.kz/ru/industries/labor-and-income/stat-wags/publications/514625/'];
-const GROUPS = [...G1, ...GROUPS2, ...extended];
-const UNIS = { ...fallbackNames, ...U1, ...UNIS2 };
+const GROUPS = [...G1, ...GROUPS2, ...extended,...added];
+const UNIS = { ...institutes,...fallbackNames, ...U1, ...UNIS2 };
 const SALARY = { ...S1, ...SALARY2 };
 const PROGRAMS = { ...P1, ...PROGRAMS2 };
 export const specPhoto = (code) => PHOTOS[code] || null;
@@ -78,12 +79,29 @@ const arrow = (d, invert) => {
 };
 const srcLink = (k) => { const s = SRC[k]; return s ? (s[1] ? `<a href="${s[1]}" target="_blank" rel="noopener">${esc(s[0])}</a>` : esc(s[0])) : ''; };
 
+const skillByField={
+education:['Түсіндіру','Бір ұғымды суретпен де, күнделікті мысалмен де түсіндір. Соңында оқушыдан өз мысалын сұра.','Объяснение','Покажи два способа объяснить тему и попроси ученика привести пример.','Teaching','Explain a topic two ways and ask for a new example.'],
+culture:['Шығармашылық шешім','Бір ойды екі нұсқада ұсынып көр. Көрермен нені байқады? Пікірге сүйеніп, бір тұсын өзгерт.','Творческое решение','Покажи два варианта зрителю и доработай один по отзыву.','Creative judgement','Test two versions with an audience and revise one.'],
+health:['Мұқият тыңдау','Маңызды деректерді қысқаша жаз. Өз сөзіңмен қайталап, дұрыс түсінгеніңді нақтыла.','Внимательность','Запиши ключевые сведения и уточни, верно ли понял собеседника.','Active listening','Summarise key facts and confirm your understanding.'],
+economy:['Сандарды түсіндіру','Болжамға әсер ететін бір санды өзгертіп көр. Нәтиже қаншалық өзгерді және неге?','Анализ','Измени один параметр и объясни влияние на результат.','Analysis','Change one assumption and explain its effect.'],
+society:['Дерекпен жұмыс','Бір сұраққа екі дереккөз тап. Авторларының көзқарасы қай жерде алшақтайды?','Проверка источников','Сопоставь два источника и выдели расхождения.','Source evaluation','Compare two sources and identify disagreements.'],
+languages:['Мәтінмен жұмыс','Ұзақ мәтіннің мағынасын сақтап, үш сөйлемге қысқарт. Терминдерді нақтыла.','Редактирование','Передай смысл текста в трёх предложениях.','Editing','Condense a text to three sentences without losing its meaning.'],
+travel:['Жоспарлау','Уақыт пен бюджетке сыйатын екі нұсқа дайындап, қайсысы кімге қолайлы екенін түсіндір.','Планирование','Сравни два плана по срокам и бюджету.','Planning','Compare two plans within a time and cost limit.'],
+media:['Аудиторияны түсіну','Алғашқы нұсқаны үш адамға көрсетіп, не түсінгенін сұра.','Работа с аудиторией','Спроси у трёх зрителей, что они поняли.','Audience awareness','Ask three viewers what they understood.']
+};
+const practice=g=>{
+ const s=skillByField[g.field]||['Талдау және дәлдік','Екі нұсқаны бірдей өлшеммен салыстыр. Шешіміңді кесте, сызба немесе нақты бақылаумен негізде.','Анализ и точность','Сравни варианты по одному критерию и обоснуй вывод.','Analysis and precision','Compare alternatives against one criterion and justify the choice.'];
+ return `<section class="sp-sec" id="s2"><h2>${T(['Өзің байқап көр','Попробуй самостоятельно','Try it yourself'])}</h2><p class="sp-lead">${esc(T(g.exercise))}</p></section>
+ <section class="sp-sec" id="s3"><h2>${w('skills')}</h2><h3 class="sp-h3">${esc(T([s[0],s[2],s[4]]))}</h3><p>${esc(T([s[1],s[3],s[5]]))}</p></section>`;
+};
+const programExamples=g=>`<h3 class="sp-h3">${T(['Оқу бағдарламаларының мысалдары','Примеры образовательных программ','Programme examples'])}</h3><div class="sp-dirs">${g.examples.map(x=>`<div class="sp-dir" style="overflow-wrap:anywhere"><code>${esc(x.slice(0,7))}</code><span>${esc(x.slice(8))}</span></div>`).join('')}</div><p class="sp-note"><a href="${g.source}" target="_blank" rel="noopener">${new URL(g.source).hostname} ↗</a></p>`;
+
 export function specPage(app, code) {
   const g = GROUPS.find((x) => x.code === code);
   if (!g) { location.hash = '#/specialties'; return; }
   const L = li();
   const [c1, c2] = g.color;
-  const yrs = g.grants;
+  const yrs = g.grants.length?g.grants.slice(-3):[[2026,null,null,null]];
   const last = yrs[yrs.length - 1], prev = yrs[yrs.length - 2];
   const ladder = g.ladder || SALARY[g.salaryKind];
   const top = Math.max(...ladder.map((s) => s[1]));
@@ -92,22 +110,22 @@ export function specPage(app, code) {
 
   const ph = PHOTOS[g.code];
   const picture=(i,hero=false)=>{
-    const n=g.idx*2+i;
+    const n=g.path?g.index%16:g.idx*2+i;
     return `<figure style="margin:0 auto 14px;width:100%;max-width:${hero?235:330}px;min-width:0;flex-shrink:1">
-    <div role="img" aria-label="${esc(T(g.roles[i][1]))}" style="aspect-ratio:1.4;border-radius:16px;background:url('./roles40.webp') ${(n%4)*100/3}% ${(Math.floor(n/4)*1.4+.2)/4.6*100}% / 400% auto no-repeat"></div>
+    <div role="img" aria-label="${esc(T(g.roles[i][1]))}" style="aspect-ratio:1.4;border-radius:16px;background:url('./${g.path?"fields"+Math.floor(g.index/16)+".webp":"roles40.webp"}') ${(n%4)*100/3}% ${(Math.floor(n/4)*1.4+.2)/4.6*100}% / 400% auto no-repeat"></div>
     <figcaption style="font-size:13px;font-weight:600;line-height:1.5;margin-top:6px;text-align:center">${esc(T(g.roles[i][1]))} · ${T(["ЖИ суреті","ИИ-иллюстрация","AI illustration"])}</figcaption></figure>`;
   };
   const hero = `<section class="sp-hero2">
-    <div class="sp-hero-txt"><span class="sp-chip">${g.code} · ${esc(T(g.pair==='HF'?hfPair:PAIRS[g.pair]))}</span><h1>${esc(T(g.name))}</h1><p>${esc(T(g.tag))}</p></div>
+    <div class="sp-hero-txt"><span class="sp-chip">${g.code} · ${esc(T(g.path ? pairs[g.paths.find(x=>x===sessionStorage.getItem("bagytPair"))||g.path] : g.pair==='HF'?hfPair:PAIRS[g.pair]))}</span><h1>${esc(T(g.name))}</h1><p>${esc(T(g.tag))}</p></div>
     ${g.source ? picture(0,true) : ph ? `<figure class="sp-photo"><img src="${ph[0]}" alt="${esc(T(g.name))}" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('figure').classList.add('broken')"><figcaption>${w('photo')}: ${esc(ph[1])} · ${esc(ph[2])}</figcaption><div class="sp-photo-fb">${scene(SCENE[g.code])}</div></figure>` : `<div class="sp-hero-pic">${scene(SCENE[g.code] || 'it')}</div>`}</section>`;
 
-  const nav = `<nav class="sp-nav">${W.nav.map((n, i) => `<a href="#" data-go="s${i}">${esc(T(n))}</a>`).join('')}</nav>`;
+  const nav = `<nav class="sp-nav">${W.nav.map((n, i) => `<a href="#" data-go="s${i}">${esc(T(g.path&&i===2?['Тапсырма','Задание','Activity']:n))}</a>`).join('')}</nav>`;
 
-  const about = `<section class="sp-sec" id="s0"><h2>${icon('book', 22)} ${w('what')}</h2>
+  const about = g.path ? `<section class="sp-sec" id="s0"><h2>${w("what")}</h2><div class="sp-about"><p class="lead">${esc(T(g.about.map(x=>x[0])))}</p></div>${L===0?'<h3 class="sp-h3">'+w("study")+'</h3><div class="sp-chips">'+g.study.map(t=>"<span>"+esc(T(t))+"</span>").join("")+"</div>":""}</section>` : `<section class="sp-sec" id="s0"><h2>${icon('book', 22)} ${w('what')}</h2>
     <div class="sp-about">${g.about[L].map((p, i) => `<p class="${i === 0 ? 'lead' : ''}">${esc(p)}</p>`).join('')}</div>
     <h3 class="sp-h3">${w('study')}</h3><div class="sp-chips">${g.study.map((s) => `<span>${icon('check', 15)} ${esc(T(s))}</span>`).join('')}</div></section>`;
 
-  const roles = `<section class="sp-sec" id="s1"><h2>${icon('people', 22)} ${w('who')}</h2><p class="sp-lead">${w('whoLead')}</p>
+  const roles = g.path ? `<section class="sp-sec" id="s1"><h2>${w("who")}</h2><h3 class="sp-h3">${esc(T(g.roles[0][1]))}</h3><div class="sp-where">${icon("map",14)} ${esc(T(g.roles[0][3]))}</div></section>` : `<section class="sp-sec" id="s1"><h2>${icon('people', 22)} ${w('who')}</h2><p class="sp-lead">${w('whoLead')}</p>
     <div class="sp-roles2" ${g.source?'style="grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))"':""}>${g.roles.map((r,i) => `<article class="sp-role2" ${g.source ? 'style="display:block;min-width:0"' : ""}>${g.source?picture(i):medal(r[0])}
       <div>${g.source?'':'<h3>'+esc(T(r[1]))+'</h3>'}<p>${esc(T(r[2]))}</p><div class="sp-where">${icon('map', 14)} ${esc(T(r[3]))}</div></div></article>`).join('')}</div></section>`;
 
@@ -147,10 +165,10 @@ export function specPage(app, code) {
       <div class="sp-cleg"><span><i class="lg-bar"></i>${w('chartLegG')}</span><span><i class="lg-gen"></i>${w('chartLegS')}</span>${yrs.some((y) => y[3] != null) ? `<span><i class="lg-rur"></i>${w('chartLegR')}</span>` : ''}</div></div>`;
   })();
   const scoreRow = (idx, label) => `<div class="sp-srow"><b>${label}</b>${yrs.map((y, i) => { const p = yrs[i - 1]; const d = p && p[idx] != null && y[idx] != null ? y[idx] - p[idx] : null; return `<span><small>${y[0]}</small><strong>${num(y[idx])}</strong>${i ? arrow(d, true) : ''}</span>`; }).join('')}</div>`;
-  const grants = `<section class="sp-sec" id="s5"><h2>${icon('medal', 22)} ${w('grants')}</h2><p class="sp-lead">${w('grantLead')}</p>
-    ${g.newGroup ? `<p class="sp-note2">${icon('bulb', 16)} ${esc(T(g.newGroup))}</p>` : ''}${sum}${chart}
+  const grants = !g.grants.length ? `<section class="sp-sec" id="s5"><h2>${w("grants")}</h2><p>${T(["2026 жылғы салыстырмалы нәтиже табылмады. Бұл грант жоқ деген сөз емес.","Нет сопоставимых данных за 2026 год. Это не означает отсутствие грантов.","No comparable figures for 2026. Grants may still be available."])}</p><a href="https://grantkz.com/ru/spec/">GrantKZ ↗</a></section>` : `<section class="sp-sec" id="s5"><h2>${icon('medal', 22)} ${w('grants')}</h2><p class="sp-lead">${g.source?T(['Грант иегерлерінің саны мен ең төменгі балдары. Сызықша дерек жоқ екенін білдіреді.','Число грантников и минимальные баллы. Прочерк обозначает отсутствие данных.','Grant recipients and minimum scores. A dash indicates unavailable data.']):w('grantLead')}</p>
+    ${g.newGroup ? `<p class="sp-note2">${icon('bulb', 16)} ${esc(T(g.newGroup))}</p>` : ''}${g.grants.at(-1)?.[0]<2026?T(["2026 жылғы балл расталмады. ","Баллы за 2026 год не подтверждены. ","No verified 2026 score. "]):""}${g.hasOrder?`<p class="sp-note2">${T(["Мемлекеттік тапсырыс бойынша бөлек есептелген балдар жалпы конкурсқа қосылмады.","Отдельные баллы госзаказа исключены из общего конкурса.","Separate government order scores are excluded from general scores."])}</p>`:""}${sum}${chart}
     <div class="sp-srows">${scoreRow(2, w('gGen'))}${yrs.some((y) => y[3] != null) ? scoreRow(3, w('gRural')) : ''}</div>
-    <p class="sp-note">${w('scoreNote')} ${w('src')}: ${g.source?'<a target="_blank" rel="noopener" href="https://grantkz.com/ru/'+g.code.toLowerCase()+'/">GrantKZ ↗</a>':srcLink('grants')}</p></section>`;
+    <p class="sp-note">${w('scoreNote')} ${w('src')}: ${g.source?'<a target="_blank" rel="noopener" href="'+(g.grantURL||'https://grantkz.com/ru/'+g.code.toLowerCase()+'/')+'">GrantKZ ↗</a>':srcLink('grants')}</p></section>`;
 
   const qYears = [2024, 2025, 2026];
   const genMin = last[2];
@@ -169,10 +187,10 @@ export function specPage(app, code) {
   const notAlloc = ['ped', 'serpin', 'tech', 'target'].filter((k) => !g.quotas[k]);
   const hasRural = yrs.some((y) => y[3] != null);
   const lawKeys = LAW.filter((k) => k !== 'rural' || hasRural);
-  const quotas = g.source ?  `<section class="sp-sec" id="s6"><h2>${icon('key',22)} ${w('quotas')}</h2>
+  const quotas = g.path&&!g.quotaRows.length ? `<section class="sp-sec" id="s6"><h2>${w('quotas')}</h2><p>${T(['Бұл топ бойынша бөлек квота нәтижесі расталмады. Қабылдау комиссиясынан нақтыла.','Отдельные результаты квот не подтверждены. Уточни в приёмной комиссии.','Separate quota figures are unconfirmed. Check with admissions.'])}</p></section>` : g.source ?  `<section class="sp-sec" id="s6"><h2>${icon('key',22)} ${w('quotas')}</h2>
 <p class="sp-lead">${T(['2025 жылғы квота нәтижелері. 2026 жылғы ауыл квотасының балы бар болса, жоғарыдағы графикте көрсетілген.','Результаты квот за 2025 год. Данные сельской квоты за 2026 год при наличии показаны выше.','Quota results for 2025. Rural scores for 2026 appear above where available.'])}</p>
 ${g.quotaRows.map(([key,min,total])=>`<details class="sp-note2" style="display:block"><summary style="cursor:pointer">${esc(T(QUOTA[key][0]))} · ${w('qMin')}: ${min} · ${w('qGrants')}: ${total}</summary><p>${esc(T(QUOTA[key][1]))}</p></details>`).join('')}
-<a href="${g.source}" target="_blank" rel="noopener">Univision · ${g.code} ↗</a></section>` : `<section class="sp-sec" id="s6"><h2>${icon('key', 22)} ${w('quotas')}</h2><p class="sp-lead">${w('quotaLead')}</p>
+<a href="${g.source}" target="_blank" rel="noopener">${new URL(g.source).hostname} · ${g.code} ↗</a></section>` : `<section class="sp-sec" id="s6"><h2>${icon('key', 22)} ${w('quotas')}</h2><p class="sp-lead">${w('quotaLead')}</p>
     <div class="sp-note2">${icon('bulb', 16)} ${w('qHint')}</div>
     ${progKeys.length ? `<h3 class="sp-h3">${w('progQ')}</h3><div class="sp-acc">${progKeys.map((k) => qRow(k, g.quotas[k], false)).join('')}</div>` : ''}
     ${notAlloc.length ? `<div class="sp-noq"><small>${w('qNotAlloc')}:</small>${notAlloc.map((k) => `<span>${icon('cross', 13)} ${esc(T(QUOTA[k][0]))}</span>`).join('')}</div>` : ''}
@@ -190,7 +208,7 @@ ${g.quotaRows.map(([key,min,total])=>`<details class="sp-note2" style="display:b
   const C2R = { 'Алматы': 'Алматы қ.', 'Астана': 'Астана қ.', 'Шымкент': 'Шымкент қ.', 'Петропавл': 'СҚО', 'Өскемен': 'ШҚО', 'Семей': 'Абай обл.', 'Орал': 'БҚО', 'Ақтөбе': 'Ақтөбе обл.', 'Атырау': 'Атырау обл.', 'Ақтау': 'Маңғыстау обл.', 'Қарағанды': 'Қарағанды обл.', 'Теміртау': 'Қарағанды обл.', 'Қостанай': 'Қостанай обл.', 'Рудный': 'Қостанай обл.', 'Арқалық': 'Қостанай обл.', 'Павлодар': 'Павлодар обл.', 'Екібастұз': 'Павлодар обл.', 'Көкшетау': 'Ақмола обл.', 'Тараз': 'Жамбыл обл.', 'Түркістан': 'Түркістан обл.', 'Қызылорда': 'Қызылорда обл.', 'Талдықорған': 'Жетісу обл.', 'Жезқазған': 'Ұлытау обл.', 'Қаскелең': 'Алматы обл.' };
   const regOf = (c) => { const city = (UNIS[c] || [])[1] || ''; return C2R[city] || (P?.M[c]?.[0] || '').trim() || city || '—'; };
   const regs = [...new Set(unis.map((u) => regOf(u[0])))].sort((a, b) => unis.filter((u) => regOf(u[0]) === b).length - unis.filter((u) => regOf(u[0]) === a).length);
-  const unisHtml = `<section class="sp-sec" id="s7"><h2>${icon('house', 22)} ${w('unis')}</h2><p class="sp-lead">${w('uniLead')}</p>
+  const unisHtml = g.path&&!unis.length ? `<section class="sp-sec" id="s7"><h2>${w("unis")}</h2>${programExamples(g)}</section>` : `<section class="sp-sec" id="s7"><h2>${icon('house', 22)} ${w('unis')}</h2><p class="sp-lead">${w('uniLead')}</p>${g.path?programExamples(g):""}
     <div class="sp-regs"><span class="sp-reglbl">${icon('map', 15)} ${w('region')}:</span><button class="sp-reg on" data-r="">${w('allReg')}</button>${regs.map((r) => `<button class="sp-reg" data-r="${esc(r)}">${esc(r)} <small>${unis.filter((u) => regOf(u[0]) === r).length}</small></button>`).join('')}</div>
     <div class="sp-unis" id="spUnis">${unis.slice(0, 12).map(card).join('')}</div>
     ${unis.length > 12 ? `<button class="sp-more" id="spMore">${w('showAll')} (${unis.length})</button>` : ''}</section>`;
@@ -199,18 +217,18 @@ ${g.quotaRows.map(([key,min,total])=>`<details class="sp-note2" style="display:b
   Object.values(g.tuition || {}).forEach((t) => used.add(t[1]));
   const sources = `<details class="sp-sources"><summary>${w('sources')}</summary><ul>${[...used].filter((k) => SRC[k]).map((k) => `<li>${srcLink(k)}</li>`).join('')}</ul></details>`;
 
-  app.innerHTML = `<div class="sp-page" style="--c1:${c1};--c2:${c2}"><a class="sp-back" href="#/specialties/${({ HF:'history-foreign', MI: 'math-informatics', MF: 'physics-math', BG: 'biology-geography' })[g.pair] || ''}">${w('back')}</a>
-    ${hero}${nav}${about}${roles}${work}${skills}${salary}${grants}${quotas}${unisHtml}${sources}</div>`;
+  app.innerHTML = `<div class="sp-page" style="--c1:${c1};--c2:${c2}"><a class="sp-back" href="#/specialties/${g.paths?.find(x=>x===sessionStorage.getItem('bagytPair')) || g.path || ({ HF:'history-foreign', MI: 'math-informatics', MF: 'physics-math', BG: 'biology-geography' })[g.pair] || ''}">${w('back')}</a>
+    ${hero}${nav}${about}${roles}${g.path?practice(g):work+skills}${salary}${grants}${quotas}${unisHtml}${sources}</div>`;
 
   app.querySelector('.sp-nav').addEventListener('click', (e) => { const a = e.target.closest('[data-go]'); if (!a) return; e.preventDefault(); document.getElementById(a.dataset.go)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
   const box = app.querySelector('#spUnis');
   app.querySelector('#spMore')?.addEventListener('click', (e) => { box.innerHTML = unis.map(card).join(''); e.target.remove(); });
-  app.querySelector('.sp-regs').addEventListener('click', (e) => { const b = e.target.closest('.sp-reg'); if (!b) return;
+  app.querySelector('.sp-regs')?.addEventListener('click', (e) => { const b = e.target.closest('.sp-reg'); if (!b) return;
     app.querySelectorAll('.sp-reg').forEach((x) => x.classList.toggle('on', x === b)); const r = b.dataset.r;
     const list = r ? unis.filter((u) => regOf(u[0]) === r) : (app.querySelector('#spMore') ? unis.slice(0, 12) : unis);
     box.innerHTML = list.length ? list.map((u) => card(u, unis.indexOf(u))).join('') : `<p class="muted">${w('nothing')}</p>`;
     const more = app.querySelector('#spMore'); if (more) more.style.display = r ? 'none' : ''; });
-  box.addEventListener('click', (e) => {
+  box?.addEventListener('click', (e) => {
     if (e.target.closest('.sp-x')) { box.querySelector('.sp-udetail')?.remove(); box.querySelectorAll('.sp-uni.on').forEach((x) => x.classList.remove('on')); return; }
     const b = e.target.closest('.sp-uni'); if (!b) return;
     const open = box.querySelector('.sp-udetail'); const was = open?.dataset.u;
@@ -218,6 +236,12 @@ ${g.quotaRows.map(([key,min,total])=>`<details class="sp-note2" style="display:b
     if (was === b.dataset.u) return;
     b.classList.add('on');
     const c = b.dataset.u; const u = g.uni.find((x) => x[0] === c); const n = UNIS[c] || [c, '']; const m = P?.M[c]; const progs = (P?.U[c] || []).map((i) => P.P[i]);
+    if(g.path){
+      const patterns={'027':/фараби/i,'013':/гумил[её]в/i,'031':/б[уө]кетов/i,'007':/имени Абая|Абай атындағы/i,'037':/ясави|ясауи/i,'011':/аманжолов/i,'040':/козыбаев|қозыбаев/i,'034':/қорқыт|коркыт/i,'042':/шакарим|шәкәрім/i,'010':/досмухамедов|досмұхамедов/i,'035':/уалиханов|уәлиханов/i,'005':/жубанов|жұбанов/i,'025':/женский педагогический|қыздар педагогикалық/i,'029':/сатпаев|сәтбаев/i,'302':/SDU University/i,'021':/Нархоз/i,'019':/ALT University|Тынышпаев/i,'023':/Абылай хан/i,'038':/торайгыров|торайғыров/i,'026':/асфендияров/i};
+      if(patterns[c])for(const line of g.examples.filter(x=>patterns[c].test(x))){
+       const label=line.slice(8);progs.push([line.slice(0,7),label,label,label]);
+      }
+    }
     const t = g.tuition?.[c];
     const d = document.createElement('div'); d.className = 'sp-udetail'; d.dataset.u = c;
     d.innerHTML = `<div class="sp-ud-head">${art('house', { shape: 'square', c1, c2, size: 48 })}<div><h3>${esc(n[0])}</h3><small>${esc(n[1] || m?.[0] || '')} · ЖОО ${c}</small></div><button class="sp-x" aria-label="${w('close')}">×</button></div>
@@ -228,8 +252,8 @@ ${g.quotaRows.map(([key,min,total])=>`<details class="sp-note2" style="display:b
         <div class="sp-ud-box wide"><small>${w('tuition')}</small><b class="${t ? '' : 'muted'}">${t ? esc(T(t[0])) : w('noTuition')}</b>${t ? `<em class="sp-src2">${w('src')}: ${srcLink(t[1])}</em>` : ''}</div>
       </div>
       ${m ? `<div class="sp-ud-tags"><span class="${m[1] ? 'y' : 'n'}">${icon('house', 14)} ${w('dorm')}: ${m[1] ? w('yes') : w('no')}</span><span class="${m[2] ? 'y' : 'n'}">${icon('shield', 14)} ${w('mil')}: ${m[2] ? w('yes') : w('no')}</span>${m[3] ? `<a href="https://${esc(m[3])}" target="_blank" rel="noopener">${icon('globe', 14)} ${esc(m[3])}</a>` : ''}</div>` : ''}
-      <h4>${icon('compass', 18)} ${w('dirs')}</h4>${progs.length ? `<p class="sp-dlead">${w('dirsLead')}</p><div class="sp-dirs">${progs.map((p) => { const subj = g.source ? g.study : subjectsFor(p[1], g.code) || (g.pair === 'MI' ? [] : g.study);
-        return `<div class="sp-dir"><code>${p[0]}</code><b>${esc(p[L+1] || p[1])}</b>${subj.length ? `<div class="sp-dsub">${subj.map((x) => `<span>${esc(T(x))}</span>`).join('')}</div>` : ''}</div>`; }).join('')}</div>` : `<p class="muted">${g.source?'<a target="_blank" rel="noopener" href="'+g.source+'">Univision ↗</a>':w('noProg')}</p>`}`;
+      <h4>${icon('compass', 18)} ${w('dirs')}</h4>${progs.length ? `<p class="sp-dlead">${w('dirsLead')}</p><div class="sp-dirs">${progs.map((p) => { const subj = g.source ? (L===0?g.study:[]) : subjectsFor(p[1], g.code) || (g.pair === 'MI' ? [] : g.study);
+        return `<div class="sp-dir"><code>${p[0]}</code><b>${esc(p[L+1] || p[1])}</b>${subj.length ? `<div class="sp-dsub">${subj.map((x) => `<span>${esc(T(x))}</span>`).join('')}</div>` : ''}</div>`; }).join('')}</div>` : `<p class="muted">${g.source?'<a target="_blank" rel="noopener" href="'+g.source+'">'+new URL(g.source).hostname+' ↗</a>':w('noProg')}</p>`}`;
     const cards = [...box.querySelectorAll('.sp-uni')]; const top0 = b.offsetTop; let after = b;
     for (const x of cards) if (x.offsetTop === top0) after = x;
     after.after(d);

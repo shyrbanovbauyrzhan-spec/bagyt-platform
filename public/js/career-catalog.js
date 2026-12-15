@@ -1,3 +1,4 @@
+import {added,pairs} from './spec/more.js?v=41';
 import {extended,hfPair} from './spec/extended.js?v=40';
 import { getLang, tr } from './i18n.js?v=39';
 import { icon } from './art.js?v=39';
@@ -9,8 +10,8 @@ import { biologyGeographyGroups, psychologyCareerPage, psychologyProfiles } from
 
 const MI_SECTOR = { B011: ['education', 'SI'], B057: ['it', 'IC'], B058: ['it', 'IC'], B157: ['science', 'IC'], B158: ['science', 'IC'] };
 const miGroups = MI_GROUPS.filter(g => g.pair === 'MI').map(g => [g.code, MI_SECTOR[g.code]?.[0] || 'it', MI_SECTOR[g.code]?.[1] || 'IC', g.name]);
-const detailed = new Set([...MI_GROUPS, ...GROUPS2, ...extended].map(g => g.code));
-const GLYPHS = Object.fromEntries([...MI_GROUPS, ...GROUPS2, ...extended].map(g => [g.code, [g.glyph, g.color[0], g.color[1]]]));
+const detailed = new Set([...MI_GROUPS, ...GROUPS2, ...extended,...added].map(g => g.code));
+const GLYPHS = Object.fromEntries([...MI_GROUPS, ...GROUPS2, ...extended,...added].map(g => [g.code, [g.glyph, g.color[0], g.color[1]]]));
 const SECTOR_ICON = { it: 'laptop', education: 'book', science: 'flask', psychology: 'heart', environment: 'tree', energy: 'bolt', engineering: 'gear', construction: 'house', transport: 'map', mining: 'mountain', telecom: 'globe' };
 const bgScore = Object.fromEntries([...GROUPS2,...extended].map(g => { const y = g.grants.at(-1); return [g.code, [y[2], y[3]]]; }));
 const miScore = Object.fromEntries(MI_GROUPS.map(g => { const y = g.grants.at(-1); return [g.code, [y[2], y[3]]]; }));
@@ -33,8 +34,14 @@ const COMBOS = [
   ['geography-foreign', ['География + Шетел тілі','География + Иностранный язык','Geography + Foreign language'], ['globe','#2f7d4f'], ['chat','#4f86b8']],
   ['kazakh-lit', ['Қазақ тілі + Қазақ әдебиеті','Казахский язык + литература','Kazakh language + literature'], ['book','#d0673f'], ['spark','#e08a3c']],
   ['russian-lit', ['Орыс тілі + Орыс әдебиеті','Русский язык + литература','Russian language + literature'], ['book','#5b8def'], ['spark','#e08a3c']],
+  ['chemistry-physics',pairs['chemistry-physics'],['puzzle','#456ab4'],['bolt','#e8a130']],
   ['creative', ['Шығармашылық емтихан','Творческий экзамен','Creative exam'], ['sun','#f0a03c'], ['heart','#c2577a']],
 ];
+for(const [key,title] of Object.entries(pairs)){
+ if(['physics-math','biology-geography','math-informatics'].includes(key))continue;
+ const pair=subjectPairs[key]??={title,subjects:key.split('-'),groups:[]};
+ for(const g of added.filter(x=>x.paths.includes(key)))pair.groups.push([g.code,g.field,'',g.name]);
+}
 const subjectNames = {
  history:['Дүниежүзі тарихы','Всемирная история','World history'],foreign:['Шетел тілі','Иностранный язык','Foreign language'],
   math: ['Математика','Математика','Mathematics'],
@@ -45,6 +52,7 @@ const subjectNames = {
 };
 const catalogFields = {
   ...physicsMathFields,
+ health:['Денсаулық сақтау','Здравоохранение','Healthcare'],media:['Медиа','Медиа','Media'],economy:['Экономика және бизнес','Экономика и бизнес','Economics and business'],travel:['Туризм және сервис','Туризм и сервис','Tourism and service'],
  languages:['Тілдер және аймақтану','Языки и регионоведение','Languages and area studies'],
  society:['Саясат және қоғам','Политика и общество','Politics and society'],
  culture:['Мәдениет','Культура','Culture'],
@@ -68,7 +76,8 @@ export function careerCatalog(root, published, interestResult, resultMode, selec
   const availablePairs = Object.entries(subjectPairs).filter(([key, pair]) =>
     !filter || filter === key || pair.subjects.includes(filter));
   const groups = (availablePairs.length ? availablePairs : Object.entries(subjectPairs))
-    .flatMap(([key, pair]) => pair.groups.map(group => [...group, key]));
+    .flatMap(([key, pair]) => pair.groups.map(group => [...group, key])).filter((g,i,list)=>list.findIndex(x=>x[0]===g[0])===i);
+  sessionStorage.setItem("bagytPair",filter||"");
   const showPhysics = groups.some(group => group[4] === 'physics-math');
   const sectors = new Set(groups.map(group => group[1]));
   const filters = [
@@ -166,7 +175,7 @@ export function careerCatalog(root, published, interestResult, resultMode, selec
     grid.innerHTML = fields.map(([code, sector, , title, pair]) => {
       const profile = psychologyProfiles[code];
       const historical = profile?.grants.at(-1);
-      const [general, rural] = historical ? [historical[1], historical[2] === '—' ? null : historical[2]] : bgScore[code] || grantResults2026[code] || miScore[code] || [];
+      const item=added.find(g=>g.code===code); const [general, rural] = item?.grants.at(-1)?.[0]===2026 ? item.grants.at(-1).slice(2) : historical ? [historical[1], historical[2] === '—' ? null : historical[2]] : bgScore[code] || grantResults2026[code] || miScore[code] || [];
       const detail = code === powerCareer.group ? 'career-power' : ['B054','B055'].includes(code) ? 'career-science' : '';
       const grant = general ? `${tr(['Жалпы конкурс','Общий конкурс','General competition'])} · ${general}` :
         tr(['Салыстыруға келетін грант балы жоқ','Нет сопоставимого балла гранта','No comparable grant score']);

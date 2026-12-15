@@ -23,10 +23,10 @@ import { EXTRA_ASSESSMENTS } from './tests/assessment.js?v=39';
 import { PSYCHOTYPE } from './tests/psychotype.js?v=39';
 import { QABILET, qabiletForSession, qabiletView, bindQabilet, qabiletPdf, qabiletShort } from './tests/qabilet.js?v=39';
 import { PERSONALITY } from './tests/personality.js?v=39';
-import { specPage } from './spec/view.js?v=40';
-import { specGroups } from './spec/view.js?v=40';
+import { specPage } from './spec/view.js?v=41';
+import { specGroups } from './spec/view.js?v=41';
 const SPEC_CODES = new Set(specGroups().map((g) => g.code));
-import { careerCatalog } from './career-catalog.js?v=40';
+import { careerCatalog } from './career-catalog.js?v=41';
 const DEFS = { ...EXTRA_ASSESSMENTS, personality: PERSONALITY, anketa: ANKETA, types16: TYPES16, gardner: GARDNER, klimov: KLIMOV, enneagram: ENNEA, riasec: RIASEC, psychotype: PSYCHOTYPE, qabilet: QABILET };
 
 const sb = SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KEY) : null;
@@ -643,7 +643,7 @@ async function catalog(type, titleKey) {
       : `<section class="surface pad"><p>${t('catalog_soon')}</p></section>`}`;
 }
 views.specialties = async (mode, next, detail) => {
-  if (/^B\d{3}$/.test(mode || '') && SPEC_CODES.has(mode)) return specPage(app(), mode);
+  if (/^BM?\d{3}$/.test(mode || '') && SPEC_CODES.has(mode)) return specPage(app(), mode);
   const hash = location.hash;
   const byInterest = mode === 'riasec';
   const { data } = sb ? await sb.from('content_items').select('slug,data').eq('type', 'specialty').limit(500) : { data: [] };
