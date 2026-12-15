@@ -1,3 +1,4 @@
+import {extended,hfPair,fallbackNames} from './extended.js?v=40';
 import { getLang } from '../i18n.js?v=39';
 import { art, icon } from '../art.js?v=39';
 import { GROUPS as G1, PAIRS, UNIS as U1, SALARY as S1, SRC, QUOTA, QINFO, SCENE, subjectsFor } from './data.js?v=39';
@@ -5,8 +6,9 @@ import { GROUPS2, SALARY2, UNIS2, PHOTOS } from './data2.js?v=39';
 import { PROGRAMS2 } from './programs2.js?v=39';
 import { scene } from './scenes.js?v=39';
 import { PROGRAMS as P1 } from './programs.js?v=39';
-const GROUPS = [...G1, ...GROUPS2];
-const UNIS = { ...U1, ...UNIS2 };
+SRC.sectorQ2=['stat.gov.kz · 2026 Q2','https://stat.gov.kz/ru/industries/labor-and-income/stat-wags/publications/514625/'];
+const GROUPS = [...G1, ...GROUPS2, ...extended];
+const UNIS = { ...fallbackNames, ...U1, ...UNIS2 };
 const SALARY = { ...S1, ...SALARY2 };
 const PROGRAMS = { ...P1, ...PROGRAMS2 };
 export const specPhoto = (code) => PHOTOS[code] || null;
@@ -83,15 +85,21 @@ export function specPage(app, code) {
   const [c1, c2] = g.color;
   const yrs = g.grants;
   const last = yrs[yrs.length - 1], prev = yrs[yrs.length - 2];
-  const ladder = SALARY[g.salaryKind];
+  const ladder = g.ladder || SALARY[g.salaryKind];
   const top = Math.max(...ladder.map((s) => s[1]));
   const used = new Set(['grants']);
   const medal = (gl, size = 46) => art(gl, { shape: 'circle', c1, c2, size });
 
   const ph = PHOTOS[g.code];
+  const picture=(i,hero=false)=>{
+    const n=g.idx*2+i;
+    return `<figure style="margin:0 auto 14px;width:100%;max-width:${hero?235:330}px;min-width:0;flex-shrink:1">
+    <div role="img" aria-label="${esc(T(g.roles[i][1]))}" style="aspect-ratio:1.4;border-radius:16px;background:url('./roles40.webp') ${(n%4)*100/3}% ${(Math.floor(n/4)*1.4+.2)/4.6*100}% / 400% auto no-repeat"></div>
+    <figcaption style="font-size:13px;font-weight:600;line-height:1.5;margin-top:6px;text-align:center">${esc(T(g.roles[i][1]))} · ${T(["ЖИ суреті","ИИ-иллюстрация","AI illustration"])}</figcaption></figure>`;
+  };
   const hero = `<section class="sp-hero2">
-    <div class="sp-hero-txt"><span class="sp-chip">${g.code} · ${esc(T(PAIRS[g.pair]))}</span><h1>${esc(T(g.name))}</h1><p>${esc(T(g.tag))}</p></div>
-    ${ph ? `<figure class="sp-photo"><img src="${ph[0]}" alt="${esc(T(g.name))}" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('figure').classList.add('broken')"><figcaption>${w('photo')}: ${esc(ph[1])} · ${esc(ph[2])}</figcaption><div class="sp-photo-fb">${scene(SCENE[g.code])}</div></figure>` : `<div class="sp-hero-pic">${scene(SCENE[g.code] || 'it')}</div>`}</section>`;
+    <div class="sp-hero-txt"><span class="sp-chip">${g.code} · ${esc(T(g.pair==='HF'?hfPair:PAIRS[g.pair]))}</span><h1>${esc(T(g.name))}</h1><p>${esc(T(g.tag))}</p></div>
+    ${g.source ? picture(0,true) : ph ? `<figure class="sp-photo"><img src="${ph[0]}" alt="${esc(T(g.name))}" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('figure').classList.add('broken')"><figcaption>${w('photo')}: ${esc(ph[1])} · ${esc(ph[2])}</figcaption><div class="sp-photo-fb">${scene(SCENE[g.code])}</div></figure>` : `<div class="sp-hero-pic">${scene(SCENE[g.code] || 'it')}</div>`}</section>`;
 
   const nav = `<nav class="sp-nav">${W.nav.map((n, i) => `<a href="#" data-go="s${i}">${esc(T(n))}</a>`).join('')}</nav>`;
 
@@ -100,8 +108,8 @@ export function specPage(app, code) {
     <h3 class="sp-h3">${w('study')}</h3><div class="sp-chips">${g.study.map((s) => `<span>${icon('check', 15)} ${esc(T(s))}</span>`).join('')}</div></section>`;
 
   const roles = `<section class="sp-sec" id="s1"><h2>${icon('people', 22)} ${w('who')}</h2><p class="sp-lead">${w('whoLead')}</p>
-    <div class="sp-roles2">${g.roles.map((r) => `<article class="sp-role2">${medal(r[0])}
-      <div><h3>${esc(T(r[1]))}</h3><p>${esc(T(r[2]))}</p><div class="sp-where">${icon('map', 14)} ${esc(T(r[3]))}</div></div></article>`).join('')}</div></section>`;
+    <div class="sp-roles2" ${g.source?'style="grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))"':""}>${g.roles.map((r,i) => `<article class="sp-role2" ${g.source ? 'style="display:block;min-width:0"' : ""}>${g.source?picture(i):medal(r[0])}
+      <div>${g.source?'':'<h3>'+esc(T(r[1]))+'</h3>'}<p>${esc(T(r[2]))}</p><div class="sp-where">${icon('map', 14)} ${esc(T(r[3]))}</div></div></article>`).join('')}</div></section>`;
 
   const work = `<section class="sp-sec sp-two2" id="s2">
     <div class="sp-panel ok"><h2>${icon('check', 22)} ${w('does')}</h2><ul>${g.does[L].map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>
@@ -112,11 +120,11 @@ export function specPage(app, code) {
 
   let eduNote = '';
   if (g.salaryKind === 'edu') { used.add(SALARY.eduNote[1]); eduNote = `<p class="sp-note2">${icon('bulb', 16)} ${esc(T(SALARY.eduNote[0]))}</p>`; }
-  const salary = `<section class="sp-sec" id="s4"><h2>${icon('coin', 22)} ${w('salary')}</h2><p class="sp-lead">${w('salLead')}</p>
+  const salary = `<section class="sp-sec" id="s4"><h2>${icon('coin', 22)} ${w('salary')}</h2><p class="sp-lead">${g.source ? T(['Саланың орташа айлығы. Жаңа маманның бастапқы жалақысы бөлек болуы мүмкін.','Средняя по отрасли. Стартовый оклад может отличаться.','Industry averages. Starting pay can differ.']) : w('salLead')}</p>
     <div class="sp-ladder">${ladder.map((s) => { used.add(s[2]); return `<div class="sp-step"><div class="sp-step-h"><span>${esc(T(s[0]))}</span><b>${num(s[1])} ${w('perMonth')}</b></div>
       <div class="sp-bar"><i style="width:${Math.max(8, Math.round((s[1] / top) * 100))}%"></i></div><small>${esc(T(s[3]))} · ${srcLink(s[2])}</small></div>`; }).join('')}</div>
     ${eduNote}
-    <div class="sp-demand ${g.demand}"><div><small>${w('demand')}</small><b>${T(W.dem[g.demand])}</b></div><p>${esc(T(g.demandText))}</p></div></section>`;
+    <div class="sp-demand ${g.demand}"><div><small>${g.source?T(['Нені ескеру керек?','Что учитывать?','What to consider']):w('demand')}</small><b>${g.source?'':T(W.dem[g.demand])}</b></div><p>${esc(T(g.demandText))}</p></div></section>`;
 
   let sum = '';
   if (prev) { const parts = []; const dg = last[1] - prev[1];
@@ -142,7 +150,7 @@ export function specPage(app, code) {
   const grants = `<section class="sp-sec" id="s5"><h2>${icon('medal', 22)} ${w('grants')}</h2><p class="sp-lead">${w('grantLead')}</p>
     ${g.newGroup ? `<p class="sp-note2">${icon('bulb', 16)} ${esc(T(g.newGroup))}</p>` : ''}${sum}${chart}
     <div class="sp-srows">${scoreRow(2, w('gGen'))}${yrs.some((y) => y[3] != null) ? scoreRow(3, w('gRural')) : ''}</div>
-    <p class="sp-note">${w('scoreNote')} ${w('src')}: ${srcLink('grants')}</p></section>`;
+    <p class="sp-note">${w('scoreNote')} ${w('src')}: ${g.source?'<a target="_blank" rel="noopener" href="https://grantkz.com/ru/'+g.code.toLowerCase()+'/">GrantKZ ↗</a>':srcLink('grants')}</p></section>`;
 
   const qYears = [2024, 2025, 2026];
   const genMin = last[2];
@@ -161,14 +169,17 @@ export function specPage(app, code) {
   const notAlloc = ['ped', 'serpin', 'tech', 'target'].filter((k) => !g.quotas[k]);
   const hasRural = yrs.some((y) => y[3] != null);
   const lawKeys = LAW.filter((k) => k !== 'rural' || hasRural);
-  const quotas = `<section class="sp-sec" id="s6"><h2>${icon('key', 22)} ${w('quotas')}</h2><p class="sp-lead">${w('quotaLead')}</p>
+  const quotas = g.source ?  `<section class="sp-sec" id="s6"><h2>${icon('key',22)} ${w('quotas')}</h2>
+<p class="sp-lead">${T(['2025 жылғы квота нәтижелері. 2026 жылғы ауыл квотасының балы бар болса, жоғарыдағы графикте көрсетілген.','Результаты квот за 2025 год. Данные сельской квоты за 2026 год при наличии показаны выше.','Quota results for 2025. Rural scores for 2026 appear above where available.'])}</p>
+${g.quotaRows.map(([key,min,total])=>`<details class="sp-note2" style="display:block"><summary style="cursor:pointer">${esc(T(QUOTA[key][0]))} · ${w('qMin')}: ${min} · ${w('qGrants')}: ${total}</summary><p>${esc(T(QUOTA[key][1]))}</p></details>`).join('')}
+<a href="${g.source}" target="_blank" rel="noopener">Univision · ${g.code} ↗</a></section>` : `<section class="sp-sec" id="s6"><h2>${icon('key', 22)} ${w('quotas')}</h2><p class="sp-lead">${w('quotaLead')}</p>
     <div class="sp-note2">${icon('bulb', 16)} ${w('qHint')}</div>
     ${progKeys.length ? `<h3 class="sp-h3">${w('progQ')}</h3><div class="sp-acc">${progKeys.map((k) => qRow(k, g.quotas[k], false)).join('')}</div>` : ''}
     ${notAlloc.length ? `<div class="sp-noq"><small>${w('qNotAlloc')}:</small>${notAlloc.map((k) => `<span>${icon('cross', 13)} ${esc(T(QUOTA[k][0]))}</span>`).join('')}</div>` : ''}
     <h3 class="sp-h3">${w('lawQ')}</h3><p class="sp-dlead">${w('lawLead')}</p>
     <div class="sp-acc">${lawKeys.map((k) => qRow(k, g.quotas[k], true)).join('')}</div></section>`;
 
-  const P = PROGRAMS[g.code];
+  const P = g.programList || PROGRAMS[g.code];
   const unis = g.uni.slice().sort((a, b) => b[1] - a[1]);
   const maxU = unis[0]?.[1] || 1;
   const card = (u, i) => { const n = UNIS[u[0]] || [u[0], '']; const city = n[1] || P?.M[u[0]]?.[0] || '';
@@ -184,11 +195,11 @@ export function specPage(app, code) {
     <div class="sp-unis" id="spUnis">${unis.slice(0, 12).map(card).join('')}</div>
     ${unis.length > 12 ? `<button class="sp-more" id="spMore">${w('showAll')} (${unis.length})</button>` : ''}</section>`;
 
-  if (P) used.add('eduser');
+  if (P && !g.source) used.add('eduser');
   Object.values(g.tuition || {}).forEach((t) => used.add(t[1]));
   const sources = `<details class="sp-sources"><summary>${w('sources')}</summary><ul>${[...used].filter((k) => SRC[k]).map((k) => `<li>${srcLink(k)}</li>`).join('')}</ul></details>`;
 
-  app.innerHTML = `<div class="sp-page" style="--c1:${c1};--c2:${c2}"><a class="sp-back" href="#/specialties/${({ MI: 'math-informatics', MF: 'physics-math', BG: 'biology-geography' })[g.pair] || ''}">${w('back')}</a>
+  app.innerHTML = `<div class="sp-page" style="--c1:${c1};--c2:${c2}"><a class="sp-back" href="#/specialties/${({ HF:'history-foreign', MI: 'math-informatics', MF: 'physics-math', BG: 'biology-geography' })[g.pair] || ''}">${w('back')}</a>
     ${hero}${nav}${about}${roles}${work}${skills}${salary}${grants}${quotas}${unisHtml}${sources}</div>`;
 
   app.querySelector('.sp-nav').addEventListener('click', (e) => { const a = e.target.closest('[data-go]'); if (!a) return; e.preventDefault(); document.getElementById(a.dataset.go)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
@@ -196,7 +207,7 @@ export function specPage(app, code) {
   app.querySelector('#spMore')?.addEventListener('click', (e) => { box.innerHTML = unis.map(card).join(''); e.target.remove(); });
   app.querySelector('.sp-regs').addEventListener('click', (e) => { const b = e.target.closest('.sp-reg'); if (!b) return;
     app.querySelectorAll('.sp-reg').forEach((x) => x.classList.toggle('on', x === b)); const r = b.dataset.r;
-    const list = r ? unis.filter((u) => regOf(u[0]) === r) : unis.slice(0, 12);
+    const list = r ? unis.filter((u) => regOf(u[0]) === r) : (app.querySelector('#spMore') ? unis.slice(0, 12) : unis);
     box.innerHTML = list.length ? list.map((u) => card(u, unis.indexOf(u))).join('') : `<p class="muted">${w('nothing')}</p>`;
     const more = app.querySelector('#spMore'); if (more) more.style.display = r ? 'none' : ''; });
   box.addEventListener('click', (e) => {
@@ -217,8 +228,8 @@ export function specPage(app, code) {
         <div class="sp-ud-box wide"><small>${w('tuition')}</small><b class="${t ? '' : 'muted'}">${t ? esc(T(t[0])) : w('noTuition')}</b>${t ? `<em class="sp-src2">${w('src')}: ${srcLink(t[1])}</em>` : ''}</div>
       </div>
       ${m ? `<div class="sp-ud-tags"><span class="${m[1] ? 'y' : 'n'}">${icon('house', 14)} ${w('dorm')}: ${m[1] ? w('yes') : w('no')}</span><span class="${m[2] ? 'y' : 'n'}">${icon('shield', 14)} ${w('mil')}: ${m[2] ? w('yes') : w('no')}</span>${m[3] ? `<a href="https://${esc(m[3])}" target="_blank" rel="noopener">${icon('globe', 14)} ${esc(m[3])}</a>` : ''}</div>` : ''}
-      <h4>${icon('compass', 18)} ${w('dirs')}</h4>${progs.length ? `<p class="sp-dlead">${w('dirsLead')}</p><div class="sp-dirs">${progs.map((p) => { const subj = subjectsFor(p[1], g.code) || (g.pair === 'MI' ? [] : g.study);
-        return `<div class="sp-dir"><code>${p[0]}</code><b>${esc(L === 1 ? p[2] : p[1])}</b>${subj.length ? `<div class="sp-dsub">${subj.map((x) => `<span>${esc(T(x))}</span>`).join('')}</div>` : ''}</div>`; }).join('')}</div>` : `<p class="muted">${w('noProg')}</p>`}`;
+      <h4>${icon('compass', 18)} ${w('dirs')}</h4>${progs.length ? `<p class="sp-dlead">${w('dirsLead')}</p><div class="sp-dirs">${progs.map((p) => { const subj = g.source ? g.study : subjectsFor(p[1], g.code) || (g.pair === 'MI' ? [] : g.study);
+        return `<div class="sp-dir"><code>${p[0]}</code><b>${esc(p[L+1] || p[1])}</b>${subj.length ? `<div class="sp-dsub">${subj.map((x) => `<span>${esc(T(x))}</span>`).join('')}</div>` : ''}</div>`; }).join('')}</div>` : `<p class="muted">${g.source?'<a target="_blank" rel="noopener" href="'+g.source+'">Univision ↗</a>':w('noProg')}</p>`}`;
     const cards = [...box.querySelectorAll('.sp-uni')]; const top0 = b.offsetTop; let after = b;
     for (const x of cards) if (x.offsetTop === top0) after = x;
     after.after(d);

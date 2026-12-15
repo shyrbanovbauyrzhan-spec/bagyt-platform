@@ -1,3 +1,4 @@
+import {extended,hfPair} from './spec/extended.js?v=40';
 import { getLang, tr } from './i18n.js?v=39';
 import { icon } from './art.js?v=39';
 import { grantResults2026, grantResultsSource, physicsMathFields, physicsMathGroups, powerCareer, subjectSource } from './physics-math.js?v=39';
@@ -8,12 +9,13 @@ import { biologyGeographyGroups, psychologyCareerPage, psychologyProfiles } from
 
 const MI_SECTOR = { B011: ['education', 'SI'], B057: ['it', 'IC'], B058: ['it', 'IC'], B157: ['science', 'IC'], B158: ['science', 'IC'] };
 const miGroups = MI_GROUPS.filter(g => g.pair === 'MI').map(g => [g.code, MI_SECTOR[g.code]?.[0] || 'it', MI_SECTOR[g.code]?.[1] || 'IC', g.name]);
-const detailed = new Set([...MI_GROUPS, ...GROUPS2].map(g => g.code));
-const GLYPHS = Object.fromEntries([...MI_GROUPS, ...GROUPS2].map(g => [g.code, [g.glyph, g.color[0], g.color[1]]]));
+const detailed = new Set([...MI_GROUPS, ...GROUPS2, ...extended].map(g => g.code));
+const GLYPHS = Object.fromEntries([...MI_GROUPS, ...GROUPS2, ...extended].map(g => [g.code, [g.glyph, g.color[0], g.color[1]]]));
 const SECTOR_ICON = { it: 'laptop', education: 'book', science: 'flask', psychology: 'heart', environment: 'tree', energy: 'bolt', engineering: 'gear', construction: 'house', transport: 'map', mining: 'mountain', telecom: 'globe' };
-const bgScore = Object.fromEntries(GROUPS2.map(g => { const y = g.grants.at(-1); return [g.code, [y[2], y[3]]]; }));
+const bgScore = Object.fromEntries([...GROUPS2,...extended].map(g => { const y = g.grants.at(-1); return [g.code, [y[2], y[3]]]; }));
 const miScore = Object.fromEntries(MI_GROUPS.map(g => { const y = g.grants.at(-1); return [g.code, [y[2], y[3]]]; }));
 const subjectPairs = {
+ 'history-foreign':{title:hfPair,subjects:['history','foreign'],groups:extended.filter(g=>g.pair==='HF').map((g,i)=>[g.code,['education','languages','society','society','languages','languages','culture'][i],['SA','AC','ES','IE','IA','IC','AS'][i],g.name])},
   'math-informatics': { title: ['Математика + информатика','Математика + информатика','Mathematics + informatics'], subjects: ['math','informatics'], groups: miGroups },
   'physics-math': { title: ['Математика + физика','Математика + физика','Mathematics + physics'], subjects: ['math','physics'], groups: physicsMathGroups },
   'biology-geography': { title: ['Биология + география','Биология + география','Biology + geography'], subjects: ['biology','geography'], groups: biologyGeographyGroups },
@@ -34,6 +36,7 @@ const COMBOS = [
   ['creative', ['Шығармашылық емтихан','Творческий экзамен','Creative exam'], ['sun','#f0a03c'], ['heart','#c2577a']],
 ];
 const subjectNames = {
+ history:['Дүниежүзі тарихы','Всемирная история','World history'],foreign:['Шетел тілі','Иностранный язык','Foreign language'],
   math: ['Математика','Математика','Mathematics'],
   informatics: ['Информатика','Информатика','Informatics'],
   physics: ['Физика','Физика','Physics'],
@@ -42,6 +45,9 @@ const subjectNames = {
 };
 const catalogFields = {
   ...physicsMathFields,
+ languages:['Тілдер және аймақтану','Языки и регионоведение','Languages and area studies'],
+ society:['Саясат және қоғам','Политика и общество','Politics and society'],
+ culture:['Мәдениет','Культура','Culture'],
   it: ['Ақпараттық технологиялар','Информационные технологии','Information technology'],
   psychology: ['Психология және әлеуметтік қолдау','Психология и социальная поддержка','Psychology and social support'],
   environment: ['Қоршаған орта','Окружающая среда','Environment'],

@@ -23,10 +23,10 @@ import { EXTRA_ASSESSMENTS } from './tests/assessment.js?v=39';
 import { PSYCHOTYPE } from './tests/psychotype.js?v=39';
 import { QABILET, qabiletForSession, qabiletView, bindQabilet, qabiletPdf, qabiletShort } from './tests/qabilet.js?v=39';
 import { PERSONALITY } from './tests/personality.js?v=39';
-import { specPage } from './spec/view.js?v=39';
-import { specGroups } from './spec/view.js?v=39';
+import { specPage } from './spec/view.js?v=40';
+import { specGroups } from './spec/view.js?v=40';
 const SPEC_CODES = new Set(specGroups().map((g) => g.code));
-import { careerCatalog } from './career-catalog.js?v=39';
+import { careerCatalog } from './career-catalog.js?v=40';
 const DEFS = { ...EXTRA_ASSESSMENTS, personality: PERSONALITY, anketa: ANKETA, types16: TYPES16, gardner: GARDNER, klimov: KLIMOV, enneagram: ENNEA, riasec: RIASEC, psychotype: PSYCHOTYPE, qabilet: QABILET };
 
 const sb = SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KEY) : null;
