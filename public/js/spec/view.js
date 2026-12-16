@@ -1,3 +1,4 @@
+import directory from './directory43.js'
 import {guide,bind42} from './guide43.js'
 import {fees} from './fees43.js'
 import {admissions} from './admit43.js'
@@ -134,6 +135,7 @@ export function specPage(app, code) {
   const P = g.programList || PROGRAMS[g.code];
   const unis = g.uni.slice().sort((a, b) => b[1] - a[1]);
   for(const [id,f] of Object.entries(fees))if(f[2][g.code]&&!unis.some(x=>x[0]===id))unis.push([id,null,null,null])
+  for(const id of Object.keys(directory[g.code]||{}))if(UNIS[id]&&!unis.some(x=>x[0]===id))unis.push([id,null,null,null])
   const maxU = unis[0]?.[1] || 1;
   const card = (u, i) => { const n = UNIS[u[0]] || [fees[u[0]]?.[0]||u[0], '']; const city = n[1] || P?.M[u[0]]?.[0] || '';
     return `<button class="sp-uni" data-u="${u[0]}"><span class="sp-rank">${i + 1}</span>
@@ -171,7 +173,8 @@ export function specPage(app, code) {
     if (was === b.dataset.u) return;
     b.classList.add('on');
     const c = b.dataset.u; const u = unis.find((x) => x[0] === c); const n = UNIS[c] || [fees[c]?.[0]||c, '']; const m = P?.M[c]; const progs = (P?.U[c] || []).map((i) => P.P[i]);
-    if(g.path){
+    for(const [key,label] of directory[g.code]?.[c]||[])if(!progs.some(x=>x[0]===key))progs.push([key,label,label,label])
+    if(g.path&&!progs.length){
       const patterns=matchUni;
       if(patterns[c])for(const line of g.examples.filter(x=>patterns[c].test(x))){
        const label=line.slice(8).split(/ (?=(?:Казахский|Казахстанско|Карагандинский|Евразийский|Жетысуский|Западно|Алматинский|Университет|Торайгыров|Международный|Медицинский университет|Южно-Казахстанск|Северо-Казахстанский|Восточно-Казахстанский|Академия гражданской|Astana IT|Esil University))/)[0];progs.push([line.slice(0,7),label,label,label]);
