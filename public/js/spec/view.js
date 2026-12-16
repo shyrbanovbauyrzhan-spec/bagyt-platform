@@ -1,6 +1,6 @@
 import directory from './directory43.js'
 import {guide,bind42} from './guide43.js'
-import {fees} from './fees43.js'
+import {fees,arts} from './fees43.js?v=44'
 import {admissions} from './admit43.js'
 import {focus,matchUni} from './focus43.js'
 import {added,pairs,institutes} from './more.js?v=41';
@@ -14,7 +14,10 @@ import { scene } from './scenes.js?v=39';
 import { PROGRAMS as P1 } from './programs.js?v=39';
 SRC.sectorQ2=['stat.gov.kz · 2026 Q2','https://stat.gov.kz/ru/industries/labor-and-income/stat-wags/publications/514625/'];
 const GROUPS = [...G1, ...GROUPS2, ...extended,...added];
-const UNIS = { ...institutes,...fallbackNames, ...U1, ...UNIS2 };
+Object.entries(arts).forEach(([k,v])=>Object.assign(directory[k]??={},v))
+directory.B081={'002':[['6B07380','Жерге орналастыру']]}
+directory.B097={cpa:[['6B12302','Өрт қауіпсіздігі']]}
+const UNIS = {kaznui:['Күләш Байсейітова атындағы Қазақ ұлттық өнер университеті','Астана'],kurm:['Құрманғазы атындағы Қазақ ұлттық консерватория','Алматы'],kaznai:['Т. Жүргенов атындағы Қазақ ұлттық өнер академиясы','Алматы'],cpa:['Азаматтық қорғау академиясы','Көкшетау'], ...institutes,...fallbackNames, ...U1, ...UNIS2 };
 const SALARY = { ...S1, ...SALARY2 };
 const PROGRAMS = { ...P1, ...PROGRAMS2 };
 export const specPhoto = (code) => PHOTOS[code] || null;
@@ -112,7 +115,22 @@ export function specPage(app, code) {
   const medal = (gl, size = 46) => art(gl, { shape: 'circle', c1, c2, size });
 
   const {gallery,about,roles,work,skills}=guide(g,GROUPS,L,T,w,esc,skillByField[g.field])
-  const hero = `<section class="sp-hero2">
+  const hero = `<style>
+.sp-page .sp-unis{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.sp-page .sp-dirs{grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))}
+.sp-page :is(.sp-uni,.sp-udetail,.sp-ud-head>div,.sp-ud-tags,.sp-un,.sp-dir){min-width:0;overflow-wrap:anywhere}
+.sp-page .sp-uni{grid-template-columns:auto minmax(0,1fr)}
+.sp-page .sp-hero2::before{right:0;transform:translateX(26%)}
+@media(max-width:620px){
+body main:has(.sp-page){margin-left:0!important;width:100%;box-sizing:border-box}
+.sp-page .sp-sec{padding-inline:14px}
+.sp-page .sp-udetail{padding:12px}
+.sp-page .sp-ust{flex-wrap:wrap;gap:5px}
+.sp-page .sp-ud-head{align-items:flex-start;gap:8px}
+.sp-page .sp-ud-head h3{font-size:16px}
+.sp-page .sp-ud-head>svg{display:none}
+.sp-page .sp-un small{white-space:normal}
+}</style><section class="sp-hero2">
     <div class="sp-hero-txt"><span class="sp-chip">${g.code} · ${esc(T(g.path ? pairs[g.paths.find(x=>x===sessionStorage.getItem("bagytPair"))||g.path] : g.pair==='HF'?hfPair:PAIRS[g.pair]))}</span><h1>${esc(T(g.name))}</h1><p>${esc(T(g.tag))}</p></div>
     ${gallery}</section>`;
   const nav = `<nav class="sp-nav">${W.nav.map((n, i) => `<a href="#" data-go="s${i}">${esc(T(n))}</a>`).join('')}</nav>`;
@@ -139,7 +157,7 @@ export function specPage(app, code) {
   const maxU = unis[0]?.[1] || 1;
   const card = (u, i) => { const n = UNIS[u[0]] || [fees[u[0]]?.[0]||u[0], '']; const city = n[1] || P?.M[u[0]]?.[0] || '';
     return `<button class="sp-uni" data-u="${u[0]}"><span class="sp-rank">${i + 1}</span>
-      <span class="sp-un"><b>${esc(n[0])}</b><small>${icon('map', 12)} ${esc(city)}${city ? ' · ' : ''}ЖОО ${u[0]}${fees[u[0]]?.[2][g.code]?' · '+feeName+' '+(fees[u[0]][3]||2026):''}</small></span>
+      <span class="sp-un"><b>${esc(n[0])}</b><small>${icon('map', 12)} ${esc(city)}${city ? ' · ' : ''}${/^\d+$/.test(u[0])?'ЖОО '+u[0]:g.code}${fees[u[0]]?.[2][g.code]?' · '+feeName+' '+(fees[u[0]][3]||2026):''}</small></span>
       <span class="sp-ubar"><i style="width:${u[1]==null?0:Math.max(4, Math.round((u[1] / maxU) * 100))}%"></i></span>
       <span class="sp-ust"><em><b>${num(u[1])}</b> ${w('qGrants')}</em><em>${w('qMin')}: <b>${num(u[2])}</b>${u[3] != null ? ` · ${w('rural')} <b>${u[3]}</b>` : ''}</em></span></button>`; };
   const C2R = { 'Алматы': 'Алматы қ.', 'Астана': 'Астана қ.', 'Шымкент': 'Шымкент қ.', 'Петропавл': 'СҚО', 'Өскемен': 'ШҚО', 'Семей': 'Абай обл.', 'Орал': 'БҚО', 'Ақтөбе': 'Ақтөбе обл.', 'Атырау': 'Атырау обл.', 'Ақтау': 'Маңғыстау обл.', 'Қарағанды': 'Қарағанды обл.', 'Теміртау': 'Қарағанды обл.', 'Қостанай': 'Қостанай обл.', 'Рудный': 'Қостанай обл.', 'Арқалық': 'Қостанай обл.', 'Павлодар': 'Павлодар обл.', 'Екібастұз': 'Павлодар обл.', 'Көкшетау': 'Ақмола обл.', 'Тараз': 'Жамбыл обл.', 'Түркістан': 'Түркістан обл.', 'Қызылорда': 'Қызылорда обл.', 'Талдықорған': 'Жетісу обл.', 'Жезқазған': 'Ұлытау обл.', 'Қаскелең': 'Алматы обл.' };
@@ -185,7 +203,7 @@ export function specPage(app, code) {
     const price=t?feeLink(t,c):legacy?esc(T(legacy[0]))+'<br><small>2026–2027 · '+srcLink(legacy[1])+'</small>':w('noTuition')
 
     const d = document.createElement('div'); d.className = 'sp-udetail'; d.dataset.u = c;
-    d.innerHTML = `<div class="sp-ud-head">${art('house', { shape: 'square', c1, c2, size: 48 })}<div><h3>${esc(n[0])}</h3><small>${esc(n[1] || m?.[0] || '')} · ЖОО ${c}</small></div><button class="sp-x" aria-label="${w('close')}">×</button></div>
+    d.innerHTML = `<div class="sp-ud-head">${art('house', { shape: 'square', c1, c2, size: 48 })}<div><h3>${esc(n[0])}</h3><small>${esc(n[1] || m?.[0] || '')} · ${/^\d+$/.test(c)?'ЖОО '+c:g.code}</small></div><button class="sp-x" aria-label="${w('close')}">×</button></div>
       <div class="sp-ud-grid">
         <div class="sp-ud-box"><small>${w('gCount')}, 2026</small><b>${num(u[1])}</b></div>
         <div class="sp-ud-box"><small>${w('gGen')}</small><b>${num(u[2])}</b></div>
