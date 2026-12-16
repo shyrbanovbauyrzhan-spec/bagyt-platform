@@ -1,4 +1,8 @@
+import lessons from './lessons45.js'
 const profiles={
+ '013B056':['Механика мен қолданбалы математикада қозғалысты теңдеумен сипаттайсың. Ұшу динамикасында әуе аппаратының траекториясы мен орнықтылығына назар аударылады.','В ЕНУ можно сравнить два пути. В механике с прикладной математикой движение описывают уравнениями и решают их численно. В динамике полёта те же методы применяют к траектории и устойчивости летательных аппаратов.','At ENU, applied mathematics focuses on equations of motion and numerical solutions. Flight dynamics applies these tools to aircraft trajectories and stability.'],
+ '007B056':['Машиналар мен робототехника механикасында буындар мен тетіктердің қозғалысын қарастырасың. Мысалы, робот қолының ұшы қай нүктеге жете алады?','В механике машин и робототехники удобно рассмотреть движение на примере манипулятора. Как длина звеньев и поворот шарниров определяют, до какой точки дотянется его захват?','Machine and robotics mechanics explores how link lengths and joint angles determine the reach of a robotic arm.'],
+
  '522B057':['Код жазып, өнім әзірлегің келсе, бағдарламалық инженерияны қара. Үлкен деректерді талдауда мәселе басқаша қойылады. Мысалы, мыңдаған қолданушының қай қадамда тоқтайтынын деректен іздейсің. Медиа технологияларда дыбыс пен бейнені цифрлық өнімге біріктіруге көңіл бөлінеді.','В программной инженерии создают приложения, в аналитике больших данных ищут закономерности в действиях пользователей, в медиатехнологиях объединяют звук и изображение.','Software engineering focuses on building applications, big data on patterns in user behaviour, and media technologies on digital sound and image.'],
  '036B057':['Ақпараттық жүйелерді таңдасаң, ұйымдағы деректің қозғалысын зерттейсің. Робот техникасына жақын бағдарламада кодтың құрылғы әрекетіне қалай айналатыны маңызды.','В информационных системах изучают потоки данных организации. В робототехнике код связывают с работой устройств.','Information systems cover organisational data flows. Robotics connects code to physical devices.'],
  '173B057':['Computer Science бағдарламасын ақпараттық жүйелермен салыстыр. Біріншісінде есепті шешетін алгоритмге, екіншісінде ұйымға қажет дерек пен қызметті байланыстыруға назар аудар.','Сравни алгоритмы в Computer Science с проектированием информационных систем организации.','Compare the algorithms in Computer Science with the design of organisational information systems.'],
@@ -18,8 +22,8 @@ export const matchUni={
 export function focus(id,g,progs,T,esc){
  const profile=profiles[id+g.code]
  if(profile)return '<p class="diff43">'+esc(T(profile))+'</p>'
- const tags=progs.flatMap(p=>p[1].split(/[,()]/)).filter(s=>s.trim().length>5)
- if(!tags.length)return ''
- const names=[...new Set(tags)].slice(0,3).join(' · ')
- return '<p class="diff43">'+T(['Бағдарлама атауындағы бағыттар','Направления в названиях программ','Fields identified in programme titles'])+'<br><b>'+esc(names)+'</b></p>'
+ const lesson=lessons[g.code]
+ if(!lesson||!progs.length)return ''
+ const detail=T([g.copy[3].split(',').join(' · '),lesson[1],lesson[3]])
+ return '<p class="diff43"><b>'+T(['Бағыт бойынша оқу мысалы','Пример учебной задачи по направлению','An example from this field'])+'</b><br>'+esc(detail)+'</p>'
 }

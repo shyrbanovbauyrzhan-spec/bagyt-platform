@@ -1,9 +1,9 @@
 <!doctype html><html lang="kk"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>BAĞYT · Экран өлшемдері</title><style>body{font:16px system-ui;background:#eaf1fb;margin:12px}iframe{border:0;display:block;background:white;margin:12px 0}button{padding:10px;margin:4px}output{display:block}</style>
-<button onclick="size(390,844)">Телефон</button><button onclick="size(768,1024)">Планшет</button><button onclick="size(360,800)">360</button><button onclick="size(1024,768)">1024</button><output></output><iframe title="BAĞYT" width="390" height="844" src="./#/specialties/B057"></iframe>
+<button onclick="size(390,844)">Телефон</button><button onclick="size(768,1024)">Планшет</button><button onclick="size(360,800)">360</button><button onclick="size(1024,768)">1024</button><button onclick="size(1440,900)">1440</button><button onclick="f.contentWindow.location.hash='#/specialties'">Каталог</button><button onclick="f.contentWindow.location.hash='#/specialties/B056'">B056</button><output></output><iframe title="BAĞYT" width="390" height="844" src="./#/specialties/B057"></iframe>
 <script>
 const f=document.querySelector('iframe')
 function size(w,h){f.width=w;f.height=h}
-setInterval(()=>{let d=f.contentDocument;if(!d)return;const jobs=d.querySelector('.jobs42');if(!jobs)return;const cols=f.contentWindow.getComputedStyle(jobs).gridTemplateColumns
-let over=[...d.querySelectorAll('.sp-page section, .jobs42 article,.sp-page table,.sp-udetail')].filter(x=>x.scrollWidth>x.clientWidth+2)
-document.querySelector('output').textContent=[f.width,d.documentElement.scrollWidth,cols,over.map(x=>x.className).join(' '),d.querySelectorAll('.jobs42 article').length].join(' · ')},400)
+setInterval(()=>{let d=f.contentDocument;if(!d)return;const jobs=d.querySelector('.jobs42,#career-groups');if(!jobs)return;const cols=f.contentWindow.getComputedStyle(jobs).gridTemplateColumns
+let over=[...d.querySelectorAll('.sp-page section, .jobs42 article,.sp-page table,.sp-udetail,#career-list,.pairs45')].filter(x=>x.scrollWidth>x.clientWidth+2)
+document.querySelector('output').textContent=[f.width,d.documentElement.scrollWidth,cols,over.map(x=>x.className).join(' '),jobs.children.length, d.querySelector('.qt43 tbody')?.children.length,Math.round(d.querySelector('#career-list')?.getBoundingClientRect().top||0)].join(' · ')},400)
 </script></html>
