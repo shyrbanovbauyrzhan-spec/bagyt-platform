@@ -1,5 +1,7 @@
-import {guide,bind42} from './guide42.js'
-const fees={"002":["KazATU","https://kazatu.edu.kz/files/docs/Prejskurant-cen-1kurs-rus-bb855b6db6be08ea5a7fea08972a07fc.pdf",{"B077":831800,"B078":831800,"B079":831800,"B080":831800,"B183":831800,"B044":847000,"B045":847000,"B046":847000,"B047":847000,"B050":847000,"B051":847000,"B095":847000,"B057":1009600,"B059":1009600,"B162":1009600,"B062":1009600,"B063":1009600,"B064":1009600,"B065":1009600,"B068":1009600,"B074":1009600,"B075":1009600,"B076":1009600,"B073":1028500,"B083":1089300}],"001":["Astana Medical University","https://amu.edu.kz/ru/postupayushchim/preyskurant-tsen-na-obrazovatelnye-uslugi/",{"BM086":2280000,"BM087":2280000,"BM088":1650000,"B085":1518000,"BM089":1650000,"B084":925000}],"007":["Abai University","https://abaiuniversity.edu.kz/uploads/price_ru_merged.pdf",{"B057":1243000,"B001":990000,"B002":990000}]}
+import {guide,bind42} from './guide43.js'
+import {fees} from './fees43.js'
+import {admissions} from './admit43.js'
+import {focus,matchUni} from './focus43.js'
 import {added,pairs,institutes} from './more.js?v=41';
 import {extended,hfPair,fallbackNames} from './extended.js?v=40';
 import { getLang } from '../i18n.js?v=39';
@@ -103,11 +105,9 @@ export function specPage(app, code) {
   if (!g) { location.hash = '#/specialties'; return; }
   const L = li();
   const [c1, c2] = g.color;
-  const yrs = [g.grants.find(x=>x[0]==2026)||[2026,null,null,null]];
-  const last = yrs[yrs.length - 1], prev = yrs[yrs.length - 2];
   const ladder = g.ladder || SALARY[g.salaryKind];
   const top = Math.max(...ladder.map((s) => s[1]));
-  const used = new Set(['grants']);
+  const used = new Set();
   const medal = (gl, size = 46) => art(gl, { shape: 'circle', c1, c2, size });
 
   const {gallery,about,roles,work,skills}=guide(g,GROUPS,L,T,w,esc,skillByField[g.field])
@@ -124,35 +124,31 @@ export function specPage(app, code) {
     ${eduNote}
     <div class="sp-demand ${g.demand}"><div><small>${g.source?T(['Нені ескеру керек?','Что учитывать?','What to consider']):w('demand')}</small><b>${g.source?'':T(W.dem[g.demand])}</b></div><p>${esc(T(g.demandText))}</p></div></section>`;
 
-  const rows26=Object.entries(fees).filter(([id,f])=>f[2][g.code])
- const feeLink=f=>`<a href="${esc(f[1])}" target="_blank" rel="noopener">${esc(f[0])} · ${num(f[2][g.code])} ₸ ↗</a>`
- const blank=T(['2026 жылғы расталған нәтиже табылмады. Бұл грант бөлінбеді дегенді білдірмейді.','Нет подтверждённых результатов за 2026 год. Это не означает, что грантов не было.','No verified result for 2026. Grants may still have been awarded.'])
- const grants=`<section class="sp-sec text42" id="s5"><h2>${w('grants')} · 2026</h2>
- ${last[1]!=null?`<div class="sp-ud-grid">${['gCount','gGen','gRural'].map((k,i)=>`<div class="sp-ud-box"><small>${w(k)}</small><b>${num(last[i+1])}</b></div>`).join('')}</div>
- <p>${T(['Бұл конкурс нәтижесі. Келесі жылы өту балы өзгеруі мүмкін.','Это результат конкурса. В следующем году балл может измениться.','These are competition results. Future cutoffs can change.'])}</p>
- <a target="_blank" rel="noopener" href="${esc(g.grantURL||'https://grantkz.com/ru/'+g.code.toLowerCase()+'/')}">GrantKZ · ${g.code} ↗</a>`:blank}
- <h3 class="sp-h3">${w('tuition')}</h3>${rows26.length?'<p>'+T(['Қазақстан азаматтарына арналған бірінші курстың жылдық ақысы.','Стоимость первого курса для граждан Казахстана.','First-year tuition for citizens of Kazakhstan.'])+'</p>'+rows26.map(([id,f])=>'<p>'+feeLink(f)+'</p>').join(''):w('noTuition')}</section>`
- const rural=g.uni.filter(x=>x[3]!=null)
- const quotas=`<section class="sp-sec text42" id="s6"><h2>${w('quotas')} · 2026</h2>
- ${Object.entries(g.quotas||{}).filter(([k,q])=>QUOTA[k]&&q?.[2026]).map(([k,q])=>`<details><summary>${esc(T(QUOTA[k][0]))} · ${w('qGrants')} ${num(q[2026][0])} · ${w('qMin')} ${num(q[2026][1])}</summary><p>${esc(T(QUOTA[k][1]))}</p></details>`).join('')}
- ${rural.length?`<details open><summary>${w('gRural')}</summary>${rural.map(x=>'<p>'+esc(UNIS[x[0]]?.[0]||x[0])+' · <b>'+num(x[3])+'</b></p>').join('')}</details>`:last[3]==null?blank:w('gRural')+' · '+num(last[3])}</section>`
+  const {grants,quotas}=admissions(g,T,w,num,esc,QUOTA,UNIS)
+  const feeName=T(['Оқу ақысы','Стоимость обучения','Tuition'])
+  const feeLink=(t,c)=>{
+    const year=t[3]||2026
+    const term=(['162','182'].includes(c)?' · 4 '+T(['жыл','года','years']):'')
+    return '<a href="'+esc(t[1])+'" rel="noopener" target="_blank">'+num(t[2][g.code])+' ₸ ↗</a><br><small>'+year+'–'+(year+1)+' · '+T(['1-курс, бір жылға','1 курс, за год','Year 1, annual'])+term+'</small>'
+  }
   const P = g.programList || PROGRAMS[g.code];
   const unis = g.uni.slice().sort((a, b) => b[1] - a[1]);
+  for(const [id,f] of Object.entries(fees))if(f[2][g.code]&&!unis.some(x=>x[0]===id))unis.push([id,null,null,null])
   const maxU = unis[0]?.[1] || 1;
-  const card = (u, i) => { const n = UNIS[u[0]] || [u[0], '']; const city = n[1] || P?.M[u[0]]?.[0] || '';
+  const card = (u, i) => { const n = UNIS[u[0]] || [fees[u[0]]?.[0]||u[0], '']; const city = n[1] || P?.M[u[0]]?.[0] || '';
     return `<button class="sp-uni" data-u="${u[0]}"><span class="sp-rank">${i + 1}</span>
-      <span class="sp-un"><b>${esc(n[0])}</b><small>${icon('map', 12)} ${esc(city)}${city ? ' · ' : ''}ЖОО ${u[0]}</small></span>
-      <span class="sp-ubar"><i style="width:${Math.max(4, Math.round((u[1] / maxU) * 100))}%"></i></span>
+      <span class="sp-un"><b>${esc(n[0])}</b><small>${icon('map', 12)} ${esc(city)}${city ? ' · ' : ''}ЖОО ${u[0]}${fees[u[0]]?.[2][g.code]?' · '+feeName+' '+(fees[u[0]][3]||2026):''}</small></span>
+      <span class="sp-ubar"><i style="width:${u[1]==null?0:Math.max(4, Math.round((u[1] / maxU) * 100))}%"></i></span>
       <span class="sp-ust"><em><b>${num(u[1])}</b> ${w('qGrants')}</em><em>${w('qMin')}: <b>${num(u[2])}</b>${u[3] != null ? ` · ${w('rural')} <b>${u[3]}</b>` : ''}</em></span></button>`; };
   const C2R = { 'Алматы': 'Алматы қ.', 'Астана': 'Астана қ.', 'Шымкент': 'Шымкент қ.', 'Петропавл': 'СҚО', 'Өскемен': 'ШҚО', 'Семей': 'Абай обл.', 'Орал': 'БҚО', 'Ақтөбе': 'Ақтөбе обл.', 'Атырау': 'Атырау обл.', 'Ақтау': 'Маңғыстау обл.', 'Қарағанды': 'Қарағанды обл.', 'Теміртау': 'Қарағанды обл.', 'Қостанай': 'Қостанай обл.', 'Рудный': 'Қостанай обл.', 'Арқалық': 'Қостанай обл.', 'Павлодар': 'Павлодар обл.', 'Екібастұз': 'Павлодар обл.', 'Көкшетау': 'Ақмола обл.', 'Тараз': 'Жамбыл обл.', 'Түркістан': 'Түркістан обл.', 'Қызылорда': 'Қызылорда обл.', 'Талдықорған': 'Жетісу обл.', 'Жезқазған': 'Ұлытау обл.', 'Қаскелең': 'Алматы обл.' };
   const regOf = (c) => { const city = (UNIS[c] || [])[1] || ''; return C2R[city] || (P?.M[c]?.[0] || '').trim() || city || '—'; };
   const regs = [...new Set(unis.map((u) => regOf(u[0])))].sort((a, b) => unis.filter((u) => regOf(u[0]) === b).length - unis.filter((u) => regOf(u[0]) === a).length);
-  const unisHtml = g.path&&!unis.length ? `<section class="sp-sec" id="s7"><h2>${w("unis")}</h2>${programExamples(g)}</section>` : `<section class="sp-sec" id="s7"><h2>${icon('house', 22)} ${w('unis')}</h2><p class="sp-lead">${w('uniLead')}</p>${g.path?programExamples(g):""}
+  const unisHtml = g.path&&!unis.length ? `<section class="sp-sec" id="s7"><h2>${w("unis")}</h2>${programExamples(g)}</section>` : `<section class="sp-sec" id="s7"><h2>${icon('house', 22)} ${w('unis')}</h2><p class="sp-lead">${T(['Университет атауын басып, бағдарламалар мен оқу ақысын салыстыр. Грант нәтижелері 2026 жылға қатысты.','Выбери вуз для просмотра программ и цен. Результаты грантов за 2026 год.','Select a university for programmes and tuition. Grant figures refer to 2026.'])}</p>${g.path&&g.examples.length?'<details><summary>'+w('dirs')+'</summary>'+programExamples(g)+'</details>':''}
     <div class="sp-regs"><span class="sp-reglbl">${icon('map', 15)} ${w('region')}:</span><button class="sp-reg on" data-r="">${w('allReg')}</button>${regs.map((r) => `<button class="sp-reg" data-r="${esc(r)}">${esc(r)} <small>${unis.filter((u) => regOf(u[0]) === r).length}</small></button>`).join('')}</div>
     <div class="sp-unis" id="spUnis">${unis.slice(0, 12).map(card).join('')}</div>
     ${unis.length > 12 ? `<button class="sp-more" id="spMore">${w('showAll')} (${unis.length})</button>` : ''}</section>`;
 
-  if (P && !g.source) used.add('eduser');
+
   const sources = `<details class="sp-sources"><summary>${w('sources')}</summary><ul>${[...used].filter((k) => SRC[k]).map((k) => `<li>${srcLink(k)}</li>`).join('')}</ul></details>`;
 
   app.innerHTML = `<div class="sp-page" style="--c1:${c1};--c2:${c2}"><a class="sp-back" href="#/specialties/${g.paths?.find(x=>x===sessionStorage.getItem('bagytPair')) || g.path || ({ HF:'history-foreign', MI: 'math-informatics', MF: 'physics-math', BG: 'biology-geography' })[g.pair] || ''}">${w('back')}</a>
@@ -174,24 +170,27 @@ export function specPage(app, code) {
     open?.remove(); box.querySelectorAll('.sp-uni.on').forEach((x) => x.classList.remove('on'));
     if (was === b.dataset.u) return;
     b.classList.add('on');
-    const c = b.dataset.u; const u = g.uni.find((x) => x[0] === c); const n = UNIS[c] || [c, '']; const m = P?.M[c]; const progs = (P?.U[c] || []).map((i) => P.P[i]);
+    const c = b.dataset.u; const u = unis.find((x) => x[0] === c); const n = UNIS[c] || [fees[c]?.[0]||c, '']; const m = P?.M[c]; const progs = (P?.U[c] || []).map((i) => P.P[i]);
     if(g.path){
-      const patterns={'027':/фараби/i,'013':/гумил[её]в/i,'031':/б[уө]кетов/i,'007':/имени Абая|Абай атындағы/i,'037':/ясави|ясауи/i,'011':/аманжолов/i,'040':/козыбаев|қозыбаев/i,'034':/қорқыт|коркыт/i,'042':/шакарим|шәкәрім/i,'010':/досмухамедов|досмұхамедов/i,'035':/уалиханов|уәлиханов/i,'005':/жубанов|жұбанов/i,'025':/женский педагогический|қыздар педагогикалық/i,'029':/сатпаев|сәтбаев/i,'302':/SDU University/i,'021':/Нархоз/i,'019':/ALT University|Тынышпаев/i,'023':/Абылай хан/i,'038':/торайгыров|торайғыров/i,'026':/асфендияров/i};
+      const patterns=matchUni;
       if(patterns[c])for(const line of g.examples.filter(x=>patterns[c].test(x))){
-       const label=line.slice(8);progs.push([line.slice(0,7),label,label,label]);
+       const label=line.slice(8).split(/ (?=(?:Казахский|Казахстанско|Карагандинский|Евразийский|Жетысуский|Западно|Алматинский|Университет|Торайгыров|Международный|Медицинский университет|Южно-Казахстанск|Северо-Казахстанский|Восточно-Казахстанский|Академия гражданской|Astana IT|Esil University))/)[0];progs.push([line.slice(0,7),label,label,label]);
       }
     }
-    const t = fees[c]?.[2][g.code]?fees[c]:null;
+    const t = fees[c]?.[2][g.code]?fees[c]:null
+    const legacy=g.tuition?.[c]
+    const price=t?feeLink(t,c):legacy?esc(T(legacy[0]))+'<br><small>2026–2027 · '+srcLink(legacy[1])+'</small>':w('noTuition')
+
     const d = document.createElement('div'); d.className = 'sp-udetail'; d.dataset.u = c;
     d.innerHTML = `<div class="sp-ud-head">${art('house', { shape: 'square', c1, c2, size: 48 })}<div><h3>${esc(n[0])}</h3><small>${esc(n[1] || m?.[0] || '')} · ЖОО ${c}</small></div><button class="sp-x" aria-label="${w('close')}">×</button></div>
       <div class="sp-ud-grid">
         <div class="sp-ud-box"><small>${w('gCount')}, 2026</small><b>${num(u[1])}</b></div>
         <div class="sp-ud-box"><small>${w('gGen')}</small><b>${num(u[2])}</b></div>
         <div class="sp-ud-box"><small>${w('gRural')}</small><b>${num(u[3])}</b></div>
-        <div class="sp-ud-box wide"><small>${w('tuition')}</small><b class="${t ? '' : 'muted'}">${t ? feeLink(t) : w('noTuition')}</b></div>
+        <div class="sp-ud-box wide"><small>${feeName}</small><b class="${t||legacy ? '' : 'muted'}">${price}</b></div>
       </div>
       ${m ? `<div class="sp-ud-tags"><span class="${m[1] ? 'y' : 'n'}">${icon('house', 14)} ${w('dorm')}: ${m[1] ? w('yes') : w('no')}</span><span class="${m[2] ? 'y' : 'n'}">${icon('shield', 14)} ${w('mil')}: ${m[2] ? w('yes') : w('no')}</span>${m[3] ? `<a href="https://${esc(m[3])}" target="_blank" rel="noopener">${icon('globe', 14)} ${esc(m[3])}</a>` : ''}</div>` : ''}
-      <h4>${icon('compass', 18)} ${w('dirs')}</h4>${progs.length ? `<p class="sp-dlead">${w('dirsLead')}</p><div class="sp-dirs">${progs.map((p) => { const subj = g.source ? (L===0?g.study:[]) : subjectsFor(p[1], g.code) || (g.pair === 'MI' ? [] : g.study);
+      <h4>${icon('compass', 18)} ${w('dirs')}</h4>${focus(c,g,progs,T,esc)}${progs.length ? `<p class="sp-dlead">${w('dirsLead')}</p><div class="sp-dirs">${progs.map((p) => { const subj = g.source ? (g.path?(L===0?g.study:[]):g.study) : subjectsFor(p[1], g.code) || (g.pair === 'MI' ? [] : g.study);
         return `<div class="sp-dir"><code>${p[0]}</code><b>${esc(p[L+1] || p[1])}</b>${subj.length ? `<div class="sp-dsub">${subj.map((x) => `<span>${esc(T(x))}</span>`).join('')}</div>` : ''}</div>`; }).join('')}</div>` : `<p class="muted">${g.source?'<a target="_blank" rel="noopener" href="'+g.source+'">'+new URL(g.source).hostname+' ↗</a>':w('noProg')}</p>`}`;
     const cards = [...box.querySelectorAll('.sp-uni')]; const top0 = b.offsetTop; let after = b;
     for (const x of cards) if (x.offsetTop === top0) after = x;
