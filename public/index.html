@@ -37,12 +37,12 @@
 <nav id="mobile-nav"></nav>
 <script>
 /* auto-update: if a newer site version is published, reload once */
-window.BAGYT_V = '41';
+window.BAGYT_V = '42';
 fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => {
   if (j.v !== window.BAGYT_V && !sessionStorage.getItem('bagyt-reloaded-' + j.v)) { sessionStorage.setItem('bagyt-reloaded-' + j.v, 1); location.reload(); }
 }).catch(() => {});
 setInterval(() => fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => { if (j.v !== window.BAGYT_V) document.body.dataset.update = j.v; }).catch(() => {}), 300000);
 </script>
-<script type="module" src="js/app.js?v=41"></script>
+<script type="module" src="js/app.js?v=42"></script>
 </body>
 </html>

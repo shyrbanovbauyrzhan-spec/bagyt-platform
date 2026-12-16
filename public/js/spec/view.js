@@ -1,3 +1,5 @@
+import {guide,bind42} from './guide42.js'
+const fees={"002":["KazATU","https://kazatu.edu.kz/files/docs/Prejskurant-cen-1kurs-rus-bb855b6db6be08ea5a7fea08972a07fc.pdf",{"B077":831800,"B078":831800,"B079":831800,"B080":831800,"B183":831800,"B044":847000,"B045":847000,"B046":847000,"B047":847000,"B050":847000,"B051":847000,"B095":847000,"B057":1009600,"B059":1009600,"B162":1009600,"B062":1009600,"B063":1009600,"B064":1009600,"B065":1009600,"B068":1009600,"B074":1009600,"B075":1009600,"B076":1009600,"B073":1028500,"B083":1089300}],"001":["Astana Medical University","https://amu.edu.kz/ru/postupayushchim/preyskurant-tsen-na-obrazovatelnye-uslugi/",{"BM086":2280000,"BM087":2280000,"BM088":1650000,"B085":1518000,"BM089":1650000,"B084":925000}],"007":["Abai University","https://abaiuniversity.edu.kz/uploads/price_ru_merged.pdf",{"B057":1243000,"B001":990000,"B002":990000}]}
 import {added,pairs,institutes} from './more.js?v=41';
 import {extended,hfPair,fallbackNames} from './extended.js?v=40';
 import { getLang } from '../i18n.js?v=39';
@@ -18,7 +20,7 @@ export const specGroups = () => GROUPS;
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const li = () => ({ kk: 0, ru: 1, en: 2 }[getLang()] ?? 0);
 const T = (a) => (Array.isArray(a) ? (a[li()] ?? a[0]) : a);
-const num = (n) => (n == null ? '—' : Number(n).toLocaleString('ru-RU').replace(/,/g, ' '));
+const num = (n) => (n == null || !Number.isFinite(+n) ? '—' : Number(n).toLocaleString('ru-RU').replace(/,/g, ' '));
 
 const W = {
   back: ['← Мамандықтар', '← Специальности', '← Specialties'],
@@ -101,40 +103,18 @@ export function specPage(app, code) {
   if (!g) { location.hash = '#/specialties'; return; }
   const L = li();
   const [c1, c2] = g.color;
-  const yrs = g.grants.length?g.grants.slice(-3):[[2026,null,null,null]];
+  const yrs = [g.grants.find(x=>x[0]==2026)||[2026,null,null,null]];
   const last = yrs[yrs.length - 1], prev = yrs[yrs.length - 2];
   const ladder = g.ladder || SALARY[g.salaryKind];
   const top = Math.max(...ladder.map((s) => s[1]));
   const used = new Set(['grants']);
   const medal = (gl, size = 46) => art(gl, { shape: 'circle', c1, c2, size });
 
-  const ph = PHOTOS[g.code];
-  const picture=(i,hero=false)=>{
-    const n=g.path?g.index%16:g.idx*2+i;
-    return `<figure style="margin:0 auto 14px;width:100%;max-width:${hero?235:330}px;min-width:0;flex-shrink:1">
-    <div role="img" aria-label="${esc(T(g.roles[i][1]))}" style="aspect-ratio:1.4;border-radius:16px;background:url('./${g.path?"fields"+Math.floor(g.index/16)+".webp":"roles40.webp"}') ${(n%4)*100/3}% ${(Math.floor(n/4)*1.4+.2)/4.6*100}% / 400% auto no-repeat"></div>
-    <figcaption style="font-size:13px;font-weight:600;line-height:1.5;margin-top:6px;text-align:center">${esc(T(g.roles[i][1]))} · ${T(["ЖИ суреті","ИИ-иллюстрация","AI illustration"])}</figcaption></figure>`;
-  };
+  const {gallery,about,roles,work,skills}=guide(g,GROUPS,L,T,w,esc,skillByField[g.field])
   const hero = `<section class="sp-hero2">
     <div class="sp-hero-txt"><span class="sp-chip">${g.code} · ${esc(T(g.path ? pairs[g.paths.find(x=>x===sessionStorage.getItem("bagytPair"))||g.path] : g.pair==='HF'?hfPair:PAIRS[g.pair]))}</span><h1>${esc(T(g.name))}</h1><p>${esc(T(g.tag))}</p></div>
-    ${g.source ? picture(0,true) : ph ? `<figure class="sp-photo"><img src="${ph[0]}" alt="${esc(T(g.name))}" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('figure').classList.add('broken')"><figcaption>${w('photo')}: ${esc(ph[1])} · ${esc(ph[2])}</figcaption><div class="sp-photo-fb">${scene(SCENE[g.code])}</div></figure>` : `<div class="sp-hero-pic">${scene(SCENE[g.code] || 'it')}</div>`}</section>`;
-
-  const nav = `<nav class="sp-nav">${W.nav.map((n, i) => `<a href="#" data-go="s${i}">${esc(T(g.path&&i===2?['Тапсырма','Задание','Activity']:n))}</a>`).join('')}</nav>`;
-
-  const about = g.path ? `<section class="sp-sec" id="s0"><h2>${w("what")}</h2><div class="sp-about"><p class="lead">${esc(T(g.about.map(x=>x[0])))}</p></div>${L===0?'<h3 class="sp-h3">'+w("study")+'</h3><div class="sp-chips">'+g.study.map(t=>"<span>"+esc(T(t))+"</span>").join("")+"</div>":""}</section>` : `<section class="sp-sec" id="s0"><h2>${icon('book', 22)} ${w('what')}</h2>
-    <div class="sp-about">${g.about[L].map((p, i) => `<p class="${i === 0 ? 'lead' : ''}">${esc(p)}</p>`).join('')}</div>
-    <h3 class="sp-h3">${w('study')}</h3><div class="sp-chips">${g.study.map((s) => `<span>${icon('check', 15)} ${esc(T(s))}</span>`).join('')}</div></section>`;
-
-  const roles = g.path ? `<section class="sp-sec" id="s1"><h2>${w("who")}</h2><h3 class="sp-h3">${esc(T(g.roles[0][1]))}</h3><div class="sp-where">${icon("map",14)} ${esc(T(g.roles[0][3]))}</div></section>` : `<section class="sp-sec" id="s1"><h2>${icon('people', 22)} ${w('who')}</h2><p class="sp-lead">${w('whoLead')}</p>
-    <div class="sp-roles2" ${g.source?'style="grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))"':""}>${g.roles.map((r,i) => `<article class="sp-role2" ${g.source ? 'style="display:block;min-width:0"' : ""}>${g.source?picture(i):medal(r[0])}
-      <div>${g.source?'':'<h3>'+esc(T(r[1]))+'</h3>'}<p>${esc(T(r[2]))}</p><div class="sp-where">${icon('map', 14)} ${esc(T(r[3]))}</div></div></article>`).join('')}</div></section>`;
-
-  const work = `<section class="sp-sec sp-two2" id="s2">
-    <div class="sp-panel ok"><h2>${icon('check', 22)} ${w('does')}</h2><ul>${g.does[L].map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>
-    <div class="sp-panel no"><h2>${icon('cross', 22)} ${w('dont')}</h2><ul>${g.dont[L].map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div></section>`;
-
-  const skills = `<section class="sp-sec" id="s3"><h2>${icon('spark', 22)} ${w('skills')}</h2>
-    <div class="sp-skills2">${g.skills.map((s) => `<div class="sp-skill">${medal(s[0], 42)}<div><b>${esc(T(s[1]))}</b><span>${esc(T(s[2]))}</span></div></div>`).join('')}</div></section>`;
+    ${gallery}</section>`;
+  const nav = `<nav class="sp-nav">${W.nav.map((n, i) => `<a href="#" data-go="s${i}">${esc(T(n))}</a>`).join('')}</nav>`;
 
   let eduNote = '';
   if (g.salaryKind === 'edu') { used.add(SALARY.eduNote[1]); eduNote = `<p class="sp-note2">${icon('bulb', 16)} ${esc(T(SALARY.eduNote[0]))}</p>`; }
@@ -144,59 +124,18 @@ export function specPage(app, code) {
     ${eduNote}
     <div class="sp-demand ${g.demand}"><div><small>${g.source?T(['Нені ескеру керек?','Что учитывать?','What to consider']):w('demand')}</small><b>${g.source?'':T(W.dem[g.demand])}</b></div><p>${esc(T(g.demandText))}</p></div></section>`;
 
-  let sum = '';
-  if (prev) { const parts = []; const dg = last[1] - prev[1];
-    if (dg) parts.push(T(W[dg > 0 ? 'sumGrMore' : 'sumGrLess']).replace('{n}', num(Math.abs(dg))));
-    if (last[2] != null && prev[2] != null) { const ds = last[2] - prev[2]; parts.push(ds ? T(W[ds > 0 ? 'sumScUp' : 'sumScDn']).replace('{n}', Math.abs(ds)) : w('sumScEq')); }
-    sum = `<div class="sp-gsum">${icon('bulb', 18)}<p><b>${w('gSum')}</b> ${last[0]} — ${T(W.vs).replace('{y}', prev[0])} ${parts.join(', ')}.</p></div>`; }
-  const chart = (() => {
-    const Wd = 640, H = 240, pl = 16, pr = 16, top = 34, bot = 46, n = yrs.length, cw = (Wd - pl - pr) / n;
-    const maxG = Math.max(...yrs.map((y) => y[1])) || 1;
-    const sc = yrs.flatMap((y) => [y[2], y[3]]).filter((v) => v != null); const smin = Math.max(0, Math.min(...sc) - 15), smax = Math.min(140, Math.max(...sc) + 10);
-    const yS = (v) => top + (H - top - bot) * (1 - (v - smin) / ((smax - smin) || 1));
-    const bars = yrs.map((y, i) => { const h = Math.max(6, (H - top - bot) * y[1] / maxG); const x = pl + i * cw + cw * 0.28; const p = yrs[i - 1]; const d = p ? y[1] - p[1] : null;
-      return `<rect class="sp-cbar ${i === n - 1 ? 'now' : ''}" x="${x}" y="${H - bot - h}" width="${cw * 0.44}" height="${h}" rx="10"/>
-        <text class="sp-cval" x="${x + cw * 0.22}" y="${H - bot - h - 8}" text-anchor="middle">${num(y[1])}</text>
-        <text class="sp-cyear" x="${x + cw * 0.22}" y="${H - bot + 22}" text-anchor="middle">${y[0]}</text>
-        ${d != null && d !== 0 ? `<text class="sp-cdelta ${d > 0 ? 'good' : 'bad'}" x="${x + cw * 0.22}" y="${H - bot + 40}" text-anchor="middle">${d > 0 ? '▲ +' : '▼ −'}${num(Math.abs(d))}</text>` : ''}`; }).join('');
-    const line = (idx, cls) => { const pts = yrs.map((y, i) => (y[idx] == null ? null : [pl + i * cw + cw / 2, yS(y[idx]), y[idx]])); const ok = pts.filter(Boolean); if (ok.length < 1) return '';
-      return `<polyline class="sp-cline ${cls}" points="${ok.map((p) => p[0] + ',' + p[1]).join(' ')}"/>${ok.map((p) => `<g class="sp-cpt ${cls}"><circle cx="${p[0]}" cy="${p[1]}" r="15"/><text x="${p[0]}" y="${p[1] + 5}" text-anchor="middle">${p[2]}</text></g>`).join('')}`; };
-    return `<div class="sp-chart"><svg viewBox="0 0 ${Wd} ${H}" role="img">${bars}${line(2, 'gen')}${line(3, 'rur')}</svg>
-      <div class="sp-cleg"><span><i class="lg-bar"></i>${w('chartLegG')}</span><span><i class="lg-gen"></i>${w('chartLegS')}</span>${yrs.some((y) => y[3] != null) ? `<span><i class="lg-rur"></i>${w('chartLegR')}</span>` : ''}</div></div>`;
-  })();
-  const scoreRow = (idx, label) => `<div class="sp-srow"><b>${label}</b>${yrs.map((y, i) => { const p = yrs[i - 1]; const d = p && p[idx] != null && y[idx] != null ? y[idx] - p[idx] : null; return `<span><small>${y[0]}</small><strong>${num(y[idx])}</strong>${i ? arrow(d, true) : ''}</span>`; }).join('')}</div>`;
-  const grants = !g.grants.length ? `<section class="sp-sec" id="s5"><h2>${w("grants")}</h2><p>${T(["2026 жылғы салыстырмалы нәтиже табылмады. Бұл грант жоқ деген сөз емес.","Нет сопоставимых данных за 2026 год. Это не означает отсутствие грантов.","No comparable figures for 2026. Grants may still be available."])}</p><a href="https://grantkz.com/ru/spec/">GrantKZ ↗</a></section>` : `<section class="sp-sec" id="s5"><h2>${icon('medal', 22)} ${w('grants')}</h2><p class="sp-lead">${g.source?T(['Грант иегерлерінің саны мен ең төменгі балдары. Сызықша дерек жоқ екенін білдіреді.','Число грантников и минимальные баллы. Прочерк обозначает отсутствие данных.','Grant recipients and minimum scores. A dash indicates unavailable data.']):w('grantLead')}</p>
-    ${g.newGroup ? `<p class="sp-note2">${icon('bulb', 16)} ${esc(T(g.newGroup))}</p>` : ''}${g.grants.at(-1)?.[0]<2026?T(["2026 жылғы балл расталмады. ","Баллы за 2026 год не подтверждены. ","No verified 2026 score. "]):""}${g.hasOrder?`<p class="sp-note2">${T(["Мемлекеттік тапсырыс бойынша бөлек есептелген балдар жалпы конкурсқа қосылмады.","Отдельные баллы госзаказа исключены из общего конкурса.","Separate government order scores are excluded from general scores."])}</p>`:""}${sum}${chart}
-    <div class="sp-srows">${scoreRow(2, w('gGen'))}${yrs.some((y) => y[3] != null) ? scoreRow(3, w('gRural')) : ''}</div>
-    <p class="sp-note">${w('scoreNote')} ${w('src')}: ${g.source?'<a target="_blank" rel="noopener" href="'+(g.grantURL||'https://grantkz.com/ru/'+g.code.toLowerCase()+'/')+'">GrantKZ ↗</a>':srcLink('grants')}</p></section>`;
-
-  const qYears = [2024, 2025, 2026];
-  const genMin = last[2];
-  const PROG = ['ped', 'serpin', 'tech', 'target', 'west'];
-  const LAW = ['rural', 'orphan', 'disabled', 'disfam', 'single', 'large', 'veterans', 'conscript', 'kandas', 'relocate'];
-  const qRow = (k, q, law) => { const info = QINFO[k]; if (info) used.add(info.src); if (q && Object.keys(q).length) { used.add('eduser'); used.add('official'); }
-    const lastY = q ? [2026, 2025, 2024].find((y) => q[y]) : null; const lv = lastY ? q[lastY] : null;
-    const below = !law && lv && lv[1] != null && genMin != null && genMin - lv[1] > 0 ? genMin - lv[1] : 0;
-    const kpi = k === 'rural' ? `<em>${w('qRuralIn')}</em>` : lv ? `<em><b>${num(lv[0])}</b> ${w('qGrants')} · ${lastY}</em>${!law && lv[1] != null ? `<em>${w('qMinAt')}: <b>${lv[1]}</b></em>` : ''}${below ? `<em class="sp-qgood">▼ ${T(W.qBelow).replace('{n}', below)}</em>` : ''}` : law ? `<em class="muted">${w('qThis')}: ${w('qUnknown')}</em>` : '';
-    return `<details class="sp-q"><summary><span class="sp-qtitle"><span class="sp-qn">${esc(T(QUOTA[k][0]))}</span>${info?.share ? `<span class="sp-qshare">${esc(T(info.share))}</span>` : ''}</span><span class="sp-qkpi">${kpi}</span><i class="sp-qi">+</i></summary>
-      <div class="sp-qbody"><div class="sp-qinfo"><b>${w('qWho')}</b><p>${esc(T(QUOTA[k][1]))}</p></div>
-        ${info?.docs ? `<div class="sp-qinfo"><b>${w('qDocs')}</b><p>${esc(T(info.docs))}</p></div>` : ''}
-        ${q && Object.keys(q).length ? `<b class="sp-qby">${w('qBy3')}</b><div class="sp-qgrid">${qYears.map((y) => { const v = q[y]; return `<div><b>${y}</b>${v === undefined ? `<span class="muted">${w('qNoData')}</span>` : v === null ? `<span class="muted">${w('qNone')}</span>` : `<span><strong>${num(v[0])}</strong> ${w('qGrants')}</span>${!law ? `<span>${v[1] != null ? `${w('qMin')}: <strong>${v[1]}</strong>` : `<span class="muted">${w('qNoScore')}</span>`}</span>` : ''}`}</div>`; }).join('')}</div>` : ''}
-        ${info ? `<small class="sp-src2">${w('src')}: ${srcLink(info.src)}</small>` : ''}</div></details>`; };
-  const progKeys = PROG.filter((k) => g.quotas[k]);
-  const notAlloc = ['ped', 'serpin', 'tech', 'target'].filter((k) => !g.quotas[k]);
-  const hasRural = yrs.some((y) => y[3] != null);
-  const lawKeys = LAW.filter((k) => k !== 'rural' || hasRural);
-  const quotas = g.path&&!g.quotaRows.length ? `<section class="sp-sec" id="s6"><h2>${w('quotas')}</h2><p>${T(['Бұл топ бойынша бөлек квота нәтижесі расталмады. Қабылдау комиссиясынан нақтыла.','Отдельные результаты квот не подтверждены. Уточни в приёмной комиссии.','Separate quota figures are unconfirmed. Check with admissions.'])}</p></section>` : g.source ?  `<section class="sp-sec" id="s6"><h2>${icon('key',22)} ${w('quotas')}</h2>
-<p class="sp-lead">${T(['2025 жылғы квота нәтижелері. 2026 жылғы ауыл квотасының балы бар болса, жоғарыдағы графикте көрсетілген.','Результаты квот за 2025 год. Данные сельской квоты за 2026 год при наличии показаны выше.','Quota results for 2025. Rural scores for 2026 appear above where available.'])}</p>
-${g.quotaRows.map(([key,min,total])=>`<details class="sp-note2" style="display:block"><summary style="cursor:pointer">${esc(T(QUOTA[key][0]))} · ${w('qMin')}: ${min} · ${w('qGrants')}: ${total}</summary><p>${esc(T(QUOTA[key][1]))}</p></details>`).join('')}
-<a href="${g.source}" target="_blank" rel="noopener">${new URL(g.source).hostname} · ${g.code} ↗</a></section>` : `<section class="sp-sec" id="s6"><h2>${icon('key', 22)} ${w('quotas')}</h2><p class="sp-lead">${w('quotaLead')}</p>
-    <div class="sp-note2">${icon('bulb', 16)} ${w('qHint')}</div>
-    ${progKeys.length ? `<h3 class="sp-h3">${w('progQ')}</h3><div class="sp-acc">${progKeys.map((k) => qRow(k, g.quotas[k], false)).join('')}</div>` : ''}
-    ${notAlloc.length ? `<div class="sp-noq"><small>${w('qNotAlloc')}:</small>${notAlloc.map((k) => `<span>${icon('cross', 13)} ${esc(T(QUOTA[k][0]))}</span>`).join('')}</div>` : ''}
-    <h3 class="sp-h3">${w('lawQ')}</h3><p class="sp-dlead">${w('lawLead')}</p>
-    <div class="sp-acc">${lawKeys.map((k) => qRow(k, g.quotas[k], true)).join('')}</div></section>`;
-
+  const rows26=Object.entries(fees).filter(([id,f])=>f[2][g.code])
+ const feeLink=f=>`<a href="${esc(f[1])}" target="_blank" rel="noopener">${esc(f[0])} · ${num(f[2][g.code])} ₸ ↗</a>`
+ const blank=T(['2026 жылғы расталған нәтиже табылмады. Бұл грант бөлінбеді дегенді білдірмейді.','Нет подтверждённых результатов за 2026 год. Это не означает, что грантов не было.','No verified result for 2026. Grants may still have been awarded.'])
+ const grants=`<section class="sp-sec text42" id="s5"><h2>${w('grants')} · 2026</h2>
+ ${last[1]!=null?`<div class="sp-ud-grid">${['gCount','gGen','gRural'].map((k,i)=>`<div class="sp-ud-box"><small>${w(k)}</small><b>${num(last[i+1])}</b></div>`).join('')}</div>
+ <p>${T(['Бұл конкурс нәтижесі. Келесі жылы өту балы өзгеруі мүмкін.','Это результат конкурса. В следующем году балл может измениться.','These are competition results. Future cutoffs can change.'])}</p>
+ <a target="_blank" rel="noopener" href="${esc(g.grantURL||'https://grantkz.com/ru/'+g.code.toLowerCase()+'/')}">GrantKZ · ${g.code} ↗</a>`:blank}
+ <h3 class="sp-h3">${w('tuition')}</h3>${rows26.length?'<p>'+T(['Қазақстан азаматтарына арналған бірінші курстың жылдық ақысы.','Стоимость первого курса для граждан Казахстана.','First-year tuition for citizens of Kazakhstan.'])+'</p>'+rows26.map(([id,f])=>'<p>'+feeLink(f)+'</p>').join(''):w('noTuition')}</section>`
+ const rural=g.uni.filter(x=>x[3]!=null)
+ const quotas=`<section class="sp-sec text42" id="s6"><h2>${w('quotas')} · 2026</h2>
+ ${Object.entries(g.quotas||{}).filter(([k,q])=>QUOTA[k]&&q?.[2026]).map(([k,q])=>`<details><summary>${esc(T(QUOTA[k][0]))} · ${w('qGrants')} ${num(q[2026][0])} · ${w('qMin')} ${num(q[2026][1])}</summary><p>${esc(T(QUOTA[k][1]))}</p></details>`).join('')}
+ ${rural.length?`<details open><summary>${w('gRural')}</summary>${rural.map(x=>'<p>'+esc(UNIS[x[0]]?.[0]||x[0])+' · <b>'+num(x[3])+'</b></p>').join('')}</details>`:last[3]==null?blank:w('gRural')+' · '+num(last[3])}</section>`
   const P = g.programList || PROGRAMS[g.code];
   const unis = g.uni.slice().sort((a, b) => b[1] - a[1]);
   const maxU = unis[0]?.[1] || 1;
@@ -214,12 +153,12 @@ ${g.quotaRows.map(([key,min,total])=>`<details class="sp-note2" style="display:b
     ${unis.length > 12 ? `<button class="sp-more" id="spMore">${w('showAll')} (${unis.length})</button>` : ''}</section>`;
 
   if (P && !g.source) used.add('eduser');
-  Object.values(g.tuition || {}).forEach((t) => used.add(t[1]));
   const sources = `<details class="sp-sources"><summary>${w('sources')}</summary><ul>${[...used].filter((k) => SRC[k]).map((k) => `<li>${srcLink(k)}</li>`).join('')}</ul></details>`;
 
   app.innerHTML = `<div class="sp-page" style="--c1:${c1};--c2:${c2}"><a class="sp-back" href="#/specialties/${g.paths?.find(x=>x===sessionStorage.getItem('bagytPair')) || g.path || ({ HF:'history-foreign', MI: 'math-informatics', MF: 'physics-math', BG: 'biology-geography' })[g.pair] || ''}">${w('back')}</a>
-    ${hero}${nav}${about}${roles}${g.path?practice(g):work+skills}${salary}${grants}${quotas}${unisHtml}${sources}</div>`;
+    ${hero}${nav}${about}${roles}${work+skills}${salary}${grants}${quotas}${unisHtml}${sources}</div>`;
 
+  bind42(app);
   app.querySelector('.sp-nav').addEventListener('click', (e) => { const a = e.target.closest('[data-go]'); if (!a) return; e.preventDefault(); document.getElementById(a.dataset.go)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
   const box = app.querySelector('#spUnis');
   app.querySelector('#spMore')?.addEventListener('click', (e) => { box.innerHTML = unis.map(card).join(''); e.target.remove(); });
@@ -242,14 +181,14 @@ ${g.quotaRows.map(([key,min,total])=>`<details class="sp-note2" style="display:b
        const label=line.slice(8);progs.push([line.slice(0,7),label,label,label]);
       }
     }
-    const t = g.tuition?.[c];
+    const t = fees[c]?.[2][g.code]?fees[c]:null;
     const d = document.createElement('div'); d.className = 'sp-udetail'; d.dataset.u = c;
     d.innerHTML = `<div class="sp-ud-head">${art('house', { shape: 'square', c1, c2, size: 48 })}<div><h3>${esc(n[0])}</h3><small>${esc(n[1] || m?.[0] || '')} · ЖОО ${c}</small></div><button class="sp-x" aria-label="${w('close')}">×</button></div>
       <div class="sp-ud-grid">
         <div class="sp-ud-box"><small>${w('gCount')}, 2026</small><b>${num(u[1])}</b></div>
         <div class="sp-ud-box"><small>${w('gGen')}</small><b>${num(u[2])}</b></div>
         <div class="sp-ud-box"><small>${w('gRural')}</small><b>${num(u[3])}</b></div>
-        <div class="sp-ud-box wide"><small>${w('tuition')}</small><b class="${t ? '' : 'muted'}">${t ? esc(T(t[0])) : w('noTuition')}</b>${t ? `<em class="sp-src2">${w('src')}: ${srcLink(t[1])}</em>` : ''}</div>
+        <div class="sp-ud-box wide"><small>${w('tuition')}</small><b class="${t ? '' : 'muted'}">${t ? feeLink(t) : w('noTuition')}</b></div>
       </div>
       ${m ? `<div class="sp-ud-tags"><span class="${m[1] ? 'y' : 'n'}">${icon('house', 14)} ${w('dorm')}: ${m[1] ? w('yes') : w('no')}</span><span class="${m[2] ? 'y' : 'n'}">${icon('shield', 14)} ${w('mil')}: ${m[2] ? w('yes') : w('no')}</span>${m[3] ? `<a href="https://${esc(m[3])}" target="_blank" rel="noopener">${icon('globe', 14)} ${esc(m[3])}</a>` : ''}</div>` : ''}
       <h4>${icon('compass', 18)} ${w('dirs')}</h4>${progs.length ? `<p class="sp-dlead">${w('dirsLead')}</p><div class="sp-dirs">${progs.map((p) => { const subj = g.source ? (L===0?g.study:[]) : subjectsFor(p[1], g.code) || (g.pair === 'MI' ? [] : g.study);
