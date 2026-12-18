@@ -6,3 +6,15 @@ export const MAIN_TESTS = ['anketa', 'riasec', 'personality', 'types16', 'gardne
 export const testName = test => tr(test.key === 'types16'
   ? ['16 тұлға типі (MBTI үлгісі)', '16 типов личности (модель MBTI)', '16 personality types (MBTI-style)']
   : test.name);
+
+export function canOpenTest(role, codes, key) {
+  if (key === 'anketa' || role === 'admin') return true;
+  const kind = key === 'qabilet' ? 'qabilet' : 'tests';
+  if (kind === 'tests' && !MAIN_TESTS.some(test => test.key === key)) return false;
+  return codes.some(code => code.kind === kind && (code.allowed_tests == null || code.allowed_tests.includes(key)));
+}
+
+export function visibleTests(role, codes) {
+  return [...MAIN_TESTS, ...TESTS.filter(test => !MAIN_TESTS.includes(test))]
+    .filter(test => canOpenTest(role, codes, test.key));
+}

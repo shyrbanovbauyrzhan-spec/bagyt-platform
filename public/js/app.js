@@ -1,7 +1,7 @@
 import { loadSupabase, preferences, withDeadline } from './startup.js?v=46';
 import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=39';
 import { t, tr, getLang, setLang, TESTS } from './i18n.js?v=39';
-import { MAIN_TESTS, testName } from './test-plan.js?v=49';
+import { MAIN_TESTS, testName, canOpenTest, visibleTests } from './test-plan.js?v=50';
 import { isClean, NICK_RE } from './clean.js?v=39';
 import { runQuest } from './quest.js?v=49';
 import { ANKETA } from './tests/anketa.js?v=39';
@@ -121,21 +121,23 @@ async function myAccess() {
 const views = {};
 
 views.home = async () => {
-  let done = [], avXp = 0;
+  let done = [], avXp = 0, access = [];
   const userId = state.me?.id;
   const homeHash = location.hash;
   if (userId) {
     try {
-      const [{ data }, { data: av }] = await withDeadline(Promise.all([
+      const [{ data }, { data: av }, codes] = await withDeadline(Promise.all([
         sb.from('test_sessions').select('test_key,status').eq('user_id', userId),
         sb.from('avatars').select('xp').eq('user_id', userId).maybeSingle(),
+        myAccess(),
       ]), 3500);
       done = (data || []).filter((s) => s.status === 'completed').map((s) => s.test_key);
       avXp = av?.xp || 0;
+      access = codes;
     } catch { /* The home page remains usable without progress totals. */ }
     if (location.hash !== homeHash || state.me?.id !== userId) return;
   }
-  const shown = MAIN_TESTS.map(test => test.key);
+  const shown = state.me ? visibleTests(state.me.role, access).map(test => test.key) : MAIN_TESTS.map(test => test.key);
   const pct = Math.round(shown.filter(key => done.includes(key)).length / shown.length * 100);
   app().innerHTML = `
   <div class="bento">
@@ -156,10 +158,10 @@ views.home = async () => {
         .map(([h, ic, a, b, tone]) => `<a class="bento-link tone-${tone}" href="${h}"><span class="tile-icon">${icon(ic, 40)}</span><strong>${t(a)}</strong><small>${t(b)}</small><span class="arrow">${icon('arrow', 18)}</span></a>`).join('')}
     </div>
     <div class="bento-middle">
-      <section class="bento-qabilet">
+      ${!state.me || canOpenTest(state.me.role, access, 'qabilet') ? `<section class="bento-qabilet">
         <div class="qabilet-logo">${storyImage(coverOf('qabilet'))}</div>
         <div><h2>QABILET</h2><p>${t('qabilet_lead')}</p><a class="gold-action" href="#/tests">${t('start_test')}</a></div>
-      </section>
+      </section>` : ''}
       <section class="surface bento-direction"><h2>${t('my_direction')}</h2>${state.me ? avatarHtml(done.length, avXp) : `<p>${t('my_direction_lead')}</p>`}</section>
     </div>
   </div>`;
@@ -346,9 +348,11 @@ views.cabinet = async () => {
   };
   $('#rc').onsubmit = async (e) => {
     e.preventDefault();
-    const { error } = await sb.rpc('redeem_code', { p_code: e.target.code.value.trim() });
+    const { data: kind, error } = await sb.rpc('redeem_code', { p_code: e.target.code.value.trim() });
     if (error) return toast(t('code_bad'), true);
-    toast(t('code_ok')); route();
+    toast(t('code_ok'));
+    if (kind === 'tests' || kind === 'qabilet') location.hash = '#/tests';
+    else route();
   };
   $('#out').onclick = async () => { await sb.auth.signOut(); };
 };
@@ -356,17 +360,18 @@ views.cabinet = async () => {
 // ---------- tests hub
 views.tests = async () => {
   if (!state.me) { location.hash = '#/auth'; return; }
+  const { id, role } = state.me;
+  const hash = location.hash;
   const [{ data: sessions }, access] = await Promise.all([
-    sb.from('test_sessions').select('test_key,status,progress').eq('user_id', state.me.id), myAccess()]);
+    sb.from('test_sessions').select('test_key,status,progress').eq('user_id', id), myAccess()]);
+  if (location.hash !== hash || state.me?.id !== id) return;
   const st = (k) => (sessions || []).find((s) => s.test_key === k && s.status !== 'reset');
-  const anketaDone = st('anketa')?.status === 'completed' || state.me.role !== 'student';
-  const allowed = (k) => state.me.role === 'admin' || access.some((c) => (c.kind === 'tests' && (!c.allowed_tests || c.allowed_tests.includes(k))) || (k === 'qabilet' && c.kind === 'qabilet'));
+  const anketaDone = st('anketa')?.status === 'completed' || role !== 'student';
   const renderTest = (x) => {
     const s = st(x.key);
     let tag, cls = '';
     if (s?.status === 'completed') { tag = '✓ ' + t('done'); cls = 'done'; }
     else if (x.key !== 'anketa' && !anketaDone) { tag = t('locked_anketa'); cls = 'locked'; }
-    else if (x.key !== 'anketa' && !allowed(x.key)) { tag = (x.key === 'qabilet' ? t('qabilet_no_code') : t('locked_code')); cls = 'locked'; }
     else if (!DEFS[x.key]) tag = t('coming_soon');
     else if (s) tag = t('in_progress') + ` · ${s.progress}%`;
     else tag = t('start_test') + ' →';
@@ -374,24 +379,44 @@ views.tests = async () => {
     const tag2 = href ? 'a' : 'article';
     return `<${tag2} ${href ? `href="${href}"` : ''} class="test-card ${cls} t-${x.key} ${href ? 'go' : ''}">${storyImage(coverOf(x.key), 'test-cover')}<h3>${testName(x)}</h3><p>${tr(x.lead)}</p><small>${DEFS[x.key] ? DEFS[x.key].levels.reduce((a, l) => a + l.q.length, 0) : x.n} ${t('questions')}</small><em>${tag}</em></${tag2}>`;
   };
-  const otherTests = TESTS.filter(x => !MAIN_TESTS.includes(x) && (st(x.key) || allowed(x.key)));
-  app().innerHTML = `<div class="page-head"><h1>${t('tests_title')}</h1></div><p class="muted">${t('tests_lead')}</p>
-    <div class="test-grid">${MAIN_TESTS.map(renderTest).join('')}</div>
-    ${otherTests.length ? `<details class="surface pad" style="margin-top:20px">
+  const tests = visibleTests(role, access);
+  const primary = tests.filter(test => MAIN_TESTS.includes(test));
+  const extra = tests.filter(test => !MAIN_TESTS.includes(test));
+  app().innerHTML = `<div class="page-head"><h1>${t('tests_title')}</h1></div>
+    <p class="muted">${tests.length === 1 ? tr([
+      'Анкета ашық. Басқа тесттер профориентолог рұқсат бергенде көрінеді.',
+      'Анкета доступна. Остальные тесты появятся после выдачи доступа.',
+      'The questionnaire is available. Other tests appear when access is granted.'
+    ]) : t('tests_lead')}</p>
+    <div class="test-grid">${(role === 'admin' ? primary : tests).map(renderTest).join('')}</div>
+    ${role === 'admin' && extra.length ? `<details class="surface pad" style="margin-top:20px">
       <summary>${tr(['Қосымша тесттер', 'Дополнительные тесты', 'Additional tests'])}</summary>
-      <div class="test-grid" style="margin-top:16px">${otherTests.map(renderTest).join('')}</div></details>` : ''}`;
+      <div class="test-grid" style="margin-top:16px">${extra.map(renderTest).join('')}</div></details>` : ''}`;
 };
 
 // ---------- one test (game runner)
 views.test = async (key) => {
   if (!state.me) { location.hash = '#/auth'; return; }
+  const { id, role } = state.me;
+  const hash = location.hash;
+  const current = () => location.hash === hash && state.me?.id === id;
+  if (!Object.prototype.hasOwnProperty.call(DEFS, key)) { location.hash = '#/tests'; return; }
   const def = DEFS[key];
-  if (!def) { location.hash = '#/tests'; return; }
-  const { data: done } = await sb.from('test_sessions').select('*').eq('user_id', state.me.id).eq('test_key', key).eq('status', 'completed').order('completed_at', { ascending: false }).limit(1);
+  const access = key === 'anketa' || role === 'admin' ? [] : await myAccess();
+  if (!current()) return;
+  if (!canOpenTest(role, access, key)) {
+    toast(key === 'qabilet' ? t('qabilet_no_code') : t('locked_code'), true);
+    location.hash = '#/tests';
+    return;
+  }
+  const { data: done } = await sb.from('test_sessions').select('*').eq('user_id', id).eq('test_key', key).eq('status', 'completed').order('completed_at', { ascending: false }).limit(1);
+  if (!current()) return;
   if (done?.length) return showResult(def, done[0]);
   const { data: sid, error } = await sb.rpc('start_test', { p_test: key });
+  if (!current()) return;
   if (error) { toast(error.message.includes('ANKETA_FIRST') ? t('locked_anketa') : error.message.includes('NO_ACCESS') ? t('locked_code') : error.message, true); location.hash = '#/tests'; return; }
   const { data: sess, error: readError } = await sb.from('test_sessions').select('answers').eq('id', sid).maybeSingle();
+  if (!current()) return;
   if (readError) return fail(readError);
   const answers = sess?.answers || {};
   const form = key === 'qabilet' ? qabiletForSession(state.me.role, answers) : def;
@@ -858,7 +883,7 @@ async function counselorStudent(id) {
       <form id="ga" class="form">
         <label>${t('kind_tests')}/QABILET/${t('kind_grant')}<select name="k">${['tests', 'qabilet', 'grant'].map((k) => `<option value="${k}">${t('kind_' + k)}</option>`).join('')}</select></label>
         <label>${t('c_validity')}<select name="d">${DAYS.map((d) => `<option value="${d}" ${d === 30 ? 'selected' : ''}>${t('d' + d)}</option>`).join('')}</select></label>
-        <fieldset id="tl"><legend>${t('c_which_tests')}</legend>${[...MAIN_TESTS, ...TESTS.filter(x => !MAIN_TESTS.includes(x))].filter((x) => !['anketa', 'qabilet'].includes(x.key)).map((x) => `<label class="check"><input type="checkbox" name="t" value="${x.key}" ${MAIN_TESTS.includes(x) ? 'checked' : ''}> ${testName(x)}</label>`).join('')}</fieldset>
+        <fieldset id="tl"><legend>${t('c_which_tests')}</legend>${MAIN_TESTS.filter(x => x.key !== 'anketa').map((x) => `<label class="check"><input type="checkbox" name="t" value="${x.key}" checked> ${testName(x)}</label>`).join('')}</fieldset>
         <button class="btn primary">${t('c_give_access')}</button>
       </form></section>
     <section class="surface pad"><h2>${t('c_progress')}</h2><ul class="list">${TESTS.map((x) => {
