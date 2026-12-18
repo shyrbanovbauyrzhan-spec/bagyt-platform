@@ -2,7 +2,7 @@ import { loadSupabase, preferences, withDeadline } from './startup.js?v=46';
 import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=39';
 import { t, tr, getLang, setLang, TESTS } from './i18n.js?v=39';
 import { isClean, NICK_RE } from './clean.js?v=39';
-import { runQuest } from './quest.js?v=39';
+import { runQuest } from './quest.js?v=48';
 import { ANKETA } from './tests/anketa.js?v=39';
 import { TYPES16, PORTRAITS, AXES } from './tests/types16.js?v=39';
 import { GARDNER, INTEL, LEVEL_TEXT, levelOf, DEEP, portrait } from './tests/gardner.js?v=39';
@@ -619,6 +619,18 @@ function showResult(def, sess) {
   if (def.profile && sess.result?.pct) {
     const careerLink = def.key === 'riasec' ? `<p><a class="btn primary" href="#/specialties/riasec">${tr(['Мамандықтарды зерттеу', 'Посмотреть профессии', 'Explore careers'])}</a></p>` : '';
     app().innerHTML = profileView(def, sess.result, state.me?.first_name || '') + careerLink + resultActions(def.key);
+    if (def.key === 'riasec') {
+      const practice = document.createElement('section');
+      practice.className = 'surface pad career-practice no-print';
+      practice.id = 'career-practice';
+      practice.hidden = true;
+      $('.pf-hero').after(practice);
+      const sessionKey = state.me?.id && sess.id ? state.me.id + ':' + sess.id : '';
+      import('./career-practice.js?v=48').then(({ mountCareerPractice }) => {
+        if (practice.isConnected && mountCareerPractice(practice, sess.result, sessionKey)) practice.hidden = false;
+        else practice.remove();
+      }).catch(() => practice.remove());
+    }
     bindProfile(def, sess.result); bindRetake(); bindDownload(def, sess);
     return;
   }
