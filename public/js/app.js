@@ -1,8 +1,9 @@
 import { loadSupabase, preferences, withDeadline } from './startup.js?v=46';
 import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=39';
 import { t, tr, getLang, setLang, TESTS } from './i18n.js?v=39';
+import { MAIN_TESTS, testName } from './test-plan.js?v=49';
 import { isClean, NICK_RE } from './clean.js?v=39';
-import { runQuest } from './quest.js?v=39';
+import { runQuest } from './quest.js?v=49';
 import { ANKETA } from './tests/anketa.js?v=39';
 import { TYPES16, PORTRAITS, AXES } from './tests/types16.js?v=39';
 import { GARDNER, INTEL, LEVEL_TEXT, levelOf, DEEP, portrait } from './tests/gardner.js?v=39';
@@ -134,8 +135,8 @@ views.home = async () => {
     } catch { /* The home page remains usable without progress totals. */ }
     if (location.hash !== homeHash || state.me?.id !== userId) return;
   }
-  const shown = ['anketa', 'types16', 'klimov', 'qabilet'];
-  const pct = Math.round((done.length / TESTS.length) * 100);
+  const shown = MAIN_TESTS.map(test => test.key);
+  const pct = Math.round(shown.filter(key => done.includes(key)).length / shown.length * 100);
   app().innerHTML = `
   <div class="bento">
     <section class="opening">
@@ -146,7 +147,7 @@ views.home = async () => {
       <h2>${t('my_progress')}</h2>
       <div class="progress-body">
         <div class="progress-ring" style="--progress:${pct}%"><b>${pct}%</b></div>
-        <ul>${shown.map((k) => `<li><span class="${done.includes(k) ? 'complete' : ''}"></span>${tr(TESTS.find((x) => x.key === k).name)}</li>`).join('')}</ul>
+        <ul>${shown.map((k) => `<li><span class="${done.includes(k) ? 'complete' : ''}"></span>${testName(TESTS.find((x) => x.key === k))}</li>`).join('')}</ul>
       </div>
     </section>
     <div class="bento-shortcuts">
@@ -360,9 +361,7 @@ views.tests = async () => {
   const st = (k) => (sessions || []).find((s) => s.test_key === k && s.status !== 'reset');
   const anketaDone = st('anketa')?.status === 'completed' || state.me.role !== 'student';
   const allowed = (k) => state.me.role === 'admin' || access.some((c) => (c.kind === 'tests' && (!c.allowed_tests || c.allowed_tests.includes(k))) || (k === 'qabilet' && c.kind === 'qabilet'));
-  app().innerHTML = `
-  <div class="page-head"><h1>${t('tests_title')}</h1></div><p class="muted">${t('tests_lead')}</p>
-  <div class="test-grid">${TESTS.map((x) => {
+  const renderTest = (x) => {
     const s = st(x.key);
     let tag, cls = '';
     if (s?.status === 'completed') { tag = '✓ ' + t('done'); cls = 'done'; }
@@ -373,8 +372,14 @@ views.tests = async () => {
     else tag = t('start_test') + ' →';
     const href = DEFS[x.key] && cls !== 'locked' ? `#/test/${x.key}` : '';
     const tag2 = href ? 'a' : 'article';
-    return `<${tag2} ${href ? `href="${href}"` : ''} class="test-card ${cls} t-${x.key} ${href ? 'go' : ''}">${storyImage(coverOf(x.key), 'test-cover')}<h3>${tr(x.name)}</h3><p>${tr(x.lead)}</p><small>${DEFS[x.key] ? DEFS[x.key].levels.reduce((a, l) => a + l.q.length, 0) : x.n} ${t('questions')}</small><em>${tag}</em></${tag2}>`;
-  }).join('')}</div>`;
+    return `<${tag2} ${href ? `href="${href}"` : ''} class="test-card ${cls} t-${x.key} ${href ? 'go' : ''}">${storyImage(coverOf(x.key), 'test-cover')}<h3>${testName(x)}</h3><p>${tr(x.lead)}</p><small>${DEFS[x.key] ? DEFS[x.key].levels.reduce((a, l) => a + l.q.length, 0) : x.n} ${t('questions')}</small><em>${tag}</em></${tag2}>`;
+  };
+  const otherTests = TESTS.filter(x => !MAIN_TESTS.includes(x) && (st(x.key) || allowed(x.key)));
+  app().innerHTML = `<div class="page-head"><h1>${t('tests_title')}</h1></div><p class="muted">${t('tests_lead')}</p>
+    <div class="test-grid">${MAIN_TESTS.map(renderTest).join('')}</div>
+    ${otherTests.length ? `<details class="surface pad" style="margin-top:20px">
+      <summary>${tr(['Қосымша тесттер', 'Дополнительные тесты', 'Additional tests'])}</summary>
+      <div class="test-grid" style="margin-top:16px">${otherTests.map(renderTest).join('')}</div></details>` : ''}`;
 };
 
 // ---------- one test (game runner)
@@ -853,12 +858,12 @@ async function counselorStudent(id) {
       <form id="ga" class="form">
         <label>${t('kind_tests')}/QABILET/${t('kind_grant')}<select name="k">${['tests', 'qabilet', 'grant'].map((k) => `<option value="${k}">${t('kind_' + k)}</option>`).join('')}</select></label>
         <label>${t('c_validity')}<select name="d">${DAYS.map((d) => `<option value="${d}" ${d === 30 ? 'selected' : ''}>${t('d' + d)}</option>`).join('')}</select></label>
-        <fieldset id="tl"><legend>${t('c_which_tests')}</legend>${TESTS.filter((x) => !['anketa', 'qabilet'].includes(x.key)).map((x) => `<label class="check"><input type="checkbox" name="t" value="${x.key}" checked> ${tr(x.name)}</label>`).join('')}</fieldset>
+        <fieldset id="tl"><legend>${t('c_which_tests')}</legend>${[...MAIN_TESTS, ...TESTS.filter(x => !MAIN_TESTS.includes(x))].filter((x) => !['anketa', 'qabilet'].includes(x.key)).map((x) => `<label class="check"><input type="checkbox" name="t" value="${x.key}" ${MAIN_TESTS.includes(x) ? 'checked' : ''}> ${testName(x)}</label>`).join('')}</fieldset>
         <button class="btn primary">${t('c_give_access')}</button>
       </form></section>
     <section class="surface pad"><h2>${t('c_progress')}</h2><ul class="list">${TESTS.map((x) => {
       const ss = (sess || []).filter((q) => q.test_key === x.key && q.status !== 'reset').pop();
-      return `<li><span>${tArt(x.key, 24)} ${tr(x.name)}${ss?.status === 'completed' && x.key === 'qabilet' && ss.result?.rank ? ` · <b>${esc(qabiletShort(ss.result))}</b>` : ''}${ss?.status === 'completed' && x.key === 'types16' && ss.result?.code ? ` · <b>${esc(t16Short(ss.result))}</b>` : ''}${ss?.status === 'completed' && DEFS[x.key]?.profile && ss.result?.pct ? ` · <b>${esc(profileShort(DEFS[x.key], ss.result))}</b>` : ''}${ss?.status === 'completed' && x.key === 'gardner' && ss.result?.top ? ` · <b>${ss.result.top.slice(0, 3).map((k) => INTEL[k].icon + ' ' + ss.result.pct[k] + '%').join('  ')}</b>` : ''}</span><span>${ss ? (ss.status === 'completed' ? '✓ ' + t('done') : `${ss.progress}% <button class="btn small ghost" data-rs="${ss.id}">${t('c_allow_restart')}</button>`) : '—'}</span></li>`; }).join('')}</ul></section>
+      return `<li><span>${tArt(x.key, 24)} ${testName(x)}${ss?.status === 'completed' && x.key === 'qabilet' && ss.result?.rank ? ` · <b>${esc(qabiletShort(ss.result))}</b>` : ''}${ss?.status === 'completed' && x.key === 'types16' && ss.result?.code ? ` · <b>${esc(t16Short(ss.result))}</b>` : ''}${ss?.status === 'completed' && DEFS[x.key]?.profile && ss.result?.pct ? ` · <b>${esc(profileShort(DEFS[x.key], ss.result))}</b>` : ''}${ss?.status === 'completed' && x.key === 'gardner' && ss.result?.top ? ` · <b>${ss.result.top.slice(0, 3).map((k) => INTEL[k].icon + ' ' + ss.result.pct[k] + '%').join('  ')}</b>` : ''}</span><span>${ss ? (ss.status === 'completed' ? '✓ ' + t('done') : `${ss.progress}% <button class="btn small ghost" data-rs="${ss.id}">${t('c_allow_restart')}</button>`) : '—'}</span></li>`; }).join('')}</ul></section>
     <section class="surface pad"><h2>${t('c_unt')}</h2>
       ${(unt || []).map((u) => `<p><b>${u.total ?? ''}</b> <span class="muted">${esc(u.subject_pair || '')} · ${fmtDate(u.taken_on || u.created_at)}</span></p>`).join('') || `<p class="muted">${t('nothing_yet')}</p>`}
       <form id="un" class="inline wrap"><input name="p" placeholder="math-physics" maxlength="40"><input name="tot" type="number" min="0" max="140" placeholder="Σ" required><input name="d" type="date"><button class="btn">${t('add')}</button></form></section>
@@ -952,6 +957,7 @@ views.admin = async (sub, id) => {
 // ---------------------------------------------------------------- router
 async function route() {
   clearInterval(state.chatTimer);
+  state.quest?.dispose();
   state.quest = null;
   const [, name = '', a, b, c] = (location.hash || '#/').split('/');
   if (state.me && needsOnboarding() && name !== 'onboarding' && name !== 'join' && name !== 'reset') { location.hash = '#/onboarding'; return; }

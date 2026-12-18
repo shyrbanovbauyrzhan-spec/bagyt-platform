@@ -153,8 +153,9 @@ a.test-card{text-decoration:none;color:inherit}
 .q-hud span{font-size:13px;color:var(--muted);font-weight:700}
 .q-bar{flex:1;height:10px;border-radius:10px;background:#dbe6f5;overflow:hidden}
 .q-bar i{display:block;height:100%;border-radius:10px;background:linear-gradient(90deg,#2fa77a,#1d65ae);transition:width .4s}
-.q-card{background:var(--panel);border:1px solid var(--edge);border-radius:26px;padding:clamp(18px,3vw,34px);box-shadow:0 14px 34px #1d4f8f18;animation:slide .35s ease}
-@keyframes slide{from{opacity:0;transform:translateY(12px)}}
+.q-card{background:var(--panel);border:1px solid var(--edge);border-radius:26px;padding:clamp(18px,3vw,34px);box-shadow:0 14px 34px #1d4f8f18;animation:q-reveal .14s ease-out}
+@keyframes q-reveal{from{opacity:.65}}
+@media(prefers-reduced-motion:reduce){.q-card{animation:none}}
 .q-level{display:inline-block;font-size:12.5px;font-weight:700;color:#1d65ae;background:#e4edfa;padding:5px 12px;border-radius:20px;margin-bottom:10px}
 .dark .q-level{background:#24406a;color:#cfe0ff}
 .q-card h2{font-size:clamp(18px,2.2vw,24px);line-height:1.3;margin:4px 0 18px}
@@ -1234,3 +1235,33 @@ svg.result-thumb{width:62px;height:62px;aspect-ratio:1;border-radius:14px}
   main { margin-left: 0; }
   body { background-attachment: scroll; }
 }
+
+/* Answer scales use the same readable cards across questionnaires. */
+.q-rating,.q-numeric{display:grid;grid-template-columns:repeat(var(--rating-count,5),minmax(0,1fr));gap:10px;margin:16px 0 4px}
+.q-rating button,.q-numeric button,.career-practice-options button{min-width:0;border:1px solid #ccdcef;border-radius:16px;background:var(--panel);color:var(--ink);cursor:pointer;font-weight:650}
+.q-rating button{display:grid;place-content:center;justify-items:center;gap:9px;min-height:92px;padding:12px 7px;text-align:center;line-height:1.3;font-size:14px;overflow-wrap:anywhere}
+.q-rating button:hover,.q-numeric button:hover,.career-practice-options button:hover{border-color:#558ac2}
+.q-rating button[aria-pressed="true"],.q-numeric button[aria-pressed="true"],.career-practice-options button[aria-pressed="true"]{border-color:#b78320;box-shadow:0 0 0 1px #d4a444;background:#fffaeb;color:#272109}
+.q-rating-bars{display:flex;gap:3px;width:38px}
+.q-rating-bars i{flex:1;height:5px;border-radius:4px;background:#bacce1}
+.q-rating-bars i.filled{background:#315f8e}
+.q-numeric button{padding:12px 6px}
+.q-card h2:focus,.career-practice :is(h2,h3):focus{outline:none}
+.career-practice{max-width:780px;margin:10px auto 24px;border-top:4px solid #dfb454}
+.career-practice h2{font-size:clamp(21px,3vw,27px);margin-bottom:12px}
+.career-practice-progress{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 13px;border-radius:12px;background:var(--panel);font-size:13px;color:var(--muted);font-weight:700}
+.career-practice-role{font-weight:750;color:var(--muted);margin:18px 0 5px}
+.career-practice h3{line-height:1.45;overflow-wrap:anywhere}
+.career-practice-options,.career-practice-feedback{display:grid;gap:10px;margin:16px 0}
+.career-practice-options button{padding:13px 16px;text-align:left;line-height:1.45}
+.career-practice-feedback article{border:1px solid var(--edge);border-radius:14px;padding:14px 16px}
+.career-practice-feedback p{margin:7px 0;line-height:1.5}
+@media(max-width:580px){
+ .q-rating:not(.q-p5-options){grid-template-columns:1fr;gap:7px}
+ .q-rating:not(.q-p5-options) button{grid-template-columns:38px minmax(0,1fr);justify-content:start;justify-items:start;align-items:center;text-align:left;padding:9px 12px;min-height:44px}
+ .q-p5-options{gap:5px}
+ .q-p5-options button{font-size:11px;min-height:60px;padding:6px 3px}
+ .q-numeric{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+}
+.career-practice-options label{display:block;border:1px solid var(--edge);border-radius:12px;padding:10px 12px;cursor:pointer}
+.career-practice-options label input{accent-color:#1d65ae}
