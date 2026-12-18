@@ -652,11 +652,11 @@ async function catalog(type, titleKey) {
 views.specialties = async (mode, next, detail) => {
   const hash = location.hash;
   if (/^BM?\d{3}$/.test(mode || '')) {
-    const { specGroups, specPage } = await import('./spec/view.js?v=46');
+    const { specGroups, specPage } = await import('./spec/view.js?v=47');
     if (hash !== location.hash) return;
     if (specGroups().some(group => group.code === mode)) return specPage(app(), mode);
   }
-  const { careerCatalog } = await import('./career-catalog.js?v=46');
+  const { careerCatalog } = await import('./career-catalog.js?v=47');
   const byInterest = mode === 'riasec';
   let result;
   if (byInterest && sb && state.me) {
