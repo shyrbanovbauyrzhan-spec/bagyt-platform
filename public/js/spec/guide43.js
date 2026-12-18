@@ -30,7 +30,7 @@ if(m){
  rows.push([T(r[1]),T(r[2]),T(r[3]),...img,k>=4||j===14+2||g.code==='B062'||g.code==='B036'&&k===1||g.code==='B041'&&k===1])
  })
 }
-const photo=(r,k)=>`<button type="button" class="pic42" data-zoom="${k}" aria-label="${esc(r[0])}" style="background-image:url('./${r[3]}.webp');background-position:${r[4]%4*100/3}% ${Math.floor(r[4]/4)*100/3}%"></button>`
+const photo=(r,k)=>`<button type="button" class="pic42" data-zoom="${k}" aria-label="${esc(r[0])}" data-photo="./${r[3]}.webp" style="background-position:${r[4]%4*100/3}% ${Math.floor(r[4]/4)*100/3}%"></button>`
 const controls=rows.length===1?'<div class="bar42"><button data-job>1 / 1 ↓</button></div>':'<div class="bar42"><button data-step="-1">‹</button><button data-job>1 / '+rows.length+' ↓</button><button data-step="1">›</button></div>'
 const gallery=`<style>
 .sp-page .sp-hero2{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
@@ -49,6 +49,7 @@ const gallery=`<style>
 .jobs42 p,.text42 p,.text42 li{line-height:1.65;margin:8px 0}
 .zoom42{border:none;border-radius:20px;width:min(92vw,64vh,640px);padding:16px;color:#173562;margin:auto}
 .zoom42::backdrop{background:#0b2045cc}
+.zoom42[open]{position:fixed;inset:0;z-index:90;max-height:90vh;overflow:auto}
 .sp-page :is(article,.sp-sec,.sp-ud-box,.sp-skill,.sp-hero-txt h1){overflow-wrap:anywhere;min-width:0}
 .sp-page .sp-nav{max-width:100%;overflow-x:auto}
 @media(max-width:1100px){.jobs42{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -119,22 +120,35 @@ for(let x of common)if(!ss.some(s=>s[0]===x.split('.')[0]))ss.push([x.split('.')
 const skills='<section class="sp-sec" id="s3"><h2>'+w('skills')+'</h2><div class="sp-skills2">'+ss.slice(0,10).map(([name,desc],k)=>'<div class="sp-skill"><b>0'+(k+1)+'</b><div><b>'+esc(name)+'</b><span>'+esc(desc)+'</span></div></div>').join('')+'</div></section>'
 return {gallery,about,roles,work,skills}
 }
+let activePhotos;
 export function bind42(app){
+ activePhotos?.disconnect();
  const rail=app.querySelector('.rail42'),d=app.querySelector('.zoom42')
- const size=rail.children?.length||8;let pos=0
+ if(!rail||!d)return
+ const loadPhoto=photo=>{photo.style.backgroundImage=`url("${photo.dataset.photo}")`}
+ const photos=app.querySelectorAll('[data-photo]')
+ if(typeof IntersectionObserver==='function'){
+  activePhotos=new IntersectionObserver((entries,observer)=>{
+   for(const entry of entries)if(entry.isIntersecting){loadPhoto(entry.target);observer.unobserve(entry.target)}
+  },{rootMargin:'180px'})
+  photos.forEach(photo=>activePhotos.observe(photo))
+ }else photos.forEach(loadPhoto)
+ const size=rail.children.length;let pos=0
+ if(!size)return
  function show(n){
  pos=(n+size)%size
  rail.scrollLeft=pos*rail.clientWidth
 const photo=rail.children[pos].firstElementChild
+ loadPhoto(photo)
  d.querySelector('.pic42').style.cssText=photo.style.cssText+';cursor:default;margin:10px 0'
  d.querySelector('b').textContent=photo.getAttribute('aria-label')
  app.querySelectorAll('[data-job]').forEach(b=>b.textContent=(pos+1)+' / '+size+' ↓')
  }
  rail.onscroll=()=>{if(!rail.clientWidth)return;pos=Math.max(0,Math.min(size-1,Math.round(rail.scrollLeft/rail.clientWidth)));app.querySelector('[data-job]').textContent=(pos+1)+' / '+size+' ↓'}
  app.querySelectorAll('[data-zoom],[data-step],[data-close],[data-job]').forEach(b=>b.onclick=()=>{
- if(b.hasAttribute('data-zoom')){show(+b.dataset.zoom);d.showModal()}
+ if(b.hasAttribute('data-zoom')){show(+b.dataset.zoom);if(typeof d.showModal==='function')d.showModal();else d.setAttribute('open','')}
  else if(b.dataset.step)show(pos+Number(b.dataset.step))
- else {d.close();if(b.hasAttribute('data-job'))app.querySelector('#job42-'+pos).scrollIntoView({block:'center'})}
+ else {if(typeof d.close==='function')d.close();else d.removeAttribute('open');if(b.hasAttribute('data-job'))app.querySelector('#job42-'+pos).scrollIntoView({block:'center'})}
  })
  d.onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight')show(pos+(e.key==='ArrowLeft'?-1:1))}
 }

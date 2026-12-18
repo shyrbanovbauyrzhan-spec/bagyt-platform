@@ -1218,3 +1218,19 @@ svg.result-thumb{width:62px;height:62px;aspect-ratio:1;border-radius:14px}
 .dark .career-search{background:#1a2843}
 .career-search input{border:0;outline:0;background:transparent;color:inherit;font:inherit;width:100%}
 .muted.small{font-size:.82rem}
+
+/* Keep narrow screens within their viewport even when data contains long names. */
+@media (max-width: 900px) {
+  main, #app, .sp-page, .sp-sec { min-width: 0; }
+  .sp-unis { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+  .sp-uni { grid-template-columns: auto minmax(0, 1fr); min-width: 0; }
+  .sp-un, .sp-srow, .sp-srow > span { min-width: 0; overflow-wrap: anywhere; }
+  .sp-srow .sp-d { white-space: normal; }
+}
+@media (max-width: 560px) {
+  .sp-srow { grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: hidden; }
+}
+@media (max-width: 620px) {
+  main { margin-left: 0; }
+  body { background-attachment: scroll; }
+}

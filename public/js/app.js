@@ -1,4 +1,4 @@
-import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+import { loadSupabase, preferences, withDeadline } from './startup.js?v=46';
 import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=39';
 import { t, tr, getLang, setLang, TESTS } from './i18n.js?v=39';
 import { isClean, NICK_RE } from './clean.js?v=39';
@@ -21,15 +21,12 @@ import { profileView, bindProfile, profilePdf, profileShort } from './profile.js
 import { coverOf, storyImage, workScene } from './test-stories.js?v=39';
 import { EXTRA_ASSESSMENTS } from './tests/assessment.js?v=39';
 import { PSYCHOTYPE } from './tests/psychotype.js?v=39';
-import { QABILET, qabiletForSession, qabiletView, bindQabilet, qabiletPdf, qabiletShort } from './tests/qabilet.js?v=39';
+import { QABILET, qabiletForSession, qabiletView, bindQabilet, qabiletPdf, qabiletShort } from './tests/qabilet.js?v=46';
 import { PERSONALITY } from './tests/personality.js?v=39';
-import { specPage } from './spec/view.js?v=45';
-import { specGroups } from './spec/view.js?v=45';
-const SPEC_CODES = new Set(specGroups().map((g) => g.code));
-import { careerCatalog } from './career-catalog.js?v=45';
 const DEFS = { ...EXTRA_ASSESSMENTS, personality: PERSONALITY, anketa: ANKETA, types16: TYPES16, gardner: GARDNER, klimov: KLIMOV, enneagram: ENNEA, riasec: RIASEC, psychotype: PSYCHOTYPE, qabilet: QABILET };
 
-const sb = SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+let sb = null;
+let authStatus = 'loading';
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const app = () => $('#app');
@@ -100,10 +97,13 @@ const fail = (e) => { console.error(e); toast(t('error') + (e?.message ? ': ' + 
 // ---------------------------------------------------------------- data
 async function loadMe() {
   if (!sb || !state.session) { state.me = null; return; }
-  const { data } = await sb.from('profiles').select('*').eq('id', state.session.user.id).maybeSingle();
+  const userId = state.session.user.id;
+  const { data } = await sb.from('profiles').select('*').eq('id', userId).maybeSingle();
+  if (state.session?.user?.id !== userId) return;
   state.me = data;
   state.needsCharacter = false;
   if (data) { const { data: av, error } = await sb.from('avatars').select('species').eq('user_id', data.id).maybeSingle();
+    if (state.session?.user?.id !== userId) return;
     state.species = CHARACTERS.some((character) => character.id === av?.species) ? av.species : null;
     state.needsCharacter = !error && !state.species && data.role === 'student';
     setCharacter(state.species || 'Leopard'); }
@@ -121,11 +121,18 @@ const views = {};
 
 views.home = async () => {
   let done = [], avXp = 0;
-  if (state.me) {
-    const { data } = await sb.from('test_sessions').select('test_key,status').eq('user_id', state.me.id);
-    done = (data || []).filter((s) => s.status === 'completed').map((s) => s.test_key);
-    const { data: av } = await sb.from('avatars').select('xp').eq('user_id', state.me.id).maybeSingle();
-    avXp = av?.xp || 0;
+  const userId = state.me?.id;
+  const homeHash = location.hash;
+  if (userId) {
+    try {
+      const [{ data }, { data: av }] = await withDeadline(Promise.all([
+        sb.from('test_sessions').select('test_key,status').eq('user_id', userId),
+        sb.from('avatars').select('xp').eq('user_id', userId).maybeSingle(),
+      ]), 3500);
+      done = (data || []).filter((s) => s.status === 'completed').map((s) => s.test_key);
+      avXp = av?.xp || 0;
+    } catch { /* The home page remains usable without progress totals. */ }
+    if (location.hash !== homeHash || state.me?.id !== userId) return;
   }
   const shown = ['anketa', 'types16', 'klimov', 'qabilet'];
   const pct = Math.round((done.length / TESTS.length) * 100);
@@ -215,11 +222,11 @@ views.reset = async () => {
 
 // ---------- invite links: #/join/CODE  (stored until the user finishes sign-up)
 views.join = async (code) => {
-  if (code) localStorage.setItem('bagyt-invite', code);
+  if (code) preferences.setItem('bagyt-invite', code);
   if (!state.me) { location.hash = '#/auth'; return; }
   if (needsOnboarding()) { location.hash = '#/onboarding'; return; }
   const { error } = await sb.rpc('join_by_invite', { p_code: code });
-  localStorage.removeItem('bagyt-invite');
+  preferences.removeItem('bagyt-invite');
   if (error) return fail(error);
   toast(t('invite_joined'));
   location.hash = '#/cabinet';
@@ -228,7 +235,7 @@ views.join = async (code) => {
 // ---------- onboarding
 views.onboarding = async () => {
   if (!state.me) { location.hash = '#/auth'; return; }
-  const invite = localStorage.getItem('bagyt-invite');
+  const invite = preferences.getItem('bagyt-invite');
   const thisYear = new Date().getFullYear();
   let role = state.me.role === 'admin' ? 'counselor' : 'student';
   const draw = () => {
@@ -265,7 +272,7 @@ views.onboarding = async () => {
         p_city: f.city.value.trim(), p_lang: getLang(), p_invite: invite || null,
       });
       if (error) return fail(error);
-      localStorage.removeItem('bagyt-invite');
+      preferences.removeItem('bagyt-invite');
       if (f.gender?.value) await sb.from('profiles').update({ gender: f.gender.value }).eq('id', state.me.id);
       if (f.nick) {
         const r = state.me.role === 'admin'
@@ -643,18 +650,24 @@ async function catalog(type, titleKey) {
       : `<section class="surface pad"><p>${t('catalog_soon')}</p></section>`}`;
 }
 views.specialties = async (mode, next, detail) => {
-  if (/^BM?\d{3}$/.test(mode || '') && SPEC_CODES.has(mode)) return specPage(app(), mode);
   const hash = location.hash;
+  if (/^BM?\d{3}$/.test(mode || '')) {
+    const { specGroups, specPage } = await import('./spec/view.js?v=46');
+    if (hash !== location.hash) return;
+    if (specGroups().some(group => group.code === mode)) return specPage(app(), mode);
+  }
+  const { careerCatalog } = await import('./career-catalog.js?v=46');
   const byInterest = mode === 'riasec';
-  const { data } = sb ? await sb.from('content_items').select('slug,data').eq('type', 'specialty').limit(500) : { data: [] };
   let result;
   if (byInterest && sb && state.me) {
-    const { data: session } = await sb.from('test_sessions').select('result')
-      .eq('user_id', state.me.id).eq('test_key', 'riasec').eq('status', 'completed')
-      .order('completed_at', { ascending: false }).limit(1).maybeSingle();
-    result = session?.result;
+    try {
+      const { data } = await withDeadline(sb.from('test_sessions').select('result')
+        .eq('user_id', state.me.id).eq('test_key', 'riasec').eq('status', 'completed')
+        .order('completed_at', { ascending: false }).limit(1).maybeSingle(), 3500);
+      result = data?.result;
+    } catch { /* The subject filters still work if results are unavailable. */ }
   }
-  if (hash === location.hash) careerCatalog(app(), data || [], result, byInterest, byInterest ? next : mode, byInterest ? detail : next);
+  if (hash === location.hash) careerCatalog(app(), result, byInterest, byInterest ? next : mode, byInterest ? detail : next);
 };
 views.universities = () => catalog('university', 'nav_universities');
 views.grants = async () => {
@@ -947,9 +960,26 @@ async function route() {
   }
   renderShell();
   const view = views[name || 'home'] || views.home;
-  if (!sb && name !== '' && name !== 'auth') { app().innerHTML = `<section class="surface pad"><p>${t('setup_needed')}</p></section>`; return; }
-  try { await view(a, b, c); } catch (e) { fail(e); }
-  window.scrollTo(0, 0);
+  const hash = location.hash;
+  const isPublic = ['', 'home', 'specialties'].includes(name);
+  if (!isPublic && authStatus !== 'ready') {
+    const pending = authStatus === 'loading';
+    app().innerHTML = `<section class="surface pad"><p role="status">${pending
+      ? tr(['Байланыс орнатылып жатыр…', 'Подключение…', 'Connecting…'])
+      : tr(['Аккаунтқа қосылу мүмкін болмады. Бетті қайта жүктеп көріңіз.', 'Не удалось подключиться к аккаунту. Перезагрузите страницу.', 'Could not connect to your account. Reload the page to try again.'])}</p>${pending ? '' : `<button class="btn primary" id="retry-startup">${tr(['Қайта жүктеу','Перезагрузить','Reload'])}</button>`}</section>`;
+    $('#retry-startup')?.addEventListener('click', () => location.reload());
+    return;
+  }
+  if (name === 'specialties' && !app().firstElementChild) {
+    app().innerHTML = `<section class="surface pad"><p role="status">${tr(['Мамандықтар жүктеліп жатыр…','Загружаем каталог…','Loading the catalog…'])}</p></section>`;
+  }
+  try { await view(a, b, c); } catch (e) {
+    if (hash !== location.hash) return;
+    fail(e);
+    if (name === 'specialties') app().innerHTML = `<section class="surface pad"><p>${tr(['Каталог жүктелмеді.', 'Каталог не загрузился.', 'The catalog could not load.'])}</p><button class="btn" id="retry-catalog">${tr(['Қайталау','Повторить','Retry'])}</button></section>`;
+    $('#retry-catalog')?.addEventListener('click', () => location.reload());
+  }
+  if (hash === location.hash) window.scrollTo(0, 0);
 }
 
 const googleLogo = '<svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
@@ -973,31 +1003,55 @@ function drawLang() {
 $('#langBtn').onclick = (e) => { e.stopPropagation(); $('#langMenu').hidden = !$('#langMenu').hidden; };
 document.addEventListener('click', () => { $('#langMenu').hidden = true; });
 $('#brand').onclick = () => { document.body.classList.toggle('side-open'); $('#side').classList.toggle('open'); };
-$('#theme').onclick = () => { document.body.classList.toggle('dark'); localStorage.setItem('bagyt-dark', document.body.classList.contains('dark') ? '1' : ''); };
+$('#theme').onclick = () => { document.body.classList.toggle('dark'); preferences.setItem('bagyt-dark', document.body.classList.contains('dark') ? '1' : ''); };
 $('#menu').onclick = () => $('#side').classList.toggle('open');
 $('#account').onclick = () => { location.hash = state.me ? '#/cabinet' : '#/auth'; };
 $('#search').onkeydown = (e) => { if (e.key === 'Enter') location.hash = '#/specialties'; };
-document.body.classList.toggle('dark', !!localStorage.getItem('bagyt-dark'));
+document.body.classList.toggle('dark', !!preferences.getItem('bagyt-dark'));
 setLang(getLang());
 window.addEventListener('hashchange', () => { $('#side').classList.remove('open'); document.body.classList.remove('side-open'); route(); });
 
-(async () => {
-  if (sb) {
-    const { data } = await sb.auth.getSession();
-    state.session = data.session;
-    await loadMe();
-    sb.auth.onAuthStateChange(async (event, session) => {
-      const changed = (session?.user?.id || null) !== (state.session?.user?.id || null);
-      state.session = session;
-      if (event === 'PASSWORD_RECOVERY') { location.hash = '#/reset'; return; }
-      if (changed) {
-        await loadMe();
-        const inv = localStorage.getItem('bagyt-invite');
-        if (state.me && !needsOnboarding() && inv) { location.hash = '#/join/' + inv; return; }
-        location.hash = state.me ? (needsOnboarding() ? '#/onboarding' : '#/cabinet') : '#/';
-        route();
-      }
+window.BAGYT_APP_READY = true;
+route();
+
+async function syncSession(event, session) {
+  const changed = (session?.user?.id || null) !== (state.session?.user?.id || null);
+  state.session = session;
+  if (event === 'PASSWORD_RECOVERY') { location.hash = '#/reset'; return; }
+  if (!changed) return;
+  try { await withDeadline(loadMe()); } catch (error) { console.warn(error); }
+  if (state.session?.user?.id !== session?.user?.id) return;
+  const invite = preferences.getItem('bagyt-invite');
+  const target = state.me
+    ? (needsOnboarding() ? '#/onboarding' : invite ? '#/join/' + invite : '#/cabinet')
+    : '#/';
+  if (location.hash === target) route();
+  else location.hash = target;
+}
+
+async function startAuth() {
+  try {
+    if (!SUPABASE_KEY) throw new Error('Missing Supabase configuration');
+    const createClient = await loadSupabase();
+    sb = createClient(SUPABASE_URL, SUPABASE_KEY);
+    sb.auth.onAuthStateChange((event, session) => {
+      if (event === 'INITIAL_SESSION') return;
+      setTimeout(() => syncSession(event, session), 0);
     });
+    const { data, error } = await withDeadline(sb.auth.getSession());
+    if (error) throw error;
+    state.session = data.session;
+    if (state.session) {
+      try { await withDeadline(loadMe(), 5000); } catch (error) { console.warn(error); }
+    }
+    authStatus = 'ready';
+  } catch (error) {
+    authStatus = 'unavailable';
+    console.warn(error);
   }
+  const name = (location.hash || '#/').split('/')[1];
+  if (name === 'specialties' && !state.me) return;
+  if (['', 'home'].includes(name) && !state.me) return;
   route();
-})();
+}
+startAuth();

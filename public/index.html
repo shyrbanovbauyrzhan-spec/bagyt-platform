@@ -9,9 +9,9 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="css/design.css?v=39">
-<link rel="stylesheet" href="css/app.css?v=39">
+<link rel="stylesheet" href="css/app.css?v=46">
 </head>
 <body>
 <aside id="side">
@@ -32,17 +32,26 @@
       <button id="account" class="profile-shortcut"></button>
     </div>
   </header>
-  <div id="app" aria-live="polite"></div>
+  <div id="app" aria-live="polite">
+    <section class="surface pad" id="startup-message">
+      <h1>BAĞYT</h1>
+      <p role="status">Сайт жүктеліп жатыр…</p>
+      <noscript><p>Сайтты пайдалану үшін браузерде JavaScript қосулы болуы керек.</p></noscript>
+    </section>
+  </div>
 </main>
 <nav id="mobile-nav"></nav>
 <script>
-/* auto-update: if a newer site version is published, reload once */
-window.BAGYT_V = '45';
-fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => {
-  if (j.v !== window.BAGYT_V && !sessionStorage.getItem('bagyt-reloaded-' + j.v)) { sessionStorage.setItem('bagyt-reloaded-' + j.v, 1); location.reload(); }
-}).catch(() => {});
-setInterval(() => fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => { if (j.v !== window.BAGYT_V) document.body.dataset.update = j.v; }).catch(() => {}), 300000);
+window.BAGYT_V = '46';
+function startupFailed() {
+  if (window.BAGYT_APP_READY) return;
+  const message = document.querySelector('#startup-message');
+  if (!message) return;
+  message.innerHTML = '<h1>BAĞYT</h1><p>Сайт жүктелмеді. Байланысты тексеріп, бетті қайта ашып көріңіз.</p><button type="button" class="btn primary">Қайта жүктеу</button>';
+  message.querySelector('button').onclick = () => location.reload();
+}
+setTimeout(startupFailed, 12000);
 </script>
-<script type="module" src="js/app.js?v=45"></script>
+<script type="module" src="js/app.js?v=46" onerror="startupFailed()"></script>
 </body>
 </html>

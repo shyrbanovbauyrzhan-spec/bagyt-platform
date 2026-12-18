@@ -125,7 +125,7 @@ export function qabiletForSession(role, answers = {}) {
   const first = Object.keys(answers)[0];
   if (first) {
     const prefix = first.split('-')[0];
-    return Object.hasOwn(forms, prefix) ? forms[prefix] : QABILET;
+    return Object.prototype.hasOwnProperty.call(forms, prefix) ? forms[prefix] : QABILET;
   }
   return role === 'student' ? forms.student : forms.adult;
 }

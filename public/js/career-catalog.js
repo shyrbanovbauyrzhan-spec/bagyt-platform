@@ -1,3 +1,4 @@
+import { pageSession } from './startup.js?v=46';
 import {added,pairs} from './spec/more.js?v=41';
 import {extended,hfPair} from './spec/extended.js?v=40';
 import { getLang, tr } from './i18n.js?v=39';
@@ -60,19 +61,22 @@ const escape = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({
   '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;',
 }[char]));
 
-export function careerCatalog(root, published, interestResult, resultMode, selection, group) {
+export function careerCatalog(root, interestResult, resultMode, selection, group) {
   if(selection==='chemistry-physics')selection='biology-chemistry'
-  const filter = Object.hasOwn(subjectPairs, selection) || Object.hasOwn(subjectNames, selection) ? selection : '';
+  const filter = Object.prototype.hasOwnProperty.call(subjectPairs, selection) || Object.prototype.hasOwnProperty.call(subjectNames, selection) ? selection : '';
   const linkTo = (selection = '') => ['#/specialties', resultMode ? 'riasec' : '', selection].filter(Boolean).join('/');
-  if (Object.hasOwn(psychologyProfiles, group)) {
+  if (Object.prototype.hasOwnProperty.call(psychologyProfiles, group)) {
     root.innerHTML = psychologyCareerPage(group, linkTo(filter || 'biology-geography'));
     return;
   }
   const availablePairs = Object.entries(subjectPairs).filter(([key, pair]) =>
     !filter || filter === key || pair.subjects.includes(filter));
-  const groups = (availablePairs.length ? availablePairs : Object.entries(subjectPairs))
-    .flatMap(([key, pair]) => pair.groups.map(group => [...group, key])).filter((g,i,list)=>list.findIndex(x=>x[0]===g[0])===i);
-  sessionStorage.setItem("bagytPair",filter||"");
+  const unique = new Map();
+  for (const [key, pair] of availablePairs.length ? availablePairs : Object.entries(subjectPairs)) {
+    for (const group of pair.groups) if (!unique.has(group[0])) unique.set(group[0], [...group, key]);
+  }
+  const groups = [...unique.values()];
+  pageSession.setItem("bagytPair",filter||"");
   const lang = getLang();
   const orderedInterests = (interestResult?.top || []).filter((code) => ['R','I','A','S','E','C'].includes(code));
   const scores = interestResult?.pct || {};
@@ -106,13 +110,13 @@ export function careerCatalog(root, published, interestResult, resultMode, selec
       <p id="career-count" class="muted small" aria-live="polite"></p>
       <div id="career-groups" class="career-groups"></div>
 </section>`;
- const jump=()=>root.querySelector('#career-list')?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+ const jump=()=>root.querySelector('#career-list')?.scrollIntoView({block:'start',behavior:matchMedia('(pointer: coarse), (prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'})
  root.querySelectorAll('.pairs45 a').forEach(el=>el.onclick=e=>{
  if(e.ctrlKey||e.metaKey||e.shiftKey)return
  if(el.hash===location.hash){e.preventDefault();jump()}
- else sessionStorage.setItem('jump45','1')
+ else pageSession.setItem('jump45','1')
  })
- if(filter||sessionStorage.getItem('jump45')){sessionStorage.removeItem('jump45');requestAnimationFrame(jump)}
+ if(filter||pageSession.getItem('jump45')){pageSession.removeItem('jump45');requestAnimationFrame(jump)}
   const query = root.querySelector('#career-query');
   const field = { value: '' };
   const grid = root.querySelector('#career-groups');

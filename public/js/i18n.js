@@ -1,3 +1,4 @@
+import { preferences } from './startup.js?v=46';
 // BAĞYT — interface texts (kk default, ru, en)
 export const LANGS = ['kk', 'ru', 'en'];
 
@@ -196,9 +197,9 @@ export const TESTS = [
   { key: 'qabilet', n: 204, name: ['QABILET', 'QABILET', 'QABILET'], lead: ['Таланттар картасы · 13+', 'Карта талантов · 13+', 'Talent map · 13+'], icon: 'Infinity' },
 ];
 
-let lang = localStorage.getItem('bagyt-lang') || 'kk';
+let lang = preferences.getItem('bagyt-lang') || 'kk';
 if (!LANGS.includes(lang)) lang = 'kk';
 export const getLang = () => lang;
-export const setLang = (l) => { lang = l; localStorage.setItem('bagyt-lang', l); document.documentElement.lang = l; };
+export const setLang = (l) => { lang = l; preferences.setItem('bagyt-lang', l); document.documentElement.lang = l; };
 export const t = (key) => { const v = D[key]; return v ? v[LANGS.indexOf(lang)] : key; };
 export const tr = (arr) => Array.isArray(arr) ? arr[LANGS.indexOf(lang)] : arr;
