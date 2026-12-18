@@ -18,3 +18,6 @@ export function visibleTests(role, codes) {
   return [...MAIN_TESTS, ...TESTS.filter(test => !MAIN_TESTS.includes(test))]
     .filter(test => canOpenTest(role, codes, test.key));
 }
+
+const updatedCounts = { anketa: 25, types16: 60, riasec: 48, enneagram: 63 };
+export const testQuestionCount = test => updatedCounts[test.key] ?? test.n;
