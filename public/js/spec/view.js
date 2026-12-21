@@ -1,6 +1,6 @@
 import { pageSession } from '../startup.js?v=46';
 import directory from './directory43.js'
-import {guide,bind42} from './guide43.js?v=55'
+import {guide,bind42} from './guide43.js?v=56'
 import {fees,arts} from './fees43.js?v=45'
 import {admissions, eduserLink} from './admit43.js?v=55'
 import {focus,matchUni} from './focus43.js?v=45'
@@ -59,7 +59,7 @@ const srcLink = (k) => { const s = SRC[k]; return s ? (s[1] ? `<a href="${s[1]}"
 
 const programExamples=g=>`<h3 class="sp-h3">${T(['Оқу бағдарламаларының мысалдары','Примеры образовательных программ','Programme examples'])}</h3><div class="sp-dirs">${g.examples.map(x=>`<div class="sp-dir" style="overflow-wrap:anywhere"><code>${esc(x.slice(0,7))}</code><span>${esc(x.slice(8))}</span></div>`).join('')}</div><p class="sp-note"><a href="${g.source}" target="_blank" rel="noopener">${new URL(g.source).hostname} ↗</a></p>`;
 
-export function specPage(app, code, evidence = null) {
+export function specPage(app, code, evidence = null, careers = null) {
   const g = GROUPS.find((x) => x.code === code);
   if (!g) { location.hash = '#/specialties'; return; }
   const L = li();
@@ -68,7 +68,7 @@ export function specPage(app, code, evidence = null) {
   const top = Math.max(...ladder.map((s) => s[1]));
   const used = new Set();
 
-  const {gallery,about,roles,work,skills}=guide(g,GROUPS,L,T,w,esc)
+  const {gallery,about,roles,work,skills}=guide(g,GROUPS,L,T,w,esc,careers)
   const hero = `<style>
 .sp-page .sp-unis{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
 .sp-page .sp-dirs{grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))}

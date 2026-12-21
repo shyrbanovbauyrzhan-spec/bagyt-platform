@@ -764,12 +764,15 @@ async function catalog(type, titleKey) {
 views.specialties = async (mode, next, detail) => {
   const hash = location.hash;
   if (/^BM?\d{3}$/.test(mode || '')) {
-    const { specGroups, specPage } = await import('./spec/view.js?v=55');
+    const [{ specGroups, specPage }, graduateCareers] = await Promise.all([
+      import('./spec/view.js?v=56'),
+      getLang() === 'kk' && mode !== 'B001' ? import('./spec/graduate-careers.js?v=56') : null,
+    ]);
     if (hash !== location.hash) return;
     if (specGroups().some(group => group.code === mode)) {
       const response = await withDeadline(fetch(`./js/spec/eduser/${mode}.json?v=55`).then(response =>
         response.ok ? response.json() : null), 2500).catch(() => null);
-      if (hash === location.hash) return specPage(app(), mode, response);
+      if (hash === location.hash) return specPage(app(), mode, response, graduateCareers?.default[mode]);
       return;
     }
   }

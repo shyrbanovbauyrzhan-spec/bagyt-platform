@@ -4,7 +4,7 @@ import cases from './cases43.js'
 import {jobs} from './jobs42.js'
 import lessons from './lessons45.js'
 import {mechanics} from './mechanics45.js'
-export function guide(g,groups,L,T,w,esc){
+export function guide(g,groups,L,T,w,esc,careers){
 const j=groups.indexOf(g),i=g.index
 const pic=(n,k)=>['p'+n,k]
 const a=j<22?[2,2,0,2,2,5,0,0,5,0,5,2,2,5,0,3,2,2,3,3,3,1][j]:
@@ -60,6 +60,10 @@ const gallery=`<style>
 .sp-page .pic42{background-repeat:no-repeat}
 .jobs42 .pic42{width:min(90%,225px);margin:6px auto 16px;box-shadow:0 0 0 5px #f0f5ff}
 .jobs42 article{color:#213650}
+.jobs42.career-options{margin-top:16px}
+.jobs42 .career-field{margin:10px 0;line-height:1.55}
+.jobs42 .career-field b{color:#18366b}
+.jobs42 .career-field:last-child{margin-bottom:0}
 .sp-page .jobs42 article h3{color:#18366b}
 .sp-page .jobs42 article p{color:#304565}
 .sp-page .case43{padding:18px 20px;border-left:4px solid #4d83ce;background:#eff6ff;color:#183968;border-radius:0 14px 14px 0}
@@ -75,7 +79,36 @@ const supplementalRoles = moreRoles.length ? h(T(['Осы саладағы ба�
   '<ul>' + moreRoles.map(([title, description]) => '<li><strong>' + esc(title) + '</strong> · ' + esc(description) + '</li>').join('') +
   '</ul>' + para(T(['Әр лауазымның тәжірибе және даярлық талабын бөлек тексеріңіз.', 'Уточняйте требования к опыту и подготовке для конкретной должности.', 'Check the experience and training requirements for each role.'])) : '';
 const entryPath = T(careerPaths[g.code] || additionalPaths[g.code]);
-const roles=`<section class="sp-sec" id="s1"><h2>${w('who')}</h2>${entryPath ? '<h3 class="sp-h3">'+T(['Алғашқы жұмысқа қайдан бастауға болады?','С чего начать после выпуска?','Where can you start after graduating?'])+'</h3>'+para(entryPath) : ''}<div class="jobs42">${rows.map((r,k)=>`<article id="job42-${k}">${photo(r,k)}<h3>${esc(r[0])}</h3>${r[2]?'<div class="sp-where">'+esc(r[2])+'</div>':''}${para(r[1])}${r[5]?'<small>'+add+'</small>':''}</article>`).join('')}</div>${supplementalRoles}</section>`
+const careerField = (label, content) => `<p class="career-field"><b>${label}</b> · ${esc(content)}</p>`;
+const taskField = content => careerField('Нақты не істейді?', content);
+const skillField = content => careerField('Қандай дағды керек?', content);
+const workplaceField = content => careerField('Қайда жұмыс істейді?', content);
+const careerOptions = careers ? `<div class="jobs42 career-options">${careers.roles.map(role => `
+  <article data-career-option>
+    <h3>${esc(role.title)}</h3>
+    ${taskField(role.task)}
+    ${skillField(role.skills)}
+    ${workplaceField(role.workplace)}
+  </article>`).join('')}</div>` : '';
+const requirementLink = ['B084','BM086','BM087','BM088'].includes(g.code)
+  ? ['Клиникалық практикаға жіберу талаптары', 'https://beta.egov.kz/services/3171']
+  : ['B067','B167'].includes(g.code)
+    ? ['Авиациялық персонал куәлігін алу тәртібі', 'https://caa.gov.kz/ru/deyatelnost/departament-licenzirovaniya/vydacha-svidetelstv-aviacionnogo-personala']
+    : null;
+const officialRequirements = careers && requirementLink
+  ? `<p class="sp-note"><a href="${requirementLink[1]}" target="_blank" rel="noopener">${requirementLink[0]} ↗</a></p>`
+  : '';
+const picturedRoles = rows.map((r,k) => {
+  const duties = k === 0 && careers ? taskField(careers.task) + skillField(careers.skills) : para(r[1]);
+  return `<article id="job42-${k}">${photo(r,k)}<h3>${esc(r[0])}</h3>${r[2] ? '<div class="sp-where">'+esc(r[2])+'</div>' : ''}
+    ${duties}${r[5] ? '<small>'+add+'</small>' : ''}</article>`;
+}).join('');
+const roles = `<section class="sp-sec" id="s1">
+  <h2>${careers ? 'Оқуды бітірген соң кім болып жұмыс істеуге болады?' : w('who')}</h2>
+  ${entryPath ? '<h3 class="sp-h3">'+T(['Алғашқы жұмысқа қайдан бастауға болады?','С чего начать после выпуска?','Where can you start after graduating?'])+'</h3>'+para(entryPath) : ''}
+  <div class="jobs42">${picturedRoles}</div>
+  ${careerOptions}${supplementalRoles}${officialRequirements}
+</section>`;
 const lead=L===1?openings[g.code]:null
 const intro=m?m[0].split('\n'):lesson?(lead?[lead]:g.about[L].filter(text=>text!==rows[0][1])):g.about[L]
 const topics=m?m[1].split('\n'):(lesson&&L?[lesson[2*L-1]]:[])
