@@ -72,6 +72,33 @@ const escape = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({
   '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;',
 }[char]));
 
+function collectGroups(availablePairs) {
+  const unique = new Map();
+  for (const [key, pair] of availablePairs) {
+    for (const [code, sector, interests, title] of pair.groups) {
+      if (!unique.has(code)) unique.set(code, [code, sector, interests || additionalInterestProfiles[code] || '', title, key]);
+    }
+  }
+  return [...unique.values()];
+}
+
+function interestRanking(result) {
+  const scores = result?.pct;
+  const values = Object.keys(interestNames).map(key => scores?.[key]);
+  if (!values.every(score => Number.isFinite(score) && score >= 0 && score <= 100) || Math.max(...values) === Math.min(...values)) return null;
+  return code => code.length === 2 ? (2 * scores[code[0]] + scores[code[1]]) / 3 : null;
+}
+
+export function suggestedCareers(result) {
+  const match = interestRanking(result);
+  if (!match) return [];
+  return collectGroups(Object.entries(subjectPairs))
+    .filter(([, , profile]) => match(profile) != null)
+    .sort((a, b) => match(b[2]) - match(a[2]) || a[0].localeCompare(b[0], 'en', { numeric: true }))
+    .slice(0, 5)
+    .map(([code, , profile, title]) => ({ code, title, interests: [...profile].map(key => interestNames[key]) }));
+}
+
 export function careerCatalog(root, interestResult, resultMode, selection, group) {
   if(selection==='chemistry-physics')selection='biology-chemistry'
   const filter = Object.prototype.hasOwnProperty.call(subjectPairs, selection) || Object.prototype.hasOwnProperty.call(subjectNames, selection) ? selection : '';
@@ -82,21 +109,11 @@ export function careerCatalog(root, interestResult, resultMode, selection, group
   }
   const availablePairs = Object.entries(subjectPairs).filter(([key, pair]) =>
     !filter || filter === key || pair.subjects.includes(filter));
-  const unique = new Map();
-  for (const [key, pair] of availablePairs.length ? availablePairs : Object.entries(subjectPairs)) {
-    for (const [code, sector, interests, title] of pair.groups) {
-      if (!unique.has(code)) unique.set(code, [code, sector, interests || additionalInterestProfiles[code] || '', title, key]);
-    }
-  }
-  const groups = [...unique.values()];
+  const groups = collectGroups(availablePairs.length ? availablePairs : Object.entries(subjectPairs));
   pageSession.setItem("bagytPair",filter||"");
   const lang = getLang();
-  const scores = interestResult?.pct;
-  const interestCodes = ['R', 'I', 'A', 'S', 'E', 'C'];
-  const hasProfile = interestCodes.every(code => Number.isFinite(scores?.[code]) && scores[code] >= 0 && scores[code] <= 100);
-  const interestValues = hasProfile ? interestCodes.map(code => scores[code]) : [];
-  const queryMode = resultMode && hasProfile && Math.max(...interestValues) > Math.min(...interestValues);
-  const interestMatch = (code) => code.length === 2 ? (2 * scores[code[0]] + scores[code[1]]) / 3 : null;
+  const interestMatch = interestRanking(interestResult);
+  const queryMode = resultMode && interestMatch;
   root.innerHTML = `
     <div class="page-head"><h1>${tr(['Мамандықтар', 'Профессии', 'Careers'])}</h1></div>
     <section class="surface pad combo-sec">

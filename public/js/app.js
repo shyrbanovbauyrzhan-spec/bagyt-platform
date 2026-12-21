@@ -397,6 +397,41 @@ views.cabinet = async () => {
   $('#out').onclick = async () => { await sb.auth.signOut(); };
 };
 
+const consultationLabel = () => tr(['Жалпы кәсіби бағдар қорытындысы', 'Общий итог профориентации', 'Career guidance summary']);
+
+views.consultation = async (studentId) => {
+  if (!state.me) { location.hash = '#/auth'; return; }
+  const me = state.me;
+  const hash = location.hash;
+  const id = studentId || me.id;
+  if (id !== me.id && !['admin', 'counselor'].includes(me.role)) { location.hash = '#/tests'; return; }
+  const [{ data: owner, error: profileError }, { data: sessions, error }, resources, { consultationReport }] =
+    await withDeadline(Promise.all([
+      id === me.id ? { data: me } : sb.from('profiles').select('id,first_name,last_initial,counselor_id,counselor_confirmed').eq('id', id).maybeSingle(),
+      sb.from('test_sessions').select('test_key,status,result,answers,completed_at').eq('user_id', id).eq('status', 'completed').order('completed_at', { ascending: false }),
+      loadTestResources(),
+      import('./consultation.js?v=53'),
+    ]), 20000);
+  if (location.hash !== hash || state.me?.id !== me.id) return;
+  if (profileError || error) throw profileError || error;
+  if (!owner || (id !== me.id && me.role !== 'admin' && (owner.counselor_id !== me.id || !owner.counselor_confirmed))) {
+    app().textContent = t('not_found');
+    return;
+  }
+  const report = consultationReport(sessions || [], resources);
+  const back = id === me.id ? '#/tests' : '#/counselor/student/' + encodeURIComponent(id);
+  app().innerHTML = `<p><a class="link" href="${back}">← ${t('back')}</a></p>
+    <section class="surface pad" style="overflow-wrap:anywhere"><h1>${report.title}</h1><p><b>${displayName(owner)}</b></p>${report.body}
+    ${report.hasResults ? `<button type="button" class="btn primary" id="consultation-pdf">${tr(['Қорытындыны PDF жүктеу', 'Скачать итог в PDF', 'Download report PDF'])}</button>` : ''}</section>`;
+  const button = $('#consultation-pdf');
+  if (button) button.onclick = async () => {
+    const pages = report.body.split(/(?=<h2>)/).filter(part => part.trim())
+      .map(part => resources.simplePages(report.title, displayName(owner), fmtDate(new Date()), part)).join('');
+    try { await resources.downloadPdf(pages, 'BAGYT-consultation.pdf', busy => { button.disabled = busy; }); }
+    catch (error) { fail(error); }
+  };
+};
+
 // ---------- tests hub
 views.tests = async () => {
   if (!state.me) { location.hash = '#/auth'; return; }
@@ -427,6 +462,7 @@ views.tests = async () => {
       'Анкета доступна. Остальные тесты появятся после выдачи доступа.',
       'The questionnaire is available. Other tests appear when access is granted.'
     ]) : t('tests_lead')}</p>
+    <p><a class="btn ghost" href="#/consultation">${consultationLabel()}</a></p>
     <div class="test-grid">${(role === 'admin' ? primary : tests).map(renderTest).join('')}</div>
     ${role === 'admin' && extra.length ? `<details class="surface pad" style="margin-top:20px">
       <summary>${tr(['Қосымша тесттер', 'Дополнительные тесты', 'Additional tests'])}</summary>
@@ -597,6 +633,7 @@ function gardnerResult(res) {
 const resultActions = (key) => `<div class="result-actions no-print">
   <button class="btn primary" id="dl" data-k="${key}">${tr(['Есепті жүктеу (PDF)', 'Скачать отчёт (PDF)', 'Download report (PDF)'])}</button>
   ${state.me?.role === 'admin' ? `<button class="btn ghost" id="retake" data-k="${key}">🔁 ${tr(['Қайта тапсыру (әкімші сынағы)', 'Пройти заново (тест админа)', 'Retake (admin test)'])}</button>` : ''}
+  <a class="btn ghost" href="#/consultation">${consultationLabel()}</a>
   <a class="gold-action" href="#/tests">${t('nav_tests')} →</a></div>`;
 function bindDownload(def, sess) {
   if (state.me?.role === 'admin') window.__bagytPages = () => (def.key === 'gardner' ? gardnerPdf(sess.result, sess) : def.key === 'klimov' ? klimovPdf(sess.result, sess) : '');
@@ -728,7 +765,7 @@ views.specialties = async (mode, next, detail) => {
     if (hash !== location.hash) return;
     if (specGroups().some(group => group.code === mode)) return specPage(app(), mode);
   }
-  const { careerCatalog } = await import('./career-catalog.js?v=52');
+  const { careerCatalog } = await import('./career-catalog.js?v=53');
   const byInterest = mode === 'riasec';
   let result;
   if (byInterest && sb && state.me) {
@@ -839,7 +876,19 @@ views.counselor = async (sub, id) => {
           <td><a class="btn small" href="#/counselor/student/${s.id}">${t('open')}</a></td></tr>`).join('')}
         </tbody></table>`).join('') : `<p class="muted">${t('nothing_yet')}</p>`}
     </section>`;
-    $('#cp').onclick = () => { navigator.clipboard.writeText(link); toast(t('copied')); };
+    $('#cp').onclick = async () => {
+      if (!inv?.[0]?.code) return fail(new Error(tr(['Шақыру сілтемесі әзірге дайын емес.', 'Ссылка для приглашения пока недоступна.', 'The invite link is not available yet.'])));
+      try {
+        await navigator.clipboard.writeText(link);
+        toast(t('copied'));
+      } catch {
+        const input = $('#il');
+        input.focus();
+        input.select();
+        input.setSelectionRange(0, input.value.length);
+        toast(tr(['Сілтемені белгіледім. Көшіріп алыңыз.', 'Ссылка выделена. Скопируйте её.', 'The link is selected. Copy it to share.']));
+      }
+    };
     app().querySelectorAll('[data-ok],[data-no]').forEach((b) => (b.onclick = async () => {
       const { error } = await sb.rpc('confirm_student', { p_student: b.dataset.ok || b.dataset.no, p_ok: !!b.dataset.ok });
       error ? fail(error) : route();
@@ -923,6 +972,7 @@ async function counselorStudent(id) {
   app().innerHTML = `
   <p><a href="#/counselor/students" class="link">← ${t('back')}</a></p>
   <div class="page-head"><h1>${displayName(s)}</h1><span class="badge">${s.grade ? s.grade + ' · ' : ''}${esc(s.school || '')} · ${esc(s.city || '')}</span></div>
+  <p><a class="btn ghost" href="#/consultation/${encodeURIComponent(s.id)}">${consultationLabel()}</a></p>
   <div class="grid2">
     <section class="surface pad"><h2>${t('c_give_access')}</h2>
       ${live.length ? `<ul class="list">${live.map((c) => `<li><b>${t('kind_' + c.kind)}</b><span class="muted">${t('until')} ${fmtDate(c.expires_at)}</span></li>`).join('')}</ul>` : ''}
@@ -1050,7 +1100,7 @@ async function route() {
   if (name === 'specialties' && !app().firstElementChild) {
     app().innerHTML = `<section class="surface pad"><p role="status">${tr(['Мамандықтар жүктеліп жатыр…','Загружаем каталог…','Loading the catalog…'])}</p></section>`;
   }
-  const inTests = name === 'test' || name === 'tests';
+  const inTests = name === 'test' || name === 'tests' || name === 'consultation';
   if (name === 'cabinet') app().innerHTML = `<section class="surface pad"><p role="status">${tr([
     'Жеке кабинет ашылып жатыр…', 'Открываем личный кабинет…', 'Opening your account…'
   ])}</p></section>`;
