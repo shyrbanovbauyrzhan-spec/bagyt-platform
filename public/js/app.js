@@ -1,4 +1,5 @@
-import { loadSupabase, preferences, withDeadline } from './startup.js?v=46';
+import { preferences, pageSession, withDeadline } from './startup.js?v=46';
+import { loadSupabase } from './startup.js?v=52';
 import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=39';
 import { t, tr, getLang, setLang, TESTS } from './i18n.js?v=39';
 import { MAIN_TESTS, testName, canOpenTest, visibleTests, testQuestionCount } from './test-plan.js?v=51';
@@ -12,7 +13,7 @@ import { coverOf, storyImage, workScene } from './test-stories.js?v=39';
 let testsReady;
 let testResources;
 async function loadTestResources() {
-  testsReady ??= import('./test-resources.js?v=51').catch(error => {
+  testsReady ??= import('./test-resources.js?v=52').catch(error => {
     testsReady = undefined;
     throw error;
   });
@@ -180,7 +181,23 @@ views.auth = async () => {
       <p class="row"><button class="link" id="sw">${mode === 'signup' ? t('have_account') : t('no_account')}</button>
       <button class="link" id="fg">${t('forgot')}</button></p>
     </section>`;
-    $('#g').onclick = () => sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname } }).catch(fail);
+    const google = $('#g');
+    google.onclick = async () => {
+      const label = google.innerHTML;
+      google.disabled = true;
+      google.textContent = tr(['Google-ға қосылып жатыр…', 'Подключение к Google…', 'Connecting to Google…']);
+      try {
+        const { error } = await withDeadline(sb.auth.signInWithOAuth({
+          provider: 'google', options: { redirectTo: location.origin + location.pathname },
+        }), 12000);
+        if (error) throw error;
+      } catch (error) {
+        fail(error);
+      } finally {
+        google.disabled = false;
+        google.innerHTML = label;
+      }
+    };
     $('#sw').onclick = () => { mode = mode === 'signup' ? 'signin' : 'signup'; draw(); };
     $('#fg').onclick = async () => {
       const email = $('#f').email.value.trim();
@@ -190,14 +207,26 @@ views.auth = async () => {
     };
     $('#f').onsubmit = async (e) => {
       e.preventDefault();
-      const email = e.target.email.value.trim(), password = e.target.password.value;
-      if (mode === 'signup') {
-        const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + location.pathname } });
-        if (error) return fail(error);
-        if (!data.session) toast(t('confirm_sent'));
-      } else {
-        const { error } = await sb.auth.signInWithPassword({ email, password });
-        if (error) return fail(error);
+      const form = e.currentTarget;
+      const submit = form.querySelector('button');
+      if (submit.disabled) return;
+      const label = submit.textContent;
+      const email = form.email.value.trim(), password = form.password.value;
+      submit.disabled = true;
+      submit.textContent = tr(['Байланыс орнатылып жатыр…', 'Подключение…', 'Connecting…']);
+      try {
+        const signingUp = mode === 'signup';
+        const request = signingUp
+          ? sb.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + location.pathname } })
+          : sb.auth.signInWithPassword({ email, password });
+        const { data, error } = await withDeadline(request, 12000);
+        if (error) throw error;
+        if (signingUp && !data.session) toast(t('confirm_sent'));
+      } catch (error) {
+        fail(error);
+      } finally {
+        submit.disabled = false;
+        submit.textContent = label;
       }
     };
   };
@@ -306,11 +335,16 @@ views.avatar = async () => {
 views.cabinet = async () => {
   if (!state.me) { location.hash = '#/auth'; return; }
   const me = state.me;
-  let counselor = null;
-  if (me.counselor_id) ({ data: counselor } = await sb.from('profiles').select('first_name,last_initial,nickname').eq('id', me.counselor_id).maybeSingle());
-  const access = await myAccess();
-  const { data: av } = await sb.from('avatars').select('*').eq('user_id', me.id).maybeSingle();
-  const { count: doneN } = await sb.from('test_sessions').select('id', { count: 'exact', head: true }).eq('user_id', me.id).eq('status', 'completed');
+  const hash = location.hash;
+  const [{ data: counselor }, access, { data: av }, { count: doneN }] = await withDeadline(Promise.all([
+    me.counselor_id
+      ? sb.from('profiles').select('first_name,last_initial,nickname').eq('id', me.counselor_id).maybeSingle()
+      : { data: null },
+    myAccess(),
+    sb.from('avatars').select('*').eq('user_id', me.id).maybeSingle(),
+    sb.from('test_sessions').select('id', { count: 'exact', head: true }).eq('user_id', me.id).eq('status', 'completed'),
+  ]), 12000);
+  if (hash !== location.hash || state.me?.id !== me.id) return;
   app().innerHTML = `
   <div class="page-head"><h1>${displayName(me)}</h1><span class="badge">${t('role_name_' + me.role)}</span></div>
   <div class="grid2">
@@ -341,11 +375,24 @@ views.cabinet = async () => {
   };
   $('#rc').onsubmit = async (e) => {
     e.preventDefault();
-    const { data: kind, error } = await sb.rpc('redeem_code', { p_code: e.target.code.value.trim() });
-    if (error) return toast(t('code_bad'), true);
-    toast(t('code_ok'));
-    if (kind === 'tests' || kind === 'qabilet') location.hash = '#/tests';
-    else route();
+    const form = e.currentTarget;
+    const submit = form.querySelector('button');
+    if (submit.disabled) return;
+    submit.disabled = true;
+    submit.textContent = tr(['Тексеріліп жатыр…', 'Проверяем код…', 'Checking code…']);
+    try {
+      const { data: kind, error } = await withDeadline(sb.rpc('redeem_code', { p_code: form.code.value.trim() }), 12000);
+      if (!form.isConnected) return;
+      if (error) return toast(t('code_bad'), true);
+      toast(t('code_ok'));
+      if (kind === 'tests' || kind === 'qabilet') location.hash = '#/tests';
+      else route();
+    } catch (error) {
+      if (form.isConnected) fail(error);
+    } finally {
+      submit.disabled = false;
+      submit.textContent = t('activate');
+    }
   };
   $('#out').onclick = async () => { await sb.auth.signOut(); };
 };
@@ -681,7 +728,7 @@ views.specialties = async (mode, next, detail) => {
     if (hash !== location.hash) return;
     if (specGroups().some(group => group.code === mode)) return specPage(app(), mode);
   }
-  const { careerCatalog } = await import('./career-catalog.js?v=47');
+  const { careerCatalog } = await import('./career-catalog.js?v=52');
   const byInterest = mode === 'riasec';
   let result;
   if (byInterest && sb && state.me) {
@@ -1004,6 +1051,9 @@ async function route() {
     app().innerHTML = `<section class="surface pad"><p role="status">${tr(['Мамандықтар жүктеліп жатыр…','Загружаем каталог…','Loading the catalog…'])}</p></section>`;
   }
   const inTests = name === 'test' || name === 'tests';
+  if (name === 'cabinet') app().innerHTML = `<section class="surface pad"><p role="status">${tr([
+    'Жеке кабинет ашылып жатыр…', 'Открываем личный кабинет…', 'Opening your account…'
+  ])}</p></section>`;
   if (inTests) app().innerHTML = `<section class="surface pad"><p role="status">${tr([
     'Тест жүктеліп жатыр…', 'Загружаем тест…', 'Loading the test…'
   ])}</p></section>`;
@@ -1012,8 +1062,11 @@ async function route() {
     fail(e);
     if (name === 'specialties') app().innerHTML = `<section class="surface pad"><p>${tr(['Каталог жүктелмеді.', 'Каталог не загрузился.', 'The catalog could not load.'])}</p><button class="btn" id="retry-catalog">${tr(['Қайталау','Повторить','Retry'])}</button></section>`;
     $('#retry-catalog')?.addEventListener('click', () => location.reload());
-    if (inTests) {
-      app().innerHTML = `<section class="surface pad"><p>${tr(['Тесті жүктеу мүмкін болмады.', 'Не удалось загрузить тест.', 'Could not load the test.'])}</p><button type="button" class="btn primary" id="retry-test">${tr(['Қайта көру', 'Повторить', 'Try again'])}</button></section>`;
+    if (inTests || name === 'cabinet') {
+      const message = name === 'cabinet'
+        ? tr(['Жеке кабинетті ашу мүмкін болмады.', 'Не удалось открыть личный кабинет.', 'Could not open your account.'])
+        : tr(['Тесті жүктеу мүмкін болмады.', 'Не удалось загрузить тест.', 'Could not load the test.']);
+      app().innerHTML = `<section class="surface pad"><p>${message}</p><button type="button" class="btn primary" id="retry-test">${tr(['Қайта көру', 'Повторить', 'Try again'])}</button></section>`;
       $('#retry-test').onclick = route;
     }
   }
@@ -1044,7 +1097,13 @@ $('#brand').onclick = () => { document.body.classList.toggle('side-open'); $('#s
 $('#theme').onclick = () => { document.body.classList.toggle('dark'); preferences.setItem('bagyt-dark', document.body.classList.contains('dark') ? '1' : ''); };
 $('#menu').onclick = () => $('#side').classList.toggle('open');
 $('#account').onclick = () => { location.hash = state.me ? '#/cabinet' : '#/auth'; };
-$('#search').onkeydown = (e) => { if (e.key === 'Enter') location.hash = '#/specialties'; };
+$('#search').onkeydown = (e) => {
+  if (e.key !== 'Enter') return;
+  e.preventDefault();
+  pageSession.setItem('bagytCatalogSearch', e.currentTarget.value.trim());
+  if (location.hash === '#/specialties') route();
+  else location.hash = '#/specialties';
+};
 document.body.classList.toggle('dark', !!preferences.getItem('bagyt-dark'));
 setLang(getLang());
 window.addEventListener('hashchange', () => { $('#side').classList.remove('open'); document.body.classList.remove('side-open'); route(); });
@@ -1070,13 +1129,13 @@ async function syncSession(event, session) {
 async function startAuth() {
   try {
     if (!SUPABASE_KEY) throw new Error('Missing Supabase configuration');
-    const createClient = await loadSupabase();
+    const createClient = await loadSupabase(24000);
     sb = createClient(SUPABASE_URL, SUPABASE_KEY);
     sb.auth.onAuthStateChange((event, session) => {
       if (event === 'INITIAL_SESSION') return;
       setTimeout(() => syncSession(event, session), 0);
     });
-    const { data, error } = await withDeadline(sb.auth.getSession());
+    const { data, error } = await withDeadline(sb.auth.getSession(), 16000);
     if (error) throw error;
     state.session = data.session;
     if (state.session) {

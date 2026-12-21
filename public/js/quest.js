@@ -156,7 +156,15 @@ export function runQuest(root, def, { answers = {}, onSave, onFinish }) {
       if (empty && q.type !== 'text') { toastMsg(tx(UI.required)); return; }
       commit(empty ? null : (typeof cur === 'string' ? cur.trim() : cur));
     };
-    if (moveFocus && !ta) $('.q-card h2', root)?.focus({ preventScroll: true });
+    if (moveFocus && !ta) {
+      const heading = $('.q-card h2', root);
+      heading.focus({ preventScroll: true });
+      const position = heading.getBoundingClientRect();
+      if (position.top < 72 || position.bottom > window.innerHeight - 64) {
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        heading.scrollIntoView({ block: 'center', behavior: reduceMotion ? 'auto' : 'smooth' });
+      }
+    }
   }
 
   function commit(v) {

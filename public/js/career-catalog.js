@@ -122,7 +122,7 @@ export function careerCatalog(root, interestResult, resultMode, selection, group
     </section>
     <section class="surface pad" id="career-list">
       <div class="career-listhead"><h2>${filter && subjectPairs[filter] ? tr(subjectPairs[filter].title) : tr(['Барлық мамандықтар','Все специальности','All specialties'])}</h2>
-        <label class="career-search"><input id="career-query" type="search" placeholder="${tr(['Мамандық атауы немесе коды','Название или код','Name or code'])}"></label></div>
+        <label class="career-search"><input id="career-query" type="text" enterkeyhint="search" autocomplete="off" placeholder="${tr(['Мамандық атауы немесе коды','Название или код','Name or code'])}"></label></div>
       <p id="career-count" class="muted small" aria-live="polite"></p>
       ${queryMode ? `<p class="muted">${tr(['Қызығушылығыңа жақын жұмыс бағыттары алдымен шығады. Нәтижені мамандықтарды зерттеу үшін қолдан.','Сначала идут направления, близкие к твоим интересам. Используй список для знакомства с профессиями.','Directions close to your interests appear first. Use the list to explore careers.'])}</p>` : ''}
       <ol id="career-groups" class="career-groups" style="list-style:none;margin:0;padding:0"></ol>
@@ -135,6 +135,12 @@ export function careerCatalog(root, interestResult, resultMode, selection, group
  })
  if(filter||pageSession.getItem('jump45')){pageSession.removeItem('jump45');requestAnimationFrame(jump)}
   const query = root.querySelector('#career-query');
+  const searchFromHeader = pageSession.getItem('bagytCatalogSearch') || '';
+  pageSession.removeItem('bagytCatalogSearch');
+  if (searchFromHeader) {
+    query.value = searchFromHeader;
+    requestAnimationFrame(jump);
+  }
   const field = { value: '' };
   const grid = root.querySelector('#career-groups');
   const counter = root.querySelector('#career-count');

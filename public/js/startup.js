@@ -31,7 +31,7 @@ export function withDeadline(promise, milliseconds = 8000) {
   return Promise.race([promise, deadline]).finally(() => clearTimeout(timer));
 }
 
-export function loadSupabase() {
+export function loadSupabase(wait = 8000) {
   if (window.supabase?.createClient) return Promise.resolve(window.supabase.createClient);
   const script = document.createElement('script');
   script.src = new URL('./vendor/supabase-2.120.1.js', import.meta.url).href;
@@ -42,7 +42,7 @@ export function loadSupabase() {
     };
     script.onerror = () => reject(new Error('Could not load authentication'));
     document.head.append(script);
-  })).catch(error => {
+  }), wait).catch(error => {
     script.remove();
     throw error;
   });
