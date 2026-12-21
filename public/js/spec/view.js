@@ -1,8 +1,8 @@
 import { pageSession } from '../startup.js?v=46';
 import directory from './directory43.js'
-import {guide,bind42} from './guide43.js?v=54'
+import {guide,bind42} from './guide43.js?v=55'
 import {fees,arts} from './fees43.js?v=45'
-import {admissions} from './admit43.js?v=54'
+import {admissions, eduserLink} from './admit43.js?v=55'
 import {focus,matchUni} from './focus43.js?v=45'
 import {added,pairs,institutes} from './more.js?v=41';
 import {extended,hfPair,fallbackNames} from './extended.js?v=40';
@@ -59,7 +59,7 @@ const srcLink = (k) => { const s = SRC[k]; return s ? (s[1] ? `<a href="${s[1]}"
 
 const programExamples=g=>`<h3 class="sp-h3">${T(['Оқу бағдарламаларының мысалдары','Примеры образовательных программ','Programme examples'])}</h3><div class="sp-dirs">${g.examples.map(x=>`<div class="sp-dir" style="overflow-wrap:anywhere"><code>${esc(x.slice(0,7))}</code><span>${esc(x.slice(8))}</span></div>`).join('')}</div><p class="sp-note"><a href="${g.source}" target="_blank" rel="noopener">${new URL(g.source).hostname} ↗</a></p>`;
 
-export function specPage(app, code) {
+export function specPage(app, code, evidence = null) {
   const g = GROUPS.find((x) => x.code === code);
   if (!g) { location.hash = '#/specialties'; return; }
   const L = li();
@@ -74,6 +74,12 @@ export function specPage(app, code) {
 .sp-page .sp-dirs{grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))}
 .sp-page :is(.sp-uni,.sp-udetail,.sp-ud-head>div,.sp-ud-tags,.sp-un,.sp-dir){min-width:0;overflow-wrap:anywhere}
 .sp-page .sp-uni{grid-template-columns:auto minmax(0,1fr)}
+.sp-page .sp-score-scroll{overflow-x:auto}
+.sp-page .sp-score-scroll table{width:100%;border-collapse:collapse;font-size:.875rem}
+.sp-page .sp-score-scroll :is(th,td){padding:8px;border-bottom:1px solid #d8e4ef}
+.sp-page .sp-score-scroll th{text-align:start}
+.sp-page .sp-quota{border:1px solid #d8e4ef;border-radius:12px;margin:12px 0;padding:12px}
+.sp-page .sp-quota summary{cursor:pointer;font-weight:700}
 .sp-page .sp-hero2::before{right:0;transform:translateX(26%)}
 @media(max-width:620px){
 body main:has(.sp-page){margin-left:0!important;width:100%;box-sizing:border-box}
@@ -97,7 +103,7 @@ body main:has(.sp-page){margin-left:0!important;width:100%;box-sizing:border-box
     ${eduNote}
     <div class="sp-demand ${g.demand}"><div><small>${g.source?T(['Нені ескеру керек?','Что учитывать?','What to consider']):w('demand')}</small><b>${g.source?'':T(W.dem[g.demand])}</b></div><p>${esc(T(g.demandText))}</p></div></section>`;
 
-  const grants = admissions(g, T, w, num)
+  const grants = admissions(evidence, T, w, num, esc)
   const feeName=T(['Оқу ақысы','Стоимость обучения','Tuition'])
   const feeLink=(t,c)=>{
     const year=t[3]||2026
@@ -105,20 +111,24 @@ body main:has(.sp-page){margin-left:0!important;width:100%;box-sizing:border-box
     return '<a href="'+esc(t[1])+'" rel="noopener" target="_blank">'+num(t[2][g.code])+' ₸ ↗</a><br><small>'+year+'–'+(year+1)+' · '+T(['1-курс, бір жылға','1 курс, за год','Year 1, annual'])+term+'</small>'
   }
   const P = g.programList || PROGRAMS[g.code];
-  const unis = g.uni.slice();
-  for(const [id,f] of Object.entries(fees))if(f[2][g.code]&&!unis.some(x=>x[0]===id))unis.push([id,null,null,null])
-  for(const id of Object.keys(directory[g.code]||{}))if(UNIS[id]&&!unis.some(x=>x[0]===id))unis.push([id,null,null,null])
-  unis.sort((a, b) => (UNIS[a[0]]?.[0] || a[0]).localeCompare(UNIS[b[0]]?.[0] || b[0], getLang()));
-  const card = (u, i) => { const n = UNIS[u[0]] || [fees[u[0]]?.[0]||u[0], '']; const city = n[1] || P?.M[u[0]]?.[0] || '';
+  const verifiedUniversities = evidence?.universities || {};
+  const sourceUniversities = Object.keys(verifiedUniversities);
+  const unis = sourceUniversities.length ? sourceUniversities.map(id => [id]) : g.uni.slice();
+  const universityName = id => UNIS[id] || [verifiedUniversities[id]?.[0] || fees[id]?.[0] || id, ''];
+  if (!sourceUniversities.length) for(const [id,f] of Object.entries(fees))if(f[2][g.code]&&!unis.some(x=>x[0]===id))unis.push([id,null,null,null])
+  if (!sourceUniversities.length) for(const id of Object.keys(directory[g.code]||{}))if(UNIS[id]&&!unis.some(x=>x[0]===id))unis.push([id,null,null,null])
+  unis.sort((a, b) => universityName(a[0])[0].localeCompare(universityName(b[0])[0], getLang()));
+  const card = (u, i) => { const n = universityName(u[0]); const city = n[1] || P?.M[u[0]]?.[0] || verifiedUniversities[u[0]]?.[1] || '';
     return `<button class="sp-uni" data-u="${u[0]}"><span class="sp-rank">${i + 1}</span>
       <span class="sp-un"><b>${esc(n[0])}</b><small>${icon('map', 12)} ${esc(city)}${city ? ' · ' : ''}${/^\d+$/.test(u[0])?'ЖОО '+u[0]:g.code}${fees[u[0]]?.[2][g.code]?' · '+feeName+' '+(fees[u[0]][3]||2026):''}</small></span>
 </button>`; };
   const C2R = { 'Алматы': 'Алматы қ.', 'Астана': 'Астана қ.', 'Шымкент': 'Шымкент қ.', 'Петропавл': 'СҚО', 'Өскемен': 'ШҚО', 'Семей': 'Абай обл.', 'Орал': 'БҚО', 'Ақтөбе': 'Ақтөбе обл.', 'Атырау': 'Атырау обл.', 'Ақтау': 'Маңғыстау обл.', 'Қарағанды': 'Қарағанды обл.', 'Теміртау': 'Қарағанды обл.', 'Қостанай': 'Қостанай обл.', 'Рудный': 'Қостанай обл.', 'Арқалық': 'Қостанай обл.', 'Павлодар': 'Павлодар обл.', 'Екібастұз': 'Павлодар обл.', 'Көкшетау': 'Ақмола обл.', 'Тараз': 'Жамбыл обл.', 'Түркістан': 'Түркістан обл.', 'Қызылорда': 'Қызылорда обл.', 'Талдықорған': 'Жетісу обл.', 'Жезқазған': 'Ұлытау обл.', 'Қаскелең': 'Алматы обл.' };
-  const regOf = (c) => { const city = (UNIS[c] || [])[1] || ''; return C2R[city] || (P?.M[c]?.[0] || '').trim() || city || '—'; };
+  const regOf = (c) => { const city = (UNIS[c] || [])[1] || ''; return C2R[city] || verifiedUniversities[c]?.[1] || (P?.M[c]?.[0] || '').trim() || city || '—'; };
   const regs = [...new Set(unis.map((u) => regOf(u[0])))].sort((a, b) => unis.filter((u) => regOf(u[0]) === b).length - unis.filter((u) => regOf(u[0]) === a).length);
   const unisHtml = g.path&&!unis.length ? `<section class="sp-sec" id="s7"><h2>${w("unis")}</h2>${programExamples(g)}</section>` : `<section class="sp-sec" id="s7"><h2>${icon('house', 22)} ${w('unis')}</h2><p class="sp-lead">${T(['Университет атауын басып, бағдарламалар мен оқу ақысын салыстыр.','Выбери вуз для просмотра программ и цен.','Select a university for programmes and tuition.'])}</p>${g.path&&g.examples.length?'<details><summary>'+w('dirs')+'</summary>'+programExamples(g)+'</details>':''}
     <div class="sp-regs"><span class="sp-reglbl">${icon('map', 15)} ${w('region')}:</span><button class="sp-reg on" data-r="">${w('allReg')}</button>${regs.map((r) => `<button class="sp-reg" data-r="${esc(r)}">${esc(r)} <small>${unis.filter((u) => regOf(u[0]) === r).length}</small></button>`).join('')}</div>
     <div class="sp-unis" id="spUnis">${unis.slice(0, 12).map(card).join('')}</div>
+    ${sourceUniversities.length ? `<p><a href="${eduserLink(evidence)}" target="_blank" rel="noopener">${T(['ЖОО тізімінің дереккөзі · EdUser', 'Источник списка вузов · EdUser', 'University list source · EdUser'])} ↗</a></p>` : ''}
     ${unis.length > 12 ? `<button class="sp-more" id="spMore">${w('showAll')} (${unis.length})</button>` : ''}</section>`;
 
 
@@ -143,7 +153,12 @@ body main:has(.sp-page){margin-left:0!important;width:100%;box-sizing:border-box
     open?.remove(); box.querySelectorAll('.sp-uni.on').forEach((x) => x.classList.remove('on'));
     if (was === b.dataset.u) return;
     b.classList.add('on');
-    const c = b.dataset.u; const n = UNIS[c] || [fees[c]?.[0]||c, '']; const m = P?.M[c]; const progs = (P?.U[c] || []).map((i) => P.P[i]);
+    const c = b.dataset.u;
+    const n = universityName(c);
+    const m = P?.M[c];
+    const record = verifiedUniversities[c];
+    const sourcePrograms = evidence?.programs[c] || [];
+    const progs = (P?.U[c] || []).map(i => P.P[i]);
     for(const [key,label] of directory[g.code]?.[c]||[])if(!progs.some(x=>x[0]===key))progs.push([key,label,label,label])
     if(g.path&&!progs.length){
       const patterns=matchUni;
@@ -155,14 +170,23 @@ body main:has(.sp-page){margin-left:0!important;width:100%;box-sizing:border-box
     const legacy=g.tuition?.[c]
     const price=t?feeLink(t,c):legacy?esc(T(legacy[0]))+'<br><small>2026–2027 · '+srcLink(legacy[1])+'</small>':w('noTuition')
 
+    const officialSite = record?.[2] || (m?.[3] ? 'https://' + m[3] : '');
+    const tags = [
+      [w('dorm'), record?.[3] ?? m?.[1], 'house'],
+      [w('mil'), record?.[4] ?? m?.[2], 'shield'],
+    ];
+    const programmeCards = sourcePrograms.length ? `<p class="sp-dlead">${T(['EdUser осы ЖОО-мен байланыстырған бағдарламалар. Қабылдау жоспары мен оқу пәндерін ЖОО сайтынан қара.', 'Программы, указанные EdUser для этого вуза. План приёма и учебные дисциплины уточняй на сайте вуза.', 'Programmes listed by EdUser for this university. Check its website for admissions and course details.'])}</p>
+      <div class="sp-dirs">${sourcePrograms.map(([code, title]) => `<div class="sp-dir"><code>${esc(code)}</code><b>${esc(title)}</b></div>`).join('')}</div>` : '';
     const d = document.createElement('div'); d.className = 'sp-udetail'; d.dataset.u = c;
-    d.innerHTML = `<div class="sp-ud-head">${art('house', { shape: 'square', c1, c2, size: 48 })}<div><h3>${esc(n[0])}</h3><small>${esc(n[1] || m?.[0] || '')} · ${/^\d+$/.test(c)?'ЖОО '+c:g.code}</small></div><button class="sp-x" aria-label="${w('close')}">×</button></div>
+    d.innerHTML = `<div class="sp-ud-head">${art('house', { shape: 'square', c1, c2, size: 48 })}<div><h3>${esc(n[0])}</h3><small>${esc(n[1] || m?.[0] || record?.[1] || '')} · ${/^\d+$/.test(c)?'ЖОО '+c:g.code}</small></div><button class="sp-x" aria-label="${w('close')}">×</button></div>
       <div class="sp-ud-grid">
         <div class="sp-ud-box wide"><small>${feeName}</small><b class="${t||legacy ? '' : 'muted'}">${price}</b></div>
       </div>
-      ${m ? `<div class="sp-ud-tags"><span class="${m[1] ? 'y' : 'n'}">${icon('house', 14)} ${w('dorm')}: ${m[1] ? w('yes') : w('no')}</span><span class="${m[2] ? 'y' : 'n'}">${icon('shield', 14)} ${w('mil')}: ${m[2] ? w('yes') : w('no')}</span>${m[3] ? `<a href="https://${esc(m[3])}" target="_blank" rel="noopener">${icon('globe', 14)} ${esc(m[3])}</a>` : ''}</div>` : ''}
-      <h4>${icon('compass', 18)} ${w('dirs')}</h4>${focus(c,g,progs,T,esc)}${progs.length ? `<p class="sp-dlead">${w('dirsLead')}</p><div class="sp-dirs">${progs.map((p) => { const subj = g.source ? (g.path?(L===0?g.study:[]):g.study) : subjectsFor(p[1], g.code) || (g.pair === 'MI' ? [] : g.study);
-        return `<div class="sp-dir"><code>${p[0]}</code><b>${esc(p[L+1] || p[1])}</b>${subj.length ? `<div class="sp-dsub">${subj.map((x) => `<span>${esc(T(x))}</span>`).join('')}</div>` : ''}</div>`; }).join('')}</div>` : `<p class="muted">${g.source?'<a target="_blank" rel="noopener" href="'+g.source+'">'+new URL(g.source).hostname+' ↗</a>':w('noProg')}</p>`}`;
+      ${record?.[5] ? `<p class="sp-note">${T(['EdUser-дегі ЖОО шекті балы', 'Порог вуза по данным EdUser', 'University threshold listed by EdUser'])} · <b>${num(record[5])}</b></p>` : ''}
+      <div class="sp-ud-tags">${tags.filter(([, value]) => typeof value === 'boolean').map(([label, value, glyph]) => `<span class="${value ? 'y' : 'n'}">${icon(glyph, 14)} ${label} · ${w(value ? 'yes' : 'no')}</span>`).join('')}
+        ${officialSite ? `<a href="${esc(officialSite)}" target="_blank" rel="noopener">${icon('globe', 14)} ${T(['ЖОО сайты', 'Сайт вуза', 'University website'])} ↗</a>` : ''}</div>
+      <h4>${icon('compass', 18)} ${w('programs')}</h4>${programmeCards || (focus(c,g,progs,T,esc) + (progs.length ? `<p class="sp-dlead">${w('dirsLead')}</p><div class="sp-dirs">${progs.map((p) => { const subj = g.source ? (g.path?(L===0?g.study:[]):g.study) : subjectsFor(p[1], g.code) || (g.pair === 'MI' ? [] : g.study);
+        return `<div class="sp-dir"><code>${p[0]}</code><b>${esc(p[L+1] || p[1])}</b>${subj.length ? `<div class="sp-dsub">${subj.map((x) => `<span>${esc(T(x))}</span>`).join('')}</div>` : ''}</div>`; }).join('')}</div>` : `<p class="muted">${g.source?'<a target="_blank" rel="noopener" href="'+g.source+'">'+new URL(g.source).hostname+' ↗</a>':w('noProg')}</p>`))}`;
     const cards = [...box.querySelectorAll('.sp-uni')]; const top0 = b.offsetTop; let after = b;
     for (const x of cards) if (x.offsetTop === top0) after = x;
     after.after(d);

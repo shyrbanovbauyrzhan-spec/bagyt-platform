@@ -1,38 +1,43 @@
-import eduserScores from './eduser-scores.js';
-
 const years = [2024, 2025, 2026];
 const labels = {
-  general: ['Жалпы конкурс', 'Общий конкурс', 'General competition'],
-  ped: ['Педагогикалық грант', 'Педагогический грант', 'Teacher-training grant'],
-  tech: ['Техникалық және ауыл шаруашылығы гранты', 'Технический и сельскохозяйственный грант', 'Technical and agricultural grant'],
-  med: ['Медициналық грант', 'Медицинский грант', 'Medical grant'],
+  GENERAL: ['Жалпы конкурс', 'Общий конкурс', 'General competition'],
+  RURAL: ['Ауыл квотасы', 'Сельская квота', 'Rural quota'],
+  PEDAGOGICAL: ['Педагогикалық грант', 'Педагогический грант', 'Teacher-training grant'],
+  TECH_AGRICULTURE: ['Техникалық және ауыл шаруашылығы гранты', 'Технический и сельскохозяйственный грант', 'Technical and agricultural grant'],
+  TARGET: ['Нысаналы грант', 'Целевой грант', 'Targeted grant'],
+  SERPIN: ['Серпін', 'Серпін', 'Serpin'],
 };
 
-export function admissions(group, tr, w, num) {
-  const verified = eduserScores[group.code];
-  const general = years.map(year => {
-    const eduser = verified?.general[year];
-    return [eduser, 'EdUser'];
-  });
-  const table = [
-    ['general', general],
-    ...Object.keys(labels).slice(1).filter(key => verified?.special[key])
-      .map(key => [key, years.map(year => [verified.special[key][year], 'EdUser'])]),
-  ];
-  const source = {
-    EdUser: verified?.url,
-  };
+export const eduserLink = data => data ? 'https://eduser.app/specialities/' + data.id : 'https://eduser.app/specialities/';
+
+export function admissions(data, tr, w, num, esc) {
+  const rows = ['GENERAL', 'RURAL'].filter(key => data?.scores[key]);
+  const quotas = Object.keys(labels).slice(2).filter(key => data?.quotas[key]?.length);
+  const source = eduserLink(data);
+  const yearHeader = tr(['Жыл', 'Год', 'Year']);
+  const schoolHeader = tr(['Университет', 'Университет', 'University']);
+  const minHeader = tr(['Квота бойынша ең төменгі балл', 'Минимум по квоте', 'Quota minimum']);
+  const generalHeader = tr(['ЖОО-дағы жалпы конкурс балы', 'Минимум общего конкурса в вузе', 'University general minimum']);
+  const countHeader = tr(['Грант саны', 'Количество грантов', 'Number of grants']);
   return `<section class="sp-sec" id="s5">
     <h2>${w('grants')}</h2>
-    <p class="sp-lead">${tr(['Өткен жылдардағы грант иегерлерінің ең төменгі балы. Техникалық, педагогикалық және медициналық грант бойынша EdUser-де жарияланған ЖОО нәтижелерінің ішіндегі ең төменгі балл көрсетілген.', 'Минимальный балл обладателей гранта за прошлые годы. Для технических, педагогических и медицинских грантов указан минимум среди опубликованных в EdUser результатов вузов.', 'Historical minimum scores among grant recipients. Technical, teacher-training and medical figures are the minimum among university results published by EdUser.'])}</p>
-    <div style="overflow-x:auto">
-      <table class="qt43" style="width:100%;border-collapse:collapse">
-        <thead><tr><th scope="col" style="text-align:start">${tr(['Конкурс түрі', 'Вид конкурса', 'Competition type'])}</th>${years.map(year => `<th scope="col">${year}</th>`).join('')}</tr></thead>
-        <tbody>${table.map(([key, values]) => `<tr><th scope="row" style="text-align:start;padding:8px 5px">${tr(labels[key])}</th>${values.map(([score, name]) =>
-          `<td style="text-align:center;padding:8px 5px">${score == null ? '—' : `<a href="${source[name]}" target="_blank" rel="noopener" title="${name}">${num(score)}</a>`}</td>`).join('')}</tr>`).join('')}</tbody>
+    ${rows.length ? `<p class="sp-lead">${tr(['Өткен жылдардағы грант иегерлерінің ең төменгі балы.', 'Минимальный балл обладателей гранта за прошлые годы.', 'Historical minimum scores among grant recipients.'])}</p>
+    <div class="sp-score-scroll">
+      <table class="qt43">
+        <thead><tr><th scope="col">${tr(['Конкурс түрі', 'Вид конкурса', 'Competition type'])}</th>${years.map(year => `<th scope="col">${year}</th>`).join('')}</tr></thead>
+        <tbody>${rows.map(key => `<tr><th scope="row">${tr(labels[key])}</th>${years.map(year =>
+          `<td>${num(data.scores[key][year])}</td>`).join('')}</tr>`).join('')}</tbody>
       </table>
-    </div>
-    <p class="sp-note">${tr(['Конкурсқа құжат тапсыру шегін ЖОО-дан бөлек тексер. Дерек расталмаған жерде сызықша тұр.', 'Порог подачи документов уточняй в вузе. Прочерк означает, что данных для этого года нет.', 'Check the application threshold with the university. A dash indicates unavailable data.'])}</p>
-    <p><a href="${verified?.url || 'https://eduser.app/specialities/'}" target="_blank" rel="noopener">${tr(['EdUser-де грант пен квоталарды ашу', 'Гранты и квоты в EdUser', 'Open grants and quotas in EdUser'])}</a></p>
+    </div>` : `<p class="sp-note">${tr(['Бұл мамандық коды бойынша өту балы әзірге расталмады.', 'Проходной балл для этого кода пока не подтверждён.', 'Passing scores for this code are not yet verified.'])}</p>`}
+    ${quotas.map(key => `<details class="sp-quota">
+      <summary>${tr(labels[key])}</summary>
+      <div class="sp-score-scroll">
+        <table class="qt43"><thead><tr>${[yearHeader, schoolHeader, minHeader, generalHeader, countHeader].map(label => `<th scope="col">${label}</th>`).join('')}</tr></thead>
+        <tbody>${data.quotas[key].map(([year, code, name, quota, general, count]) =>
+          `<tr><td>${year}</td><th scope="row">${esc(name)}${code ? ' · ' + esc(code) : ''}</th><td><strong>${num(quota)}</strong></td><td>${num(general)}</td><td>${num(count)}</td></tr>`).join('')}</tbody></table>
+      </div>
+    </details>`).join('')}
+    <p class="sp-note">${tr(['Құжат тапсырудың шекті балын ЖОО-дан нақтыла. Сызықша сол жылға немесе ЖОО-ға сан жарияланбағанын білдіреді.', 'Порог подачи документов уточняй в вузе. Прочерк означает, что число для года или вуза не опубликовано.', 'Check the application threshold with the university. A dash indicates an unpublished figure for the year or university.'])}</p>
+    <p><a href="${source}" target="_blank" rel="noopener">${tr(['EdUser-де грант пен квоталарды ашу', 'Гранты и квоты в EdUser', 'Open grants and quotas in EdUser'])} ↗</a></p>
   </section>`;
 }

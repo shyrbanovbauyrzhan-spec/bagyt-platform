@@ -95,13 +95,24 @@ const questionnairePairs = {
   'hist-geo': 'history-geography', 'eng-hist': 'history-foreign', creative: 'creative',
 };
 
-export function suggestedCareers(result, subjectChoice, limit = 12) {
+const activitySkills = { R: '2', I: '0', A: '3', S: '1', E: '4', C: '4' };
+
+export function suggestedCareers(result, subjectChoice, limit = 12, skillResult = null) {
   const match = interestRanking(result);
   if (!match) return [];
   const pair = typeof subjectChoice === 'string' && Object.prototype.hasOwnProperty.call(questionnairePairs, subjectChoice)
     ? subjectPairs[questionnairePairs[subjectChoice]] : null;
   const compatible = new Set(pair?.groups.map(([code]) => code) || []);
-  const score = group => match(group[2]) + (compatible.has(group[0]) ? 8 : 0);
+  const skills = skillResult?.pct;
+  const scores = ['0', '1', '2', '3', '4'].map(key => skills?.[key]);
+  const usable = scores.every(value => Number.isFinite(value) && value >= 0 && value <= 100)
+    && Math.max(...scores) > Math.min(...scores);
+  const skillFit = profile => usable ? (2 * skills[activitySkills[profile[0]]] + skills[activitySkills[profile[1]]]) / 3 : null;
+  const score = group => {
+    const interests = match(group[2]);
+    const skill = skillFit(group[2]);
+    return (skill == null ? interests : 0.8 * interests + 0.2 * skill) + (compatible.has(group[0]) ? 4 : 0);
+  };
   return collectGroups(Object.entries(subjectPairs))
     .filter(([, , profile]) => match(profile) != null)
     .sort((a, b) => score(b) - score(a) || a[0].localeCompare(b[0], 'en', { numeric: true }))

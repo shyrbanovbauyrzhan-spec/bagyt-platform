@@ -1,6 +1,6 @@
 import { getLang, tr, TESTS } from './i18n.js?v=39';
 import { MAIN_TESTS, testName } from './test-plan.js?v=54';
-import { suggestedCareers } from './career-catalog.js?v=54';
+import { suggestedCareers } from './career-catalog.js?v=55';
 
 const text = value => Array.isArray(value) ? tr(value) : (value?.[getLang()] ?? value?.kk ?? value ?? '');
 const esc = value => String(value).replace(/[&<>"']/g, char => ({
@@ -66,7 +66,8 @@ export function consultationReport(sessions, resources) {
     return [{ title: testName(test), body: `<p>${esc(summary || tr(['Аяқталған', 'Завершено', 'Completed']))}</p>${detail ? `<ul>${detail}</ul>` : ''}` }];
   });
   const interest = latest.get('riasec')?.result;
-  const careers = suggestedCareers(interest, questionnaire?.unt_pair);
+  const abilities = latest.get('abilities')?.result;
+  const careers = suggestedCareers(interest, questionnaire?.unt_pair, 12, abilities);
   const trait = latest.get('personality')?.result?.pct;
   const thinking = latest.get('gardner')?.result?.pct;
   const lead = (scores, definitions) => {
@@ -77,11 +78,17 @@ export function consultationReport(sessions, resources) {
   const interestTitle = lead(interest?.pct, resources.DEFS.riasec.profile.types);
   const traitTitle = lead(trait, resources.DEFS.personality.profile.types);
   const thinkingTitle = lead(thinking, resources.INTEL);
+  const skillTitle = lead(abilities?.pct, resources.DEFS.abilities?.profile?.types);
   const personal = [
     interestTitle && tr([
       `Қызығушылық сауалнамасында «${interestTitle}» бағыты көбірек көрінді. Оқушыдан осы бағыттағы қай әрекетті бұрын өз еркімен істегенін сұраңыз.`,
       `В опроснике интересов выделилось направление «${interestTitle}». Уточните, какие похожие дела ученик уже выбирал сам.`,
       `The interest questionnaire highlighted ${interestTitle}. Ask which related activities the student has already chosen independently.`
+    ]),
+    skillTitle && tr([
+      `Өз дағдыларын бағалағанда оқушы «${skillTitle}» бағытын жоғары қойды. Мұны нақтылау үшін соңғы рет осы дағдыны қолданып, өз бетімен қандай нәтиже шығарғанын сұраңыз.`,
+      `В самооценке навыков выделилось направление «${skillTitle}». Попросите привести недавний пример, в котором ученик самостоятельно применил этот навык и получил результат.`,
+      `In the skills self-assessment, ${skillTitle} stood out. Ask for a recent example of using that skill independently and what the student achieved.`
     ]),
     traitTitle && tr([
       `Өзін сипаттағанда «${traitTitle}» көрсеткіші жоғары шықты. Мұның сабақта және сабақтан тыс жерде қалай көрінетінін бір мысалмен нақтылаңыз.`,
@@ -107,9 +114,9 @@ export function consultationReport(sessions, resources) {
   const careerSection = {
     title: tr(['Зерттеп көруге ұсынылатын мамандықтар', 'Рекомендуемые направления для изучения', 'Career options to explore']),
     body: careers.length ? `<p>${tr([
-      'Тізім алдымен кәсіптік қызығушылыққа сүйенеді. Оқушы көрсеткен ҰБТ пәндері сәйкес келсе, ол бағыт жоғарырақ шығады. Қалған тесттер консультацияда бағыттарды салыстыруға көмектеседі.',
-      'Порядок основан на профессиональных интересах с учётом указанных профильных предметов ЕНТ. Другие тесты помогают сравнивать направления на консультации.',
-      'The order uses career interests and the stated UNT subjects. The other assessments provide context for comparing options in counseling.'
+      'Тізімнің негізі — RIASEC қызығушылықтары. Дағдыларын бағалау тесті аяқталса, ондағы айырмашылықтар да ретке әсер етеді. Анкетадағы ҰБТ пәндерінің сәйкестігі ескеріледі. Қалған тест нәтижелері консультацияда осы бағыттарды талқылауға көмектеседі.',
+      'Основа списка — интересы по RIASEC. При пройденной самооценке различия в навыках тоже влияют на порядок. Учитываются указанные профильные предметы ЕНТ. Остальные результаты помогают обсуждать направления на консультации.',
+      'RIASEC interests lead the ranking. Differences in self-assessed skills also influence the order if the student completed that assessment. The ranking takes stated UNT subjects into account. Other assessments provide context for counseling.'
     ])}</p><ol>${careers.map(career =>
       `<li><a href="#/specialties/${career.code}">${esc(tr(career.title))}</a> · ${career.interests.map(interest => esc(tr(interest))).join(', ')}
       ${career.subjectMatch === true ? `<small>· ${tr(['Таңдаған пәндеріне сай', 'Подходит к выбранным предметам', 'Matches selected subjects'])}</small>` : ''}</li>`).join('')}</ol>`

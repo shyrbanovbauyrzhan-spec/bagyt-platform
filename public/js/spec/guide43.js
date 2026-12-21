@@ -1,4 +1,4 @@
-import rolePaths from './role-paths54.js';
+import rolePaths from './role-paths54.js?v=55';
 import careerPaths, { additionalPaths } from './career-paths.js'
 import cases from './cases43.js'
 import {jobs} from './jobs42.js'

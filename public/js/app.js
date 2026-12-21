@@ -410,7 +410,7 @@ views.consultation = async (studentId) => {
       id === me.id ? { data: me } : sb.from('profiles').select('id,first_name,last_initial,counselor_id,counselor_confirmed').eq('id', id).maybeSingle(),
       sb.from('test_sessions').select('test_key,status,result,answers,completed_at').eq('user_id', id).eq('status', 'completed').order('completed_at', { ascending: false }),
       loadTestResources(),
-      import('./consultation.js?v=54'),
+      import('./consultation.js?v=55'),
     ]), 20000);
   if (location.hash !== hash || state.me?.id !== me.id) return;
   if (profileError || error) throw profileError || error;
@@ -764,11 +764,16 @@ async function catalog(type, titleKey) {
 views.specialties = async (mode, next, detail) => {
   const hash = location.hash;
   if (/^BM?\d{3}$/.test(mode || '')) {
-    const { specGroups, specPage } = await import('./spec/view.js?v=54');
+    const { specGroups, specPage } = await import('./spec/view.js?v=55');
     if (hash !== location.hash) return;
-    if (specGroups().some(group => group.code === mode)) return specPage(app(), mode);
+    if (specGroups().some(group => group.code === mode)) {
+      const response = await withDeadline(fetch(`./js/spec/eduser/${mode}.json?v=55`).then(response =>
+        response.ok ? response.json() : null), 2500).catch(() => null);
+      if (hash === location.hash) return specPage(app(), mode, response);
+      return;
+    }
   }
-  const { careerCatalog } = await import('./career-catalog.js?v=54');
+  const { careerCatalog } = await import('./career-catalog.js?v=55');
   const byInterest = mode === 'riasec';
   let result;
   if (byInterest && sb && state.me) {
