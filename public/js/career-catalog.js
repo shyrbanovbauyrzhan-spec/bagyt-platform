@@ -89,14 +89,26 @@ function interestRanking(result) {
   return code => code.length === 2 ? (2 * scores[code[0]] + scores[code[1]]) / 3 : null;
 }
 
-export function suggestedCareers(result) {
+const questionnairePairs = {
+  'math-phys': 'physics-math', 'math-it': 'math-informatics', 'math-geo': 'math-geography',
+  'bio-chem': 'biology-chemistry', 'bio-geo': 'biology-geography', 'hist-law': 'history-law',
+  'hist-geo': 'history-geography', 'eng-hist': 'history-foreign', creative: 'creative',
+};
+
+export function suggestedCareers(result, subjectChoice, limit = 12) {
   const match = interestRanking(result);
   if (!match) return [];
+  const pair = typeof subjectChoice === 'string' && Object.prototype.hasOwnProperty.call(questionnairePairs, subjectChoice)
+    ? subjectPairs[questionnairePairs[subjectChoice]] : null;
+  const compatible = new Set(pair?.groups.map(([code]) => code) || []);
+  const score = group => match(group[2]) + (compatible.has(group[0]) ? 8 : 0);
   return collectGroups(Object.entries(subjectPairs))
     .filter(([, , profile]) => match(profile) != null)
-    .sort((a, b) => match(b[2]) - match(a[2]) || a[0].localeCompare(b[0], 'en', { numeric: true }))
-    .slice(0, 5)
-    .map(([code, , profile, title]) => ({ code, title, interests: [...profile].map(key => interestNames[key]) }));
+    .sort((a, b) => score(b) - score(a) || a[0].localeCompare(b[0], 'en', { numeric: true }))
+    .slice(0, limit)
+    .map(([code, , profile, title]) => ({
+      code, title, interests: [...profile].map(key => interestNames[key]), subjectMatch: pair ? compatible.has(code) : null,
+    }));
 }
 
 export function careerCatalog(root, interestResult, resultMode, selection, group) {

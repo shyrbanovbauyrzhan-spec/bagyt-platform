@@ -2,7 +2,7 @@ import { preferences, pageSession, withDeadline } from './startup.js?v=46';
 import { loadSupabase } from './startup.js?v=52';
 import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=39';
 import { t, tr, getLang, setLang, TESTS } from './i18n.js?v=39';
-import { MAIN_TESTS, testName, canOpenTest, visibleTests, testQuestionCount } from './test-plan.js?v=51';
+import { MAIN_TESTS, testName, canOpenTest, visibleTests, testQuestionCount } from './test-plan.js?v=54';
 import { isClean, NICK_RE } from './clean.js?v=39';
 import { fl } from './img.js?v=39';
 import { art } from './art.js?v=39';
@@ -397,7 +397,7 @@ views.cabinet = async () => {
   $('#out').onclick = async () => { await sb.auth.signOut(); };
 };
 
-const consultationLabel = () => tr(['Жалпы кәсіби бағдар қорытындысы', 'Общий итог профориентации', 'Career guidance summary']);
+const consultationLabel = () => tr(['Толық кәсіби бағдар есебі', 'Полный отчёт по профориентации', 'Full career guidance report']);
 
 views.consultation = async (studentId) => {
   if (!state.me) { location.hash = '#/auth'; return; }
@@ -410,7 +410,7 @@ views.consultation = async (studentId) => {
       id === me.id ? { data: me } : sb.from('profiles').select('id,first_name,last_initial,counselor_id,counselor_confirmed').eq('id', id).maybeSingle(),
       sb.from('test_sessions').select('test_key,status,result,answers,completed_at').eq('user_id', id).eq('status', 'completed').order('completed_at', { ascending: false }),
       loadTestResources(),
-      import('./consultation.js?v=53'),
+      import('./consultation.js?v=54'),
     ]), 20000);
   if (location.hash !== hash || state.me?.id !== me.id) return;
   if (profileError || error) throw profileError || error;
@@ -425,8 +425,10 @@ views.consultation = async (studentId) => {
     ${report.hasResults ? `<button type="button" class="btn primary" id="consultation-pdf">${tr(['Қорытындыны PDF жүктеу', 'Скачать итог в PDF', 'Download report PDF'])}</button>` : ''}</section>`;
   const button = $('#consultation-pdf');
   if (button) button.onclick = async () => {
-    const pages = report.body.split(/(?=<h2>)/).filter(part => part.trim())
-      .map(part => resources.simplePages(report.title, displayName(owner), fmtDate(new Date()), part)).join('');
+    const pages = report.sections.map((section, index) => resources.simplePages(
+      report.title, displayName(owner), fmtDate(new Date()), `<h2>${esc(section.title)}</h2>${section.body}
+      <p class="muted">${index + 1} / ${report.sections.length}</p>`
+    )).join('');
     try { await resources.downloadPdf(pages, 'BAGYT-consultation.pdf', busy => { button.disabled = busy; }); }
     catch (error) { fail(error); }
   };
@@ -462,11 +464,12 @@ views.tests = async () => {
       'Анкета доступна. Остальные тесты появятся после выдачи доступа.',
       'The questionnaire is available. Other tests appear when access is granted.'
     ]) : t('tests_lead')}</p>
-    <p><a class="btn ghost" href="#/consultation">${consultationLabel()}</a></p>
     <div class="test-grid">${(role === 'admin' ? primary : tests).map(renderTest).join('')}</div>
     ${role === 'admin' && extra.length ? `<details class="surface pad" style="margin-top:20px">
       <summary>${tr(['Қосымша тесттер', 'Дополнительные тесты', 'Additional tests'])}</summary>
-      <div class="test-grid" style="margin-top:16px">${extra.map(renderTest).join('')}</div></details>` : ''}`;
+      <div class="test-grid" style="margin-top:16px">${extra.map(renderTest).join('')}</div></details>` : ''}
+    <section class="surface pad" style="margin-top:20px"><h2>${consultationLabel()}</h2>
+      <a class="btn primary" href="#/consultation">${tr(['Есепті ашу', 'Открыть отчёт', 'Open report'])}</a></section>`;
 };
 
 // ---------- one test (game runner)
@@ -761,11 +764,11 @@ async function catalog(type, titleKey) {
 views.specialties = async (mode, next, detail) => {
   const hash = location.hash;
   if (/^BM?\d{3}$/.test(mode || '')) {
-    const { specGroups, specPage } = await import('./spec/view.js?v=47');
+    const { specGroups, specPage } = await import('./spec/view.js?v=54');
     if (hash !== location.hash) return;
     if (specGroups().some(group => group.code === mode)) return specPage(app(), mode);
   }
-  const { careerCatalog } = await import('./career-catalog.js?v=53');
+  const { careerCatalog } = await import('./career-catalog.js?v=54');
   const byInterest = mode === 'riasec';
   let result;
   if (byInterest && sb && state.me) {
@@ -979,9 +982,10 @@ async function counselorStudent(id) {
       <form id="ga" class="form">
         <label>${t('kind_tests')}/QABILET/${t('kind_grant')}<select name="k">${['tests', 'qabilet', 'grant'].map((k) => `<option value="${k}">${t('kind_' + k)}</option>`).join('')}</select></label>
         <label>${t('c_validity')}<select name="d">${DAYS.map((d) => `<option value="${d}" ${d === 30 ? 'selected' : ''}>${t('d' + d)}</option>`).join('')}</select></label>
-        <fieldset id="tl"><legend>${t('c_which_tests')}</legend>${MAIN_TESTS.filter(x => x.key !== 'anketa').map((x) => `<label class="check"><input type="checkbox" name="t" value="${x.key}" checked> ${testName(x)}</label>`).join('')}</fieldset>
-        <button class="btn primary">${t('c_give_access')}</button>
-      </form></section>
+        <fieldset id="tl"><legend>${t('c_which_tests')}</legend>${[...MAIN_TESTS, ...TESTS.filter(test => !MAIN_TESTS.includes(test))].filter(x => !['anketa', 'qabilet'].includes(x.key)).map((x) => `<label class="check"><input type="checkbox" role="switch" name="t" value="${x.key}" ${MAIN_TESTS.includes(x) ? 'checked' : ''}> ${testName(x)}</label>`).join('')}</fieldset>
+        <button class="btn primary">${tr(['Промокод беру', 'Выдать промокод', 'Issue promo code'])}</button>
+      </form>
+      <div id="issued-code" hidden style="margin-top:14px"></div></section>
     <section class="surface pad"><h2>${t('c_progress')}</h2><ul class="list">${TESTS.map((x) => {
       const ss = (sess || []).filter((q) => q.test_key === x.key && q.status !== 'reset').pop();
       return `<li><span>${tArt(x.key, 24)} ${testName(x)}${ss?.status === 'completed' && x.key === 'qabilet' && ss.result?.rank ? ` · <b>${esc(testResources.qabiletShort(ss.result))}</b>` : ''}${ss?.status === 'completed' && x.key === 'types16' && ss.result?.code ? ` · <b>${esc(testResources.t16Short(ss.result))}</b>` : ''}${ss?.status === 'completed' && testResources.DEFS[x.key]?.profile && ss.result?.pct ? ` · <b>${esc(testResources.profileShort(testResources.DEFS[x.key], ss.result))}</b>` : ''}${ss?.status === 'completed' && x.key === 'gardner' && ss.result?.top ? ` · <b>${ss.result.top.slice(0, 3).map((k) => testResources.INTEL[k].icon + ' ' + ss.result.pct[k] + '%').join('  ')}</b>` : ''}</span><span>${ss ? (ss.status === 'completed' ? '✓ ' + t('done') : `${ss.progress}% <button class="btn small ghost" data-rs="${ss.id}">${t('c_allow_restart')}</button>`) : '—'}</span></li>`; }).join('')}</ul></section>
@@ -995,9 +999,28 @@ async function counselorStudent(id) {
   ga.onsubmit = async (e) => {
     e.preventDefault();
     const tests = [...ga.querySelectorAll('input[name=t]:checked')].map((c) => c.value);
-    const { error } = await sb.rpc('grant_access', { p_person: id, p_kind: ga.k.value, p_days: +ga.d.value, p_tests: ga.k.value === 'tests' ? ['anketa', ...tests] : null });
-    if (error) return toast(error.message.includes('NO_CODES') ? t('c_no_codes') : error.message, true);
-    toast(t('saved')); route();
+    const kind = ga.k.value;
+    if (kind === 'tests' && !tests.length) return toast(tr(['Кемінде бір тест таңдаңыз.', 'Выберите хотя бы один тест.', 'Choose at least one test.']), true);
+    const submit = ga.querySelector('button');
+    if (submit.disabled) return;
+    submit.disabled = true;
+    try {
+      const { data: code, error } = await sb.rpc('grant_access', { p_person: id, p_kind: kind, p_days: +ga.d.value, p_tests: kind === 'tests' ? ['anketa', ...tests] : null });
+      if (error) return toast(error.message.includes('NO_CODES') ? t('c_no_codes') : error.message, true);
+      if (location.hash !== hash || !ga.isConnected) return;
+      const box = $('#issued-code');
+      box.hidden = false;
+      box.innerHTML = `<h3>${tr(['Оқушыға жіберетін промокод', 'Промокод для ученика', 'Promo code for the student'])}</h3>
+        <div class="inline wrap"><input readonly value="${esc(code)}" aria-label="${tr(['Промокод', 'Промокод', 'Promo code'])}">
+        <button type="button" class="btn ghost">${t('copy')}</button></div>
+        ${kind === 'tests' ? `<p>${TESTS.filter(x => x.key === 'anketa' || tests.includes(x.key)).map(test => esc(testName(test))).join(' · ')}</p>` : ''}
+        <p class="muted">${tr(['Код осы оқушының аккаунтына бекітілді.', 'Код привязан к аккаунту этого ученика.', 'The code is assigned to this student’s account.'])}</p>`;
+      box.querySelector('button').onclick = async () => {
+        try { await navigator.clipboard.writeText(code); toast(t('copied')); }
+        catch { box.querySelector('input').select(); }
+      };
+    } catch (error) { fail(error); }
+    finally { submit.disabled = false; }
   };
   app().querySelectorAll('[data-rs]').forEach((b) => (b.onclick = async () => {
     const { error } = await sb.rpc('allow_restart', { p_session: b.dataset.rs }); error ? fail(error) : route();

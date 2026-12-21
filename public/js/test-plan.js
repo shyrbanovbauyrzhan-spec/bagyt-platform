@@ -10,8 +10,11 @@ export const testName = test => tr(test.key === 'types16'
 export function canOpenTest(role, codes, key) {
   if (key === 'anketa' || role === 'admin') return true;
   const kind = key === 'qabilet' ? 'qabilet' : 'tests';
-  if (kind === 'tests' && !MAIN_TESTS.some(test => test.key === key)) return false;
-  return codes.some(code => code.kind === kind && (code.allowed_tests == null || code.allowed_tests.includes(key)));
+  const core = MAIN_TESTS.some(test => test.key === key);
+  if (kind === 'tests' && !TESTS.some(test => test.key === key)) return false;
+  return codes.some(code => code.kind === kind &&
+    (code.allowed_tests == null || code.allowed_tests.includes(key)) &&
+    (kind !== 'tests' || core || (code.expanded_test_scope === true && code.allowed_tests?.includes(key))));
 }
 
 export function visibleTests(role, codes) {

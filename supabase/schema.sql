@@ -155,6 +155,7 @@ create table if not exists promo_codes (
   kind          promo_kind not null,
   owner_id      uuid references profiles(id) on delete set null,   -- counselor holding it
   assigned_to   uuid references profiles(id) on delete set null,   -- student / adult
+  expanded_test_scope boolean not null default false,
   allowed_tests text[],                       -- null = all tests of that kind
   valid_days    int  check (valid_days in (7,14,30,60,90,180,365)),
   activated_at  timestamptz,
@@ -363,11 +364,15 @@ returns text language plpgsql security definer set search_path = public, extensi
 declare c text;
 begin
   if not (is_my_student(p_person) or is_admin()) then raise exception 'not your student'; end if;
+  if p_kind = 'tests' and p_tests is not null and not (p_tests <@ array['anketa', 'riasec', 'personality', 'types16', 'gardner', 'klimov', 'egogram', 'enneagram', 'motivation', 'values', 'work_prefs', 'abilities', 'psychotype']::text[]) then
+    raise exception 'INVALID_TEST_SCOPE';
+  end if;
   select code into c from promo_codes
    where owner_id = auth.uid() and kind = p_kind and assigned_to is null and not revoked
    order by created_at limit 1 for update skip locked;
   if c is null then raise exception 'NO_CODES'; end if;
   update promo_codes set assigned_to = p_person, valid_days = p_days, allowed_tests = p_tests,
+         expanded_test_scope = (p_kind = 'tests' and p_tests is not null),
          activated_at = now(), expires_at = now() + make_interval(days => p_days)
    where code = c;
   return c;
@@ -411,7 +416,10 @@ returns boolean language sql stable security definer set search_path = public, e
          or (
            (allowed_tests is null or p_test = any(allowed_tests))
            and (
-             (p_kind = 'tests' and p_test in ('anketa', 'riasec', 'personality', 'types16', 'gardner'))
+             (p_kind = 'tests' and (
+               p_test in ('anketa', 'riasec', 'personality', 'types16', 'gardner')
+               or (expanded_test_scope and p_test = any(allowed_tests) and p_test in ('anketa', 'riasec', 'personality', 'types16', 'gardner', 'klimov', 'egogram', 'enneagram', 'motivation', 'values', 'work_prefs', 'abilities', 'psychotype'))
+             ))
              or (p_kind = 'qabilet' and p_test = 'qabilet')
            )
          )

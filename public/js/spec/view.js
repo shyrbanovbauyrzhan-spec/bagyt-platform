@@ -1,8 +1,8 @@
 import { pageSession } from '../startup.js?v=46';
 import directory from './directory43.js'
-import {guide,bind42} from './guide43.js?v=47'
+import {guide,bind42} from './guide43.js?v=54'
 import {fees,arts} from './fees43.js?v=45'
-import {admissions} from './admit43.js?v=47'
+import {admissions} from './admit43.js?v=54'
 import {focus,matchUni} from './focus43.js?v=45'
 import {added,pairs,institutes} from './more.js?v=41';
 import {extended,hfPair,fallbackNames} from './extended.js?v=40';
@@ -87,7 +87,7 @@ body main:has(.sp-page){margin-left:0!important;width:100%;box-sizing:border-box
 }</style><section class="sp-hero2">
     <div class="sp-hero-txt"><span class="sp-chip">${g.code} · ${esc(T(g.path ? pairs[g.paths.find(x=>x===pageSession.getItem("bagytPair"))||g.path] : g.pair==='HF'?hfPair:PAIRS[g.pair]))}</span><h1>${esc(T(g.name))}</h1><p>${g.code==='B056'?T(['Қозғалыс, күш және беріктік','Движение, силы и прочность','Motion, forces and strength']):g.path?esc(T(g.roles[0][1])):esc(T(g.tag))}</p></div>
     ${gallery}</section>`;
-  const nav = `<nav class="sp-nav">${[0, 1, 2, ...(skills ? [3] : []), 4, 7, 5].map(i => `<a href="#" data-go="s${i}">${esc(T(W.nav[i]))}</a>`).join('')}</nav>`;
+  const nav = `<nav class="sp-nav">${[0, 1, 2, ...(skills ? [3] : []), 4, 5, 7].map(i => `<a href="#" data-go="s${i}">${esc(T(W.nav[i]))}</a>`).join('')}</nav>`;
 
   let eduNote = '';
   if (g.salaryKind === 'edu') { used.add(SALARY.eduNote[1]); eduNote = `<p class="sp-note2">${icon('bulb', 16)} ${esc(T(SALARY.eduNote[0]))}</p>`; }
@@ -105,9 +105,10 @@ body main:has(.sp-page){margin-left:0!important;width:100%;box-sizing:border-box
     return '<a href="'+esc(t[1])+'" rel="noopener" target="_blank">'+num(t[2][g.code])+' ₸ ↗</a><br><small>'+year+'–'+(year+1)+' · '+T(['1-курс, бір жылға','1 курс, за год','Year 1, annual'])+term+'</small>'
   }
   const P = g.programList || PROGRAMS[g.code];
-  const unis = g.uni.slice().sort((a, b) => b[1] - a[1]);
+  const unis = g.uni.slice();
   for(const [id,f] of Object.entries(fees))if(f[2][g.code]&&!unis.some(x=>x[0]===id))unis.push([id,null,null,null])
   for(const id of Object.keys(directory[g.code]||{}))if(UNIS[id]&&!unis.some(x=>x[0]===id))unis.push([id,null,null,null])
+  unis.sort((a, b) => (UNIS[a[0]]?.[0] || a[0]).localeCompare(UNIS[b[0]]?.[0] || b[0], getLang()));
   const card = (u, i) => { const n = UNIS[u[0]] || [fees[u[0]]?.[0]||u[0], '']; const city = n[1] || P?.M[u[0]]?.[0] || '';
     return `<button class="sp-uni" data-u="${u[0]}"><span class="sp-rank">${i + 1}</span>
       <span class="sp-un"><b>${esc(n[0])}</b><small>${icon('map', 12)} ${esc(city)}${city ? ' · ' : ''}${/^\d+$/.test(u[0])?'ЖОО '+u[0]:g.code}${fees[u[0]]?.[2][g.code]?' · '+feeName+' '+(fees[u[0]][3]||2026):''}</small></span>
@@ -124,7 +125,7 @@ body main:has(.sp-page){margin-left:0!important;width:100%;box-sizing:border-box
   const sources = `<details class="sp-sources"><summary>${w('sources')}</summary><ul>${[...used].filter((k) => SRC[k]).map((k) => `<li>${srcLink(k)}</li>`).join('')}</ul></details>`;
 
   app.innerHTML = `<div class="sp-page" style="--c1:${c1};--c2:${c2}"><a class="sp-back" href="#/specialties/${g.paths?.find(x=>x===pageSession.getItem('bagytPair')) || g.path || ({ HF:'history-foreign', MI: 'math-informatics', MF: 'physics-math', BG: 'biology-geography' })[g.pair] || ''}">${w('back')}</a>
-    ${hero}${nav}${about}${roles}${work+skills}${salary}${unisHtml}${grants}${sources}</div>`;
+    ${hero}${nav}${about}${roles}${work+skills}${salary}${grants}${sources}${unisHtml}</div>`;
 
   bind42(app);
   app.querySelector('.sp-nav').addEventListener('click', (e) => { const a = e.target.closest('[data-go]'); if (!a) return; e.preventDefault(); document.getElementById(a.dataset.go)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); });

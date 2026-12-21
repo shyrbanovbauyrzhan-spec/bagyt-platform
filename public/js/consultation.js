@@ -1,6 +1,6 @@
 import { getLang, tr, TESTS } from './i18n.js?v=39';
-import { MAIN_TESTS, testName } from './test-plan.js?v=51';
-import { suggestedCareers } from './career-catalog.js?v=53';
+import { MAIN_TESTS, testName } from './test-plan.js?v=54';
+import { suggestedCareers } from './career-catalog.js?v=54';
 
 const text = value => Array.isArray(value) ? tr(value) : (value?.[getLang()] ?? value?.kk ?? value ?? '');
 const esc = value => String(value).replace(/[&<>"']/g, char => ({
@@ -13,13 +13,13 @@ export function consultationReport(sessions, resources) {
     if (session.status === 'completed' && !latest.has(session.test_key)) latest.set(session.test_key, session);
   }
 
-  const title = tr(['Кәсіби бағдар қорытындысы', 'Итог профориентации', 'Career guidance report']);
+  const title = tr(['Толық кәсіби бағдар есебі', 'Полный отчёт по профориентации', 'Full career guidance report']);
   const missing = MAIN_TESTS.filter(test => !latest.has(test.key));
   const heading = `<p>${MAIN_TESTS.length - missing.length} / ${MAIN_TESTS.length} ${tr(['негізгі тест аяқталған', 'основных тестов завершено', 'core tests completed'])}</p>
     ${missing.length ? `<p class="muted">${tr(['Аяқталмаған тесттер', 'Осталось пройти', 'Tests remaining'])} · ${missing.map(test => esc(testName(test))).join(', ')}</p>` : ''}`;
 
   const questionnaire = latest.get('anketa')?.answers;
-  const context = ['fav_subjects', 'unt_pair', 'dream_jobs', 'top_values', 'strengths'].flatMap(id => {
+  const context = ['free_time', 'flow', 'fav_subjects', 'easy_subjects', 'unt_pair', 'dream_jobs', 'top_values', 'strengths', 'help_needed'].flatMap(id => {
     const question = resources.ANKETA.levels.flatMap(level => level.q).find(q => q.id === id);
     const value = questionnaire?.[id];
     if (!question || value == null || value === '') return [];
@@ -35,7 +35,17 @@ export function consultationReport(sessions, resources) {
     const def = resources.DEFS[test.key];
     const result = row.result;
     let summary = '';
-    if (test.key === 'types16' && /^[EI][SN][TF][JP]$/.test(result?.code ?? '')) summary = result.code;
+    let detail = '';
+    if (test.key === 'types16' && /^[EI][SN][TF][JP]$/.test(result?.code ?? '')) {
+      const axes = resources.AXES;
+      const mixed = Object.keys(axes).every(axis => result.pct?.[axis] === 50);
+      summary = mixed ? tr(['Төрт шкала да тең', 'Все четыре шкалы равны', 'All four scales are equal']) : result.code;
+      detail = Object.entries(axes).filter(([axis]) => Number.isFinite(result.pct?.[axis]))
+        .map(([axis, names]) => {
+          const value = result.pct[axis];
+          return `<li>${esc(text(names[2]))} · ${esc(text(names[0]))} ${value}% / ${esc(text(names[1]))} ${100 - value}%</li>`;
+        }).join('');
+    }
     else if (test.key === 'qabilet' && result?.rank?.length) summary = resources.qabiletShort(result);
     else if (result?.pct) {
       const names = test.key === 'gardner' ? resources.INTEL : def?.profile?.types;
@@ -44,22 +54,68 @@ export function consultationReport(sessions, resources) {
       ).sort((a, b) => b[1] - a[1]);
       if (values.length && values.every(([, score]) => score === values[0][1])) {
         summary = tr(['Көрсеткіштер тең', 'Показатели равны', 'Equal scores']);
-      } else summary = values.slice(0, 3).map(([key, score]) => `${text(names[key].name)} · ${score}%`).join(' · ');
+      } else {
+        summary = values.slice(0, 3).map(([key, score]) => `${text(names[key].name)} · ${score}%`).join(' · ');
+        detail = values.slice(0, 3).map(([key]) => {
+          const description = text(names[key].study || names[key].about);
+          return typeof description === 'string' && description ? `<li><strong>${esc(text(names[key].name))}</strong> · ${esc(description)}</li>` : '';
+        }).join('');
+      }
     }
-    return [`<li><strong>${esc(testName(test))}</strong> ${esc(summary || tr(['Аяқталған', 'Завершено', 'Completed']))}</li>`];
+    if (test.key === 'anketa') return [];
+    return [{ title: testName(test), body: `<p>${esc(summary || tr(['Аяқталған', 'Завершено', 'Completed']))}</p>${detail ? `<ul>${detail}</ul>` : ''}` }];
   });
-  const careers = suggestedCareers(latest.get('riasec')?.result);
-  const body = `${heading}
-    ${context.length ? `<h2>${tr(['Оқушы анкетаға не жазды?', 'Что указал ученик в анкете?', 'What did the student say?'])}</h2><ul>${context.join('')}</ul>` : ''}
-    ${cards.length ? `<h2>${tr(['Тест нәтижелері', 'Результаты тестов', 'Test results'])}</h2><ul>${cards.join('')}</ul>` : ''}
-    <h2>${tr(['Зерттеп көруге болатын бағыттар', 'Направления для изучения', 'Fields to explore'])}</h2>
-    ${careers.length ? `<p>${tr(['Бұл бағыттар кәсіби қызығушылық тестіне сүйеніп ұсынылды.', 'Эти направления предложены на основе теста профессиональных интересов.', 'These suggestions come from the career interest assessment.'])}</p><ol>${careers.map(career =>
-      `<li><a href="#/specialties/${career.code}">${esc(tr(career.title))}</a> · ${career.interests.map(interest => esc(tr(interest))).join(', ')}</li>`).join('')}</ol>`
-      : `<p>${tr(['Қызығушылық нәтижесі шыққанда осы жерден бағыттарды қараңыз. Көрсеткіштер тең болса, бағытты маманмен бірге талқылаған дұрыс.', 'После теста интересов здесь появятся направления. При равных баллах обсудите выбор с консультантом.', 'Check back after the interest test. If scores are equal, discuss the options with a counselor.'])}</p>`}
-    ${cards.length ? `<h2>${tr(['Консультацияда не талқылаймыз?', 'Что обсудить на консультации?', 'Discussion prompts'])}</h2>
-    <ol><li>${tr(['Саған қай іс ұнайды? Оны істеген бір нақты жағдайды айт.', 'Какое дело тебе нравится? Приведи конкретный пример.', 'What activity do you enjoy? Give a concrete example.'])}</li>
-    <li>${tr(['Ұнаған екі бағыттың оқу пәндері мен күнделікті жұмысын салыстыр.', 'Сравни учебные предметы и работу по двум интересным направлениям.', 'Compare the subjects and daily work in two fields.'])}</li>
-    <li>${tr(['Бір бағыттан шағын тапсырма орындап көр. Не оңай, не қиын болғанын талқыла.', 'Возьми небольшую задачу из одной области и обсуди, что было легко или сложно.', 'Try a small task from one field and discuss what felt easy or difficult.'])}</li></ol>
-    <p>${tr(['Тұлғалық сауалнамалар оқушының өзін қалай сипаттайтынын көрсетеді. Нақты дағдыны тапсырма орындау арқылы тексеріңіз.', 'Личностные опросники описывают самооценку ученика. Проверяйте навыки на практических задачах.', 'Personality questionnaires reflect self-description. Check skills with practical tasks.'])}</p>` : ''}`;
-  return { title, body, hasResults: cards.length > 0 };
+  const interest = latest.get('riasec')?.result;
+  const careers = suggestedCareers(interest, questionnaire?.unt_pair);
+  const trait = latest.get('personality')?.result?.pct;
+  const thinking = latest.get('gardner')?.result?.pct;
+  const lead = (scores, definitions) => {
+    const sorted = Object.entries(scores || {}).filter(([key, score]) =>
+      Object.prototype.hasOwnProperty.call(definitions || {}, key) && Number.isFinite(score)).sort((a,b) => b[1]-a[1]);
+    return sorted.length > 1 && sorted[0][1] > sorted[1][1] ? text(definitions[sorted[0][0]].name) : '';
+  };
+  const interestTitle = lead(interest?.pct, resources.DEFS.riasec.profile.types);
+  const traitTitle = lead(trait, resources.DEFS.personality.profile.types);
+  const thinkingTitle = lead(thinking, resources.INTEL);
+  const personal = [
+    interestTitle && tr([
+      `Қызығушылық сауалнамасында «${interestTitle}» бағыты көбірек көрінді. Оқушыдан осы бағыттағы қай әрекетті бұрын өз еркімен істегенін сұраңыз.`,
+      `В опроснике интересов выделилось направление «${interestTitle}». Уточните, какие похожие дела ученик уже выбирал сам.`,
+      `The interest questionnaire highlighted ${interestTitle}. Ask which related activities the student has already chosen independently.`
+    ]),
+    traitTitle && tr([
+      `Өзін сипаттағанда «${traitTitle}» көрсеткіші жоғары шықты. Мұның сабақта және сабақтан тыс жерде қалай көрінетінін бір мысалмен нақтылаңыз.`,
+      `В самоописании выделился показатель «${traitTitle}». Уточните на примере, как это проявляется на уроках и вне школы.`,
+      `The student’s self-description highlighted ${traitTitle}. Ask for a real example inside and outside class.`
+    ]),
+    thinkingTitle && tr([
+      `Гарднер сауалнамасында «${thinkingTitle}» көрсеткіші алда. Қызығушылық пен дағдыны ажырату үшін осыған ұқсас бір қысқа тапсырма беруге болады.`,
+      `В опроснике Гарднера выделился показатель «${thinkingTitle}». Короткое практическое задание поможет уточнить, что получается у ученика.`,
+      `The Gardner questionnaire highlighted ${thinkingTitle}. A short task can help clarify what the student can do independently.`
+    ]),
+    latest.get('types16') && tr([
+      '16 тип сауалнамасын талқылағанда оқушының қай сипаттамамен келісетінін және қандай жағдайда басқаша әрекет ететінін сұраңыз.',
+      'Обсуждая опросник 16 типов, уточните, с чем ученик согласен и в каких ситуациях ведёт себя иначе.',
+      'When discussing the personality-type questionnaire, ask what rings true and in what situations the student acts differently.'
+    ]),
+  ].filter(Boolean);
+  const first = { title: tr(['Оқушының анкетасы', 'Анкета ученика', 'Student questionnaire']), body: heading +
+    (context.length ? `<ul>${context.join('')}</ul>` : `<p>${tr(['Анкетадан көрсетуге дайын жауап жоқ.', 'Пока нет ответов анкеты для отчёта.', 'No questionnaire responses available for the report yet.'])}</p>`) };
+  const portrait = { title: tr(['Оқушының психологиялық портреті', 'Психологический портрет ученика', 'Student profile']),
+    body: personal.length ? personal.map(line => `<p>${esc(line)}</p>`).join('') :
+      `<p>${tr(['Портретті нақтылау үшін оқушының қосымша жауабы мен әңгімелесу қажет.', 'Для уточнения портрета нужны ответы ученика и беседа.', 'Additional responses and a conversation are needed to develop this profile.'])}</p>` };
+  const careerSection = {
+    title: tr(['Зерттеп көруге ұсынылатын мамандықтар', 'Рекомендуемые направления для изучения', 'Career options to explore']),
+    body: careers.length ? `<p>${tr([
+      'Тізім алдымен кәсіптік қызығушылыққа сүйенеді. Оқушы көрсеткен ҰБТ пәндері сәйкес келсе, ол бағыт жоғарырақ шығады. Қалған тесттер консультацияда бағыттарды салыстыруға көмектеседі.',
+      'Порядок основан на профессиональных интересах с учётом указанных профильных предметов ЕНТ. Другие тесты помогают сравнивать направления на консультации.',
+      'The order uses career interests and the stated UNT subjects. The other assessments provide context for comparing options in counseling.'
+    ])}</p><ol>${careers.map(career =>
+      `<li><a href="#/specialties/${career.code}">${esc(tr(career.title))}</a> · ${career.interests.map(interest => esc(tr(interest))).join(', ')}
+      ${career.subjectMatch === true ? `<small>· ${tr(['Таңдаған пәндеріне сай', 'Подходит к выбранным предметам', 'Matches selected subjects'])}</small>` : ''}</li>`).join('')}</ol>`
+      : `<p>${tr(['RIASEC әлі аяқталмаған немесе көрсеткіштері бірдей. Консультацияда оқушыға ұнайтын нақты істерден бастаңыз.', 'RIASEC ещё не завершён или показатели равны. Начните с обсуждения конкретных занятий.', 'RIASEC is incomplete or flat. Start with concrete activities the student enjoys.'])}</p>`,
+  };
+  const sections = [first, ...cards, portrait, careerSection];
+  const body = sections.map(section => `<section><h2>${esc(section.title)}</h2>${section.body}</section>`).join('');
+  return { title, body, sections, hasResults: latest.size > 0 };
 }

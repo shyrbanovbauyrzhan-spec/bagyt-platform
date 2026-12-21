@@ -10,10 +10,9 @@ const labels = {
 
 export function admissions(group, tr, w, num) {
   const verified = eduserScores[group.code];
-  const previous = Object.fromEntries(group.grants.map(([year, , cutoff]) => [year, cutoff]));
   const general = years.map(year => {
     const eduser = verified?.general[year];
-    return eduser == null ? [previous[year], 'GrantKZ'] : [eduser, 'EdUser'];
+    return [eduser, 'EdUser'];
   });
   const table = [
     ['general', general],
@@ -22,7 +21,6 @@ export function admissions(group, tr, w, num) {
   ];
   const source = {
     EdUser: verified?.url,
-    GrantKZ: 'https://grantkz.com/' + group.code.toLowerCase() + '/',
   };
   return `<section class="sp-sec" id="s5">
     <h2>${w('grants')}</h2>
@@ -35,5 +33,6 @@ export function admissions(group, tr, w, num) {
       </table>
     </div>
     <p class="sp-note">${tr(['Конкурсқа құжат тапсыру шегін ЖОО-дан бөлек тексер. Дерек расталмаған жерде сызықша тұр.', 'Порог подачи документов уточняй в вузе. Прочерк означает, что данных для этого года нет.', 'Check the application threshold with the university. A dash indicates unavailable data.'])}</p>
+    <p><a href="${verified?.url || 'https://eduser.app/specialities/'}" target="_blank" rel="noopener">${tr(['EdUser-де грант пен квоталарды ашу', 'Гранты и квоты в EdUser', 'Open grants and quotas in EdUser'])}</a></p>
   </section>`;
 }
