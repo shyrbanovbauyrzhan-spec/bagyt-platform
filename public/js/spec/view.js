@@ -2,7 +2,7 @@ import { pageSession } from '../startup.js?v=46';
 import directory from './directory43.js'
 import {guide,bind42} from './guide43.js?v=59'
 import {fees,arts} from './fees43.js?v=45'
-import {admissions, eduserLink} from './admit43.js?v=59'
+import {admissions, eduserLink} from './admit60.js'
 import {focus,matchUni} from './focus43.js?v=45'
 import {added,pairs,institutes} from './more.js?v=41';
 import {extended,hfPair,fallbackNames} from './extended.js?v=40';

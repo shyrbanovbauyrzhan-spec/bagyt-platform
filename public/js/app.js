@@ -781,7 +781,7 @@ views.specialties = async (mode, next, detail) => {
   const hash = location.hash;
   if (/^BM?\d{3}$/.test(mode || '')) {
     const [{ specGroups, specPage }, graduateCareers] = await Promise.all([
-      import('./spec/view.js?v=59'),
+      import('./spec/view.js?v=60'),
       getLang() === 'kk' && mode !== 'B001' ? import('./spec/graduate-careers.js?v=56') : null,
     ]);
     if (hash !== location.hash) return;
@@ -792,7 +792,7 @@ views.specialties = async (mode, next, detail) => {
       return;
     }
   }
-  const { careerCatalog } = await import('./career-catalog.js?v=59');
+  const { careerCatalog } = await import('./career-catalog60.js');
   const byInterest = mode === 'riasec';
   let result;
   if (byInterest && sb && state.me) {
