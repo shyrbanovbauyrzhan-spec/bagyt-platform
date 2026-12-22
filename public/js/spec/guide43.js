@@ -4,6 +4,21 @@ import cases from './cases43.js'
 import {jobs} from './jobs42.js'
 import lessons from './lessons45.js'
 import {mechanics} from './mechanics45.js'
+import careerVisuals from './career-visuals.js?v=57';
+
+function careerPhoto(code, index, title) {
+  const tile = careerVisuals[code]?.[index];
+  if (tile == null) return '';
+  const atlas = Math.floor(tile / 16);
+  const column = tile % 4;
+  const row = Math.floor(tile / 4) % 4;
+  const safeTitle = String(title).replace(/[&<>]/g, char => ({'&':'&amp;', '<':'&lt;', '>':'&gt;'}[char]));
+  return `<figure class="career-photo">
+    <div class="career-photo-tile" aria-hidden="true" data-photo="./media/career-work/${atlas}.webp"
+      style="background-position:${column * 100 / 3}% ${row * 100 / 3}%"></div>
+    <figcaption>${safeTitle}</figcaption>
+  </figure>`;
+}
 export function guide(g,groups,L,T,w,esc,careers){
 const j=groups.indexOf(g),i=g.index
 const pic=(n,k)=>['p'+n,k]
@@ -61,6 +76,10 @@ const gallery=`<style>
 .jobs42 .pic42{width:min(90%,225px);margin:6px auto 16px;box-shadow:0 0 0 5px #f0f5ff}
 .jobs42 article{color:#213650}
 .jobs42.career-options{margin-top:16px}
+.career-photo{margin:0 0 12px;overflow:hidden;border-radius:14px;background:#edf4fa}
+.career-photo-tile{width:100%;aspect-ratio:1;background-color:#e5edf4;background-repeat:no-repeat;background-size:400% 400%}
+.career-photo figcaption{color:#38546c;padding:7px 10px;font-size:.79rem;line-height:1.35}
+.career-options article h3{font-size:1.06rem}
 .jobs42 .career-field{margin:10px 0;line-height:1.55}
 .jobs42 .career-field b{color:#18366b}
 .jobs42 .career-field:last-child{margin-bottom:0}
@@ -83,8 +102,9 @@ const careerField = (label, content) => `<p class="career-field"><b>${label}</b>
 const taskField = content => careerField('Нақты не істейді?', content);
 const skillField = content => careerField('Қандай дағды керек?', content);
 const workplaceField = content => careerField('Қайда жұмыс істейді?', content);
-const careerOptions = careers ? `<div class="jobs42 career-options">${careers.roles.map(role => `
+const careerOptions = careers ? `<div class="jobs42 career-options">${careers.roles.map((role, index) => `
   <article data-career-option>
+    ${careerPhoto(g.code, index, role.title)}
     <h3>${esc(role.title)}</h3>
     ${taskField(role.task)}
     ${skillField(role.skills)}

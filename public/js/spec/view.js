@@ -1,6 +1,6 @@
 import { pageSession } from '../startup.js?v=46';
 import directory from './directory43.js'
-import {guide,bind42} from './guide43.js?v=56'
+import {guide,bind42} from './guide43.js?v=57'
 import {fees,arts} from './fees43.js?v=45'
 import {admissions, eduserLink} from './admit43.js?v=55'
 import {focus,matchUni} from './focus43.js?v=45'

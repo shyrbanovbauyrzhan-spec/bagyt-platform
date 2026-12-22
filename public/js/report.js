@@ -1,11 +1,21 @@
 // BAĞYT · PDF reports. Builds A4 pages from HTML and downloads them as a real .pdf file.
-const LIBS = ['https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js', 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js'];
-let loading;
-const load1 = (src) => new Promise((ok, bad) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => bad(new Error('PDF library failed to load')); document.head.appendChild(s); });
+const LIBS = [new URL('./vendor/jspdf-2.5.1.umd.min.js', import.meta.url).href, 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js'];
+let loading, pdfWriter;
+const load1 = (src) => new Promise((ok, bad) => {
+  const script = document.createElement('script');
+  script.src = src;
+  script.onload = ok;
+  script.onerror = () => { script.remove(); bad(new Error('PDF library failed to load')); };
+  document.head.appendChild(script);
+});
+export function loadPdfWriter() {
+  if (window.jspdf?.jsPDF) return Promise.resolve(window.jspdf.jsPDF);
+  return pdfWriter ||= load1(LIBS[0]).then(() => window.jspdf.jsPDF)
+    .catch(error => { pdfWriter = null; throw error; });
+}
 function loadLib() {
-  if (window.jspdf && window.html2canvas) return Promise.resolve();
-  loading ||= Promise.all(LIBS.map(load1));
-  return loading;
+  return Promise.all([loadPdfWriter(), window.html2canvas ? Promise.resolve() :
+    (loading ||= load1(LIBS[1]).catch(error => { loading = null; throw error; }))]);
 }
 
 /** pagesHtml: string of <section class="pdf-page">…</section> blocks */

@@ -1265,3 +1265,19 @@ svg.result-thumb{width:62px;height:62px;aspect-ratio:1;border-radius:14px}
 }
 .career-practice-options label{display:block;border:1px solid var(--edge);border-radius:12px;padding:10px 12px;cursor:pointer}
 .career-practice-options label input{accent-color:#1d65ae}
+
+.consultation{max-width:960px;margin-inline:auto}
+.consult-index,.consult-links{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}
+.consult-index button{max-width:100%;white-space:normal;text-align:start}
+.consult-page{margin:20px 0;padding:clamp(14px,3vw,26px);border:1px solid #d9e6f3;border-radius:18px;scroll-margin-top:90px}
+.consult-page h2{margin:0 0 18px;color:#183b61}
+.consult-kicker{margin:0 0 7px;color:#506d86;font-size:.88rem;font-weight:700}
+.consult-block{margin:0 0 17px}
+.consult-block:last-child{margin-bottom:0}
+.consult-block h3{font-size:1rem;color:#225575}
+.consult-block p{margin:0;line-height:1.65}
+.consult-bars{max-width:620px;padding:0;list-style:none}
+.consult-bars li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;margin:11px 0}
+.consult-bars meter{grid-column:1/-1;width:100%;height:10px;accent-color:#17857c}
+.consult-links a{color:#18507a;text-decoration:underline;margin-right:12px}
+#promo-share-fallback{width:100%;margin-top:12px}

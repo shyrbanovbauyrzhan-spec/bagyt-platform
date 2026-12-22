@@ -410,7 +410,7 @@ views.consultation = async (studentId) => {
       id === me.id ? { data: me } : sb.from('profiles').select('id,first_name,last_initial,counselor_id,counselor_confirmed').eq('id', id).maybeSingle(),
       sb.from('test_sessions').select('test_key,status,result,answers,completed_at').eq('user_id', id).eq('status', 'completed').order('completed_at', { ascending: false }),
       loadTestResources(),
-      import('./consultation.js?v=55'),
+      getLang() === 'kk' ? import('./consultation57.js?v=57') : import('./consultation.js?v=55'),
     ]), 20000);
   if (location.hash !== hash || state.me?.id !== me.id) return;
   if (profileError || error) throw profileError || error;
@@ -421,10 +421,26 @@ views.consultation = async (studentId) => {
   const report = consultationReport(sessions || [], resources);
   const back = id === me.id ? '#/tests' : '#/counselor/student/' + encodeURIComponent(id);
   app().innerHTML = `<p><a class="link" href="${back}">← ${t('back')}</a></p>
-    <section class="surface pad" style="overflow-wrap:anywhere"><h1>${report.title}</h1><p><b>${displayName(owner)}</b></p>${report.body}
-    ${report.hasResults ? `<button type="button" class="btn primary" id="consultation-pdf">${tr(['Қорытындыны PDF жүктеу', 'Скачать итог в PDF', 'Download report PDF'])}</button>` : ''}</section>`;
+    <section class="surface pad consultation" style="overflow-wrap:anywhere"><h1>${report.title}</h1><p><b>${displayName(owner)}</b></p>
+    ${report.hasResults ? `<p><button type="button" class="btn primary" id="consultation-pdf">${tr(['Қорытындыны PDF жүктеу', 'Скачать итог в PDF', 'Download report PDF'])}</button></p>` : ''}
+    ${report.body}</section>`;
+  app().querySelectorAll('[data-consult-jump]').forEach(control => control.onclick = () =>
+    document.getElementById('consult-page-' + control.dataset.consultJump)?.scrollIntoView({ block: 'start' }));
   const button = $('#consultation-pdf');
   if (button) button.onclick = async () => {
+    if (button.disabled) return;
+    if (report.sections[0]?.blocks) {
+      button.disabled = true;
+      const label = button.textContent;
+      button.textContent = 'PDF дайындалып жатыр…';
+      try {
+        const { saveConsultationPdf } = await import('./consultation-pdf.js?v=57');
+        const student = [owner.first_name || '—', owner.last_initial ? owner.last_initial + '.' : ''].filter(Boolean).join(' ');
+        await saveConsultationPdf(report, student, fmtDate(new Date()));
+      } catch (error) { fail(error); }
+      finally { button.disabled = false; button.textContent = label; }
+      return;
+    }
     const pages = report.sections.map((section, index) => resources.simplePages(
       report.title, displayName(owner), fmtDate(new Date()), `<h2>${esc(section.title)}</h2>${section.body}
       <p class="muted">${index + 1} / ${report.sections.length}</p>`
@@ -765,7 +781,7 @@ views.specialties = async (mode, next, detail) => {
   const hash = location.hash;
   if (/^BM?\d{3}$/.test(mode || '')) {
     const [{ specGroups, specPage }, graduateCareers] = await Promise.all([
-      import('./spec/view.js?v=56'),
+      import('./spec/view.js?v=57'),
       getLang() === 'kk' && mode !== 'B001' ? import('./spec/graduate-careers.js?v=56') : null,
     ]);
     if (hash !== location.hash) return;
@@ -986,7 +1002,8 @@ async function counselorStudent(id) {
   <p><a class="btn ghost" href="#/consultation/${encodeURIComponent(s.id)}">${consultationLabel()}</a></p>
   <div class="grid2">
     <section class="surface pad"><h2>${t('c_give_access')}</h2>
-      ${live.length ? `<ul class="list">${live.map((c) => `<li><b>${t('kind_' + c.kind)}</b><span class="muted">${t('until')} ${fmtDate(c.expires_at)}</span></li>`).join('')}</ul>` : ''}
+      ${live.length ? `<ul class="list">${live.map((c) => `<li class="wrap"><b>${t('kind_' + c.kind)}</b><span class="muted">${t('until')} ${fmtDate(c.expires_at)}</span>
+      ${c.code ? `<button type="button" class="btn small ghost" data-share-promo="${esc(c.code)}">${tr(['Кодты жіберу', 'Отправить код', 'Share code'])}</button>` : ''}</li>`).join('')}</ul>` : ''}
       <form id="ga" class="form">
         <label>${t('kind_tests')}/QABILET/${t('kind_grant')}<select name="k">${['tests', 'qabilet', 'grant'].map((k) => `<option value="${k}">${t('kind_' + k)}</option>`).join('')}</select></label>
         <label>${t('c_validity')}<select name="d">${DAYS.map((d) => `<option value="${d}" ${d === 30 ? 'selected' : ''}>${t('d' + d)}</option>`).join('')}</select></label>
@@ -1002,6 +1019,34 @@ async function counselorStudent(id) {
       <form id="un" class="inline wrap"><input name="p" placeholder="math-physics" maxlength="40"><input name="tot" type="number" min="0" max="140" placeholder="Σ" required><input name="d" type="date"><button class="btn">${t('add')}</button></form></section>
   </div>
   ${(() => { const a = (sess || []).find((q) => q.test_key === 'anketa' && q.status === 'completed'); return a ? `<section class="surface pad"><h2>📝 ${tr(testResources.ANKETA.title ? [testResources.ANKETA.title.kk, testResources.ANKETA.title.ru, testResources.ANKETA.title.en] : 'Анкета')}</h2>${answersTable(testResources.ANKETA, a.answers)}</section>` : ''; })()}`;
+  const sharePromo = async (code, scope = [], kind = 'tests') => {
+    const url = new URL('#/cabinet', location.href).href;
+    const names = TESTS.filter(test => scope.includes(test.key)).map(testName);
+    const instruction = tr([
+      'Сәлем! BAĞYT-тағы жеке кабинетіңе кіріп, «Промокодым бар» бөліміне осы кодты енгіз.',
+      'Привет! Войди в личный кабинет BAĞYT и введи код в разделе «У меня есть промокод».',
+      'Hi! Sign in to your BAĞYT account and enter the code under “I have a promo code”.',
+    ]);
+    const message = [instruction, code, names.length ? names.join(' · ') : t('kind_' + kind), url].join('\n');
+    if (typeof navigator.share === 'function') {
+      try { await navigator.share({ title: 'BAĞYT', text: message }); return; }
+      catch (error) { if (error.name === 'AbortError') return; }
+    }
+    try { await navigator.clipboard.writeText(message); toast(tr(['Жіберуге дайын мәтін көшірілді.', 'Сообщение для отправки скопировано.', 'The ready-to-send message was copied.'])); }
+    catch {
+      if (location.hash !== hash) return;
+      $('#promo-share-fallback')?.remove();
+      const copy = document.createElement('textarea');
+      copy.id = 'promo-share-fallback'; copy.readOnly = true; copy.rows = 5; copy.value = message;
+      copy.setAttribute('aria-label', tr(['Жіберетін хабарлама', 'Сообщение для отправки', 'Message to share']));
+      const shareBox = $('#issued-code');
+      shareBox.hidden = false; shareBox.append(copy); copy.focus(); copy.select();
+    }
+  };
+  app().querySelectorAll('[data-share-promo]').forEach(button => button.onclick = () => {
+    const row = live.find(code => code.code === button.dataset.sharePromo);
+    if (row) sharePromo(row.code, row.allowed_tests || [], row.kind);
+  });
   const ga = $('#ga');
   ga.k.onchange = () => { $('#tl').hidden = ga.k.value !== 'tests'; };
   ga.onsubmit = async (e) => {
@@ -1020,10 +1065,13 @@ async function counselorStudent(id) {
       box.hidden = false;
       box.innerHTML = `<h3>${tr(['Оқушыға жіберетін промокод', 'Промокод для ученика', 'Promo code for the student'])}</h3>
         <div class="inline wrap"><input readonly value="${esc(code)}" aria-label="${tr(['Промокод', 'Промокод', 'Promo code'])}">
-        <button type="button" class="btn ghost">${t('copy')}</button></div>
+        <button type="button" class="btn ghost" data-copy-code>${t('copy')}</button>
+        <button type="button" class="btn primary" data-send-code>${tr(['Оқушыға жіберу', 'Отправить ученику', 'Share with student'])}</button></div>
         ${kind === 'tests' ? `<p>${TESTS.filter(x => x.key === 'anketa' || tests.includes(x.key)).map(test => esc(testName(test))).join(' · ')}</p>` : ''}
         <p class="muted">${tr(['Код осы оқушының аккаунтына бекітілді.', 'Код привязан к аккаунту этого ученика.', 'The code is assigned to this student’s account.'])}</p>`;
-      box.querySelector('button').onclick = async () => {
+      box.querySelector('[data-send-code]').onclick = () => sharePromo(code, kind === 'tests' ? ['anketa', ...tests] : [], kind);
+      if (!live.some(entry => entry.code === code)) live.push({ code, kind, allowed_tests: kind === 'tests' ? ['anketa', ...tests] : [] });
+      box.querySelector('[data-copy-code]').onclick = async () => {
         try { await navigator.clipboard.writeText(code); toast(t('copied')); }
         catch { box.querySelector('input').select(); }
       };

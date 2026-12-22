@@ -118,7 +118,7 @@ export function suggestedCareers(result, subjectChoice, limit = 12, skillResult 
     .sort((a, b) => score(b) - score(a) || a[0].localeCompare(b[0], 'en', { numeric: true }))
     .slice(0, limit)
     .map(([code, , profile, title]) => ({
-      code, title, interests: [...profile].map(key => interestNames[key]), subjectMatch: pair ? compatible.has(code) : null,
+      code, title, profile, rankScore: score([code, null, profile]), interests: [...profile].map(key => interestNames[key]), subjectMatch: pair ? compatible.has(code) : null,
     }));
 }
 
