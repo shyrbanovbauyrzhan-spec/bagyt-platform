@@ -35,7 +35,7 @@ export const compareNav = active => `<nav class="ad-quick" aria-label="${label('
 function photo(id) {
   const value = universityProfiles[id]?.photo;
   if (!value) return '';
-  return `<figure class="ad-university-photo"><img src="${e(value.path)}" width="900" height="600" loading="lazy" decoding="async" alt="${label('Университет ғимараты','Здание университета','University building')}"><figcaption>${official(value.source,value.creator)} · ${official('https://creativecommons.org/licenses/by-sa/4.0/','CC BY-SA 4.0')}</figcaption></figure>`;
+  return `<figure class="ad-university-photo"><img src="${e(value.path)}" width="900" height="600" loading="lazy" decoding="async" alt="${label('Университет ғимараты','Здание университета','University building')}"><figcaption>${official(value.source,value.creator)} · ${official('https://creativecommons.org/licenses/by-sa/4.0/','CC BY-SA 4.0')} · ${label('Өлшемі кішірейтілді, WebP нұсқасы','Уменьшено и преобразовано в WebP','Resized and converted to WebP')}</figcaption></figure>`;
 }
 
 function catalog(root, index) {
