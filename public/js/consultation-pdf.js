@@ -48,10 +48,10 @@ export async function saveConsultationPdf(report, student, date) {
   };
   const room = required => { if (y + required > bottom) newPage(true); };
   const printHeading = text => {
-    const lines = linesFor(text, 11, 'bold');
-    room(lines.length * 5 + 11);
-    font(11, blue, 'bold');
-    lines.forEach(line => { doc.text(line, left, y); y += 5; });
+    const lines = linesFor(text, 12, 'bold');
+    room(lines.length * 5.7 + 13);
+    font(12, blue, 'bold');
+    lines.forEach(line => { doc.text(line, left, y); y += 5.7; });
     y += 1.8;
   };
   for (const [index, page] of report.sections.entries()) {
@@ -81,12 +81,12 @@ export async function saveConsultationPdf(report, student, date) {
           for (const line of lines) { doc.textWithLink(line, left, y, { url }); y += 4.6; }
         }
       } else {
-        const lines = linesFor(block.text, 11);
-        font(11);
+        const lines = linesFor(block.text, 12.5);
+        font(12.5);
         for (const line of lines) {
-          if (y + 5 > bottom) { newPage(true); font(11); }
+          if (y + 6 > bottom) { newPage(true); font(12.5); }
           doc.text(line, left, y);
-          y += 5.05;
+          y += 6.1;
         }
       }
       y += 5;

@@ -410,7 +410,7 @@ views.consultation = async (studentId) => {
       id === me.id ? { data: me } : sb.from('profiles').select('id,first_name,last_initial,counselor_id,counselor_confirmed').eq('id', id).maybeSingle(),
       sb.from('test_sessions').select('test_key,status,result,answers,completed_at').eq('user_id', id).eq('status', 'completed').order('completed_at', { ascending: false }),
       loadTestResources(),
-      getLang() === 'kk' ? import('./consultation57.js?v=57') : import('./consultation.js?v=55'),
+      getLang() === 'kk' ? import('./consultation57.js?v=58') : import('./consultation.js?v=55'),
     ]), 20000);
   if (location.hash !== hash || state.me?.id !== me.id) return;
   if (profileError || error) throw profileError || error;
@@ -434,7 +434,7 @@ views.consultation = async (studentId) => {
       const label = button.textContent;
       button.textContent = 'PDF дайындалып жатыр…';
       try {
-        const { saveConsultationPdf } = await import('./consultation-pdf.js?v=57');
+        const { saveConsultationPdf } = await import('./consultation-pdf.js?v=58');
         const student = [owner.first_name || '—', owner.last_initial ? owner.last_initial + '.' : ''].filter(Boolean).join(' ');
         await saveConsultationPdf(report, student, fmtDate(new Date()));
       } catch (error) { fail(error); }
@@ -781,7 +781,7 @@ views.specialties = async (mode, next, detail) => {
   const hash = location.hash;
   if (/^BM?\d{3}$/.test(mode || '')) {
     const [{ specGroups, specPage }, graduateCareers] = await Promise.all([
-      import('./spec/view.js?v=57'),
+      import('./spec/view.js?v=58'),
       getLang() === 'kk' && mode !== 'B001' ? import('./spec/graduate-careers.js?v=56') : null,
     ]);
     if (hash !== location.hash) return;

@@ -4,7 +4,7 @@ import cases from './cases43.js'
 import {jobs} from './jobs42.js'
 import lessons from './lessons45.js'
 import {mechanics} from './mechanics45.js'
-import careerVisuals from './career-visuals.js?v=57';
+import careerVisuals from './career-visuals.js?v=58';
 
 function careerPhoto(code, index, title) {
   const tile = careerVisuals[code]?.[index];
@@ -16,7 +16,7 @@ function careerPhoto(code, index, title) {
   return `<figure class="career-photo">
     <div class="career-photo-tile" aria-hidden="true" data-photo="./media/career-work/${atlas}.webp"
       style="background-position:${column * 100 / 3}% ${row * 100 / 3}%"></div>
-    <figcaption>${safeTitle}</figcaption>
+    <figcaption><h3>${safeTitle}</h3></figcaption>
   </figure>`;
 }
 export function guide(g,groups,L,T,w,esc,careers){
@@ -80,6 +80,7 @@ const gallery=`<style>
 .career-photo-tile{width:100%;aspect-ratio:1;background-color:#e5edf4;background-repeat:no-repeat;background-size:400% 400%}
 .career-photo figcaption{color:#38546c;padding:7px 10px;font-size:.79rem;line-height:1.35}
 .career-options article h3{font-size:1.06rem}
+.sp-page .jobs42 .career-photo h3{font-size:.82rem;line-height:1.38;margin:0}
 .jobs42 .career-field{margin:10px 0;line-height:1.55}
 .jobs42 .career-field b{color:#18366b}
 .jobs42 .career-field:last-child{margin-bottom:0}
@@ -104,8 +105,7 @@ const skillField = content => careerField('Қандай дағды керек?',
 const workplaceField = content => careerField('Қайда жұмыс істейді?', content);
 const careerOptions = careers ? `<div class="jobs42 career-options">${careers.roles.map((role, index) => `
   <article data-career-option>
-    ${careerPhoto(g.code, index, role.title)}
-    <h3>${esc(role.title)}</h3>
+    ${careerPhoto(g.code, index, role.title) || `<h3>${esc(role.title)}</h3>`}
     ${taskField(role.task)}
     ${skillField(role.skills)}
     ${workplaceField(role.workplace)}

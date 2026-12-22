@@ -2,18 +2,24 @@ import { TESTS } from './i18n.js?v=39';
 import { MAIN_TESTS } from './test-plan.js?v=54';
 import { TALENTS } from './tests/qabilet.js?v=46';
 import { notes } from './consultation-notes.js?v=57';
-import { studyRoutes } from './consultation-study.js?v=57';
+import { studyRoutes } from './consultation-study.js?v=58';
+import { activitySkills } from './career-catalog.js?v=58';
 
 const kk = value => Array.isArray(value) ? value[0] : value?.kk ?? value ?? '';
 const esc = value => String(value ?? '').replace(/[&<>"']/g,
   char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
-const answerText = value => String(value ?? '').trim().replace(/\s+/g, ' ').slice(0, 230);
+const readable = (value, limit) => {
+  const text = String(value ?? '').trim().replace(/\s+/g, ' ');
+  if (text.length <= limit) return text;
+  const boundary = text.lastIndexOf(' ', limit);
+  return text.slice(0, boundary > limit / 2 ? boundary : limit).trimEnd() + '…';
+};
 const validScore = score => Number.isFinite(score) && score >= 0 && score <= 100;
 const section = (title, subtitle, blocks) => ({ title, subtitle, blocks: blocks.filter(Boolean) });
 const paragraph = (heading, text) => ({ heading, text });
 const description = entry => {
   const value = kk(entry?.study || entry?.about || entry?.tag);
-  return typeof value === 'string' ? answerText(value) : '';
+  return typeof value === 'string' ? readable(value, 440) : '';
 };
 
 function testMetrics(key, result, resources) {
@@ -80,7 +86,6 @@ function individualPages(test, values, data) {
   ];
 }
 
-const parallelSkills = { R: '2', I: '0', A: '3', S: '1', E: '4', C: '4' };
 const dominant = rows => rows?.length > 1 && rows[0].score - rows[1].score > 8 ? rows[0] : null;
 const line = row => row ? `«${row.name}» (${row.score})` : '';
 const highPriorities = (rows, max = 2) => rows?.length > 1 && rows[0].score !== rows.at(-1).score
@@ -93,7 +98,7 @@ function portraitPages(metrics, context, testCount) {
   const skill = metrics.abilities || [];
   const interests = highPriorities(interest);
   const skillLead = dominant(skill);
-  const link = interests && skill.find(row => row.key === parallelSkills[interest[0].key]);
+  const link = interests && skill.find(row => row.key === activitySkills[interest[0].key]);
   const climate = highPriorities(metrics.work_prefs);
   const traits = highPriorities(metrics.personality);
   const values = highPriorities(metrics.values);
@@ -105,6 +110,10 @@ function portraitPages(metrics, context, testCount) {
   const subjects = context.get('easy_subjects') || context.get('fav_subjects');
   const peer = metrics.types16?.find(row => row.key === 'EI');
   const style = metrics.types16?.find(row => row.key === 'JP');
+  const talents = highPriorities(metrics.qabilet);
+  const habits = highPriorities(metrics.egogram, 1);
+  const extraMotives = highPriorities(metrics.enneagram, 1);
+  const situational = metrics.psychotype?.some(row => row.score !== metrics.psychotype[0].score);
   const compareWork = climate && traits
     ? `Жұмыс ортасында ${climate} жиі таңдалған, ал мінез туралы жауаптарда ${traits} көрінеді. Бірі қолайлы жағдайды көрсетеді, екіншісі оқушының сол жағдайда өзін қалай ұстайтынын әңгімелеуге көмектеседі. Бір топтық және бір жеке жұмысты салыстырыңыз.`
     : climate
@@ -140,7 +149,10 @@ function portraitPages(metrics, context, testCount) {
         ? `Құндылық таңдауда ${values}, ынтада ${motives} көрінеді. Бірі жұмыстан не күтетінін, екіншісі қиын тұста жұмысты жалғастыруға не көмектесетінін ашуы мүмкін. Екеуіне ортақ бір жобаны және сәйкес келмеген бір жағдайды сұраңыз.`
         : (values || motives) ? `Оқушы үшін ${values || motives} жоғарырақ. Оны қай күні, қай жұмыста сезінгенін және шарт өзгерсе не істейтінін нақтылаңыз.`
         : 'Құндылық пен ынта шкалалары бойынша дерек жеткіліксіз. Оқушыға бір істі бастап, кейін неге жалғастырғанын мысалмен айтқызыңыз.'),
-      paragraph('Қысым мен кері байланыс', 'Жаңа тапсырмада түсінбеген тұсын қалай сұрайтынын және қате шыққан соң қандай қадам жасайтынын байқап көріңіз. Дедлайн, топтағы рөл және нұсқаулықтың анықтығы өзгерсе, жауабы да өзгеруі мүмкін.'),
+      talents && paragraph('Өзіндік баға мен таңдалған әрекет', `QABILET жауаптарындағы ${talents} тақырыптарын ${skillLead ? 'өзіндік бағалаудағы ' + line(skillLead) + ' дағдысымен' : 'оқушының соңғы сәтті жұмысымен'} байланыстырып көріңіз. Оқушы сипаттамамен келіскенде, оны дәлелдейтін нәтиже мен басқа адамның кері байланысын бөлек сұраңыз.`),
+      paragraph('Қысым мен кері байланыс', (habits || extraMotives || situational)
+        ? `${habits ? 'Қарым-қатынас жауабында ' + habits + ' байқалды. ' : ''}${extraMotives ? 'Эннеаграммада ' + extraMotives + ' сипаттамасын өзі жиі таңдаған. ' : ''}${situational ? 'Жағдаяттарға берген жауабы да әртүрлі. ' : ''}Осы жауаптарды бір оқиғаға қолданып салыстырыңыз. Топ оған ескерту жасағанда, оқушы не істеді, неге солай істеді және басқа топта қалай әрекет етер еді?`
+        : 'Жаңа тапсырмада көмекті қалай сұрайтынын және қате шыққан соң қандай қадам жасайтынын байқаңыз. Топтағы рөл мен нұсқаулық өзгерсе, жауабы да өзгеруі мүмкін.'),
       paragraph('Оқушыдан сұраңыз', '«Өзіңді жақсы көрсеткен бір жұмыс пен қиналған бір жұмысты салыстыршы. Айырмашылық неде болды — тапсырма, орта, уақыт, әлде қолдау ма?»'),
     ]),
     section('Оқушының психологиялық портреті', '3/3 · Консультация шешімі және келесі қадам', [
@@ -179,8 +191,8 @@ export function consultationReport(sessions, resources) {
     const question = questions.find(q => q.id === key);
     const raw = answers?.[key];
     if (!question || raw == null || raw === '') return [];
-    const value = answerText((Array.isArray(raw) ? raw : [raw]).map(item =>
-      kk(question.options?.find(option => String(option.v) === String(item))?.label ?? item)).filter(Boolean).join(', '));
+    const value = readable((Array.isArray(raw) ? raw : [raw]).map(item =>
+      kk(question.options?.find(option => String(option.v) === String(item))?.label ?? item)).filter(Boolean).join(', '), 230);
     return value ? [[key, value]] : [];
   }));
   const title = 'Толық кәсіби бағдар есебі';

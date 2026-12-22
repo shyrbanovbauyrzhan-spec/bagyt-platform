@@ -95,7 +95,7 @@ const questionnairePairs = {
   'hist-geo': 'history-geography', 'eng-hist': 'history-foreign', creative: 'creative',
 };
 
-const activitySkills = { R: '2', I: '0', A: '3', S: '1', E: '4', C: '4' };
+export const activitySkills = { R: '2', I: '0', A: '3', S: '1', E: '4', C: '4' };
 
 export function suggestedCareers(result, subjectChoice, limit = 12, skillResult = null) {
   const match = interestRanking(result);
@@ -117,9 +117,15 @@ export function suggestedCareers(result, subjectChoice, limit = 12, skillResult 
     .filter(([, , profile]) => match(profile) != null)
     .sort((a, b) => score(b) - score(a) || a[0].localeCompare(b[0], 'en', { numeric: true }))
     .slice(0, limit)
-    .map(([code, , profile, title]) => ({
-      code, title, profile, rankScore: score([code, null, profile]), interests: [...profile].map(key => interestNames[key]), subjectMatch: pair ? compatible.has(code) : null,
-    }));
+    .map(group => {
+      const [code, , profile, title] = group;
+      return {
+        code, title, profile,
+        rankScore: score(group),
+        interests: [...profile].map(key => interestNames[key]),
+        subjectMatch: pair ? compatible.has(code) : null,
+      };
+    });
 }
 
 export function careerCatalog(root, interestResult, resultMode, selection, group) {

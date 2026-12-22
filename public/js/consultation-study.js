@@ -1,5 +1,5 @@
-import { suggestedCareers } from './career-catalog.js?v=57';
-import { specGroups } from './spec/view.js?v=57';
+import { activitySkills, suggestedCareers } from './career-catalog.js?v=58';
+import { specGroups } from './spec/view.js?v=58';
 import graduateCareers from './spec/graduate-careers.js?v=56';
 
 const families = {
@@ -59,9 +59,8 @@ const activities = {
   E: 'адамдарды жұмылдырып, шешім ұсыну және келісу',
   C: 'кесте, жазба және жұмыс тәртібін дәл жүргізу',
 };
-const activitySkills = { R: '2', I: '0', A: '3', S: '1', E: '4', C: '4' };
 
-export function studyRoutes(interest, subjects, ability, format, startingAt = 0) {
+export function studyRoutes(interest, subjects, ability, format) {
   const ordered = suggestedCareers(interest, subjects, 140, ability)
     .filter(route => catalog.has(route.code));
   if (!ordered.length) return [];
@@ -74,7 +73,7 @@ export function studyRoutes(interest, subjects, ability, format, startingAt = 0)
     list.push(route);
     byFamily.set(family, list);
   }
-  return [...byFamily.values()].slice(startingAt, 8).map(([route, ...similar], index) => {
+  return [...byFamily.values()].slice(0, 8).map(([route, ...similar], index) => {
     const group = catalog.get(route.code);
     const detail = graduateCareers[route.code];
     const [first, second] = route.profile;
