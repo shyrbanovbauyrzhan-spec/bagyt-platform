@@ -2,7 +2,7 @@ import { pageSession } from '../startup.js?v=46';
 import directory from './directory43.js'
 import {guide,bind42} from './guide43.js?v=59'
 import {fees,arts} from './fees43.js?v=45'
-import {admissions, eduserLink} from './admit60.js'
+import {admissions, eduserLink} from './admit60.js?v=61'
 import {focus,matchUni} from './focus43.js?v=45'
 import {added,pairs,institutes} from './more.js?v=41';
 import {extended,hfPair,fallbackNames} from './extended.js?v=40';
@@ -22,6 +22,7 @@ const SALARY = { ...S1, ...SALARY2 };
 const PROGRAMS = { ...P1, ...PROGRAMS2 };
 export const specPhoto = (code) => PHOTOS[code] || null;
 export const specGroups = () => GROUPS;
+export const specUniversityNames = () => UNIS;
 
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const li = () => ({ kk: 0, ru: 1, en: 2 }[getLang()] ?? 0);
@@ -59,7 +60,7 @@ const srcLink = (k) => { const s = SRC[k]; return s ? (s[1] ? `<a href="${s[1]}"
 
 const programExamples=g=>`<h3 class="sp-h3">${T(['Оқу бағдарламаларының мысалдары','Примеры образовательных программ','Programme examples'])}</h3><div class="sp-dirs">${g.examples.map(x=>`<div class="sp-dir" style="overflow-wrap:anywhere"><code>${esc(x.slice(0,7))}</code><span>${esc(x.slice(8))}</span></div>`).join('')}</div><p class="sp-note"><a href="${g.source}" target="_blank" rel="noopener">${new URL(g.source).hostname} ↗</a></p>`;
 
-export function specPage(app, code, evidence = null, careers = null) {
+export function specPage(app, code, evidence = null, careers = null, maxima = {}, counts = {}) {
   const g = GROUPS.find((x) => x.code === code);
   if (!g) { location.hash = '#/specialties'; return; }
   const L = li();
@@ -106,7 +107,7 @@ body main:has(.sp-page){margin-left:0!important;width:100%;box-sizing:border-box
     <p class="sp-note">${T(['Бос орын іздегенде жоғарыдағы лауазым атауымен қарап, қала, ауысым, тәжірибе және жұмыс беруші ұсынған айлықты салыстыр.', 'Ищи по названиям должностей выше и сравнивай город, график, опыт и зарплату, указанную работодателем.', 'Search for the roles above and compare location, schedules, experience requirements, and advertised pay.'])} <a href="${L === 0 ? 'https://enbek.kz/kk' : 'https://enbek.kz/ru/search/vacancy'}" target="_blank" rel="noopener">Enbek.kz</a></p>
     <div class="sp-demand ${g.demand}"><div><small>${g.source?T(['Нені ескеру керек?','Что учитывать?','What to consider']):w('demand')}</small><b>${g.source?'':T(W.dem[g.demand])}</b></div><p>${esc(T(g.demandText))}</p></div></section>`;
 
-  const grants = admissions(evidence, T, w, num, esc, subjectLabel, g.code)
+  const grants = admissions(evidence, T, esc, subjectLabel, g.code, maxima, counts)
   const feeName=T(['Оқу ақысы','Стоимость обучения','Tuition'])
   const feeLink=(t,c)=>{
     const year=t[3]||2026
@@ -188,7 +189,7 @@ body main:has(.sp-page){margin-left:0!important;width:100%;box-sizing:border-box
       ${record?.[5] ? `<p class="sp-note">${T(['EdUser-дегі ЖОО шекті балы', 'Порог вуза по данным EdUser', 'University threshold listed by EdUser'])} · <b>${num(record[5])}</b></p>` : ''}
       <div class="sp-ud-tags">${tags.filter(([, value]) => typeof value === 'boolean').map(([label, value, glyph]) => `<span class="${value ? 'y' : 'n'}">${icon(glyph, 14)} ${label} · ${w(value ? 'yes' : 'no')}</span>`).join('')}
         ${officialSite ? `<a href="${esc(officialSite)}" target="_blank" rel="noopener">${icon('globe', 14)} ${T(['ЖОО сайты', 'Сайт вуза', 'University website'])} ↗</a>` : ''}</div>
-      <h4>${icon('compass', 18)} ${w('programs')}</h4>${programmeCards || (focus(c,g,progs,T,esc) + (progs.length ? `<p class="sp-dlead">${w('dirsLead')}</p><div class="sp-dirs">${progs.map((p) => { const subj = g.source ? (g.path?(L===0?g.study:[]):g.study) : subjectsFor(p[1], g.code) || (g.pair === 'MI' ? [] : g.study);
+      <h4>${icon('compass', 18)} ${w('programs')}</h4>${record ? `<p><a class="btn ghost" href="#/universities/${encodeURIComponent(c)}/${encodeURIComponent(g.code)}">${T(['ЖОО-ның толық профилі','Полный профиль вуза','Full university profile'])} →</a></p>` : ''}${programmeCards || (focus(c,g,progs,T,esc) + (progs.length ? `<p class="sp-dlead">${w('dirsLead')}</p><div class="sp-dirs">${progs.map((p) => { const subj = g.source ? (g.path?(L===0?g.study:[]):g.study) : subjectsFor(p[1], g.code) || (g.pair === 'MI' ? [] : g.study);
         return `<div class="sp-dir"><code>${p[0]}</code><b>${esc(p[L+1] || p[1])}</b>${subj.length ? `<div class="sp-dsub">${subj.map((x) => `<span>${esc(T(x))}</span>`).join('')}</div>` : ''}</div>`; }).join('')}</div>` : `<p class="muted">${g.source?'<a target="_blank" rel="noopener" href="'+g.source+'">'+new URL(g.source).hostname+' ↗</a>':w('noProg')}</p>`))}`;
     const cards = [...box.querySelectorAll('.sp-uni')]; const top0 = b.offsetTop; let after = b;
     for (const x of cards) if (x.offsetTop === top0) after = x;

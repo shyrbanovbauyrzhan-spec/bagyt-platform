@@ -54,6 +54,7 @@ function navItems() {
     ['#/tests', 'brain', t('nav_tests')],
     ['#/specialties', 'case', t('nav_specialties')],
     ['#/universities', 'uni', t('nav_universities')],
+    ['#/applicant', 'uni', tr(['Талапкер', 'Абитуриент', 'Applicants'])],
     ['#/grants', 'chart', t('nav_grants')],
   ];
   if (state.me) {
@@ -769,30 +770,29 @@ function showResult(def, sess) {
     <section class="surface pad">${answersTable(def, sess.answers)}</section>${resultActions(def.key)}`; bindRetake(); bindDownload(def, sess);
 }
 
-// ---------- catalog stubs (filled from content_items)
-async function catalog(type, titleKey) {
-  const { data } = sb ? await sb.from('content_items').select('slug,data').eq('type', type).limit(500) : { data: [] };
-  const L = getLang();
-  app().innerHTML = `<div class="page-head"><h1>${t(titleKey)}</h1></div>
-    ${data?.length ? `<div class="card-grid">${data.map((r) => `<article class="surface pad"><h3>${esc(r.data?.[L]?.name || r.slug)}</h3><p class="muted">${esc(r.data?.[L]?.summary || '')}</p></article>`).join('')}</div>`
-      : `<section class="surface pad"><p>${t('catalog_soon')}</p></section>`}`;
-}
+// ---------- public education catalogues
 views.specialties = async (mode, next, detail) => {
   const hash = location.hash;
   if (/^BM?\d{3}$/.test(mode || '')) {
     const [{ specGroups, specPage }, graduateCareers] = await Promise.all([
-      import('./spec/view.js?v=60'),
+      import('./spec/view.js?v=61'),
       getLang() === 'kk' && mode !== 'B001' ? import('./spec/graduate-careers.js?v=56') : null,
     ]);
     if (hash !== location.hash) return;
     if (specGroups().some(group => group.code === mode)) {
-      const response = await withDeadline(fetch(`./js/spec/eduser/${mode}.json?v=55`).then(response =>
-        response.ok ? response.json() : null), 2500).catch(() => null);
-      if (hash === location.hash) return specPage(app(), mode, response, graduateCareers?.default[mode]);
+      const [response, maxima, counts] = await Promise.all([
+        withDeadline(fetch(`./js/spec/eduser/${mode}.json?v=55`).then(response =>
+          response.ok ? response.json() : null), 2500).catch(() => null),
+        withDeadline(fetch('./js/spec/quota-maxima.json?v=61').then(response =>
+          response.ok ? response.json() : {}), 2500).catch(() => ({})),
+        withDeadline(fetch('./js/spec/grant-counts.json?v=61').then(response =>
+          response.ok ? response.json() : {}), 2500).catch(() => ({})),
+      ]);
+      if (hash === location.hash) return specPage(app(), mode, response, graduateCareers?.default[mode], maxima[mode], counts[mode]);
       return;
     }
   }
-  const { careerCatalog } = await import('./career-catalog60.js');
+  const { careerCatalog } = await import('./career-catalog60.js?v=61');
   const byInterest = mode === 'riasec';
   let result;
   if (byInterest && sb && state.me) {
@@ -805,7 +805,16 @@ views.specialties = async (mode, next, detail) => {
   }
   if (hash === location.hash) careerCatalog(app(), result, byInterest, byInterest ? next : mode, byInterest ? detail : next);
 };
-views.universities = () => catalog('university', 'nav_universities');
+views.universities = async (id, group) => {
+  const hash = location.hash;
+  const { showUniversities } = await import('./university-directory.js?v=61');
+  if (hash === location.hash) await showUniversities(app(), id, group);
+};
+views.applicant = async () => {
+  const hash = location.hash;
+  const { showApplicant } = await import('./applicant.js?v=61');
+  if (hash === location.hash) showApplicant(app());
+};
 views.grants = async () => {
   const ok = state.me && (state.me.role === 'admin' || (await myAccess()).some((c) => c.kind === 'grant'));
   app().innerHTML = `<div class="page-head"><h1>${t('nav_grants')}</h1></div>
@@ -1167,7 +1176,8 @@ async function route() {
   renderShell();
   const view = views[name || 'home'] || views.home;
   const hash = location.hash;
-  const isPublic = ['', 'home', 'specialties'].includes(name);
+  const isEducation = ['specialties','universities','applicant'].includes(name);
+  const isPublic = isEducation || ['', 'home'].includes(name);
   if (!isPublic && authStatus !== 'ready') {
     const pending = authStatus === 'loading';
     app().innerHTML = `<section class="surface pad"><p role="status">${pending
@@ -1176,7 +1186,7 @@ async function route() {
     $('#retry-startup')?.addEventListener('click', () => location.reload());
     return;
   }
-  if (name === 'specialties' && !app().firstElementChild) {
+  if (isEducation && !app().firstElementChild) {
     app().innerHTML = `<section class="surface pad"><p role="status">${tr(['Мамандықтар жүктеліп жатыр…','Загружаем каталог…','Loading the catalog…'])}</p></section>`;
   }
   const inTests = name === 'test' || name === 'tests' || name === 'consultation';
@@ -1189,7 +1199,7 @@ async function route() {
   try { await view(a, b, c); } catch (e) {
     if (hash !== location.hash) return;
     fail(e);
-    if (name === 'specialties') app().innerHTML = `<section class="surface pad"><p>${tr(['Каталог жүктелмеді.', 'Каталог не загрузился.', 'The catalog could not load.'])}</p><button class="btn" id="retry-catalog">${tr(['Қайталау','Повторить','Retry'])}</button></section>`;
+    if (isEducation) app().innerHTML = `<section class="surface pad"><p>${tr(['Каталог жүктелмеді.', 'Каталог не загрузился.', 'The catalog could not load.'])}</p><button class="btn" id="retry-catalog">${tr(['Қайталау','Повторить','Retry'])}</button></section>`;
     $('#retry-catalog')?.addEventListener('click', () => location.reload());
     if (inTests || name === 'cabinet') {
       const message = name === 'cabinet'
@@ -1276,7 +1286,7 @@ async function startAuth() {
     console.warn(error);
   }
   const name = (location.hash || '#/').split('/')[1];
-  if (name === 'specialties' && !state.me) return;
+  if (['specialties','universities','applicant'].includes(name) && !state.me) return;
   if (['', 'home'].includes(name) && !state.me) return;
   route();
 }

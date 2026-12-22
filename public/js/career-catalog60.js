@@ -1,3 +1,4 @@
+import { compareNav } from './university-directory.js?v=61';
 import { additionalInterestProfiles } from './spec/interest-profiles.js';
 import { pageSession } from './startup.js?v=46';
 import {added,pairs} from './spec/more.js?v=41';
@@ -149,6 +150,7 @@ export function careerCatalog(root, interestResult, resultMode, selection, group
   const interestMatch = interestRanking(interestResult);
   const queryMode = resultMode && interestMatch;
   root.innerHTML = `
+    ${compareNav('#/specialties')}
     <div class="page-head"><h1>${tr(['Мамандықтар', 'Профессии', 'Careers'])}</h1></div>
     <section class="surface pad combo-sec">
       <h2>${tr(['ҰБТ-дағы бейіндік пәндерің қандай?','Какие у тебя профильные предметы ЕНТ?','Which UNT profile subjects do you take?'])}</h2>

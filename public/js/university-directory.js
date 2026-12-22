@@ -1,0 +1,116 @@
+import { getLang, tr } from './i18n.js?v=39';
+import { universityProfiles } from './spec/university-profiles.js';
+import { grantLabels, quotaTable } from './spec/grant-visuals.js';
+
+const e = value => String(value ?? '').replace(/[&<>"']/g, ch =>
+  ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[ch]);
+const fmt = value => Number.isFinite(value) ? value.toLocaleString(
+  {kk:'kk-KZ',ru:'ru-KZ',en:'en-GB'}[getLang()] || 'kk-KZ'
+) : '—';
+const label = (kk, ru, en) => tr([kk, ru, en]);
+const href = id => '#/universities/' + encodeURIComponent(id);
+const official = (url, title) => /^https?:\/\//i.test(url || '')
+  ? `<a href="${e(url)}" target="_blank" rel="noopener noreferrer">${e(title)} ↗</a>` : '';
+const dataCache = new Map();
+function load(name) {
+  if (!dataCache.has(name)) {
+    const request = fetch(new URL('./spec/' + name + '?v=61', import.meta.url)).then(response => {
+      if (!response.ok) throw new Error('University data unavailable');
+      return response.json();
+    }).catch(error => { dataCache.delete(name); throw error; });
+    dataCache.set(name, request);
+  }
+  return dataCache.get(name);
+}
+const universityName = (id, item) => tr(universityProfiles[id]?.title) || item.name;
+const humanPlace = item => item.city || item.region;
+const groupTitle = (groups, key) => tr(groups[key]) || key;
+const linksSections = [
+  ['#/specialties', ['Мамандықтар','Профессии','Careers']],
+  ['#/universities', ['Университеттер','Университеты','Universities']],
+  ['#/applicant', ['Талапкер','Абитуриент','Applicants']],
+];
+export const compareNav = active => `<nav class="ad-quick" aria-label="${label('Оқу бағытын таңдау','Выбор обучения','Study navigation')}">${linksSections.map(([address, title]) =>
+  `<a class="btn ghost ${active===address ? 'ad-active' : ''}" href="${address}" ${active===address?'aria-current="page"':''}>${tr(title)}</a>`).join('')}</nav>`;
+function photo(id) {
+  const value = universityProfiles[id]?.photo;
+  if (!value) return '';
+  return `<figure class="ad-university-photo"><img src="${e(value.path)}" width="900" height="600" loading="lazy" decoding="async" alt="${label('Университет ғимараты','Здание университета','University building')}"><figcaption>${official(value.source,value.creator)} · ${official('https://creativecommons.org/licenses/by-sa/4.0/','CC BY-SA 4.0')}</figcaption></figure>`;
+}
+
+function catalog(root, index) {
+  const entries = Object.entries(index.universities).sort(([a,x],[b,y]) => universityName(a,x).localeCompare(universityName(b,y),getLang()));
+  const places = [...new Set(entries.map(([,u])=>humanPlace(u)).filter(Boolean))].sort((a,b)=>a.localeCompare(b,getLang()));
+  const choices = [...new Set(entries.flatMap(([,u])=>u.groups))].sort();
+  root.innerHTML = `<div class="ad-wrap">${compareNav('#/universities')}
+    <header class="surface pad ad-hero"><h1>${label('Қазақстан университеттері','Университеты Казахстана','Universities in Kazakhstan')}</h1>
+      <p>${label('Қала мен оқу бағытын таңда. Бағдарламаны, қабылдау талабын және оқу құнын ЖОО профилінен салыстыр.','Выбери город и направление. Сравни программы, условия поступления и стоимость в профилях вузов.','Choose a location and study field. Compare programmes, entry requirements and costs in each university profile.')}</p></header>
+    <section class="surface pad ad-filters">
+      <label>${label('Атау немесе ЖОО коды','Название или код вуза','Name or university code')}<input type="search" id="univ-query" autocomplete="off"></label>
+      <label>${label('Қала немесе өңір','Город или регион','City or region')}<select id="univ-place"><option value="">${label('Барлығы','Все','All')}</option>${places.map(place=>`<option>${e(place)}</option>`).join('')}</select></label>
+      <label>${label('Бағдарлама тобы','Группа программ','Programme group')}<select id="univ-group"><option value="">${label('Барлығы','Все','All')}</option>${choices.map(code=>`<option value="${e(code)}">${e(code)} · ${e(groupTitle(index.groups,code))}</option>`).join('')}</select></label>
+    </section><p class="muted" id="univ-count" role="status"></p><ol class="ad-univ-list" id="univ-rows"></ol>
+    <button type="button" class="btn ghost" id="univ-more">${label('Тағы көрсету','Показать ещё','Show more')}</button>
+    <p class="muted">${label('Қамту аясы — BAĞYT-тағы бағдарлама топтарына байланыстырылған ЖОО-лар.','Охват — вузы, связанные с группами программ в BAĞYT.','Coverage includes universities linked to programme groups in BAĞYT.')} ${official('https://eduser.app/university/','EdUser')}</p></div>`;
+  const query=root.querySelector('#univ-query'), place=root.querySelector('#univ-place'), group=root.querySelector('#univ-group');
+  const rows=root.querySelector('#univ-rows'), more=root.querySelector('#univ-more');
+  let batch = 24;
+  function refresh() {
+    const q=query.value.trim().toLocaleLowerCase(getLang());
+    const items=entries.filter(([id,u]) => (!place.value||humanPlace(u)===place.value)
+      && (!group.value||u.groups.includes(group.value))
+      && [universityName(id,u),u.name,id,humanPlace(u)].some(value=>value.toLocaleLowerCase(getLang()).includes(q)));
+    root.querySelector('#univ-count').textContent=label(`Табылған ЖОО саны — ${items.length}`,`Найдено вузов — ${items.length}`,`Universities found — ${items.length}`);
+    rows.innerHTML=items.slice(0,batch).map(([id,u],i)=>`<li><a class="surface ad-univ-link" href="${href(id)}${group.value?'/' + encodeURIComponent(group.value):''}"><span class="ad-univ-number">${i+1}</span><div><strong>${e(universityName(id,u))}</strong><small>${e(humanPlace(u))} · ${e(id)} · ${u.groups.length} ${label('бағдарлама тобы','групп программ','programme groups')}</small></div><span aria-hidden="true">→</span></a></li>`).join('');
+    more.hidden=items.length<=batch;
+  }
+  query.addEventListener('input',()=>{batch=24;refresh();});
+  for (const input of [place,group]) input.addEventListener('change',()=>{batch=24;refresh();});
+  more.onclick=()=>{batch+=24;refresh();}; refresh();
+}
+
+function university(root, index, id, data, selected, maxima) {
+  const uni=index.universities[id], editorial=universityProfiles[id] || {};
+  const records=Object.entries(data).sort(([a],[b])=>a.localeCompare(b));
+  const uniqueProgrammes=new Set(records.flatMap(([,item])=>item.programmes.map(([code,title])=>code+'|'+title)));
+  const tuitionNote=label('Жарияланған оқу ақысы','Опубликованная стоимость','Published tuition');
+  root.innerHTML=`<div class="ad-wrap">${compareNav('#/universities')}<a href="#/universities" class="ad-back">← ${label('ЖОО тізімі','Список вузов','University list')}</a>
+    <header class="surface pad ad-hero ad-uni-hero"><div><p class="ad-place">${e(humanPlace(uni))} · ${label('ЖОО коды','Код вуза','University code')} ${e(id)}</p>
+    <h1>${e(universityName(id,uni))}</h1><div class="ad-metrics">
+      <div><strong>${records.length}</strong><small>${label('BAĞYT-тағы бағдарлама тобы','групп в BAĞYT','groups in BAĞYT')}</small></div>
+      <div><strong>${uniqueProgrammes.size||'—'}</strong><small>${label('Каталогтағы бағдарлама','программ в каталоге','programmes in catalog')}</small></div>
+      ${editorial.intake ? `<div><strong>${fmt(editorial.intake.total)}</strong><small>${label('Бакалавриатқа қабылданғандар','Приняты на бакалавриат','Undergraduate intake')} · ${e(editorial.intake.year)} ${official(editorial.intake.source,label('Ресми есеп','Отчёт','Official report'))}</small></div>`:''}
+    </div></div>${photo(id)}</header>
+    <div class="ad-columns">
+    <section class="surface pad"><h2>${label('Оқу бағыттары','Учебные направления','Study areas')}</h2>
+      ${editorial.study ? `<ul>${editorial.study.map(item=>`<li>${e(tr(item))}</li>`).join('')}</ul><p>${official(editorial.studySource || editorial.programs,label('Университет дерегі','Данные вуза','University source'))}</p>` : `<p>${label('Төмендегі бағдарлама тобын ашып, осы ЖОО ұсынатын нақты оқу нұсқаларын қара.','Открой группу ниже, чтобы посмотреть программы этого вуза.','Open a group below to see study options at this university.')}</p>`}
+      ${editorial.note?`<p>${e(tr(editorial.note))} ${official(editorial.noteSource,label('Қабылдау тәртібі','Правила приёма','Admission rules'))}</p>`:''}
+      ${!editorial.intake?`<p class="muted">${label('Алдыңғы қабылдаудың жалпы саны әзірге расталмаған.','Общее число зачисленных пока не подтверждено.','Prior intake has not been confirmed.')}</p>`:''}
+    </section><section class="surface pad"><h2>${label('Қабылдау комиссиясы','Приёмная комиссия','Admissions office')}</h2>
+      ${editorial.address?`<p>${e(tr(editorial.address))}</p>`:`<p>${e(humanPlace(uni))}</p>`}
+      ${editorial.phone?`<p><a href="tel:${editorial.phone.replace(/\s/g,'')}">${e(editorial.phone)}</a></p>`:''}
+      ${editorial.email?`<p><a href="mailto:${editorial.email}">${e(editorial.email)}</a></p>`:''}
+      <p>${official(editorial.contact || uni.website, label('Ресми байланыс','Официальные контакты','Official contacts'))}</p>
+      ${uni.dorm===true?`<p>${label('Жатақхана бар','Есть общежитие','Dormitory available')}</p>`:''}
+      ${uni.military===true?`<p>${label('Әскери кафедра бар','Есть военная кафедра','Military department available')}</p>`:''}
+    </section></div>
+    <section class="surface pad"><h2>${label('Бағдарламалар мен өту балдары','Программы и проходные баллы','Programmes and admission scores')}</h2>
+      <p class="muted">${label('ЖОО-ның өтінім қабылдау шегі, грант иегерінің өткен жылғы балы және оқу ақысы жеке көрсетіледі.','Порог подачи, балл обладателя гранта прошлых лет и стоимость указаны отдельно.','Application thresholds, historical grant scores and tuition are shown separately.')}</p>
+      ${records.map(([key,item])=>`<details class="ad-programme" ${selected===key?'open':''}><summary><b>${e(key)}</b> <span>${e(groupTitle(index.groups,key))}</span></summary>
+        <div class="ad-programme-inner">
+        ${item.programmes.length?`<ul>${item.programmes.map(([code,title])=>`<li><b>${e(code)}</b> · ${e(title)}</li>`).join('')}</ul>`:''}
+        <p>${label('EdUser көрсеткен ЖОО шегі','Порог вуза по EdUser','University threshold in EdUser')} · <b>${fmt(item.threshold)}</b></p>
+        <p>${e(tuitionNote)} · ${item.tuition?`${fmt(item.tuition[0])} ₸ · ${item.tuition[1]}–${item.tuition[1]+1} · ${official(item.tuition[2],label('ЖОО бағасы','Источник цены','Fee source'))}`:'—'}</p>
+        ${item.quotas.length?Object.entries(grantLabels).filter(([kind])=>item.quotas.some(row=>row[0]===kind)).map(([kind,title])=>`<h3>${e(tr(title))}</h3>${quotaTable(item.quotas.filter(row=>row[0]===kind).map(([,year,min,gen,count])=>[year,id,uni.name,min,gen,count]),maxima[key]?.[kind],{school:false})}`).join(''):`<p class="muted">${label('Осы ЖОО мен топқа бөлек конкурс дерегі жоқ.','Отдельные результаты для этой пары вуз–группа отсутствуют.','Specific competition results are unavailable for this university and group.')}</p>`}
+        <p><a href="#/specialties/${encodeURIComponent(key)}">${label('Мамандық және жалпы грант нәтижесі','Профессия и общие результаты','Career and general outcomes')} →</a> · ${official('https://eduser.app/specialities/'+item.sourceId,'EdUser')}</p>
+        </div></details>`).join('')}
+    </section></div>`;
+}
+export async function showUniversities(root, id, selected) {
+  const page=location.hash;
+  const index=await load('university-index.json');
+  if (page!==location.hash) return;
+  if (!id || !Object.hasOwn(index.universities,id)) { catalog(root,index);return; }
+  const [data,maxima]=await Promise.all([load('university-records-'+Number(id)%5+'.json'),load('quota-maxima.json')]);
+  if (page===location.hash) university(root,index,id,data[id] || {},selected,maxima);
+}
