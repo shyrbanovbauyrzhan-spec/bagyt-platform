@@ -6,10 +6,10 @@ import { L, fillT, lower, stages } from '../profile.js?v=39';
 const SH = 'star';
 // answers = how brightly the star shines for you
 const ANS = [
-  [0, L('Мүлде мен емес', 'Совсем не про меня', 'Not me at all'), '#5b6890', '#2a3258', 44],
-  [1, L('Сирек', 'Редко', 'Rarely'), '#7d8fc4', '#3b4a85', 50],
-  [2, L('Жиі', 'Часто', 'Often'), '#e9c56a', '#9a7020', 56],
-  [3, L('Дәл мен!', 'Точно про меня!', 'That’s me!'), '#ffe08a', '#e09a10', 64],
+  [0, L('Менде бұлай болмайды', 'Совсем не про меня', 'Not me at all'), '#5b6890', '#2a3258', 44],
+  [1, L('Менде бұлай сирек болады', 'Редко', 'Rarely'), '#7d8fc4', '#3b4a85', 50],
+  [2, L('Менде бұлай жиі болады', 'Часто', 'Often'), '#e9c56a', '#9a7020', 56],
+  [3, L('Менде үнемі осылай болады', 'Точно про меня!', 'That’s me!'), '#ffe08a', '#e09a10', 64],
 ].map(([v, label, c1, c2, size]) => ({ v, label, art: art('star', { shape: 'circle', c1, c2, size, ring: v === 3 }) }));
 
 export const ETYPES = {

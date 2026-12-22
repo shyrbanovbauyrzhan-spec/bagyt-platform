@@ -37,6 +37,19 @@ export function runQuest(root, def, { answers = {}, onSave, onFinish }) {
   ];
   const stageIcons = ['compass', 'map', 'star'];
   const cover = coverOf(def.key);
+  const ratingPrompt = {
+    types16: 'Бұл сен туралы ма?',
+    personality: 'Бұл сен туралы ма?',
+    gardner: 'Бұл сен туралы ма?',
+    riasec: 'Осы іспен айналысу саған ұнай ма?',
+    egogram: 'Сенде осылай бола ма?',
+    enneagram: 'Сенде осылай бола ма?',
+    psychotype: 'Сенде осылай бола ма?',
+    motivation: 'Бұл сені қаншалықты ынталандырады?',
+    values: 'Бұл сен үшін қаншалықты маңызды?',
+    work_prefs: 'Осындай жұмыс саған ұнай ма?',
+    abilities: 'Бұл істі қаншалықты өз бетіңмен орындай аласың?',
+  }[def.key];
   let i = Math.min(flat.findIndex((q) => !(q.id in answers)), total);
   if (i < 0) i = total;
   const xpOf = () => Object.values(answers).filter((v) => v !== null).length * 10 + Object.values(answers).filter((v) => v === null).length * 3;
@@ -84,7 +97,7 @@ export function runQuest(root, def, { answers = {}, onSave, onFinish }) {
   }
 
   let tmr = null;
-  const P5 = [{ kk: 'Толық осы', ru: 'Полностью это', en: 'Strongly this' }, { kk: 'Көбіне осы', ru: 'Скорее это', en: 'Somewhat this' }, { kk: 'Екеуі тең', ru: 'Поровну', en: 'Neutral' }, { kk: 'Көбіне осы', ru: 'Скорее это', en: 'Somewhat this' }, { kk: 'Толық осы', ru: 'Полностью это', en: 'Strongly this' }];
+  const P5 = [{ kk: 'Дәл мен туралы', ru: 'Полностью это', en: 'Strongly this' }, { kk: 'Маған жақынырақ', ru: 'Скорее это', en: 'Somewhat this' }, { kk: 'Екеуі тең', ru: 'Поровну', en: 'Neutral' }, { kk: 'Маған жақынырақ', ru: 'Скорее это', en: 'Somewhat this' }, { kk: 'Дәл мен туралы', ru: 'Полностью это', en: 'Strongly this' }];
   function card(moveFocus = false) {
     clearTimeout(tmr);
     if (i >= total) return finish();
@@ -112,10 +125,13 @@ export function runQuest(root, def, { answers = {}, onSave, onFinish }) {
       body = `<div class="q-scale"><div class="q-numeric">${options.map(value => `<button type="button" data-v="${value}" aria-pressed="${val === value}">${value}</button>`).join('')}</div>
         <div class="q-scale-l"><span>${esc(tx(q.labels[0]))}</span><span>${esc(tx(q.labels[1]))}</span></div></div>`;
     }
-    if (rating) body = ratingOptions(q.options);
+    if (rating) {
+      const prompt = getLang() === 'kk' && ratingPrompt ? `<p>${esc(ratingPrompt)}</p>` : '';
+      body = prompt + ratingOptions(q.options);
+    }
     if (q.type === 'pair') body = `<div class="q-pair">${q.options.map((o, k) => `${k ? `<span class="q-or">${tx({ kk: 'немесе', ru: 'или', en: 'or' })}</span>` : ''}<button class="pair-card ${val === o.v ? 'on' : ''}" data-v="${esc(o.v)}">${def.key === 'klimov' ? storyImage(o.scene || workScene(o.v), 'pair-scene') : o.art ? `<span class="pc-art">${o.art}</span>` : o.img ? fl(o.img, 84, 'pc-img') : `<span class="pc-ic">${k ? 'B' : 'A'}</span>`}<b>${esc(tx(o.label))}</b></button>`).join('')}</div>`;
     if (q.type === 'pair5') body = `<div class="q-p5"><div class="p5-st a ${val < 0 ? 'on' : ''}"><span class="p5-tag">A</span>${esc(tx(q.a))}</div><div class="p5-st b ${val > 0 ? 'on' : ''}"><span class="p5-tag">B</span>${esc(tx(q.b))}</div></div>
-      <div class="q-rating q-p5-options" style="--rating-count:5">${[-2, -1, 0, 1, 2].map((value, n) => `<button type="button" data-v="${value}" aria-pressed="${val === value}"><b>${value < 0 ? 'A' : value > 0 ? 'B' : '—'}</b><span>${tx(P5[n])}</span></button>`).join('')}</div>`;
+      <div class="q-rating${getLang() === 'kk' ? '' : ' q-p5-options'}" style="--rating-count:5">${[-2, -1, 0, 1, 2].map((value, n) => `<button type="button" data-v="${value}" aria-pressed="${val === value}"><b>${value < 0 ? 'A' : value > 0 ? 'B' : '—'}</b><span>${tx(P5[n])}</span></button>`).join('')}</div>`;
     if (q.type === 'text') body = `<textarea id="qt" maxlength="${q.max}" rows="3" placeholder="${esc(tx(q.hint))}">${esc(typeof val === 'string' ? val : '')}</textarea><small class="q-count"><span id="qn">${(typeof val === 'string' ? val : '').length}</span>/${q.max}</small>`;
 
     root.innerHTML = `<section class="quest theme-${def.theme || 'base'}">${hud()}
