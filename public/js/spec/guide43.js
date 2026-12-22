@@ -5,6 +5,8 @@ import {jobs} from './jobs42.js'
 import lessons from './lessons45.js'
 import {mechanics} from './mechanics45.js'
 import careerVisuals from './career-visuals.js?v=58';
+import serviceProfiles from './service-profiles.js?v=59';
+import studyPreviews from './study-previews.js?v=59';
 
 function careerPhoto(code, index, title) {
   const tile = careerVisuals[code]?.[index];
@@ -30,6 +32,9 @@ const a=j<22?[2,2,0,2,2,5,0,0,5,0,5,2,2,5,0,3,2,2,3,3,3,1][j]:
 i>=36&&i<=45||[4,5,30,34,43,54,63,68,69,70,77,78,108].includes(i)?2:1
 const m=g.code==='B056'?mechanics[L]:null
 const lesson=lessons[g.code]
+const service = serviceProfiles[g.code];
+const profile = L < 2 ? service?.[L === 0 ? 'kk' : 'ru'] : null;
+const studyExample = L === 0 ? studyPreviews[g.code] : lesson?.[2 * L - 1];
 const omitted={B002:[2,7],B020:[7],B079:[2,3],B041:[7],B003:[1,2],B001:[7],B058:[6],B158:[3],B019:[7]}
 const rows=[]
 if(m){
@@ -43,7 +48,7 @@ if(m){
 }else{
  g.roles.forEach((r,k)=>{
  if(omitted[g.code]?.includes(k))return
- const img=j>=14?['roles40',g.idx*2+k]:j===0&&k===7?pic(9,9):pic([12,18,5,3,13,1,28][j>>1],j%2*8+(j===0&&k===8?7:k))
+ const img=g.path?['fields'+(i>>4),i%16]:j>=14?['roles40',g.idx*2+k]:j===0&&k===7?pic(9,9):pic([12,18,5,3,13,1,28][j>>1],j%2*8+(j===0&&k===8?7:k))
  rows.push([T(r[1]),T(r[2]),T(r[3]),...img,k>=4||j===14+2||g.code==='B062'||g.code==='B036'&&k===1||g.code==='B041'&&k===1])
  })
 }
@@ -99,10 +104,11 @@ const supplementalRoles = moreRoles.length ? h(T(['Осы саладағы ба�
   '<ul>' + moreRoles.map(([title, description]) => '<li><strong>' + esc(title) + '</strong> · ' + esc(description) + '</li>').join('') +
   '</ul>' + para(T(['Әр лауазымның тәжірибе және даярлық талабын бөлек тексеріңіз.', 'Уточняйте требования к опыту и подготовке для конкретной должности.', 'Check the experience and training requirements for each role.'])) : '';
 const entryPath = T(careerPaths[g.code] || additionalPaths[g.code]);
-const careerField = (label, content) => `<p class="career-field"><b>${label}</b> · ${esc(content)}</p>`;
-const taskField = content => careerField('Нақты не істейді?', content);
-const skillField = content => careerField('Қандай дағды керек?', content);
-const workplaceField = content => careerField('Қайда жұмыс істейді?', content);
+const careerField = (label, content) => content ? `<p class="career-field"><b>${T(label)}</b> · ${esc(content)}</p>` : '';
+const taskField = content => careerField(['Нақты не істейді?', 'Какие задачи выполняет?', 'What does the role involve?'], content);
+const skillField = content => careerField(['Қандай дағды керек?', 'Какие нужны навыки?', 'What skills are needed?'], content);
+const workplaceField = content => careerField(['Қайда жұмыс істейді?', 'Где работает?', 'Where do they work?'], content);
+const distinct = (...items) => [...new Set(items.flat().filter(Boolean))];
 const careerOptions = careers ? `<div class="jobs42 career-options">${careers.roles.map((role, index) => `
   <article data-career-option>
     ${careerPhoto(g.code, index, role.title) || `<h3>${esc(role.title)}</h3>`}
@@ -119,31 +125,50 @@ const officialRequirements = careers && requirementLink
   ? `<p class="sp-note"><a href="${requirementLink[1]}" target="_blank" rel="noopener">${requirementLink[0]} ↗</a></p>`
   : '';
 const picturedRoles = rows.map((r,k) => {
-  const duties = k === 0 && careers ? taskField(careers.task) + skillField(careers.skills) : para(r[1]);
-  return `<article id="job42-${k}">${photo(r,k)}<h3>${esc(r[0])}</h3>${r[2] ? '<div class="sp-where">'+esc(r[2])+'</div>' : ''}
-    ${duties}${r[5] ? '<small>'+add+'</small>' : ''}</article>`;
+  const workplace = r[2] || (k === 0 && !g.path ? T(g.roles[0]?.[3]) : '');
+  const duties = distinct(k === 0 ? careers?.task : '', r[1]);
+  return `<article id="job42-${k}">${photo(r,k)}<h3>${esc(r[0])}</h3>
+    ${duties.length ? taskField(duties[0]) : ''}${workplaceField(workplace)}
+    ${k === 0 ? skillField(careers?.skills) : ''}${r[5] ? '<small>'+add+'</small>' : ''}</article>`;
 }).join('');
 const roles = `<section class="sp-sec" id="s1">
   <h2>${careers ? 'Оқуды бітірген соң кім болып жұмыс істеуге болады?' : w('who')}</h2>
-  ${entryPath ? '<h3 class="sp-h3">'+T(['Алғашқы жұмысқа қайдан бастауға болады?','С чего начать после выпуска?','Where can you start after graduating?'])+'</h3>'+para(entryPath) : ''}
+  ${profile?.[3] || entryPath ? h(T(['Алғашқы жұмысты қайдан бастауға болады?', 'С чего начать после выпуска?', 'Where can you start after graduating?'])) + para(profile?.[3] || entryPath) : ''}
   <div class="jobs42">${picturedRoles}</div>
   ${careerOptions}${supplementalRoles}${officialRequirements}
 </section>`;
-const lead=L===1?openings[g.code]:null
-const intro=m?m[0].split('\n'):lesson?(lead?[lead]:g.about[L].filter(text=>text!==rows[0][1])):g.about[L]
-const topics=m?m[1].split('\n'):(lesson&&L?[lesson[2*L-1]]:[])
-const choice=g.code==='B060'?para(T(['ҰБТ-да химиямен бірге биологияны немесе физиканы таңдауға болады.','На ЕНТ к химии можно выбрать биологию или физику.','For the UNT, chemistry can be paired with biology or physics.'])):''
-const about='<section class="sp-sec text42" id="s0"><h2>'+w('what')+'</h2>'+choice+intro.map(para).join('')+(topics.length?h(w('study'))+topics.map(para).join(''):'')+'<div class="case43"><b>'+T(['Мысалмен түсінейік','Разберём на примере','A practical example'])+'</b>'+para(T(cases[j]))+'</div></section>'
-const panel=(cl,title,items)=>'<div class="sp-panel '+cl+'"><h2>'+title+'</h2><ul>'+[...new Set(items)].map(s=>'<li>'+esc(s)+'</li>').join('')+'</ul></div>'
-const exercise = lesson && g.exercise ? '<div class="sp-panel ok"><h2>'+T(['Өзің байқап көр','Попробуй самостоятельно','Try it yourself'])+'</h2>'+para(T(g.exercise))+'</div>' : ''
-const work = '<section class="sp-sec sp-two2" id="s2">'+(exercise || panel('ok',w('does'),m?m[3].split('|'):g.does[L]))+
- (m||g.dont[L].length?panel('no',T(['Жұмыста нені ескеру керек?','Что учесть в работе?','What to watch for']),m?m[4].split('|'):g.dont[L]):'')+'</section>'
-const ss=m?m[5].split('|').map(item=>[item.split('.')[0],item.slice(item.indexOf('.')+2)]):g.skills.map(r=>[T(r[1]),T(r[2])])
-const learning = [...new Set(g.study.map(T).filter(Boolean))];
-const knowledge = learning.length ? h(T(['Қандай білім керек?', 'Какие знания нужны?', 'Knowledge to build'])) +
-  '<ul>' + learning.map(topic => '<li>' + esc(topic) + '</li>').join('') + '</ul>' : '';
-const skills=(ss.length || knowledge) ? '<section class="sp-sec" id="s3"><h2>'+w('skills')+'</h2><div class="sp-skills2">'+ss.slice(0,10).map(([name,desc],k)=>'<div class="sp-skill"><b>0'+(k+1)+'</b><div><b>'+esc(name)+'</b><span>'+esc(desc)+'</span></div></div>').join('')+'</div>'+knowledge+'</section>' : ''
-return {gallery,about,roles,work,skills}
+const lead = L === 1 ? openings[g.code] : null;
+const intro = m ? m[0].split('\n') : distinct(lead, g.about[L]).filter(text => text !== rows[0]?.[1]);
+if (!intro.length && rows[0]?.[1]) intro.push(rows[0][1]);
+const what = profile ? [profile[0]] : intro;
+const about = `<section class="sp-sec text42" id="s0"><h2>${w('what')}</h2>${what.map(para).join('')}</section>`;
+const workplaceScenario = T(cases[j]);
+const caseNote = workplaceScenario ? '<div class="case43"><b>'+T(['Жұмыста кездесетін жағдай', 'Ситуация из работы', 'A workplace scenario'])+'</b>'+para(workplaceScenario)+'</div>' : '';
+
+const panel = (cl,title,items) => '<div class="sp-panel '+cl+'"><h3>'+title+'</h3><ul>'+distinct(items).map(s=>'<li>'+esc(s)+'</li>').join('')+'</ul></div>';
+const workTasks = m ? m[3].split('|') : g.path ? [] : g.does[L];
+const considerations = m ? m[4].split('|') : g.dont[L];
+const exercise = profile?.[4] || (L === 0 && g.path ? T(g.exercise) : '');
+const sections = profile ? '' : [
+  workTasks.length && panel('ok', w('does'), workTasks),
+  considerations.length && panel('no', T(['Жұмыста нені ескеру керек?', 'Что учесть в работе?', 'What to watch for']), considerations),
+].filter(Boolean).join('');
+const work = `<section class="sp-sec text42" id="s2"><h2>${T(['Жұмыс күні қалай өтеді?', 'Как проходит рабочий день?', 'What does a workday look like?'])}</h2>
+  ${profile ? para(profile[1]) : caseNote + (sections ? '<div class="sp-two2">'+sections+'</div>' : '')}
+  ${exercise ? h(T(['Өзің байқап көр', 'Попробуй самостоятельно', 'Try it yourself']))+para(exercise) : ''}</section>`;
+
+const ss = m ? m[5].split('|').map(item => [item.split('.')[0], item.slice(item.indexOf('.')+2)]) : g.skills.map(r => [T(r[1]), T(r[2])]);
+// Added groups store the original topic list in Kazakh. The Russian and English
+// lesson text carries the equivalent learning information for those languages.
+const topics = g.path && L ? [] : distinct(g.study.map(T));
+const skillCards = ss.map(([name,desc],k) => '<div class="sp-skill"><b>'+(k+1)+'</b><div><b>'+esc(name)+'</b><span>'+esc(desc)+'</span></div></div>').join('');
+const skills = `<section class="sp-sec text42" id="s3"><h2>${T(['Оқуда нені үйренесің?', 'Чему учат на программе?', 'What will you study?'])}</h2>
+  ${profile ? para(profile[2]) : distinct(m ? m[1].split('\n') : [], studyExample).map(para).join('')}
+  ${topics.length && !profile ? '<ul>'+topics.map(topic => '<li>'+esc(topic)+'</li>').join('')+'</ul>' : ''}
+  ${skillCards ? h(w('skills'))+'<div class="sp-skills2">'+skillCards+'</div>' : ''}${!skillCards && careers?.skills ? skillField(careers.skills) : ''}</section>`;
+
+const references = service?.sources || [];
+return {gallery,about,roles,work,skills,references}
 }
 let activePhotos;
 export function bind42(app){

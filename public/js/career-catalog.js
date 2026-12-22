@@ -19,6 +19,10 @@ const subjectPairs = {
   'physics-math': { title: ['Математика + физика','Математика + физика','Mathematics + physics'], subjects: ['math','physics'], groups: physicsMathGroups },
   'biology-geography': { title: ['Биология + география','Биология + география','Biology + geography'], subjects: ['biology','geography'], groups: biologyGeographyGroups },
 };
+// Kazakhstan's 6B11 field includes hospitality, occupational hygiene,
+// transport services, social work and sport.
+const serviceGroups = new Set(['B090','B091','B092','B093','B094','B095','B098']);
+const serviceTitle = ['Қызмет көрсету', 'Услуги', 'Services'];
 const COMBOS = [
   ['math-informatics', ['Математика + Информатика','Математика + Информатика','Maths + Informatics'], ['laptop','#3f6fd8'], ['code','#1d3a8a']],
   ['physics-math', ['Математика + Физика','Математика + Физика','Maths + Physics'], ['puzzle','#3f6fd8'], ['bolt','#e08a3c']],
@@ -130,7 +134,7 @@ export function suggestedCareers(result, subjectChoice, limit = 12, skillResult 
 
 export function careerCatalog(root, interestResult, resultMode, selection, group) {
   if(selection==='chemistry-physics')selection='biology-chemistry'
-  const filter = Object.prototype.hasOwnProperty.call(subjectPairs, selection) || Object.prototype.hasOwnProperty.call(subjectNames, selection) ? selection : '';
+  const filter = selection === 'services' || Object.prototype.hasOwnProperty.call(subjectPairs, selection) || Object.prototype.hasOwnProperty.call(subjectNames, selection) ? selection : '';
   const linkTo = (selection = '') => ['#/specialties', resultMode ? 'riasec' : '', selection].filter(Boolean).join('/');
   if (Object.prototype.hasOwnProperty.call(psychologyProfiles, group)) {
     root.innerHTML = psychologyCareerPage(group, linkTo(filter || 'biology-geography'));
@@ -138,7 +142,8 @@ export function careerCatalog(root, interestResult, resultMode, selection, group
   }
   const availablePairs = Object.entries(subjectPairs).filter(([key, pair]) =>
     !filter || filter === key || pair.subjects.includes(filter));
-  const groups = collectGroups(availablePairs.length ? availablePairs : Object.entries(subjectPairs));
+  const groups = collectGroups(availablePairs.length ? availablePairs : Object.entries(subjectPairs))
+    .filter(([code]) => filter !== 'services' || serviceGroups.has(code));
   pageSession.setItem("bagytPair",filter||"");
   const lang = getLang();
   const interestMatch = interestRanking(interestResult);
@@ -164,10 +169,10 @@ export function careerCatalog(root, interestResult, resultMode, selection, group
 @media(max-width:680px){#career-groups{grid-template-columns:1fr}.pairs45{grid-template-columns:1fr 1fr;gap:8px}.pairs45 a{padding:12px 10px;font-size:14px}#career-groups a{padding:12px;font-size:15px;gap:10px}.career-listhead{flex-direction:column;align-items:stretch}.career-search{min-width:0;width:100%}}
 @media(max-width:370px){.pairs45{grid-template-columns:1fr}}
 </style>
-<nav class="pairs45">${[['',['Барлық мамандықтар','Все специальности','All specialties']],...COMBOS].filter(([id])=>!id||subjectPairs[id]?.groups.length).map(([id,t])=>`<a href="${linkTo(id)}" ${filter===id?'aria-current="page"':''}>${tr(t)}</a>`).join('')}</nav>
+<nav class="pairs45">${[['',['Барлық мамандықтар','Все специальности','All specialties']],...COMBOS].filter(([id])=>!id||subjectPairs[id]?.groups.length).concat([['services', serviceTitle]]).map(([id,t])=>`<a href="${linkTo(id)}" ${filter===id?'aria-current="page"':''}>${tr(t)}</a>`).join('')}</nav>
     </section>
     <section class="surface pad" id="career-list">
-      <div class="career-listhead"><h2>${filter && subjectPairs[filter] ? tr(subjectPairs[filter].title) : tr(['Барлық мамандықтар','Все специальности','All specialties'])}</h2>
+      <div class="career-listhead"><h2>${filter === 'services' ? tr(serviceTitle) : filter && subjectPairs[filter] ? tr(subjectPairs[filter].title) : tr(['Барлық мамандықтар','Все специальности','All specialties'])}</h2>
         <label class="career-search"><input id="career-query" type="text" enterkeyhint="search" autocomplete="off" placeholder="${tr(['Мамандық атауы немесе коды','Название или код','Name or code'])}"></label></div>
       <p id="career-count" class="muted small" aria-live="polite"></p>
       ${queryMode ? `<p class="muted">${tr(['Қызығушылығыңа жақын жұмыс бағыттары алдымен шығады. Нәтижені мамандықтарды зерттеу үшін қолдан.','Сначала идут направления, близкие к твоим интересам. Используй список для знакомства с профессиями.','Directions close to your interests appear first. Use the list to explore careers.'])}</p>` : ''}

@@ -1,8 +1,8 @@
 import { pageSession } from '../startup.js?v=46';
 import directory from './directory43.js'
-import {guide,bind42} from './guide43.js?v=58'
+import {guide,bind42} from './guide43.js?v=59'
 import {fees,arts} from './fees43.js?v=45'
-import {admissions, eduserLink} from './admit43.js?v=55'
+import {admissions, eduserLink} from './admit43.js?v=59'
 import {focus,matchUni} from './focus43.js?v=45'
 import {added,pairs,institutes} from './more.js?v=41';
 import {extended,hfPair,fallbackNames} from './extended.js?v=40';
@@ -30,7 +30,7 @@ const num = (n) => (n == null || !Number.isFinite(+n) ? '—' : Number(n).toLoca
 
 const W = {
   back: ['← Мамандықтар', '← Специальности', '← Specialties'],
-  nav: [['Мамандық', 'Специальность', 'About'], ['Кім боласың', 'Кем станешь', 'Careers'], ['Не істейді', 'Что делает', 'Work'], ['Дағдылар', 'Навыки', 'Skills'], ['Айлық', 'Зарплата', 'Salary'], ['Грант', 'Гранты', 'Grants'], ['Квоталар', 'Квоты', 'Quotas'], ['Университеттер', 'Вузы', 'Universities']],
+  nav: [['Мамандық', 'Специальность', 'About'], ['Кім боласың', 'Кем станешь', 'Careers'], ['Не істейді', 'Что делает', 'Work'], ['Не үйренесің', 'Чему учат', 'What you study'], ['Айлық және жұмыс', 'Зарплата и вакансии', 'Pay and jobs'], ['Грант', 'Гранты', 'Grants'], ['Квоталар', 'Квоты', 'Quotas'], ['Университеттер', 'Вузы', 'Universities']],
   what: ['Бұл қандай мамандық?', 'Что это за специальность?', 'What is this specialty?'],
   study: ['Университетте не оқисың', 'Что изучают в вузе', 'What you study'],
   who: ['Кім болып жұмыс істей аласың?', 'Кем можно работать?', 'Who can you become?'],
@@ -68,7 +68,7 @@ export function specPage(app, code, evidence = null, careers = null) {
   const top = Math.max(...ladder.map((s) => s[1]));
   const used = new Set();
 
-  const {gallery,about,roles,work,skills}=guide(g,GROUPS,L,T,w,esc,careers)
+  const {gallery,about,roles,work,skills,references}=guide(g,GROUPS,L,T,w,esc,careers)
   const hero = `<style>
 .sp-page .sp-unis{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
 .sp-page .sp-dirs{grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))}
@@ -93,17 +93,20 @@ body main:has(.sp-page){margin-left:0!important;width:100%;box-sizing:border-box
 }</style><section class="sp-hero2">
     <div class="sp-hero-txt"><span class="sp-chip">${g.code} · ${esc(T(g.path ? pairs[g.paths.find(x=>x===pageSession.getItem("bagytPair"))||g.path] : g.pair==='HF'?hfPair:PAIRS[g.pair]))}</span><h1>${esc(T(g.name))}</h1><p>${g.code==='B056'?T(['Қозғалыс, күш және беріктік','Движение, силы и прочность','Motion, forces and strength']):g.path?esc(T(g.roles[0][1])):esc(T(g.tag))}</p></div>
     ${gallery}</section>`;
-  const nav = `<nav class="sp-nav">${[0, 1, 2, ...(skills ? [3] : []), 4, 5, 7].map(i => `<a href="#" data-go="s${i}">${esc(T(W.nav[i]))}</a>`).join('')}</nav>`;
+  const nav = `<nav class="sp-nav">${[0, 2, 1, 3, 5, 7, 4].map(i => `<a href="#" data-go="s${i}">${esc(T(W.nav[i]))}</a>`).join('')}</nav>`;
 
+  const subjectLabel = g.path ? g.paths.map(path => T(pairs[path])).join(' / ') : T(g.pair === 'HF' ? hfPair : PAIRS[g.pair]);
+  const sourceList = references.map(([label, href]) => `<li><a href="${esc(href)}" target="_blank" rel="noopener">${esc(label)}</a></li>`);
   let eduNote = '';
   if (g.salaryKind === 'edu') { used.add(SALARY.eduNote[1]); eduNote = `<p class="sp-note2">${icon('bulb', 16)} ${esc(T(SALARY.eduNote[0]))}</p>`; }
   const salary = `<section class="sp-sec" id="s4"><h2>${icon('coin', 22)} ${w('salary')}</h2><p class="sp-lead">${g.source ? T(['Саланың орташа айлығы. Жаңа маманның бастапқы жалақысы бөлек болуы мүмкін.','Средняя по отрасли. Стартовый оклад может отличаться.','Industry averages. Starting pay can differ.']) : w('salLead')}</p>
     <div class="sp-ladder">${ladder.map((s) => { used.add(s[2]); return `<div class="sp-step"><div class="sp-step-h"><span>${esc(T(s[0]))}</span><b>${num(s[1])} ${w('perMonth')}</b></div>
       <div class="sp-bar"><i style="width:${Math.max(8, Math.round((s[1] / top) * 100))}%"></i></div><small>${esc(T(s[3]))} · ${srcLink(s[2])}</small></div>`; }).join('')}</div>
     ${eduNote}
+    <p class="sp-note">${T(['Бос орын іздегенде жоғарыдағы лауазым атауымен қарап, қала, ауысым, тәжірибе және жұмыс беруші ұсынған айлықты салыстыр.', 'Ищи по названиям должностей выше и сравнивай город, график, опыт и зарплату, указанную работодателем.', 'Search for the roles above and compare location, schedules, experience requirements, and advertised pay.'])} <a href="${L === 0 ? 'https://enbek.kz/kk' : 'https://enbek.kz/ru/search/vacancy'}" target="_blank" rel="noopener">Enbek.kz</a></p>
     <div class="sp-demand ${g.demand}"><div><small>${g.source?T(['Нені ескеру керек?','Что учитывать?','What to consider']):w('demand')}</small><b>${g.source?'':T(W.dem[g.demand])}</b></div><p>${esc(T(g.demandText))}</p></div></section>`;
 
-  const grants = admissions(evidence, T, w, num, esc)
+  const grants = admissions(evidence, T, w, num, esc, subjectLabel, g.code)
   const feeName=T(['Оқу ақысы','Стоимость обучения','Tuition'])
   const feeLink=(t,c)=>{
     const year=t[3]||2026
@@ -132,10 +135,10 @@ body main:has(.sp-page){margin-left:0!important;width:100%;box-sizing:border-box
     ${unis.length > 12 ? `<button class="sp-more" id="spMore">${w('showAll')} (${unis.length})</button>` : ''}</section>`;
 
 
-  const sources = `<details class="sp-sources"><summary>${w('sources')}</summary><ul>${[...used].filter((k) => SRC[k]).map((k) => `<li>${srcLink(k)}</li>`).join('')}</ul></details>`;
+  const sources = `<details class="sp-sources"><summary>${w('sources')}</summary><ul>${sourceList.join('')}${[...used].filter((k) => SRC[k]).map((k) => `<li>${srcLink(k)}</li>`).join('')}</ul></details>`;
 
-  app.innerHTML = `<div class="sp-page" style="--c1:${c1};--c2:${c2}"><a class="sp-back" href="#/specialties/${g.paths?.find(x=>x===pageSession.getItem('bagytPair')) || g.path || ({ HF:'history-foreign', MI: 'math-informatics', MF: 'physics-math', BG: 'biology-geography' })[g.pair] || ''}">${w('back')}</a>
-    ${hero}${nav}${about}${roles}${work+skills}${salary}${grants}${sources}${unisHtml}</div>`;
+  app.innerHTML = `<div class="sp-page" style="--c1:${c1};--c2:${c2}"><a class="sp-back" href="#/specialties/${pageSession.getItem('bagytPair') === 'services' ? 'services' : g.paths?.find(x=>x===pageSession.getItem('bagytPair')) || g.path || ({ HF:'history-foreign', MI: 'math-informatics', MF: 'physics-math', BG: 'biology-geography' })[g.pair] || ''}">${w('back')}</a>
+    ${hero}${nav}${about}${work}${roles}${skills}${grants}${unisHtml}${salary}${sources}</div>`;
 
   bind42(app);
   app.querySelector('.sp-nav').addEventListener('click', (e) => { const a = e.target.closest('[data-go]'); if (!a) return; e.preventDefault(); document.getElementById(a.dataset.go)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); });

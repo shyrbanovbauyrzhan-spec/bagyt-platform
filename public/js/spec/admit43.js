@@ -10,9 +10,9 @@ const labels = {
 
 export const eduserLink = data => data ? 'https://eduser.app/specialities/' + data.id : 'https://eduser.app/specialities/';
 
-export function admissions(data, tr, w, num, esc) {
-  const rows = ['GENERAL', 'RURAL'].filter(key => data?.scores[key]);
-  const quotas = Object.keys(labels).slice(2).filter(key => data?.quotas[key]?.length);
+export function admissions(data, tr, w, num, esc, subjects, code) {
+  const rows = ['GENERAL', 'RURAL'].filter(key => data?.scores?.[key]);
+  const quotas = Object.keys(labels).slice(2).filter(key => data?.quotas?.[key]?.length);
   const source = eduserLink(data);
   const yearHeader = tr(['Жыл', 'Год', 'Year']);
   const schoolHeader = tr(['Университет', 'Университет', 'University']);
@@ -20,7 +20,13 @@ export function admissions(data, tr, w, num, esc) {
   const generalHeader = tr(['ЖОО-дағы жалпы конкурс балы', 'Минимум общего конкурса в вузе', 'University general minimum']);
   const countHeader = tr(['Грант саны', 'Количество грантов', 'Number of grants']);
   return `<section class="sp-sec" id="s5">
-    <h2>${w('grants')}</h2>
+    <h2>${tr(['ҰБТ, қабылдау және грант', 'ЕНТ, поступление и гранты', 'UNT, admission and grants'])}</h2>
+    ${subjects ? `<p><strong>${tr(['Мектептен кейінгі бейіндік пәндер немесе емтихандар', 'Профильные предметы или экзамены после школы', 'School-leaver profile subjects or exams'])}</strong> · ${esc(subjects)} <a href="https://testcenter.kz/upload/iblock/d56/ochnoe-otdelenie.pdf" target="_blank" rel="noopener">${tr(['ҰТО тізімі', 'Перечень НЦТ', 'National Testing Centre list'])}</a></p>` : ''}
+    ${code === 'B097' || code === 'B096' ? `<p class="sp-note">${tr(['Ведомстволық оқу орындарының қабылдау тәртібін сол мекеменің сайтынан қара.', 'Порядок отбора в ведомственный вуз проверь на сайте этого вуза.', 'Check departmental admission rules on the institution’s site.'])}</p>` : ''}
+    <ol>
+      <li>${tr(['Қабылдау комиссиясынан сол жылға осы топпен қабылдайтын бағдарламаларды және құжат тапсырудың шекті балын тексер.', 'Уточни в приёмной комиссии программы этой группы и минимальный балл для подачи на нужный год.', 'Check which programmes take this group and the application threshold for your year.'])}</li>
+      <li>${tr(['Грантқа дайындалғанда өткен жылдардың нәтижесін, конкурс түрін және өзің таңдаған ЖОО-ның талабын бірге қара.', 'Для гранта сопоставь прошлые результаты, вид конкурса и требования выбранного вуза.', 'For a grant application, compare past results, competition categories and your university’s requirements.'])}</li>
+    </ol>
     ${rows.length ? `<p class="sp-lead">${tr(['Өткен жылдардағы грант иегерлерінің ең төменгі балы.', 'Минимальный балл обладателей гранта за прошлые годы.', 'Historical minimum scores among grant recipients.'])}</p>
     <div class="sp-score-scroll">
       <table class="qt43">
