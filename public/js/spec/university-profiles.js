@@ -428,4 +428,739 @@ export const universityProfiles = {
       ['Студент халықаралық құқық немесе құқық қорғау қызметі бойынша тереңдете оқи алады','Можно выбрать концентрацию по международному праву или правоохранительной деятельности','Students can specialise in international law or law enforcement'],
     ],
   },
+  "111": {
+    "contact": "https://qairu.edu.kz/en/admissions/bachelor/ai-machine-learning",
+    "programs": "https://qairu.edu.kz/en/admissions/bachelor/ai-machine-learning",
+    "study": [
+      [
+        "Жасанды интеллект пен машиналық оқыту бағдарламасы бағдарламалау, деректер құрылымы және деректер инженериясын біріктіреді.",
+        "Программа по ИИ и машинному обучению сочетает программирование, структуры данных и инженерию данных.",
+        "AI and Machine Learning combines programming, data structures and data engineering."
+      ]
+    ]
+  },
+  "116": {
+    "contact": "https://bolashaq.edu.kz/abiturient/",
+    "programs": "https://bolashaq.edu.kz/abiturient2/specialnosti-akademii/",
+    "study": [
+      [
+        "Мектепке дейінгі және бастауыш білім бөлек оқытылады. Бастауыш сынып бағытының шет тілімен ұштасқан нұсқасы бар.",
+        "Дошкольное и начальное образование разделены. Есть вариант подготовки учителя начальных классов со знанием иностранного языка.",
+        "Preschool and primary education are separate. Primary teaching has a foreign-language pathway."
+      ]
+    ]
+  },
+  "122": {
+    "contact": "https://keu.kz/ru/122-obuchenie/stud.html",
+    "programs": "https://keu.kz/ru/edu/ep-ru/78-obuchenie/3424-ep-bkl-ru",
+    "study": [
+      [
+        "Сауда мен экономикаға қызыққан талапкер халықаралық экономикалық қатынастарды және экономикалық саланы құқықтық реттеуді салыстыра алады.",
+        "Абитуриенты, интересующиеся экономикой, могут сравнить международные экономические отношения и правовое регулирование экономики.",
+        "Applicants interested in economics can compare international economic relations and economic law."
+      ]
+    ],
+    "paid": {
+      "source": "https://www.keu.kz/ru/section-table/31-materialy/6457-blog-rektora-keuk.html",
+      "groups": {
+        "B049": 75
+      }
+    }
+  },
+  "140": {
+    "contact": "https://kineu.edu.kz/ru/abiturientu/raz-04/priem-dokumentov",
+    "programs": "https://kineu.edu.kz/ru/abiturientu/raz-04/obrazovatelnye-programmy",
+    "study": [
+      [
+        "Робототехникалық жүйелер, өндірістегі стандарттау және өңдеу технологиялары бөлек бағдарлама ретінде берілген.",
+        "Робототехнические системы, промышленная стандартизация и технологии переработки представлены отдельными программами.",
+        "Robotics, industrial standards and processing technology are separate programmes."
+      ]
+    ]
+  },
+  "141": {
+    "contact": "https://abu.edu.kz/ru/26-bakalavriat",
+    "programs": "https://old.abu.edu.kz/260-obrazovatelnye-programmy-universiteta",
+    "study": [
+      [
+        "Бағдарламаларда мектепке дейінгі педагогика, мұғалім даярлау және құқық бағыттарын бөлек қарауға болады.",
+        "В каталоге можно отдельно посмотреть дошкольную педагогику, подготовку учителей и право.",
+        "The catalogue lists preschool pedagogy, teacher education and law separately."
+      ]
+    ],
+    "phone": "+7 7222 55 09 70"
+  },
+  "143": {
+    "contact": "https://tashenev.edu.kz/kz/kabyldau",
+    "programs": "https://tashenev.edu.kz/en/kabyldau",
+    "study": [
+      [
+        "Дене шынықтыру мұғалімі мен тарих мұғаліміне арналған жеке бағдарламалар бар.",
+        "Есть отдельные программы подготовки учителей физкультуры и истории.",
+        "Physical education and history teaching have separate programmes."
+      ]
+    ]
+  },
+  "145": {
+    "contact": "https://kosstu.edu.kz/kalendar-abiturienta/",
+    "programs": "https://kosstu.edu.kz/spisok-obrazovatelnyx-programm/",
+    "study": [
+      [
+        "Бастауыш оқыту әдістемесі мен кәсіптік оқыту мамандарын бөлек даярлайды.",
+        "Для методики начального обучения и профессионального обучения предусмотрены разные программы.",
+        "Primary teaching methods and vocational teaching have separate programmes."
+      ]
+    ]
+  },
+  "146": {
+    "contact": "https://ineu.edu.kz/bachelor-program/1518-bakalavriat.html",
+    "programs": "https://ineu.edu.kz/en/fakultety/1362-primer-fakultet-fboip.html",
+    "study": [
+      [
+        "Көлік бағыты тасымалды жоспарлау, қозғалысты ұйымдастыру және көлікті пайдалану мәселелерін қамтиды.",
+        "Транспортное направление охватывает планирование перевозок, организацию движения и эксплуатацию транспорта.",
+        "The transport pathway covers freight planning, traffic operations and transport management."
+      ]
+    ]
+  },
+  "147": {
+    "contact": "https://eiti.edu.kz/абитуриентам",
+    "programs": "https://eiti.edu.kz/об-институте/общая-информация",
+    "study": [
+      [
+        "Институттың техникалық даярлығы Екібастұздың отын-энергетика кешеніндегі өндіріс салаларына бағытталған.",
+        "Техническая подготовка ориентирована на отрасли Экибастузского топливно-энергетического комплекса.",
+        "Technical training is oriented towards the Ekibastuz fuel and power industries."
+      ]
+    ]
+  },
+  "153": {
+    "contact": "https://kafu.edu.kz/ru/admission/bakalavriat/",
+    "programs": "https://kafu.edu.kz/ru/edu-programs-ru/",
+    "study": [
+      [
+        "Ақпараттық жүйелер мен IT-менеджмент — бірінде жүйе жасауға, екіншісінде цифрлық жобаларды басқаруға бейім оқу жолдары.",
+        "Информационные системы и IT-менеджмент дают разные траектории: разработка систем и управление цифровыми проектами.",
+        "Information systems and IT management offer different paths in systems development and digital project management."
+      ]
+    ]
+  },
+  "154": {
+    "contact": "https://www.ageu.edu.kz/admissions",
+    "programs": "https://ageu.edu.kz/programs/82c156ed-72c7-4415-a7ce-8fb8cc069d35",
+    "study": [
+      [
+        "Бастауыш сынып бағыты сабақ жоспарлау мен кіші жастағы оқушыларды оқыту әдістемесіне негізделеді.",
+        "Программа начальной педагогики посвящена методике преподавания и работе с младшими школьниками.",
+        "The primary education programme focuses on teaching methods and working with younger pupils."
+      ]
+    ]
+  },
+  "157": {
+    "contact": "https://caa.edu.kz/pravila-priema-na-bakalavriat",
+    "programs": "https://caa.edu.kz/obrazovatelnye-programmy-na-bakalavriat",
+    "study": [
+      [
+        "Ұшу дайындығы, әуе кемесіне техникалық қызмет көрсету және ұшқышсыз жүйелер авиациядағы бөлек бағдарламаларға жатады.",
+        "Лётная подготовка, техническое обслуживание самолётов и беспилотные системы относятся к разным авиационным программам.",
+        "Flight training, aircraft maintenance and uncrewed systems are separate aviation pathways."
+      ]
+    ],
+    "paid": {
+      "year": "2026–2027",
+      "source": "https://caa.edu.kz/pravila-priema-na-bakalavriat",
+      "groups": {
+        "B167": 65,
+        "B067": 60,
+        "B095": 60
+      }
+    }
+  },
+  "158": {
+    "contact": "https://kuam.edu.kz/bakalavr/",
+    "programs": "https://kuam.edu.kz/bakalavr/",
+    "study": [
+      [
+        "Құқық қорғау және сот қызметі жеке мамандану ретінде берілген. Педагогикада алғашқы әскери даярлықты оқыту бағдарламасы бар.",
+        "Правоохранительная и судебная деятельность выделены в отдельную программу. В педагогике доступна начальная военная подготовка.",
+        "Law enforcement and judicial work form a separate programme. Teacher education includes initial military training."
+      ]
+    ]
+  },
+  "160": {
+    "contact": "https://meta.edu.kz/ru/admission-commission?lang=ru",
+    "programs": "https://meta.edu.kz/ru/programs/inziniring-i-iskusstvennyi-intellekt",
+    "study": [
+      [
+        "Инжиниринг пен жасанды интеллект бағытында интеллектуалды жүйелерді әзірлеу оқытылады. Бағдарламалық қамтамасыз ету бөлек ұсынылады.",
+        "Инжиниринг и ИИ охватывают разработку интеллектуальных систем. Программное обеспечение выделено отдельно.",
+        "Engineering and AI covers intelligent systems, with a separate software programme."
+      ]
+    ]
+  },
+  "162": {
+    "contact": "https://mtgu.edu.kz/kz/subdivision/priemnaia-komissiya",
+    "programs": "https://mtgu.edu.kz/kz/departments/avtomatiki-i-elektrosnabzheniya-na-transporte",
+    "study": [
+      [
+        "Көлікке қатысты инженерлік бағытта автоматтандыру, басқару және электрмен жабдықтау қарастырылады.",
+        "Транспортное инженерное направление включает автоматизацию, управление и электроснабжение.",
+        "Transport engineering covers automation, control and power supply."
+      ]
+    ]
+  },
+  "173": {
+    "contact": "https://esil.edu.kz/applicants/faq",
+    "programs": "https://esil.edu.kz/tuition-cost-per-academic-year",
+    "study": [
+      [
+        "Бизнес бағдарламаларын таңдағанда қаржы, есеп пен аудит және басқару бағыттарын салыстыруға болады.",
+        "При выборе бизнес-программы можно сравнить финансы, учёт и аудит и управление.",
+        "Business applicants can compare finance, accounting and audit, and management."
+      ]
+    ]
+  },
+  "182": {
+    "contact": "https://www.kaztbu.edu.kz/bachelor",
+    "programs": "https://www.kaztbu.edu.kz/obrazovatelnye-programmy?locale=ru",
+    "study": [
+      [
+        "Мемлекеттік басқару мен бизнеске қатысты бағдарламалардан бөлек компьютерлік ғылымдар мен интеллектуалды жүйелер бағыты бар.",
+        "Помимо госуправления и бизнеса, есть компьютерные науки и интеллектуальные системы.",
+        "Alongside public administration and business, the university offers computer science and intelligent systems."
+      ]
+    ]
+  },
+  "184": {
+    "contact": "https://new.tau-edu.kz/content/kabyldau-komissiasy-2026-2027",
+    "programs": "https://tau-edu.kz/content/kabyldau-komissiasy-2026-2027",
+    "study": [
+      [
+        "Ақпараттық жүйелер мен есептеу техникасын немесе қонақүй және мейрамхана бизнесін бөлек бағдарлама ретінде қарауға болады.",
+        "Информационные системы, вычислительную технику и гостинично-ресторанный бизнес можно рассматривать как отдельные программы.",
+        "Information systems, computing and hospitality management are separate options."
+      ]
+    ]
+  },
+  "185": {
+    "contact": "https://aiu.kz/admission?lang=ru",
+    "programs": "https://old.aiu.kz/undergraduate/edu-programs",
+    "study": [
+      [
+        "Деректерді талдауға арналған Data Science пен мектепте информатикадан сабақ беруге арналған педагогикалық бағдарлама бөлек оқытылады.",
+        "Data Science и подготовка школьных учителей информатики — разные учебные программы.",
+        "Data Science and school informatics teacher training are taught as separate programmes."
+      ]
+    ],
+    "email": "info@aiu.edu.kz"
+  },
+  "196": {
+    "contact": "https://www.zhanibekov.edu.kz/programs/bachelor/",
+    "programs": "https://www.zhanibekov.edu.kz/programs/bachelor/",
+    "study": [
+      [
+        "Пән мұғалімдерін даярлауда биология, информатика және шетел тілінің бағдарламалары бар. Әлеуметтік педагогика да бөлек оқытылады.",
+        "В подготовке учителей есть биология, информатика и иностранные языки. Социальная педагогика представлена отдельно.",
+        "Teacher education includes biology, informatics and languages, with a separate social pedagogy programme."
+      ]
+    ],
+    "intake": {
+      "year": "2026–2027",
+      "total": 2439,
+      "source": "https://www.zhanibekov.edu.kz/publics/news/649/"
+    }
+  },
+  "198": {
+    "contact": "https://wkitu.kz/ru/abiturientu/kontakty-priemnoj-komissii/",
+    "programs": "https://wkitu.kz/ru/obrazovatelnye-programmy-universiteta/",
+    "study": [
+      [
+        "Бастауыш білім беру мен өндірістегі еңбек қауіпсіздігін оқуға арналған бағдарламалар бар.",
+        "Есть отдельные программы по начальному образованию и безопасности труда на производстве.",
+        "Primary education and industrial occupational safety are separate programme options."
+      ]
+    ]
+  },
+  "199": {
+    "contact": "https://kazuits.edu.kz/kz/talapker/kabyldau-komissiyasy",
+    "programs": "https://www.kazuits.edu.kz/kz/okytu/bilim-beru-bagdarlamalary",
+    "study": [
+      [
+        "Мемлекеттік қызмет пен жергілікті басқару, менеджмент және экология бағыттары бөлек берілген.",
+        "Государственная служба с местным управлением, менеджмент и экология выделены отдельно.",
+        "Public service and local government, management and ecology are separate pathways."
+      ]
+    ]
+  },
+  "200": {
+    "contact": "https://en.vuzkunaeva.kz/academy/about",
+    "programs": "https://en.vuzkunaeva.kz/programs/2",
+    "study": [
+      [
+        "Құқық қорғау қызметі мен тергеу және сот сараптамасы саласында бөлек бакалавриат бағдарламалары бар.",
+        "Правоохранительная деятельность и следственно-криминалистическая работа изучаются в отдельных программах бакалавриата.",
+        "Law enforcement and investigative and forensic work are distinct undergraduate programmes."
+      ]
+    ]
+  },
+  "223": {
+    "contact": "https://htu.edu.kz/",
+    "programs": "https://htu.edu.kz/component/content/article/37-call-center/2302-bakalavriat",
+    "study": [
+      [
+        "Педагогика мен психологияға қоса бастауыш және мектепке дейінгі білім беру бағдарламалары бар.",
+        "Помимо педагогики и психологии, предлагаются начальное и дошкольное образование.",
+        "Alongside pedagogy and psychology, the university offers primary and preschool education."
+      ]
+    ]
+  },
+  "305": {
+    "contact": "https://bolashak-edu.kz/index.php/index.php?lang=ru&menu_id=256&mtype=data&select=data",
+    "programs": "https://bolashak-edu.kz/index.php?data_id=196&lang=ru&select=datashow",
+    "study": [
+      [
+        "Кәсіптік оқыту мен ақпараттық жүйелер — педагогикалық және IT салаларынан екі бөлек бағдарлама.",
+        "Профессиональное обучение и информационные системы представляют разные педагогическую и IT-траектории.",
+        "Vocational teaching and information systems provide separate education and IT pathways."
+      ]
+    ]
+  },
+  "416": {
+    "contact": "https://bu.edu.kz/applicants/applicants",
+    "programs": "https://site.bu.edu.kz/wp-content/uploads/2025/09/bachelor_Edu.Programs-1.pdf",
+    "study": [
+      [
+        "Құқық саласында мемлекеттік-құқықтық бағыт бар. Педагогика мен психология жеке бағдарлама ретінде ұсынылады.",
+        "В праве есть государственно-правовая специализация. Педагогика и психология предлагаются отдельно.",
+        "Law has a state-law pathway, while pedagogy and psychology are offered as a separate programme."
+      ]
+    ]
+  },
+  "501": {
+    "contact": "https://wkau.edu.kz/ru/priemnaya-komissiya/",
+    "programs": "https://wkau.edu.kz/bakalavriat-bojynsha-bilim-beru-baghdarlamalary/",
+    "study": [
+      [
+        "Ветеринария мен аграрлық технологиялар шаруашылықтағы жануар денсаулығы және өндіріс міндеттеріне бейім бағыттар.",
+        "Ветеринария и агротехнологии ориентированы на здоровье животных и производственные задачи сельского хозяйства.",
+        "Veterinary and agricultural technology pathways cover animal health and farm production."
+      ]
+    ]
+  },
+  "503": {
+    "contact": "https://www.nmu.edu.kz/a_6/talapker-2/",
+    "programs": "https://www.nmu.edu.kz/a_6/talapker-2/",
+    "study": [
+      [
+        "Исламтану, дінтану және теология бөлек бағдарламалар. Тіл бағытына қызыққан талапкер шетел филологиясын да қарай алады.",
+        "Исламоведение, религиоведение и теология разделены. Для языкового направления есть иностранная филология.",
+        "Islamic studies, religious studies and theology are separate, with foreign philology as a language option."
+      ]
+    ]
+  },
+  "517": {
+    "contact": "https://ppu.edu.kz/ru/porogovyie-ballyi-po-gruppam-obrazovatelnyix-progr",
+    "programs": "https://ppu.edu.kz/ru/porogovyie-ballyi-po-gruppam-obrazovatelnyix-progr",
+    "study": [
+      [
+        "Педагог мамандар пән бойынша даярланады. Арнайы педагогика мен әлеуметтік педагогика өз алдына екі бағдарлама тобы.",
+        "Учителей готовят по предметам. Специальная и социальная педагогика представлены как разные группы.",
+        "Teachers are trained by subject. Special and social pedagogy are distinct programme groups."
+      ]
+    ],
+    "paid": {
+      "year": "2026–2027",
+      "source": "https://ppu.edu.kz/ru/porogovyie-ballyi-po-gruppam-obrazovatelnyix-progr",
+      "groups": {
+        "B001": 75,
+        "B002": 75,
+        "B003": 75,
+        "B004": 75,
+        "B005": 75,
+        "B006": 75,
+        "B007": 75,
+        "B009": 75,
+        "B010": 75,
+        "B011": 75,
+        "B012": 75,
+        "B013": 75,
+        "B014": 75,
+        "B015": 75,
+        "B016": 75,
+        "B017": 75,
+        "B018": 75,
+        "B019": 75,
+        "B020": 75
+      }
+    },
+    "intakeHistory": [
+      {
+        "year": "2025–2026",
+        "total": 2090,
+        "scope": "firstYear",
+        "source": "https://ppu.edu.kz/ru/boleye-2000-pervokursnikov-stali-studentami-mu"
+      }
+    ]
+  },
+  "527": {
+    "contact": "https://knus.edu.kz/kk/applicants/how-to-apply",
+    "programs": "https://knus.edu.kz/ru/education/bachelor",
+    "study": [
+      [
+        "Жаттықтыру, дене шынықтыру мұғалімін даярлау және спорттық жүйелерді талдау бағыттары бөлек оқытылады.",
+        "Тренерская деятельность, подготовка учителей физкультуры и аналитика спортивных систем представлены отдельно.",
+        "Coaching, PE teaching and sports systems analytics are separate degree options."
+      ]
+    ]
+  },
+  "528": {
+    "contact": "https://ouk.edu.kz/ru/abiturent",
+    "programs": "https://www.ouk.edu.kz/kk/applicant",
+    "study": [
+      [
+        "Мұғалім даярлау бағдарламаларында информатика мен бейнелеу өнерін оқыту бағыттарын салыстыруға болады.",
+        "Среди педагогических программ можно сравнить преподавание информатики и изобразительного искусства.",
+        "Teacher-education options include informatics and visual arts."
+      ]
+    ]
+  },
+  "529": {
+    "contact": "https://kaznuvhi.edu.kz/en/admission/bachelor",
+    "programs": "https://kaznuvhi.edu.kz/kk/programs",
+    "study": [
+      [
+        "Су ресурстарын басқару мен ирригацияға бейім бағдарламалардың жанында экология және табиғатты пайдалану бағыты бар.",
+        "Наряду с управлением водными ресурсами и ирригацией предлагается экология и природопользование.",
+        "Alongside water resources and irrigation, the university offers ecology and natural resource management."
+      ]
+    ]
+  },
+  "537": {
+    "contact": "https://anhalt.university/admission/",
+    "programs": "https://anhalt.university/programs/elektrotehnika-i-informaczionnye-tehnologii/",
+    "study": [
+      [
+        "Алматыдағы филиалда электр техникасы мен ақпараттық технологияларды ағылшын тілінде оқуға болады.",
+        "Алматинский филиал предлагает электротехнику и информационные технологии на английском языке.",
+        "The Almaty branch offers electrical engineering and information technology taught in English."
+      ]
+    ]
+  },
+  "543": {
+    "contact": "https://www.ulytau.edu.kz/admission",
+    "programs": "https://www.ulytau.edu.kz/programs",
+    "study": [
+      [
+        "Пайдалы қазбаларды барлау — тау-кен өндірісіне дейінгі геологиялық зерттеулер мен кен орнын бағалауға бағытталған бағдарлама.",
+        "Разведка полезных ископаемых посвящена геологическим исследованиям и оценке месторождений до добычи.",
+        "Mineral exploration covers geological surveys and deposit assessment before extraction."
+      ]
+    ]
+  },
+  "546": {
+    "contact": "https://innotech.edu.kz/admissions/requirements",
+    "programs": "https://innotech.edu.kz/programs/bachelor-computer-science",
+    "study": [
+      [
+        "Computer Science ағылшын тілінде оқытылады және бағдарламалық жүйелер, киберқауіпсіздік пен интеллектуалды жүйелерді қамтиды.",
+        "Computer Science преподаётся на английском и охватывает программные системы, кибербезопасность и интеллектуальные системы.",
+        "Computer Science is taught in English and covers software systems, cybersecurity and intelligent systems."
+      ]
+    ]
+  },
+  "004": {
+    "contact": "https://zkmu.edu.kz/",
+    "programs": "https://zkmu.edu.kz/wp-content/uploads/2022/10/АК-2022-рус.pdf#page=32",
+    "study": [
+      [
+        "Медицина, стоматология және мейіргер ісі — денсаулық сақтау саласындағы бөлек оқу бағыттары.",
+        "Медицина, стоматология и сестринское дело — отдельные направления подготовки.",
+        "Medicine, dentistry and nursing are separate healthcare pathways."
+      ]
+    ]
+  },
+  "008": {
+    "contact": "https://au.edu.kz/",
+    "programs": "https://au.edu.kz/images/EDUCATIONAL_PROGRAMMS/bop-2023.pdf",
+    "study": [
+      [
+        "Бастауышта сабақ беру әдістемесі мен мектепке дейінгі білім беру педагогикалық даярлықтың өз алдына екі бағыты.",
+        "Методика начального обучения и дошкольное образование выделены в разные направления.",
+        "Primary teaching methods and preschool education are distinct teacher-training pathways."
+      ]
+    ]
+  },
+  "009": {
+    "contact": "https://aogu.edu.kz/",
+    "programs": "https://aogu.edu.kz/op-fakultetov/op-neftegazovogo-fakulteta-/bakalavriat/6v07203-РЭНГ/ОП%206В07203%20РЭНГМ%20рус.pdf#page=4",
+    "study": [
+      [
+        "Мұнай-газ саласы бойынша кен орнын игеру мен пайдалануды, геологиялық барлауды және органикалық заттар технологиясын бөлек оқуға болады.",
+        "В нефтегазовой области можно выбрать разработку месторождений, геологическую разведку или технологию органических веществ.",
+        "Oil and gas options include field development, geological exploration and organic materials technology."
+      ]
+    ],
+    "intakeHistory": [
+      {
+        "year": "2026–2027",
+        "total": 1438,
+        "scope": "firstYear",
+        "source": "https://www.atyrau.edu.kz/kz/MediaResources/Details/3433"
+      }
+    ]
+  },
+  "010": {
+    "contact": "https://www.atyrau.edu.kz/kz/Information/Info/241",
+    "programs": "https://www.atyrau.edu.kz/kz/Information/Info/241?name=Instituts+of+ANK",
+    "study": [
+      [
+        "Педагогика және дене шынықтыру мұғалімін даярлау бағыттары бар. Дене шынықтыру мен спортқа түсу үшін бөлек ҰБТ шегі қойылған.",
+        "Предлагаются педагогические программы и подготовка учителей физкультуры. Для физкультуры и спорта установлен отдельный порог ЕНТ.",
+        "Teacher education includes physical education, which has a separate UNT threshold."
+      ]
+    ],
+    "intake": {
+      "year": "2026–2027",
+      "total": 2473,
+      "source": "https://www.atyrau.edu.kz/kz/MediaResources/Details/3433"
+    },
+    "paid": {
+      "year": "2026–2027",
+      "source": "https://www.atyrau.edu.kz/kz/Information/Info/241?name=Instituts+of+ANK",
+      "groups": {
+        "B001": 75,
+        "B005": 90,
+        "B049": 75
+      }
+    },
+    "note": [
+      "2026–2027 қабылдауында спорттан басқа педагогикалық бағыттар мен құқықтың шегі 75, өзге бағыттарда 50 балл деп көрсетілген. «Дене шынықтыру және спорт» үшін шек — 90 балл.",
+      "На 2026–2027 год опубликованы 75 баллов для педагогики (кроме физкультуры) и права, 50 для остальных направлений. Для «Физической культуры и спорта» установлен порог 90.",
+      "For 2026–2027, the university lists 75 for teacher education except PE and for law, and 50 for other fields. Physical education and sport requires 90."
+    ],
+    "noteSource": "https://www.atyrau.edu.kz/kz/Information/Info/241?name=Instituts+of+ANK"
+  },
+  "011": {
+    "contact": "https://vku.edu.kz/bachelor-kz/",
+    "programs": "https://vku.edu.kz/bachelor-ru/",
+    "study": [
+      [
+        "Педагогикаға түсуші арнайы емтихан шарттарын, ал шығармашылық бағытты таңдаған талапкер өз бағдарламасының емтиханын қарай алады.",
+        "Для педагогических и творческих программ опубликованы отдельные требования к вступительным испытаниям.",
+        "Teacher education and creative programmes have separate entrance-exam requirements."
+      ]
+    ]
+  },
+  "014": {
+    "contact": "https://zhezu.edu.kz/ru/admission/contact",
+    "programs": "https://zhezu.edu.kz/ru/academics/programs/mining",
+    "study": [
+      [
+        "Тау-кен бағдарламасы кен орнын игеру, тау-кен машиналары және кенді өңдеу тақырыптарын біріктіреді.",
+        "Горное дело объединяет разработку месторождений, горные машины и переработку сырья.",
+        "Mining covers field development, mining machinery and mineral processing."
+      ]
+    ]
+  },
+  "018": {
+    "contact": "https://kaznui.edu.kz/adm/undergraduate",
+    "programs": "https://kaznui.edu.kz/uni/educational_programs",
+    "study": [
+      [
+        "Драма актері, театр режиссурасы және кино мен теледидар режиссурасы бөлек шығармашылық жолдар ретінде оқытылады.",
+        "Драматическое актёрское искусство, театральная режиссура и режиссура кино и телевидения — разные творческие направления.",
+        "Drama acting, theatre directing and screen directing are distinct creative pathways."
+      ]
+    ]
+  },
+  "020": {
+    "contact": "https://kazast.edu.kz/ru/бакалавриат/",
+    "programs": "https://kazast.edu.kz/ru/бакалавриат-2/",
+    "study": [
+      [
+        "Дене шынықтырудан бөлек бейімделген дене шынықтыру мен спорт қызметін ұйымдастыруға арналған бағдарламалар бар.",
+        "Помимо физкультуры, есть программы по адаптивной физической культуре и управлению спортивными услугами.",
+        "Alongside physical education, the academy offers adapted PE and sports services management."
+      ]
+    ]
+  },
+  "022": {
+    "contact": "https://kazgasa.kz/tvorcheskie-ekzameny/",
+    "programs": "https://kazgasa.kz/tvorcheskie-ekzameny/",
+    "study": [
+      [
+        "Сәулет пен дизайнды таңдаған талапкер шығармашылық емтихан бағдарламасын алдын ала қарай алады.",
+        "Абитуриенты архитектуры и дизайна могут заранее посмотреть программу творческих испытаний.",
+        "Architecture and design applicants can review the creative exam requirements in advance."
+      ]
+    ]
+  },
+  "023": {
+    "contact": "https://www.ablaikhan.kz/kaz.html",
+    "programs": "https://www.ablaikhan.kz/admission/",
+    "study": [
+      [
+        "Шетел тілін оқыту, аударма және халықаралық бағыттарды салыстыруға болады. Қабылдау талаптары бағдарлама түріне қарай өзгереді.",
+        "Можно сравнить преподавание иностранных языков, перевод и международные направления. Условия приёма зависят от программы.",
+        "Applicants can compare language teaching, translation and international studies, with programme-specific entry requirements."
+      ]
+    ],
+    "note": [
+      "Қабылдау комиссиясы ақылы оқуға да қолданылатын жалпы шекті көрсетеді. Педагогика және құқыққа 75 балл, өзге бағдарламаларға 50 балл. Дереккөзде нақты оқу жылы көрсетілмеген.",
+      "Приёмная комиссия указывает общий порог, действующий и для платного набора: 75 по педагогике и праву, 50 для остальных программ. Учебный год не указан.",
+      "Admissions states a general threshold that includes paid entry: 75 for education and law, 50 for other programmes. The page does not specify an academic year."
+    ],
+    "noteSource": "https://www.ablaikhan.kz/admission/"
+  },
+  "033": {
+    "contact": "https://tttu.edu.kz/",
+    "programs": "https://tttu.edu.kz/view/files/20260710125710_Tuition_Fee_Schedule_for_the_20262027_Academic_Year.pdf",
+    "study": [
+      [
+        "Инженерлік бағытта металлургия мен басқа өндірістік технологияларға арналған бағдарламалар ұсынылады.",
+        "Инженерные программы охватывают металлургию и другие производственные технологии.",
+        "Engineering options include metallurgy and other industrial technologies."
+      ]
+    ],
+    "intakeHistory": [
+      {
+        "year": "2025–2026",
+        "total": 1000,
+        "approximate": true,
+        "scope": "all",
+        "source": "https://tttu.edu.kz/news/kariu-otkryl-uchebnyy-god?lang=kz"
+      }
+    ]
+  },
+  "039": {
+    "contact": "https://www.rii.edu.kz/ru/camera-1/",
+    "programs": "https://www.rii.edu.kz/kk/бакалавриат-каз/",
+    "study": [
+      [
+        "Тау-кен ісі мен өндірісті автоматтандыру — екі бөлек инженерлік жол.",
+        "Горное дело и автоматизация производства — разные инженерные траектории.",
+        "Mining and industrial automation are distinct engineering pathways."
+      ]
+    ]
+  },
+  "047": {
+    "contact": "https://egi.edu.kz/ru_ru/abit-call-center/",
+    "programs": "https://egi.edu.kz/ru_ru/education/",
+    "study": [
+      [
+        "Бастауыш пен мектепке дейінгі педагогикаға қоса тіл мұғалімін даярлау және аударма бағдарламалары бар.",
+        "Помимо дошкольной и начальной педагогики, есть программы подготовки учителей языка и перевода.",
+        "Alongside early years and primary education, the institute offers language teaching and translation."
+      ]
+    ]
+  },
+  "049": {
+    "contact": "https://metu.edu.kz/?page=undergraduate",
+    "programs": "https://www.metu.edu.kz/?lang=en&page=undergraduate",
+    "study": [
+      [
+        "Радиотехника мен телекоммуникация бағытында электрондық құрылғылар мен байланыс технологияларын оқуға болады.",
+        "В радиотехнике можно изучать электронику и телекоммуникации.",
+        "Radio engineering offers electronics and telecommunications study options."
+      ]
+    ]
+  },
+  "069": {
+    "contact": "https://uib.edu.kz/en/bachelor-en/",
+    "programs": "https://uib.edu.kz/economics-and-management/",
+    "study": [
+      [
+        "Экономика мен менеджмент бизнеске бағытталған, ал ақпараттық жүйелерде ұйымдардың цифрлық құралдары оқытылады.",
+        "Экономика и менеджмент ориентированы на бизнес, а информационные системы — на цифровые инструменты организаций.",
+        "Economics and management focus on business, while information systems covers organisational digital tools."
+      ]
+    ]
+  },
+  "078": {
+    "contact": "https://kazadi.edu.kz/ru/postupayushchim/priemnaya-komissiya",
+    "programs": "https://kazadi.edu.kz/ru/postupayushchim/bakalavriat",
+    "study": [
+      [
+        "Автожол құрылысына қызыққан талапкер жол техникасы мен көлік қызметіне қатысты бағдарламаларды жеке салыстыра алады.",
+        "Абитуриентам автодорожного направления стоит сравнить программы дорожной техники и транспортных услуг.",
+        "Road-sector applicants can compare road engineering options and transport services."
+      ]
+    ]
+  },
+  "079": {
+    "contact": "https://cu.edu.kz/chasto-zadavaemye-voprosy-2/",
+    "programs": "https://cu.edu.kz/stoimost-obucheniya/",
+    "study": [
+      [
+        "Құқық пен бизнес бағдарламаларының оқу шарттарын университеттің қабылдау және оқу ақысы беттерінен салыстыруға болады.",
+        "Условия обучения на программах права и бизнеса можно сравнить по страницам приёма и стоимости.",
+        "Applicants can compare law and business programmes using the admissions and tuition pages."
+      ]
+    ]
+  },
+  "080": {
+    "contact": "https://new.krmu.edu.kz/page.php?id=bca35984f2918604bab5a928f8c0dbc8&locale=kz",
+    "programs": "https://new.krmu.edu.kz/page.php?id=bca35984f2918604bab5a928f8c0dbc8&locale=ru",
+    "study": [
+      [
+        "Дәрігер даярлайтын медицина мен фармация бөлек бағдарламалар. Медицина бағытына психометриялық тест қарастырылған.",
+        "Врачебная подготовка и фармация — разные программы. Для медицинского направления предусмотрен психометрический тест.",
+        "Medicine and pharmacy are separate programmes. Medical applicants take a psychometric test."
+      ]
+    ]
+  },
+  "082": {
+    "contact": "https://dku.kz/ru/postuplenie/o-programme",
+    "programs": "https://dku.kz/ru/programma/transportnaya-logistika",
+    "study": [
+      [
+        "Көлік логистикасында тасымалды ұйымдастыру оқытылады және қос диплом мүмкіндігі көрсетілген. Талапкер шет тілі емтиханын да ескеруі керек.",
+        "Транспортная логистика охватывает организацию перевозок и предусматривает возможность двойного диплома. При поступлении важен экзамен по иностранному языку.",
+        "Transport logistics covers freight organisation and a dual-degree option. Applicants also take a language examination."
+      ]
+    ],
+    "paid": {
+      "source": "https://dku.kz/ru/postuplenie/o-programme",
+      "groups": {
+        "B044": 60,
+        "B046": 60,
+        "B047": 60,
+        "B057": 60,
+        "B062": 60,
+        "B063": 60,
+        "B095": 60,
+        "B140": 60
+      }
+    }
+  },
+  "089": {
+    "contact": "https://q-university.kz/ru/admissions",
+    "programs": "https://q-university.kz/ru/schools/bachelor",
+    "study": [
+      [
+        "Психология мен ақпараттық-бағдарламалық жүйелер әртүрлі бейіндік пәнді талап ететін жеке бағдарламалар.",
+        "Психология и информационно-программные системы — разные программы с разными профильными предметами.",
+        "Psychology and information software systems are separate programmes with different profile subjects."
+      ]
+    ],
+    "paid": {
+      "source": "https://q-university.kz/ru/schools/bachelor",
+      "groups": {
+        "B041": 50,
+        "B049": 75,
+        "B057": 50
+      }
+    }
+  },
+  "093": {
+    "contact": "https://www.turan-edu.kz/?lang=kz",
+    "programs": "https://last.turan-edu.kz/kz/obrprogramms/ekonomika/",
+    "study": [
+      [
+        "Экономика бағдарламасында бизнес шешімдерін талдау және нарық көрсеткіштерімен жұмыс істеу оқытылады.",
+        "Экономика включает анализ решений бизнеса и работу с рыночными показателями.",
+        "Economics covers analysing business decisions and working with market indicators."
+      ]
+    ]
+  },
 };
