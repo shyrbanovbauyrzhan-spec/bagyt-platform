@@ -1,8 +1,8 @@
 // BAĞYT · the home page of a signed-in student: the companion with its flame, the road of tests and the next step.
 import { tr } from './i18n.js?v=39';
-import { charOf, flameNow, flameSize, myPet, nextStage, stageOf } from './avatar.js?v=73';
-import { flameSvg } from './pets.js?v=73';
-import { STOP_COLORS, readStops } from './stops.js?v=73';
+import { charOf, flameNow, flameSize, myPet, nextStage, stageOf } from './avatar.js?v=74';
+import { flameSvg } from './pets.js?v=74';
+import { STOP_COLORS, readStops } from './stops.js?v=74';
 
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ARROW = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>';

@@ -3,7 +3,7 @@ import { getLang } from './i18n.js?v=39';
 import { fl } from './img.js?v=39';
 import { coverOf, storyImage, workScene } from './test-stories.js?v=39';
 import { icon } from './art.js?v=39';
-import { myPet } from './avatar.js?v=73';
+import { myPet } from './avatar.js?v=74';
 import { ABOUT } from './tests/about-tests.js?v=68';
 
 const $ = (s, r = document) => r.querySelector(s);

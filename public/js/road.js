@@ -1,9 +1,9 @@
 // BAĞYT · the student's road map and the bag with things the character can wear.
 import { TESTS, getLang, tr } from './i18n.js?v=39';
-import { THINGS, charOf, flameNow, flameSize, gamesWon, hasThing, myPet, thingRule, wearNow } from './avatar.js?v=73';
-import { itemSvg, slotOf } from './pets.js?v=73';
-import { STOP_COLORS, readStops } from './stops.js?v=73';
-import { testName } from './test-plan.js?v=68';
+import { THINGS, charOf, flameNow, flameSize, gamesWon, hasThing, myPet, thingRule, wearNow } from './avatar.js?v=74';
+import { itemSvg, slotOf } from './pets.js?v=74';
+import { STOP_COLORS, readStops } from './stops.js?v=74';
+import { testName } from './test-plan.js?v=72';
 import { preferences } from './startup.js?v=46';
 
 const INK = '#17182f';

@@ -2,6 +2,7 @@
 import { tr } from './i18n.js?v=39';
 import { loadPdfWriter } from './report.js?v=65';
 import { storyImage } from './test-stories.js?v=39';
+import { cardCanvas } from './insight/share-card.js?v=72';
 
 const FONTS = [['NotoSans-Regular.ttf', 'normal'], ['NotoSans-Bold.ttf', 'bold']];
 let fonts;
@@ -406,6 +407,8 @@ export async function saveReportPdf(report, { student, date, filename, cover = t
   }
 
   if (cover) await coverPage();
+  const card = cover && report.card && await cardCanvas(report.card).catch(error => { console.warn(error); return null; });
+  if (card) { nextPage(); doc.addImage(card.toDataURL('image/jpeg', 0.9), 'JPEG', 29, 12, 152, 270.2, undefined, 'FAST'); }
   for (const section of report.sections) {
     topic = section;
     // Try the section on a draft first: tighter lines are used only when they save a page.

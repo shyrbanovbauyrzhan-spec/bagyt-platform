@@ -1,5 +1,5 @@
 // BAĞYT · the stops of a student's road: tests, the report, tasks from the counsellor and the star.
-import { MAIN_TESTS, canOpenTest, testName, testQuestionCount, visibleTests } from './test-plan.js?v=68';
+import { MAIN_TESTS, canOpenTest, testName, testQuestionCount, visibleTests } from './test-plan.js?v=72';
 
 export const STOP_COLORS = { anketa: '#f4c765', types16: '#a594ff', gardner: '#f49a45', riasec: '#35b597', enneagram: '#f0719d', personality: '#5fb0f5' };
 
