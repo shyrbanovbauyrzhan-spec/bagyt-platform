@@ -1398,3 +1398,11 @@ svg.story-emblem *{animation:none}
 /* student codes */
 .code-input{font-size:1.35rem;letter-spacing:.08em;text-transform:uppercase}
 .own-code b{font-size:1.25rem;letter-spacing:.06em}
+
+/* deleting codes */
+.btn.danger{background:#fee2e2;color:#991b1b;border-color:#f5b5b5}
+.dark .btn.danger{background:#5a1f28;color:#ffd9d9;border-color:#8a3440}
+.delete-ask{flex:1 1 100%;margin-top:12px;padding:14px;border:1px solid #f0a3a3;border-radius:14px;display:grid;gap:10px;justify-items:start}
+.list li:has(.delete-ask){flex-wrap:wrap}
+.delete-ask p{margin:0}
+.delete-ask .btn{white-space:normal;text-align:start}
