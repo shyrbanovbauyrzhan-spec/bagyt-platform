@@ -340,7 +340,7 @@ function cardOf({ latest, plain, model, traits, careers, name, details }) {
   const strong = [...traits].sort((x, y) => y.score - x.score).slice(0, 3).map(trait => trait.name);
   const near = clear ? model.top.slice(0, 3).filter((key, index) => index < 2 || model.pct[key] >= 50).map(key => plain.directions[key][0]) : [];
   return { name, title: type ? type[0] : near[0] || n('Менің жолым', 'Мой путь', 'My way'), tagline: type ? `${code} · ${type[1]}` : near[1] || '', scene: characterOf(code) || 'map', groups: [
-    { heading: n('Мықты жағым', 'Мои сильные стороны', 'My strengths'), items: strong, color: '#c2571a' },
+    { heading: n('Менде айқын көрінгені', 'Что во мне заметно', 'What stands out in me'), items: strong, color: '#c2571a' },
     { heading: n('Маған жақын бағыт', 'Мне близко', 'Close to me'), items: near, color: '#0d7a5f' },
     { heading: n('Қызық мамандықтар', 'Интересные профессии', 'Careers to explore'), items: careers.slice(0, 3).map(career => details[career.group.code].title), color: '#5b3fa8' },
   ].filter(group => group.items.length) };
