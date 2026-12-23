@@ -177,7 +177,7 @@ views.home = async () => {
     if (location.hash !== homeHash || state.me?.id !== userId) return;
   }
   if (countsDays()) {
-    const { studentHome } = await import('./student-home.js?v=71');
+    const { studentHome } = await import('./student-home.js?v=73');
     if (!onHome() || state.me?.id !== userId) return;
     return studentHome(app(), {
       name: state.me.first_name, sessions, xp: avXp, role: state.me.role, access,
@@ -797,9 +797,11 @@ views.test = async (key) => {
       saver.done();
       if (!current()) return;
       const { data: fin } = await sb.from('test_sessions').select('*').eq('id', sid).maybeSingle();
-      const { count } = await sb.from('test_sessions').select('id', { count: 'exact', head: true }).eq('user_id', state.me.id).eq('status', 'completed');
+      const { data: finished } = await sb.from('test_sessions').select('test_key').eq('user_id', state.me.id).eq('status', 'completed');
+      const count = finished?.length;
+      if (!current()) return;
       state.quest = null;
-      showResult(def, fin);
+      showResult(def, fin, finished && access.length ? testPath(role, access, finished.map((row) => row.test_key)) : null);
       journey(Math.max(0, (count || 1) - 1), count || 1, xp, tr([def.title.kk, def.title.ru, def.title.en]));
     },
   }), saver);
@@ -877,10 +879,11 @@ function bindRetake() {
   };
 }
 
-async function showResult(def, sess) {
+/** `known` is the road of tests when the caller has it already, which saves two requests. */
+async function showResult(def, sess, known) {
   const hash = location.hash, owner = state.me;
   const [{ testReport }, { sectionHtml, bindReport }] = await withDeadline(Promise.all([import('./insight/report.js?v=72'), import('./insight/blocks.js?v=72')]), 20000);
-  const [report, path] = await Promise.all([testReport(def.key, sess, testResources, owner), loadPath(def.key)]);
+  const [report, path] = await Promise.all([testReport(def.key, sess, testResources, owner), known || loadPath(def.key)]);
   const step = path ? nextStep(path) : '';
   if (location.hash !== hash || state.me?.id !== owner.id) return;
   const ranked = def.key === 'qabilet' && sess.result?.rank;
