@@ -1,9 +1,7 @@
-// BAĞYT · the full written result of one test, built from the texts that already live in tests/*.js.
+// BAĞYT · the written result of the additional tests, built from the texts that already live in tests/*.js.
 import { getLang } from '../i18n.js?v=39';
-import { EXTRA, AXIS_TEXT, GROUPS, groupOf, strengthWord } from '../tests/types16more.js?v=39';
 import { TALENTS, DOMAINS, careersFor } from '../tests/qabilet.js?v=46';
 import { notes } from '../consultation-notes.js?v=57';
-import { PERSONALITY_LEVELS } from './portrait-texts.js?v=65';
 
 const LANGS = ['kk', 'ru', 'en'];
 /** Text in the current language from [kk, ru, en] or {kk, ru, en}. */
@@ -21,14 +19,11 @@ const U = {
   you: L('Сенде қалай көрінеді', 'Как это проявляется у тебя', 'How it shows in you'),
   strengths: L('Күшті жақтарың', 'Сильные стороны', 'Strengths'),
   grow: L('Неге көңіл бөлесің', 'Над чем поработать', 'What to work on'),
-  study: L('Оқуда қалай пайдаланасың', 'Как использовать в учёбе', 'How to use it in study'),
   jobs: L('Осы қырың керек кәсіптер', 'Где это нужно', 'Careers that use it'),
   middle: L('Ортаңғы көрсеткіштерің', 'Средние показатели', 'Your middle scores'),
   lowest: L('Ең төмен көрсеткішің', 'Самый низкий показатель', 'Your lowest score'),
   together: L('Нәтижені бірге оқысақ', 'Если прочитать результат целиком', 'Reading the result as a whole'),
   ask: L('Өзіңе қоятын сұрақ', 'Вопрос себе', 'A question for yourself'),
-  signs: L('Белгілері', 'Признаки', 'Signs'),
-  team: L('Топта', 'В команде', 'In a team'),
 };
 
 /** How far the student's answers separate the scales. */
@@ -75,68 +70,7 @@ function profileTest(key, result, resources, options) {
     ]),
     rest.length && { heading: say(U.middle), list: rest.map(row => `${row.name} (${row.score}). ${join(say(row.type.about), level(row))}`) },
     rows.length > count && { heading: `${say(U.lowest)}: ${last.name} · ${last.score}`, text: join(say(last.type.about), level(last), say(last.type.grow?.[0]) && `${say(L('Байқап көр', 'Попробуй', 'Try this'))}: ${say(last.type.grow[0])}.`) },
-    together(profile.portrait?.(result, options.name), options.screen || options.brief), ask(key),
-  ];
-}
-
-function personalityTest(key, result, resources) {
-  const rows = rowsOf(result.pct, resources.DEFS.personality.profile.types);
-  if (!rows.length) return [];
-  return [
-    { heading: say(U.summary), text: shape(rows) }, metrics(rows),
-    ...rows.map(row => ({ heading: `${row.name} · ${row.score}`, paras: [say(row.type.about),
-      say(PERSONALITY_LEVELS[row.key]?.[row.score >= 62 ? 'high' : row.score <= 42 ? 'low' : 'mid'])].filter(Boolean) })),
-    { heading: say(U.together), text: say(resources.DEFS.personality.profile.note) }, ask(key),
-  ];
-}
-
-function typeTest(key, result, resources, options) {
-  const code = result.code, portrait = resources.PORTRAITS[code], extra = EXTRA[code];
-  if (!portrait || !extra) return [];
-  const axes = Object.entries(resources.AXES).filter(([axis]) => valid(result.pct?.[axis])).map(([axis, [a, b, topic]]) => {
-    const raw = result.pct[axis], first = raw >= 50, score = first ? raw : 100 - raw;
-    return { key: axis, score, name: say(first ? a : b), other: say(first ? b : a), topic: say(topic), letter: axis[first ? 0 : 1], swap: axis[first ? 1 : 0] };
-  });
-  const close = axes.filter(axis => axis.score <= 55);
-  const second = close.length ? close.reduce((text, axis) => text.replace(axis.letter, axis.swap), code) : null;
-  const other = second && resources.PORTRAITS[second] && EXTRA[second];
-  const group = GROUPS[groupOf(code)];
-  return [
-    { heading: say(U.summary), paras: [`${code} · ${say(extra.pop)}. ${say(portrait.about)}`, `${say(group.name)}. ${say(group.about)}`] },
-    { heading: say(U.scores), metrics: axes.map(axis => ({ key: axis.key, name: `${axis.name} / ${axis.other}`, caption: `${axis.topic}: ${axis.name} ${axis.score}, ${axis.other} ${100 - axis.score}`, score: axis.score })) },
-    ...axes.map(axis => ({ heading: `${axis.topic}: ${axis.name}`, text: join(say(AXIS_TEXT[axis.letter]),
-      say(L(`Бұл жағы сенде ${say(strengthWord(axis.score))} көрінеді.`, `Эта сторона выражена ${say(strengthWord(axis.score))}.`, `This side shows ${say(strengthWord(axis.score))}.`)),
-      axis.score <= 55 && say(L(`Екінші жағы да саған таныс. ${say(AXIS_TEXT[axis.swap])}`, `Другая сторона тебе тоже знакома. ${say(AXIS_TEXT[axis.swap])}`, `The other side is familiar too. ${say(AXIS_TEXT[axis.swap])}`))) })),
-    other && { heading: say(L('Екінші ықтимал типің', 'Второй возможный тип', 'Your second possible type')),
-      text: say(L(`«${close.map(axis => axis.topic).join('», «')}» бойынша жауабың ортаға жақын. Сондықтан ${second} · ${say(other.pop)} сипаттамасын да оқы: ${say(resources.PORTRAITS[second].about)}`,
-        `По шкале «${close.map(axis => axis.topic).join('», «')}» ответы близки к середине. Поэтому прочитай и описание ${second} · ${say(other.pop)}: ${say(resources.PORTRAITS[second].about)}`,
-        `Your answers on “${close.map(axis => axis.topic.toLowerCase()).join('”, “')}” are near the middle, so read ${second} · ${say(other.pop)} too: ${say(resources.PORTRAITS[second].about)}`)) },
-    { heading: say(L('Сен қандай адамсың', 'Какой ты человек', 'What you are like')), paras: items(extra.long) },
-    { heading: say(U.strengths), list: unique([...items(portrait.strengths), ...items(extra.plus)]) },
-    { heading: say(U.grow), list: unique([...items(portrait.growth), ...items(extra.grow)]) },
-    { heading: say(U.study), text: say(extra.study) }, { heading: say(U.team), text: say(extra.team) },
-    { heading: say(U.jobs), text: jobs([0, 1, 2].map(index => [portrait.careers, extra.careers].map(value => Array.isArray(value) ? value[index] : value[LANGS[index]]).join(', '))) },
-    ask(key),
-  ];
-}
-
-function gardnerTest(key, result, resources, options) {
-  const rows = rowsOf(result.pct, resources.INTEL);
-  if (!rows.length) return [];
-  const level = row => say(resources.LEVEL_TEXT[row.key]?.[resources.levelOf(row.score)]);
-  const last = rows.at(-1), deep = resources.DEEP;
-  return [
-    { heading: say(U.summary), text: shape(rows) }, metrics(rows),
-    ...rows.slice(0, 3).flatMap((row, index) => [
-      { heading: `${index + 1}. ${row.name} · ${row.score}`, paras: [say(row.type.about), level(row)] },
-      deep[row.key] && { heading: say(U.signs), list: items(deep[row.key].signs) },
-      { heading: say(U.study), list: unique([say(row.type.study), ...items(deep[row.key]?.study)]) },
-      deep[row.key] && { heading: say(L('Қалай дамытасың', 'Как развивать', 'How to develop it')), list: items(deep[row.key].develop) },
-      { heading: say(U.jobs), text: jobs(row.type.careers) },
-    ]),
-    { heading: say(U.middle), list: rows.slice(3, -1).map(row => `${row.name} (${row.score}). ${level(row)}`) },
-    { heading: `${say(U.lowest)}: ${last.name} · ${last.score}`, text: join(level(last), deep[last.key] && `${say(L('Байқап көр', 'Попробуй', 'Try this'))}: ${say(deep[last.key].develop[0])}.`) },
-    together(resources.portrait(result, options.name), options.screen), ask(key),
+    together(profile.portrait?.(result, options.name), options.brief), ask(key),
   ];
 }
 
@@ -152,7 +86,7 @@ function klimovTest(key, result, resources, options) {
       { heading: say(U.jobs), text: jobs(row.type.fields) },
     ]),
     { heading: say(L('Қалған бағыттар', 'Остальные направления', 'Other fields')), list: rows.slice(2).map(row => `${row.name} (${row.score}). ${say(row.type.about)} ${level(row)}`) },
-    together(resources.kPortrait(result, options.name), options.screen), ask(key),
+    together(resources.kPortrait(result, options.name)), ask(key),
   ];
 }
 
@@ -183,9 +117,9 @@ function talentTest(key, result, resources, options) {
   ];
 }
 
-const BUILDERS = { types16: typeTest, gardner: gardnerTest, klimov: klimovTest, qabilet: talentTest, personality: personalityTest };
+const BUILDERS = { klimov: klimovTest, qabilet: talentTest };
 
-/** Blocks of the full result. `screen` drops paragraphs that the test's own page already shows. */
+/** Blocks of the written result. */
 export function testBlocks(key, result, resources, options = {}) {
   if (!result || key === 'anketa') return [];
   return (BUILDERS[key] || profileTest)(key, result, resources, { name: '', ...options }).filter(block =>

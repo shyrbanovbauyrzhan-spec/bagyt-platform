@@ -1,7 +1,7 @@
 import { preferences, pageSession, withDeadline, loadSupabase } from './startup.js?v=46';
 import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=39';
 import { t, tr, getLang, setLang, TESTS } from './i18n.js?v=39';
-import { MAIN_TESTS, testName, canOpenTest, visibleTests, testQuestionCount } from './test-plan.js?v=54';
+import { MAIN_TESTS, testName, canOpenTest, visibleTests, testQuestionCount } from './test-plan.js?v=67';
 import { isClean, NICK_RE } from './clean.js?v=39';
 import { fl } from './img.js?v=39';
 import { art } from './art.js?v=39';
@@ -12,7 +12,7 @@ import { coverOf, storyImage, workScene } from './test-stories.js?v=39';
 let testsReady;
 let testResources;
 async function loadTestResources() {
-  testsReady ??= import('./test-resources.js?v=65').catch(error => {
+  testsReady ??= import('./test-resources.js?v=67').catch(error => {
     testsReady = undefined;
     throw error;
   });
@@ -429,12 +429,12 @@ views.consultation = async (studentId) => {
   const hash = location.hash;
   const id = studentId || me.id;
   if (id !== me.id && !['admin', 'counselor'].includes(me.role)) { location.hash = '#/tests'; return; }
-  const [{ data: owner, error: profileError }, { data: sessions, error }, resources, { fullReport }] =
+  const [{ data: owner, error: profileError }, { data: sessions, error }, resources, { fullReport }, { reportHtml, bindReport }] =
     await withDeadline(Promise.all([
       id === me.id ? { data: me } : sb.from('profiles').select('id,first_name,last_initial,counselor_id,counselor_confirmed').eq('id', id).maybeSingle(),
       sb.from('test_sessions').select('test_key,status,result,answers,completed_at').eq('user_id', id).eq('status', 'completed').order('completed_at', { ascending: false }),
       loadTestResources(),
-      import('./insight/report.js?v=65'),
+      import('./insight/report.js?v=67'), import('./insight/blocks.js?v=67'),
     ]), 20000);
   if (location.hash !== hash || state.me?.id !== me.id) return;
   if (profileError || error) throw profileError || error;
@@ -445,25 +445,13 @@ views.consultation = async (studentId) => {
   const report = await fullReport(sessions || [], resources, owner);
   if (location.hash !== hash || state.me?.id !== me.id) return;
   const back = id === me.id ? '#/tests' : '#/counselor/student/' + encodeURIComponent(id);
-  app().innerHTML = `<p><a class="link" href="${back}">← ${t('back')}</a></p>
-    <section class="surface pad consultation" style="overflow-wrap:anywhere"><h1>${report.title}</h1><p><b>${displayName(owner)}</b></p>
-    ${report.hasResults ? `<p><button type="button" class="btn primary" id="consultation-pdf">${tr(['Қорытындыны PDF жүктеу', 'Скачать итог в PDF', 'Download report PDF'])}</button></p>` : ''}
-    ${report.body}</section>`;
-  app().querySelectorAll('[data-consult-jump]').forEach(control => control.onclick = () =>
-    document.getElementById('consult-page-' + control.dataset.consultJump)?.scrollIntoView({ block: 'start' }));
-  const button = $('#consultation-pdf');
-  if (button) button.onclick = async () => {
-    if (button.disabled) return;
-    button.disabled = true;
-    const label = button.textContent;
-    button.textContent = tr(['PDF дайындалып жатыр…', 'PDF готовится…', 'Preparing PDF…']);
-    try {
-      const { saveConsultationPdf } = await import('./consultation-pdf.js?v=65');
-      const student = [owner.first_name || '—', owner.last_initial ? owner.last_initial + '.' : ''].filter(Boolean).join(' ');
-      await saveConsultationPdf(report, student, fmtDate(new Date()));
-    } catch (error) { fail(error); }
-    finally { button.disabled = false; button.textContent = label; }
-  };
+  const download = `<button type="button" class="btn primary consultation-pdf">${tr(['Толық есепті PDF жүктеп алу', 'Скачать полный отчёт в PDF', 'Download the full report PDF'])}</button>`;
+  app().innerHTML = `<div class="consultation"><p><a class="link" href="${back}">← ${t('back')}</a></p>
+    <div class="page-head"><h1>${report.title}</h1><span class="badge">${displayName(owner)}</span></div>
+    ${report.hasResults ? `<p>${download}</p>` : ''}${reportHtml(report)}${report.hasResults ? `<p>${download}</p>` : ''}</div>`;
+  bindReport(app());
+  app().querySelectorAll('.consultation-pdf').forEach(button =>
+    bindPdf(button, report, owner, { date: fmtDate(new Date()), filename: 'BAGYT-report.pdf' }));
 };
 
 // ---------- tests hub
@@ -591,129 +579,25 @@ function answersTable(def, answers) {
     `<dt>${esc(tr([q.text.kk, q.text.ru, q.text.en]))}</dt><dd>${esc(answerText(def, q.id, answers?.[q.id]))}</dd>`).join('')}</dl>`).join('');
 }
 
-const L3 = (o) => (o && typeof o === 'object' && 'kk' in o ? tr([o.kk, o.ru, o.en]) : o);
-function types16Result(res) {
-  const p = testResources.PORTRAITS[res.code];
-  if (!p) return '';
-  const bar = (ax) => { const v = res.pct[ax]; const [a, b, what] = testResources.AXES[ax]; const left = v >= 50;
-    return `<div class="ax"><small>${L3(what)}</small><div class="ax-row"><b class="${left ? 'win' : ''}">${L3(a)} ${v}%</b><div class="ax-bar"><i style="width:${v}%"></i></div><b class="${left ? '' : 'win'}">${100 - v}% ${L3(b)}</b></div></div>`; };
-  return `<section class="t16-hero"><div class="t16-animal">${p.emoji}</div><div><p class="t16-code">${res.code}</p><h1>${L3(p.name)}</h1><p class="big">${L3(p.tag)}</p></div></section>
-  <section class="surface pad"><p class="lead">${L3(p.about)}</p>${['EI', 'SN', 'TF', 'JP'].map(bar).join('')}</section>
-  <div class="grid2"><section class="surface pad"><h2>💪 ${tr(['Күшті жақтарың', 'Сильные стороны', 'Strengths'])}</h2><ul class="pill-list">${p.strengths.map((x) => `<li>${L3(x)}</li>`).join('')}</ul></section>
-  <section class="surface pad"><h2>🌱 ${tr(['Дамытатын тұстарың', 'Зоны роста', 'Growth areas'])}</h2><ul class="pill-list soft">${p.growth.map((x) => `<li>${L3(x)}</li>`).join('')}</ul></section></div>
-  <section class="surface pad"><h2>🧭 ${tr(['Саған жақын мамандықтар', 'Близкие тебе профессии', 'Careers that fit you'])}</h2><p>${L3(p.careers)}</p>
-  <p class="muted small">${tr(['Бұл нәтиже — бағыт қана. Мамандық таңдау тек бір тестпен шектелмейді: оны басқа тесттермен және профориентологпен бірге талда.', 'Этот результат — лишь ориентир. Выбор профессии не ограничивается одним тестом: обсуди его вместе с другими тестами и профориентологом.', 'This result is a pointer, not a verdict. Choosing a career goes beyond one test — discuss it with your other results and your counselor.'])}</p></section>`;
-}
-
-const LVL_NAME = { high: ['Жоғары деңгей', 'Высокий уровень', 'High level'], mid: ['Орташа деңгей', 'Средний уровень', 'Medium level'], low: ['Дамып келе жатқан деңгей', 'Развивающийся уровень', 'Developing level'] };
-const ul = (arr) => `<ul class="tips">${arr.map((x) => `<li>${L3(x)}</li>`).join('')}</ul>`;
-const GT = {
-  what: ['Бұл интеллект не?', 'Что это за интеллект?', 'What is it?'],
-  you: ['Сенде қалай көрінеді', 'Как это проявляется у тебя', 'How it shows in you'],
-  signs: ['Күнделікті өмірдегі белгілері', 'Признаки в повседневной жизни', 'Everyday signs'],
-  dev: ['Қалай дамытуға болады', 'Как развивать', 'How to develop it'],
-  study: ['Оқуда қалай пайдаланасың', 'Как использовать в учёбе', 'How to use it when studying'],
-};
-function gardnerDetail(k, p) {
-  const lv = testResources.levelOf(p), d = testResources.DEEP[k];
-  return `<div class="g-detail" style="--c:${testResources.INTEL[k].color}"><div class="g-detail-head">${testResources.planetSvg(k, 64)}<div><h3>${L3(testResources.INTEL[k].name)} — ${p}%</h3><span class="tag">${tr(LVL_NAME[lv])}</span></div></div>
-    <p><b>${tr(GT.what)}</b> ${L3(testResources.INTEL[k].about)}</p>
-    <p><b>${tr(GT.you)}:</b> ${L3(testResources.LEVEL_TEXT[k][lv])}</p>
-    <div class="g-cols"><div><h4>${tr(GT.signs)}</h4>${ul(d.signs)}</div><div><h4>${tr(GT.dev)}</h4>${ul(d.develop)}</div><div><h4>${tr(GT.study)}</h4>${ul(d.study)}</div></div></div>`;
-}
-
-function gardnerPdf(res, sess) {
-  const order = res.top, who = displayName(state.me), date = fmtDate(sess.completed_at);
-  const top3 = order.slice(0, 3), low2 = order.slice(-2);
-  const head = (n) => `<header class="pdf-top"><b>BAĞYT</b><span>${tr(['Интеллект түрлері', 'Типы интеллекта', 'Multiple intelligences'])}</span><span>${n}</span></header>`;
-  const cover = `<section class="pdf-page pdf-cover">
-    <div class="pdf-brand">BAĞYT<small>${t('brand_sub')}</small></div>
-    <h1>${tr(['Менің галактикам', 'Моя галактика', 'My galaxy'])}</h1>
-    <p class="pdf-sub">${tr(['Интеллект түрлері бойынша жеке есеп', 'Личный отчёт по типам интеллекта', 'Personal multiple-intelligences report'])}</p>
-    <p class="pdf-who">${who} · ${date}</p>
-    <div class="pdf-planets">${order.map((k) => `<div>${testResources.planetSvg(k, Math.round(84 + res.pct[k] * 0.5), false)}<b>${res.pct[k]}%</b><small>${L3(testResources.INTEL[k].name)}</small></div>`).join('')}</div>
-    <p class="pdf-intro">${tr([
-      'Психолог Говард Гарднердің теориясы бойынша әр адамда бірнеше интеллект түрі бар. Біз оларды 9 планета ретінде көрсеттік: біреулері жарқырап тұр, енді біреулері әлі жанып келеді. Бұл есеп сенің қай жолмен жақсы ойлап, үйренетініңді көрсетеді.',
-      'По теории психолога Говарда Гарднера у каждого человека есть несколько видов интеллекта. Мы показали их как 9 планет твоей галактики: одни уже ярко сияют, другие только разгораются. Этот отчёт показывает, как ты лучше всего думаешь и учишься.',
-      'According to psychologist Howard Gardner, everyone has several kinds of intelligence. We show them as 9 planets of your galaxy: some already shine, others are still lighting up. This report shows how you think and learn best.'])}</p>
-  </section>`;
-  const stats = `<section class="pdf-page">${head(2)}
-    <h2>${tr(['Сенің интеллект профилің', 'Твой профиль интеллекта', 'Your intelligence profile'])}</h2>
-    <div class="pdf-stats"><div class="pdf-radar">${testResources.radarSvg(order.map((k, index) => ({ v: res.pct[k], icon: String(index + 1), color: testResources.INTEL[k].color })), 360)}</div>
-      <div class="pdf-summary">
-        <div class="ps top"><h3>${tr(['Ең күшті 3 интеллект', 'Три сильнейших интеллекта', 'Top 3 intelligences'])}</h3>${top3.map((k) => `<p><b>${L3(testResources.INTEL[k].name)} — ${res.pct[k]}%</b></p>`).join('')}</div>
-        <div class="ps low"><h3>${tr(['Дамыту аймағы', 'Зона развития', 'Growth zone'])}</h3>${low2.map((k) => `<p><b>${L3(testResources.INTEL[k].name)} — ${res.pct[k]}%</b></p>`).join('')}</div>
-      </div></div>
-    <div class="pdf-cols">${colChart(order, res)}</div>
-    <p class="pdf-note">${tr(['Ең айқын көрінетіні', 'Наиболее ярко выражены', 'Most pronounced'])}: <b>${L3(testResources.INTEL[order[0]].name)}</b> ${tr(['және', 'и', 'and'])} <b>${L3(testResources.INTEL[order[1]].name)}</b>.</p>
-    <div class="pdf-legend"><span><i style="background:#2fa77a"></i>70–100% · ${tr(LVL_NAME.high)}</span><span><i style="background:#f0a12e"></i>40–69% · ${tr(LVL_NAME.mid)}</span><span><i style="background:#9fb2c9"></i>0–39% · ${tr(LVL_NAME.low)}</span></div>
-  </section>`;
-  const block = (k) => { const p = res.pct[k], lv = testResources.levelOf(p), d = testResources.DEEP[k];
-    return `<article class="pdf-intel" style="--c:${testResources.INTEL[k].color}"><div class="pi-head">${testResources.planetSvg(k, 66, false)}<div><h3>${L3(testResources.INTEL[k].name)}</h3><div class="pi-pct"><div><i style="width:${p}%"></i></div><b>${p}%</b><span class="tag">${tr(LVL_NAME[lv])}</span></div></div></div>
-      <p><b>${tr(GT.what)}</b> ${L3(testResources.INTEL[k].about)}</p><p><b>${tr(GT.you)}:</b> ${L3(testResources.LEVEL_TEXT[k][lv])}</p>
-      <div class="pi-cols"><div><h4>${tr(GT.signs)}</h4>${ul(d.signs)}</div><div><h4>${tr(GT.dev)}</h4>${ul(d.develop)}</div><div><h4>${tr(GT.study)}</h4>${ul(d.study)}</div></div></article>`; };
-  const chunks = []; for (let i = 0; i < order.length; i += 3) chunks.push(order.slice(i, i + 3));
-  const detail = chunks.map((ks, n) => `<section class="pdf-page">${head(n + 3)}${n === 0 ? `<h2>${tr(['Әр интеллект туралы', 'О каждом интеллекте', 'About each intelligence'])}</h2>` : ''}${ks.map(block).join('')}</section>`).join('');
-  const pPage = chunks.length + 3;
-  const portraitPage = `<section class="pdf-page pdf-portrait">${head(pPage)}<h2>${tr(['Психологиялық портрет', 'Психологический портрет', 'Psychological portrait'])}</h2>${portraitHtml(res)}
-    <div class="pdf-mini">${order.slice(0, 3).map((k) => `<div style="--c:${testResources.INTEL[k].color}">${testResources.planetSvg(k, 74, false)}<b>${L3(testResources.INTEL[k].name)}</b><small>${res.pct[k]}%</small></div>`).join('')}</div></section>`;
-  const end = `<section class="pdf-page pdf-end">${head(pPage + 1)}
-    <h2>${tr(['Есіңде болсын', 'Помни', 'Remember'])}</h2>
-    <p>${tr(['Интеллект түрлері — тұрақты «жапсырма» емес. Ми өмір бойы дамиды: бүгін әлсіз планетаң ертең ең жарқыны болуы мүмкін. Мамандық таңдау тек бір тестпен шектелмейді — бұл нәтижені басқа тесттермен, анкетаңмен және профориентологпен бірге талда.', 'Типы интеллекта — не постоянный «ярлык». Мозг развивается всю жизнь: сегодняшняя слабая планета завтра может стать самой яркой. Выбор профессии не ограничивается одним тестом — обсуди этот результат вместе с другими тестами, анкетой и профориентологом.', 'Intelligence types are not fixed labels. The brain grows all your life: today’s faint planet may be tomorrow’s brightest. Choosing a career is more than one test — discuss this with your other results, your questionnaire and your counselor.'])}</p>
-    <blockquote>${tr(['«Әр адам — данышпан. Бірақ балықты ағашқа өрмелеу қабілетіне қарап бағаласаң, ол өмір бойы өзін ақымақ санайды».', '«Каждый человек — гений. Но если судить рыбу по её способности лазить по деревьям, она всю жизнь будет считать себя глупой».', '“Everybody is a genius. But if you judge a fish by its ability to climb a tree, it will live its whole life believing that it is stupid.”'])}<cite>${tr(['— танымал нақыл сөз', '— известное изречение', '— popular saying'])}</cite></blockquote>
-    <p class="pdf-foot">BAĞYT · ${t('brand_sub')} · ${date}</p></section>`;
-  return cover + stats + detail + portraitPage + end;
-}
-
-const colChart = (order, res) => `<div class="hbars only-narrow">${order.map((k) => `<div class="hbar">${testResources.planetSvg(k, 26, false)}<span class="hb-name">${L3(testResources.INTEL[k].name)}</span><span class="hb-track"><i style="width:${Math.max(res.pct[k], 2)}%;background:${testResources.INTEL[k].color}"></i></span><b>${res.pct[k]}%</b></div>`).join('')}</div><div class="cols only-wide">${order.map((k) => `<div class="col"><b>${res.pct[k]}%</b><div class="col-bar"><i style="height:${Math.max(res.pct[k], 3)}%;background:linear-gradient(${testResources.INTEL[k].color}cc,${testResources.INTEL[k].color})"></i></div><span>${testResources.planetSvg(k, 28, false)}<br>${L3(testResources.INTEL[k].name)}</span></div>`).join('')}</div>`;
-const portraitHtml = (res) => testResources.portrait(res, state.me?.first_name || '').map((p) => `<p>${esc(L3(p))}</p>`).join('');
-function gardnerResult(res) {
-  const order = res.top;
-  setTimeout(() => {
-    document.querySelectorAll('.g-cell').forEach((c) => (c.onclick = () => {
-      document.querySelectorAll('.g-cell').forEach((x) => x.classList.toggle('active', x === c));
-      c.classList.remove('boost'); void c.offsetWidth; c.classList.add('boost');
-      $('#g-detail').innerHTML = gardnerDetail(c.dataset.k, res.pct[c.dataset.k]);
-      $('#g-detail').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    }));
-  });
-  return `<section class="g-hero"><h1>${tr(['Сенің галактикаң', 'Твоя галактика', 'Your galaxy'])}</h1>
-    <p class="g-hint">${tr(['Планетаны бас — сол интеллект туралы толық ақпарат ашылады', 'Нажми на планету — откроется подробное описание интеллекта', 'Tap a planet to see the full description'])}</p>
-    <div class="g-grid">${order.map((k, i) => `<button class="g-cell ${i === 0 ? 'active' : ''}" data-k="${k}">
-      <span class="g-name">${L3(testResources.INTEL[k].name)}</span>
-      <span class="g-orbit">${testResources.planetSvg(k, Math.round(70 + res.pct[k] * 0.55))}</span>
-      <span class="g-pct" style="color:${testResources.INTEL[k].color}">${res.pct[k]}%</span></button>`).join('')}</div></section>
-  <section class="surface pad" id="g-detail">${gardnerDetail(order[0], res.pct[order[0]])}</section>
-  <section class="surface pad"><h2>${tr(['Барлық интеллект түрлері', 'Все типы интеллекта', 'All intelligence types'])}</h2>${colChart(order, res)}
-    <p class="muted">${tr(['Ең айқын көрінетіні', 'Наиболее ярко выражены', 'Most pronounced'])}: <b>${L3(testResources.INTEL[order[0]].name)}</b>, <b>${L3(testResources.INTEL[order[1]].name)}</b>.</p></section>
-  <section class="surface pad portrait"><h2>${tr(['Психологиялық портрет', 'Психологический портрет', 'Psychological portrait'])}</h2>${portraitHtml(res)}</section>
-  <p class="muted small">${tr(['Интеллект түрлері — тұрақты «жапсырма» емес: оларды дамытуға болады. Нәтижені басқа тесттермен бірге талда.', 'Типы интеллекта — не постоянный «ярлык»: их можно развивать. Смотри результат вместе с другими тестами.', 'Intelligence types are not fixed labels — they can grow. Read this together with your other results.'])}</p>`;
-}
-
-const resultActions = (key) => `<div class="result-actions no-print">
-  <button class="btn primary" id="dl" data-k="${key}">${tr(['Есепті жүктеу (PDF)', 'Скачать отчёт (PDF)', 'Download report (PDF)'])}</button>
-  ${state.me?.role === 'admin' ? `<button class="btn ghost" id="retake" data-k="${key}">🔁 ${tr(['Қайта тапсыру (әкімші сынағы)', 'Пройти заново (тест админа)', 'Retake (admin test)'])}</button>` : ''}
+const PDF_LABEL = ['PDF жүктеп алу', 'Скачать PDF', 'Download PDF'];
+const resultActions = (key) => `<div class="result-actions">
+  <button type="button" class="btn primary" id="dl">${tr(PDF_LABEL)}</button>
   <a class="btn ghost" href="#/consultation">${consultationLabel()}</a>
-  <a class="gold-action" href="#/tests">${t('nav_tests')} →</a></div>`;
-function bindDownload(def, sess) {
-  if (state.me?.role === 'admin') window.__bagytPages = () => (def.key === 'gardner' ? gardnerPdf(sess.result, sess) : def.key === 'klimov' ? klimovPdf(sess.result, sess) : '');
-  const b = $('#dl'); if (!b) return;
-  b.onclick = async () => {
-    const label = b.innerHTML;
-    const who = displayName(state.me), date = fmtDate(sess.completed_at);
-    let pages;
-    if (def.key === 'qabilet' && sess.result?.rank) pages = testResources.qabiletPdf(sess.result, { who, date, name: state.me?.first_name || '' });
-    else if (def.profile && sess.result?.pct) pages = testResources.profilePdf(def, sess.result, { who, date, name: state.me?.first_name || '' });
-    else if (def.key === 'types16' && sess.result?.code) pages = testResources.t16Pdf(sess.result, { who, date });
-    else if (def.key === 'gardner') pages = gardnerPdf(sess.result, sess);
-    else if (def.key === 'klimov') pages = klimovPdf(sess.result, sess);
-    else {
-      const clone = app().cloneNode(true); clone.querySelectorAll('.no-print').forEach((x) => x.remove());
-      pages = testResources.simplePages(tr([def.title.kk, def.title.ru, def.title.en]), who, date, clone.innerHTML);
-    }
-    const name = `BAGYT-${def.key}-${(state.me.first_name || 'report').replace(/[^\p{L}\p{N}]+/gu, '')}.pdf`;
-    try { await testResources.downloadPdf(pages, name, (on) => { b.disabled = on; b.innerHTML = on ? '⏳ …' : label; }); }
-    catch (e) { fail(e); }
+  <a class="btn ghost" href="#/tests">${t('nav_tests')}</a>
+  ${state.me?.role === 'admin' ? `<button class="btn ghost" id="retake" data-k="${key}">${tr(['Қайта тапсыру (әкімші сынағы)', 'Пройти заново (тест админа)', 'Retake (admin test)'])}</button>` : ''}</div>`;
+// The button stays disabled while the file is being made.
+function bindPdf(button, report, owner, options) {
+  if (button) button.onclick = async () => {
+    if (button.disabled) return;
+    button.disabled = true;
+    const label = button.textContent;
+    button.textContent = tr(['PDF дайындалып жатыр…', 'PDF готовится…', 'Preparing PDF…']);
+    try {
+      const { saveReportPdf } = await import('./report-pdf.js?v=67');
+      const student = [owner.first_name || '—', owner.last_initial ? owner.last_initial + '.' : ''].filter(Boolean).join(' ');
+      await saveReportPdf(report, { student, ...options });
+    } catch (error) { fail(error); }
+    finally { button.disabled = false; button.textContent = label; }
   };
 }
 function bindRetake() {
@@ -729,99 +613,20 @@ function bindRetake() {
   };
 }
 
-// ---------- Klimov result + generic designed PDF ----------
-const pTag = (o) => o.map((p) => `<p>${esc(L3(p))}</p>`).join('');
-function typeCols(keys, map, res) { return `<div class="cols">${keys.map((k) => `<div class="col"><b>${res.pct[k]}%</b><div class="col-bar"><i style="height:${Math.max(res.pct[k], 3)}%;background:linear-gradient(${map[k].color}cc,${map[k].color})"></i></div><span>${storyImage(workScene(k), 'result-thumb')}<br>${L3(map[k].name)}</span></div>`).join('')}</div>`; }
-function klimovDetail(k, res) {
-  const T = testResources.KTYPES[k], lv = testResources.K_LEVEL(res.count[k]);
-  return `<div class="g-detail" style="--c:${T.color}"><div class="g-detail-head">${storyImage(workScene(k), 'result-thumb')}<div><h3>${L3(T.land)} · ${L3(T.name)} — ${res.pct[k]}%</h3><span class="tag">${tr(LVL_NAME[lv])}</span></div></div>
-    <p><b>${tr(['Бұл бағыт', 'Это направление', 'This field'])}:</b> ${L3(T.about)}</p><p><b>${tr(GT.you)}:</b> ${L3(testResources.K_LEVEL_TEXT[lv])}</p>
-    <div class="g-cols"><div><h4>${tr(['Қажетті қасиеттер', 'Нужные качества', 'Key qualities'])}</h4>${ul(T.qualities)}</div><div style="grid-column:span 2"><h4>${tr(['Осы бағыттағы мамандықтар', 'Профессии этого направления', 'Careers in this field'])}</h4><p>${L3(T.fields)}</p></div></div></div>`;
-}
-function bindKlimov(res) {
-  const cards = [...app().querySelectorAll('.land-story')];
-  cards.forEach((card) => (card.onclick = () => {
-    cards.forEach((item) => item.setAttribute('aria-pressed', String(item === card)));
-    $('#k-detail').innerHTML = klimovDetail(card.dataset.k, res);
-  }));
-}
-
-function klimovResult(res) {
-  const order = res.top;
-  return `<section class="k-hero klimov-map">
-    <h1>${tr(['Еңбек бағыттарының картасы', 'Карта направлений труда', 'Map of work interests'])}</h1>
-    <p class="g-hint">${tr(['Сипаттамасын оқу үшін бағытты таңда.', 'Выбери направление, чтобы прочитать описание.', 'Choose a field to read its description.'])}</p>
-    <div class="klimov-lands">${['N', 'T', 'H', 'S', 'A'].map((k) => `<button class="land-story" data-k="${k}" aria-pressed="${k === order[0]}">
-      ${storyImage(workScene(k))}<strong>${L3(testResources.KTYPES[k].land)}</strong><span>${res.count[k]}/16</span></button>`).join('')}</div></section>
-  <section class="surface pad" id="k-detail" aria-live="polite">${klimovDetail(order[0], res)}</section>
-  <section class="surface pad"><h2>${tr(['Барлық бағыттар', 'Все направления', 'All fields'])}</h2>${typeCols(order, testResources.KTYPES, res)}
-    <p class="muted">${tr(['Ұпай әр бағыттағы істі қанша рет таңдағаныңды көрсетеді. Нәтижені мамандықтарды зерттеуге және профориентологпен талқылауға пайдалан.', 'Баллы показывают, сколько раз ты выбирал занятия каждого направления. Используй результат, чтобы изучать профессии и обсудить их с профориентологом.', 'Scores show how often you chose each field. Use them to explore careers and discuss them with your counselor.'])}</p></section>
-  <section class="surface pad portrait"><h2>${tr(['Жауаптарыңа шолу', 'Что видно по твоим ответам', 'A closer look at your answers'])}</h2>${pTag(testResources.kPortrait(res, state.me?.first_name || ''))}</section>`;
-}
-function standardPdf({ title, theme, coverHtml, statsHtml, blocks, portraitParas, sess }) {
-  const who = displayName(state.me), date = fmtDate(sess.completed_at);
-  const head = (n) => `<header class="pdf-top"><b>BAĞYT</b><span>${title}</span><span>${n}</span></header>`;
-  const pages = [`<section class="pdf-page pdf-cover theme-${theme}"><div class="pdf-brand">BAĞYT<small>${t('brand_sub')}</small></div><h1>${title}</h1><p class="pdf-sub">${tr(['Жеке есеп', 'Личный отчёт', 'Personal report'])}</p><p class="pdf-who">${who} · ${date}</p>${coverHtml}</section>`,
-    `<section class="pdf-page">${head(2)}${statsHtml}</section>`];
-  for (let i = 0; i < blocks.length; i += 3) pages.push(`<section class="pdf-page">${head(pages.length + 1)}${blocks.slice(i, i + 3).join('')}</section>`);
-  pages.push(`<section class="pdf-page pdf-portrait">${head(pages.length + 1)}<h2>${tr(['Психологиялық портрет', 'Психологический портрет', 'Psychological portrait'])}</h2>${pTag(portraitParas)}<p class="pdf-foot">BAĞYT · ${t('brand_sub')} · ${date}</p></section>`);
-  return pages.join('');
-}
-function klimovPdf(res, sess) {
-  const order = res.top;
-  return standardPdf({ sess, theme: 'lands', title: tr([testResources.KLIMOV.title.kk, testResources.KLIMOV.title.ru, testResources.KLIMOV.title.en]),
-    coverHtml: `<div class="pdf-lands">${['N', 'T', 'H', 'S', 'A'].map((k) => `<div style="--c:${testResources.KTYPES[k].color};--h:${30 + res.pct[k] * 0.7}%"><span class="land-hill"><span class="land-ic">${storyImage(workScene(k), 'result-thumb')}</span></span><b>${res.count[k]}/16</b><small>${L3(testResources.KTYPES[k].land)}</small></div>`).join('')}</div>
-      <p class="pdf-intro">${tr(['Психолог Е. А. Климовтың жіктемесі бойынша кез келген мамандық бес түрлі еңбек нысанының біріне жатады: табиғат, техника, адам, белгі жүйесі немесе көркем бейне. Бұл есеп сені қай бағыт көбірек тартатынын көрсетеді.', 'По классификации психолога Е. А. Климова любая профессия относится к одному из пяти предметов труда: природа, техника, человек, знаковая система или художественный образ. Этот отчёт показывает, какое направление тебя притягивает сильнее.', 'According to psychologist E. A. Klimov, every career relates to one of five objects of work: nature, technology, people, sign systems or artistic images. This report shows which draws you most.'])}</p>`,
-    statsHtml: `<h2>${tr(['Бағыттар бойынша нәтиже', 'Результат по направлениям', 'Results by field'])}</h2><div class="pdf-cols">${typeCols(order, testResources.KTYPES, res)}</div>
-      <div class="pdf-summary" style="grid-template-columns:1fr 1fr;margin-top:24px"><div class="ps top"><h3>${tr(['Ең жақын бағыт', 'Самое близкое направление', 'Closest field'])}</h3><p><b>${L3(testResources.KTYPES[order[0]].name)}</b><br>${L3(testResources.KTYPES[order[0]].about)}</p></div>
-      <div class="ps low"><h3>${tr(['Екінші бағыт', 'Второе направление', 'Second field'])}</h3><p><b>${L3(testResources.KTYPES[order[1]].name)}</b><br>${L3(testResources.KTYPES[order[1]].about)}</p></div></div>`,
-    blocks: order.map((k) => `<article class="pdf-intel" style="--c:${testResources.KTYPES[k].color}">${klimovDetail(k, res)}</article>`),
-    portraitParas: testResources.kPortrait(res, state.me?.first_name || '') });
-}
-
-// The full written analysis is added under the picture result, above the action buttons.
-async function addFullAnalysis(def, sess) {
-  const hash = location.hash, actions = $('.result-actions');
-  if (!actions || !sess.result) return;
-  try {
-    const { testResultHtml } = await import('./insight/report.js?v=65');
-    if (location.hash !== hash || !actions.isConnected) return;
-    actions.insertAdjacentHTML('beforebegin', testResultHtml(def.key, sess.result, testResources, state.me?.first_name || ''));
-  } catch (error) { console.error(error); }
-}
-function showResult(def, sess) {
-  drawResult(def, sess);
-  addFullAnalysis(def, sess);
-}
-function drawResult(def, sess) {
-  if (def.key === 'qabilet' && sess.result?.rank) {
-    app().innerHTML = testResources.qabiletView(sess.result, state.me?.first_name || '') + resultActions(def.key);
-    testResources.bindQabilet(sess.result); bindRetake(); bindDownload(def, sess);
-    return;
-  }
-  if (def.profile && sess.result?.pct) {
-    const careerLink = def.key === 'riasec' ? `<p><a class="btn primary" href="#/specialties/riasec">${tr(['Мамандықтарды зерттеу', 'Посмотреть профессии', 'Explore careers'])}</a></p>` : '';
-    app().innerHTML = testResources.profileView(def, sess.result, state.me?.first_name || '') + careerLink + resultActions(def.key);
-    testResources.bindProfile(def, sess.result); bindRetake(); bindDownload(def, sess);
-    return;
-  }
-  if (def.key === 'klimov' && sess.result?.count) {
-    app().innerHTML = klimovResult(sess.result) + resultActions(def.key); bindKlimov(sess.result); bindRetake(); bindDownload(def, sess);
-    return;
-  }
-  if (def.key === 'gardner' && sess.result?.pct) {
-    app().innerHTML = `<div class="report-head print-only"><b>BAĞYT</b> · ${displayName(state.me)} · ${fmtDate(sess.completed_at)}</div>` + gardnerResult(sess.result) + resultActions(def.key); bindRetake(); bindDownload(def, sess);
-    return;
-  }
-  if (def.key === 'types16' && sess.result?.code) {
-    app().innerHTML = testResources.t16View(sess.result) + resultActions(def.key); bindRetake(); bindDownload(def, sess);
-    return;
-  }
-  app().innerHTML = `<section class="quest q-level-done">${storyImage(coverOf(def.key), 'q-break-art')}
-    <h1>${tr([def.title.kk, def.title.ru, def.title.en])}</h1>
-    <p class="big">${icon('star', 18)} ${sess.xp_earned} XP · ✓ ${t('done')}</p>
-    </section>
-    <section class="surface pad">${answersTable(def, sess.answers)}</section>${resultActions(def.key)}`; bindRetake(); bindDownload(def, sess);
+async function showResult(def, sess) {
+  const hash = location.hash, owner = state.me;
+  const [{ testReport }, { sectionHtml, bindReport }] = await withDeadline(Promise.all([import('./insight/report.js?v=67'), import('./insight/blocks.js?v=67')]), 20000);
+  const report = await testReport(def.key, sess, testResources, owner);
+  if (location.hash !== hash || state.me?.id !== owner.id) return;
+  const ranked = def.key === 'qabilet' && sess.result?.rank;
+  app().innerHTML = `<div class="consultation">${ranked ? testResources.qabiletView(sess.result, owner.first_name || '') : ''}
+    ${report ? report.sections.map(sectionHtml).join('') : `<section class="surface pad"><h1>${testName(TESTS.find(test => test.key === def.key))}</h1><p>${t('done')}</p>${answersTable(def, sess.answers)}</section>`}
+    ${resultActions(def.key)}</div>`;
+  if (ranked) testResources.bindQabilet(sess.result);
+  bindReport(app()); bindRetake();
+  const button = $('#dl');
+  if (report) bindPdf(button, report, owner, { date: fmtDate(sess.completed_at), filename: `BAGYT-${def.key}.pdf`, cover: false });
+  else button.remove();
 }
 
 // ---------- public education catalogues

@@ -417,7 +417,7 @@ returns boolean language sql stable security definer set search_path = public, e
            (allowed_tests is null or p_test = any(allowed_tests))
            and (
              (p_kind = 'tests' and (
-               p_test in ('anketa', 'riasec', 'personality', 'types16', 'gardner')
+               p_test in ('anketa', 'riasec', 'personality', 'types16', 'gardner', 'enneagram')
                or (expanded_test_scope and p_test = any(allowed_tests) and p_test in ('anketa', 'riasec', 'personality', 'types16', 'gardner', 'klimov', 'egogram', 'enneagram', 'motivation', 'values', 'work_prefs', 'abilities', 'psychotype'))
              ))
              or (p_kind = 'qabilet' and p_test = 'qabilet')
