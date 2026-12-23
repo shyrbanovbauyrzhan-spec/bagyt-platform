@@ -1,7 +1,7 @@
 import { preferences, pageSession, withDeadline, loadSupabase } from './startup.js?v=46';
 import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=39';
 import { t, tr, getLang, setLang, TESTS } from './i18n.js?v=39';
-import { MAIN_TESTS, testName, canOpenTest, visibleTests, testQuestionCount } from './test-plan.js?v=68';
+import { MAIN_TESTS, testName, canOpenTest, visibleTests, testQuestionCount, testPath } from './test-plan.js?v=72';
 import { isClean, NICK_RE } from './clean.js?v=39';
 import { fl } from './img.js?v=39';
 import { art } from './art.js?v=39';
@@ -608,12 +608,12 @@ views.consultation = async (studentId) => {
   const hash = location.hash;
   const id = studentId || me.id;
   if (id !== me.id && !['admin', 'counselor'].includes(me.role)) { location.hash = '#/tests'; return; }
-  const [{ data: owner, error: profileError }, { data: sessions, error }, resources, { fullReport }, { reportHtml, bindReport }, { data: given }] =
+  const [{ data: owner, error: profileError }, { data: sessions, error }, resources, { fullReport }, { reportHtml, bindReport }, { cardHtml, bindCard }, { data: given }] =
     await withDeadline(Promise.all([
       id === me.id ? { data: me } : sb.from('profiles').select('id,first_name,last_initial,counselor_id,counselor_confirmed').eq('id', id).maybeSingle(),
       sb.from('test_sessions').select('test_key,status,result,answers,completed_at').eq('user_id', id).eq('status', 'completed').order('completed_at', { ascending: false }),
       loadTestResources(),
-      import('./insight/report.js?v=72'), import('./insight/blocks.js?v=72'),
+      import('./insight/report.js?v=72'), import('./insight/blocks.js?v=72'), import('./insight/share-card.js?v=72'),
       sb.from('promo_codes').select('allowed_tests').eq('assigned_to', id).eq('kind', 'tests'),
     ]), 20000);
   if (location.hash !== hash || state.me?.id !== me.id) return;
@@ -629,8 +629,9 @@ views.consultation = async (studentId) => {
   const download = `<button type="button" class="btn primary consultation-pdf">${tr(['Толық есепті PDF жүктеп алу', 'Скачать полный отчёт в PDF', 'Download the full report PDF'])}</button>`;
   app().innerHTML = `<div class="consultation"><p><a class="link" href="${back}">← ${t('back')}</a></p>
     <div class="page-head"><h1>${report.title}</h1><span class="badge">${displayName(owner)}</span></div>
-    ${report.hasResults ? `<p>${download}</p>` : ''}${reportHtml(report)}${report.hasResults ? `<p>${download}</p>` : ''}</div>`;
+    ${report.card ? cardHtml() : ''}${report.hasResults ? `<p>${download}</p>` : ''}${reportHtml(report)}${report.hasResults ? `<p>${download}</p>` : ''}</div>`;
   bindReport(app());
+  if (report.card) bindCard(app(), report.card);
   app().querySelectorAll('.consultation-pdf').forEach(button =>
     bindPdf(button, report, owner, { date: fmtDate(new Date()), filename: 'BAGYT-report.pdf' }));
 };
@@ -802,6 +803,29 @@ function answersTable(def, answers) {
 }
 
 const PDF_LABEL = ['PDF жүктеп алу', 'Скачать PDF', 'Download PDF'];
+/** After a result: the road so far and one clear button to the next test, or to the combined analysis at the end. */
+function nextStep(path) {
+  const next = path.find((stop) => !stop.done), left = path.filter((stop) => !stop.done).length;
+  const only = path.length === 1;
+  const [title, href, label] = next ? [tr([`Келесі тест: ${testName(next.test)}`, `Следующий тест: ${testName(next.test)}`, `Next test: ${testName(next.test)}`]), `#/test/${next.test.key}`,
+    tr(['Келесі тестке өту', 'Перейти к следующему тесту', 'Go to the next test'])]
+    : only ? [tr(['Анкета дайын', 'Анкета готова', 'The questionnaire is done']), '#/cabinet', tr(['Промокодты енгізу', 'Ввести промокод', 'Enter a promo code'])]
+    : [tr(['Бәрін бітірдің! Ортақ талдауың дайын', 'Всё пройдено! Общий анализ готов', 'All done! Your combined analysis is ready']), '#/consultation', tr(['Ортақ талдауды ашу', 'Открыть общий анализ', 'Open the combined analysis'])];
+  const lead = next ? tr([`${testQuestionCount(next.test)} сұрақ. Барлығы ${left} тест қалды, соңында ортақ талдау ашылады.`, `Вопросов: ${testQuestionCount(next.test)}. Осталось тестов: ${left}, в конце откроется общий анализ.`, `${testQuestionCount(next.test)} questions. Tests left: ${left}, then the combined analysis opens.`])
+    : only ? tr(['Қалған тесттер промокодпен ашылады.', 'Остальные тесты откроются по промокоду.', 'The other tests open with a promo code.'])
+    : tr(['Онда сенің портретің, саған жақын бағыттар мен мамандықтар бар.', 'Там твой портрет, близкие направления и профессии.', 'It has your portrait, directions and careers.']);
+  return `<section class="next-step"><ol>${path.map((stop, index) => `<li class="${stop.done ? 'done' : stop === next ? 'now' : ''}"><i>${stop.done ? '✓' : index + 1}</i><span>${testName(stop.test)}</span></li>`).join('')}</ol>
+    <h2>${title}</h2><p>${lead}</p><a class="btn primary" href="${href}">${label} →</a></section>`;
+}
+/** null when the account does not answer: the result itself is still shown. */
+async function loadPath(key) {
+  try {
+    const [{ data }, access] = await withDeadline(Promise.all([
+      sb.from('test_sessions').select('test_key').eq('user_id', state.me.id).eq('status', 'completed'), myAccess()]), 8000);
+    return testPath(state.me.role, access, [key, ...(data || []).map((row) => row.test_key)]);
+  } catch (error) { console.warn(error); return null; }
+}
+
 const resultActions = (key) => `<div class="result-actions">
   <button type="button" class="btn primary" id="dl">${tr(PDF_LABEL)}</button>
   <a class="btn ghost" href="#/consultation">${consultationLabel()}</a>
@@ -837,12 +861,13 @@ function bindRetake() {
 async function showResult(def, sess) {
   const hash = location.hash, owner = state.me;
   const [{ testReport }, { sectionHtml, bindReport }] = await withDeadline(Promise.all([import('./insight/report.js?v=72'), import('./insight/blocks.js?v=72')]), 20000);
-  const report = await testReport(def.key, sess, testResources, owner);
+  const [report, path] = await Promise.all([testReport(def.key, sess, testResources, owner), loadPath(def.key)]);
+  const step = path ? nextStep(path) : '';
   if (location.hash !== hash || state.me?.id !== owner.id) return;
   const ranked = def.key === 'qabilet' && sess.result?.rank;
-  app().innerHTML = `<div class="consultation">${ranked ? testResources.qabiletView(sess.result, owner.first_name || '') : ''}
+  app().innerHTML = `<div class="consultation">${step}${ranked ? testResources.qabiletView(sess.result, owner.first_name || '') : ''}
     ${report ? report.sections.map(sectionHtml).join('') : `<section class="surface pad"><h1>${testName(TESTS.find(test => test.key === def.key))}</h1><p>${t('done')}</p>${answersTable(def, sess.answers)}</section>`}
-    ${resultActions(def.key)}</div>`;
+    ${step}${resultActions(def.key)}</div>`;
   if (ranked) testResources.bindQabilet(sess.result);
   bindReport(app()); bindRetake();
   const button = $('#dl');

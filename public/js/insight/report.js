@@ -1,7 +1,7 @@
 // BAĞYT · the full report: questionnaire → every test → what the tests say together → five portraits → professions.
 // A report is plain data: sections with blocks. blocks.js draws them on the screen, report-pdf.js in the PDF.
 import { TESTS, getLang } from '../i18n.js?v=39';
-import { MAIN_TESTS, testName } from '../test-plan.js?v=68';
+import { MAIN_TESTS, testName } from '../test-plan.js?v=72';
 import { ABOUT } from '../tests/about-tests.js?v=68';
 import { specGroups, specUniversityNames } from '../spec/view.js?v=67';
 import careerVisuals from '../spec/career-visuals.js?v=58';
@@ -110,11 +110,15 @@ function tensions(latest, traits) {
 function summary({ latest, plain, model, high, low }) {
   const code = latest.get('types16')?.result?.code, type = plain.names.types16[code], inner = plain.enneagram[String(latest.get('enneagram')?.result?.top?.[0] ?? '')];
   const [a, b] = model.top, clear = model.sources.length && model.pct[a] - model.pct[model.top.at(-1)] >= 4, title = key => lower(plain.directions[key][0]);
+  const social = scale(latest, 'personality', 'extraversion'), disagree = type && social != null && (code[0] === 'I' ? social >= 62 : social <= 42);
   const named = traits => traits.map(trait => trait.name.toLowerCase()).join(', ');
   const parts = [
     { title: n('Сен қандай адамсың', 'Какой ты человек', ''), text: [[
       type && n(`Мінез тесті бойынша сен «${type[0]}» (${code}) типіне жақынсың. ${type[1]}.`, `По тесту характера тебе близок тип «${type[0]}» (${code}). ${type[1]}.`, ''),
       inner?.wants].filter(Boolean).join(' '),
+      disagree && (code[0] === 'I'
+        ? n('16 тип тесті сені тыныш адам деді, ал қасиеттер тестінде көпшілдігің жоғары шықты. Бұл қате емес: адаммен оңай сөйлесесің, бірақ демалу үшін оңаша уақыт керек болуы мүмкін.', 'Тест 16 типов назвал тебя тихим человеком, а в тесте черт общительность высокая. Это не ошибка: возможно, с людьми тебе легко, но отдыхать лучше наедине с собой.', '')
+        : n('16 тип тесті сені көпшіл деді, ал қасиеттер тестінде көпшілдігің төмен шықты. Бұл қате емес: таныс ортада ашылып, бейтаныс жерде тыныш отыруың мүмкін.', 'Тест 16 типов назвал тебя общительным, а в тесте черт общительность низкая. Это не ошибка: возможно, среди своих ты открыт, а среди незнакомых больше молчишь.', '')),
       clear && n(`==Барлық тест қосылғанда, саған ең жақыны екі бағыт: ${title(a)} және ${title(b)}.== Төмендегі портреттер мен мамандықтар осыған сүйенеді.`, `==Все тесты вместе показывают два самых близких направления: ${title(a)} и ${title(b)}.== На это опираются портреты и профессии ниже.`, '')].filter(Boolean) },
     high.length > 0 && { title: n('Неге сене аласың', 'На что можно опереться', ''), text: n(`Сенде анық көрінгені: ${named(high)}. ==Ең жоғарысы — ${high[0].name.toLowerCase()}.== Оны мынадан көрдік: ${high[0].tests.join(', ')}. ${high[0].text}`, `Ярче всего у тебя видны: ${named(high)}. ==Выше всего — ${high[0].name.toLowerCase()}.== Это видно здесь: ${high[0].tests.join(', ')}. ${high[0].text}`, '') },
     { title: n('Нені ескеру керек', 'Что стоит учесть', ''), text: low.length ? n(`Әзірге төмендеу шыққаны: ${named(low)}. ==Бұл біржола қойылған баға емес: жаттықсаң, өзгереді.== ${low[0].text}`, `Пока ниже остальных: ${named(low)}. ==Это не приговор, а картина на сегодня: с тренировкой она меняется.== ${low[0].text}`, '')
@@ -132,7 +136,7 @@ function together({ latest, plain, model, traits, tests, missing }) {
     plain.stories && summary({ latest, plain, model, high, low }),
     missing.length > 0 && { kind: 'note', heading: n('Әлі тапсырылмаған тест', 'Ещё не пройдено', 'Still to take'), text: missing.map(testName).join(', ') + '. ' + n('Осыларды тапсырсаң, қорытынды дәлірек болады.', 'С ними вывод станет точнее.', 'With them the conclusion will be more precise.') },
     model.sources.length > 0 && { kind: 'figure', heading: n('Барлық тест қосылғанда', 'Если сложить все тесты', 'All tests added up'), figure: hexagon(dimensionRows(model, plain)), rows: dimensionRows(model, plain).map(row => ({ ...row, name: plain.directions[row.key][0] })), note: n('50 — сенің өз орташаң. Одан жоғарысы саған басқалардан жақынырақ.', '50 — твоё собственное среднее. Всё, что выше, ближе тебе, чем остальное.', '50 is your own average. Anything above it is closer to you than the rest.') },
-    high.length > 0 && { kind: 'bars', heading: n('Бірнеше тест растаған мықты жағың', 'Сильные стороны, которые видны в нескольких тестах', 'Strengths seen in several tests'), detailed: true, rows: high },
+    high.length > 0 && { kind: 'bars', heading: high.every(trait => trait.tests.length > 1) ? n('Бірнеше тест растаған мықты жағың', 'Сильные стороны, которые видны в нескольких тестах', 'Strengths seen in several tests') : n('Тесттерде жоғары шыққан жағың', 'Что получилось высоким в тестах', 'What came out high in the tests'), detailed: true, rows: high },
     low.length > 0 && { kind: 'bars', heading: n('Әзірге әлсіздеу жағың', 'Что пока слабее', 'Weaker for now'), detailed: !plain.stories, rows: low },
     pulls.length > 0 && { kind: 'list', heading: n('Осы жерде ойланып ал', 'Здесь стоит подумать', 'Think about this'), items: pulls },
   ] };
@@ -168,6 +172,7 @@ function portraitSections({ latest, resources, plain, traitsOf, name }) {
         text: [trait !== main[0] && trait !== last && trait.text, plain.stories.traits[trait.id][trait.level]].filter(Boolean) })) }
       : sorted.length > 1 && { kind: 'tiles', heading: n('Әр қырың туралы', 'О каждой стороне', 'About each side'), columns: 1, items: sorted.filter(trait => trait !== main[0] && trait !== last).map(traitTile) },
       ...extra,
+      id === 'mind' && !latest.has('gardner') && !latest.has('abilities') && !latest.has('qabilet') && { kind: 'note', heading: n('Есіңде болсын', 'Помни', 'Keep in mind'), text: n('Бұл бөлім қызығушылық пен мінез тесттеріне сүйенеді. Ол саған не ұнайтынын көрсетеді, ал қолыңнан не келетінін жаттығу мен тәжірибе көрсетеді.', 'Этот раздел опирается на тесты интересов и характера. Он показывает, что тебе нравится, а что получается, покажут практика и опыт.', 'This part relies on the interest and character tests. It shows what you like; practice will show what you do well.') },
     ] };
   }).filter(Boolean);
 }
@@ -329,6 +334,18 @@ function nextSteps(careers, details) {
 }
 
 // opened: keys of the tests this student has access to; null means all of them.
+function cardOf({ latest, plain, model, traits, careers, name, details }) {
+  const code = latest.get('types16')?.result?.code, type = plain.names.types16[code], [a] = model.top;
+  const clear = model.sources.length > 0 && model.pct[a] - model.pct[model.top.at(-1)] >= 4;
+  const strong = [...traits].sort((x, y) => y.score - x.score).slice(0, 3).map(trait => trait.name);
+  const near = clear ? model.top.slice(0, 3).filter((key, index) => index < 2 || model.pct[key] >= 50).map(key => plain.directions[key][0]) : [];
+  return { name, title: type ? type[0] : near[0] || n('Менің жолым', 'Мой путь', 'My way'), tagline: type ? `${code} · ${type[1]}` : near[1] || '', scene: characterOf(code) || 'map', groups: [
+    { heading: n('Мықты жағым', 'Мои сильные стороны', 'My strengths'), items: strong, color: '#c2571a' },
+    { heading: n('Маған жақын бағыт', 'Мне близко', 'Close to me'), items: near, color: '#0d7a5f' },
+    { heading: n('Қызық мамандықтар', 'Интересные профессии', 'Careers to explore'), items: careers.slice(0, 3).map(career => details[career.group.code].title), color: '#5b3fa8' },
+  ].filter(group => group.items.length) };
+}
+
 export async function fullReport(sessions, resources, student = {}, opened = null) {
   const latest = latestSessions(sessions), name = student.first_name || '', plain = await loadPlain(resources);
   const result = recommend(latest), { model, careers } = result, details = await careerDetails(careers);
@@ -341,7 +358,7 @@ export async function fullReport(sessions, resources, student = {}, opened = nul
     ...(tests.length ? [together(context), ...drawn, drive, ...(model.sources.length ? workSections({ ...context, number: drawn.length + (drive ? 2 : 1) }) : [])] : []),
     careerSection(result, context), nextSteps(careers, details)]
     .filter(Boolean).map(section => ({ ...section, blocks: section.blocks.filter(Boolean) }));
-  return { title: n('Менің жолым', 'Мой путь', 'My way'), subtitle: n('Кәсіби бағдар есебі', 'Отчёт по профориентации', 'Career guidance report'), sections, hasResults: latest.size > 0, careers };
+  return { card: tests.length > 1 ? cardOf(context) : null, title: n('Менің жолым', 'Мой путь', 'My way'), subtitle: n('Кәсіби бағдар есебі', 'Отчёт по профориентации', 'Career guidance report'), sections, hasResults: latest.size > 0, careers };
 }
 
 /** The result of a single test in the same shape as the full report. */

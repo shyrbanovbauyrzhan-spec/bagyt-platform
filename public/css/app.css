@@ -1400,3 +1400,17 @@ svg.story-emblem *{animation:none}
 /* student codes */
 .code-input{font-size:1.35rem;letter-spacing:.08em;text-transform:uppercase}
 .own-code b{font-size:1.25rem;letter-spacing:.06em}
+
+/* Results: the way to the next test and the picture to share */
+.next-step{margin:0 0 20px;padding:20px 22px;border-radius:22px;background:linear-gradient(140deg,#12305a,#3a3f9a);color:#fff}
+.rp+.next-step{margin-top:22px}
+.next-step h2{margin:14px 0 4px;color:#fff;font-size:clamp(20px,3vw,27px)}.next-step p{margin:0 0 14px;color:#dbe5ff}
+.next-step .btn{background:#f4c765;border-color:#f4c765;color:#12284f;font-weight:700}
+.next-step ol{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}
+.next-step li{display:flex;align-items:center;gap:7px;padding:4px 12px 4px 4px;border-radius:20px;background:#ffffff1f;font-size:14px}
+.next-step li i{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#ffffff2e;font-style:normal;font-size:13px;font-weight:700}
+.next-step li.done i{background:#1c8a5f}.next-step li.now{background:#fff;color:#12284f;font-weight:700}.next-step li.now i{background:#f4c765}
+.rp-share{display:grid;grid-template-columns:minmax(0,270px) minmax(0,1fr);gap:26px;align-items:center;margin:18px 0}
+.rp-share-image{aspect-ratio:9/16;border-radius:20px;overflow:hidden;background:#1c3580}.rp-share-image canvas{display:block;width:100%;height:100%}
+.rp-share-actions{display:flex;flex-wrap:wrap;gap:10px}
+@media(max-width:640px){.rp-share{grid-template-columns:1fr;gap:14px}.rp-share-image{width:min(100%,280px);margin:auto}.next-step .btn{width:100%;text-align:center}}

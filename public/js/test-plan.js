@@ -1,7 +1,7 @@
 import { TESTS, tr } from './i18n.js?v=39';
 
-// The questionnaire comes first, then five required tests.
-export const MAIN_TESTS = ['anketa', 'types16', 'gardner', 'riasec', 'enneagram', 'personality']
+// The questionnaire comes first, then five required tests in the order in which students take them.
+export const MAIN_TESTS = ['anketa', 'riasec', 'personality', 'types16', 'gardner', 'enneagram']
   .map(key => TESTS.find(test => test.key === key));
 
 export const testName = test => tr(test.key === 'types16'
@@ -24,6 +24,12 @@ export function canOpenTest(role, codes, key) {
 export function visibleTests(role, codes) {
   return [...MAIN_TESTS, ...TESTS.filter(test => !MAIN_TESTS.includes(test))]
     .filter(test => canOpenTest(role, codes, test.key));
+}
+
+/** The student's tests in order, each with done. A test that is not open is left out. */
+export function testPath(role, codes, doneKeys) {
+  const open = visibleTests(role, codes);
+  return (role === 'admin' ? MAIN_TESTS : open).map(test => ({ test, done: doneKeys.includes(test.key) }));
 }
 
 const updatedCounts = { anketa: 25, types16: 60, riasec: 48, enneagram: 63 };
