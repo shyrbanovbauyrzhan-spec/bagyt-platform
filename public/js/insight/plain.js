@@ -31,7 +31,7 @@ function english(resources) {
 /** Texts for reports, loaded once per language. */
 export function loadPlain(resources) {
   const lang = getLang();
-  return cache[lang] ||= (lang === 'ru' ? import('./plain-ru.js?v=68').then(file => file.default)
-    : lang === 'en' ? Promise.resolve(english(resources))
-    : import('./plain-kk.js?v=68').then(file => file.default)).catch(error => { delete cache[lang]; throw error; });
+  return cache[lang] ||= (lang === 'en' ? Promise.resolve(english(resources))
+    : Promise.all(lang === 'ru' ? [import('./plain-ru.js?v=68'), import('./stories-ru.js?v=69')] : [import('./plain-kk.js?v=68'), import('./stories-kk.js?v=69')])
+      .then(([texts, stories]) => ({ ...texts.default, stories: stories.default }))).catch(error => { delete cache[lang]; throw error; });
 }

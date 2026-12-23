@@ -4,7 +4,8 @@ import { storyImage } from '../test-stories.js?v=39';
 
 const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
 const head = block => block.heading ? `<h3>${esc(block.heading)}</h3>` : '';
-const paras = list => list.map(text => `<p>${esc(text)}</p>`).join('');
+const rich = text => esc(text).replace(/==(.+?)==/gs, '<mark>$1</mark>');
+const paras = list => list.map(text => `<p>${rich(text)}</p>`).join('');
 const own = item => item.tone === 'good' ? ' good' : item.tone === 'care' ? ' care' : '';
 const color = item => item.color ? ` style="--c:${item.color}"` : '';
 const bar = row => `<div class="rp-bar"${color(row)}><span>${esc(row.name)}</span><b>${row.score}</b><i><u style="width:${Math.max(row.score, 2)}%"></u></i></div>`;
@@ -14,6 +15,7 @@ const photo = (item, className) => item.photo ? `<span class="${className}" styl
 const draw = {
   portrait: block => `<div class="rp-portrait">${head(block)}${paras(block.paras)}</div>`,
   text: block => head(block) + paras(block.paras || [block.text]),
+  story: block => `${head(block)}<div class="rp-story">${block.parts.map(part => `<section${color(part)}><h4>${esc(part.title)}</h4>${paras([part.text].flat())}</section>`).join('')}</div>`,
   note: block => `<div class="rp-note">${head(block)}<p>${esc(block.text)}</p></div>`,
   list: block => `${head(block)}<ul class="rp-list">${block.items.map(item => `<li>${esc(item)}</li>`).join('')}</ul>`,
   bars: block => `${head(block)}<div class="rp-bars">${block.rows.map(row => bar(row) + (block.detailed && row.text ? `<p>${esc(row.text)}</p>` : '')).join('')}</div>${block.note ? `<small>${esc(block.note)}</small>` : ''}`,

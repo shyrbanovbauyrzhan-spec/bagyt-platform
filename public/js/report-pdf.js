@@ -17,7 +17,7 @@ function loadFonts() {
 }
 
 const W = 210, LEFT = 16, WIDTH = 178, BOTTOM = 281, TOP = 22;
-const INK = '#1d2f42', GREY = '#5d6f80', GOOD = '#1c8a5f', GOOD_SOFT = '#e6f5ee', CARE = '#c76a17', CARE_SOFT = '#fdf0e3';
+const INK = '#1d2f42', GREY = '#5d6f80', GOOD = '#1c8a5f', GOOD_SOFT = '#e6f5ee', CARE = '#c76a17', CARE_SOFT = '#fdf0e3', MARK = '#ffe794';
 const PT = 0.3528;
 
 // ---------- pictures
@@ -76,10 +76,35 @@ export async function saveReportPdf(report, { student, date, filename, cover = t
   let doc = final, y = 0, topic, pages = 0, leading = 1.42;
   const lineHeight = size => size * PT * leading;
   const font = (size, color = INK, style = 'normal') => { doc.setFont('NotoSans', style); doc.setFontSize(size); doc.setTextColor(color); };
-  const wrap = (text, size, width, style = 'normal') => { font(size, INK, style); return doc.splitTextToSize(String(text ?? ''), width); };
+  /** Lines of a text. A ==marked== sentence keeps its marks in every line it runs through, write() paints them. */
+  const wrap = (text, size, width, style = 'normal') => {
+    font(size, INK, style);
+    const parts = String(text ?? '').split('=='), lines = doc.splitTextToSize(parts.join(''), width);
+    if (parts.length < 3) return lines;
+    const flags = parts.flatMap((part, index) => Array(part.replace(/\s/g, '').length).fill(index % 2 === 1));
+    let at = 0;
+    return lines.map(line => {
+      let made = '', open = false;
+      for (const char of line.split('')) {
+        if (/\s/.test(char)) { made += char; continue; }
+        const on = flags[at++];
+        if (on !== open) { made = on ? made + '==' : made.replace(/(\s*)$/, '==$1'); open = on; }
+        made += char;
+      }
+      return open ? made + '==' : made;
+    });
+  };
   const write = (lines, x, top, size, color = INK, style = 'normal', align = 'left') => {
     font(size, color, style);
-    lines.forEach((line, index) => doc.text(line, x, top + size * PT * 1.02 + index * lineHeight(size), { align }));
+    lines.forEach((line, index) => {
+      const base = top + size * PT * 1.02 + index * lineHeight(size), parts = line.split('==');
+      if (parts.length > 1) {
+        let from = x;
+        doc.setFillColor(MARK);
+        parts.forEach((part, order) => { const width = doc.getTextWidth(part); if (order % 2 && part) doc.roundedRect(from - 0.7, base - size * PT * 0.86, width + 1.4, size * PT * 1.16, 0.8, 0.8, 'F'); from += width; });
+      }
+      doc.text(parts.join(''), x, base, { align });
+    });
   };
   const tall = (lines, size) => lines.length * lineHeight(size);
   const box = (x, top, width, height, fill, radius = 3.2) => { doc.setFillColor(fill); doc.roundedRect(x, top, width, height, radius, radius, 'F'); };
@@ -177,6 +202,19 @@ export async function saveReportPdf(report, { student, date, filename, cover = t
       need(headingHeight(block) + tall(paras[0].slice(0, 3), 11)); heading(block);
       for (const lines of paras) { for (const line of lines) { need(lineHeight(11)); write([line], LEFT, y, 11); y += lineHeight(11); } y += 1.8; }
       y -= 1.8;
+    },
+    /** Running text in short chapters, each with a coloured title. */
+    story(block) {
+      block.parts.forEach((part, index) => {
+        const paras = paragraph([part.text].flat(), 11.2, WIDTH - 5), title = wrap(part.title, 12, WIDTH - 5, 'bold');
+        const height = tall(title, 12) + 0.8 + parasTall(paras, 11.2, 1.4);
+        need(height + (index ? 0 : headingHeight(block)));
+        if (!index) heading(block);
+        write(title, LEFT + 5, y, 12, part.color || topic.color, 'bold');
+        writeParas(paras, LEFT + 5, y + tall(title, 12) + 0.8, 11.2, 1.4);
+        y += height + 3.4;
+      });
+      y -= 3.4;
     },
     note(block) {
       const lines = wrap(block.text, 10.5, WIDTH - 25), head = block.heading ? wrap(block.heading, 11.5, WIDTH - 25, 'bold') : [], height = 8 + tall(head, 11.5) + tall(lines, 10.5) + (head.length ? 1 : 0);
