@@ -1,5 +1,5 @@
 import { tr } from './i18n.js?v=39';
-import { loadPdfWriter } from './report.js?v=57';
+import { loadPdfWriter } from './report.js?v=65';
 
 const fontFiles = [['NotoSans-Regular.ttf', 'normal'], ['NotoSans-Bold.ttf', 'bold']];
 let fonts;

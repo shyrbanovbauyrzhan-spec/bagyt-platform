@@ -27,18 +27,29 @@ export async function downloadPdf(pagesHtml, filename, onStatus) {
     const cover = document.createElement('div');
     cover.className = 'pdf-busy'; cover.innerHTML = '<div><span>📄</span><b>PDF…</b></div>';
     document.body.appendChild(cover);
+    const status = cover.querySelector('b');
+    const source = document.createElement('template');
+    source.innerHTML = pagesHtml;
+    const pages = [...source.content.querySelectorAll('.pdf-page')];
     const host = document.createElement('div');
     host.className = 'pdf-host';
-    host.innerHTML = pagesHtml;
     document.body.appendChild(host);
-    if (document.fonts?.ready) await document.fonts.ready;
-    await new Promise((r) => setTimeout(r, 400));
-    const pages = [...host.querySelectorAll('.pdf-page')];
+    // html2canvas copies the whole document for every page, so only the current page stays in it
+    // and the site behind the cover is skipped. Between pages the browser gets time to respond.
+    const ignoreElements = (element) => element.parentElement === document.body && element !== host;
+    const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
     const doc = new window.jspdf.jsPDF({ unit: 'px', format: [794, 1123], orientation: 'portrait', hotfixes: ['px_scaling'] });
     for (let i = 0; i < pages.length; i++) {
-      const canvas = await window.html2canvas(pages[i], { scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false, width: 794, height: 1123, windowWidth: 794 });
+      status.textContent = `PDF · ${i + 1} / ${pages.length}`;
+      host.replaceChildren(document.importNode(pages[i], true));
+      if (!i && document.fonts?.ready) { await pause(50); await document.fonts.ready; }
+      await Promise.all([...host.querySelectorAll('img')].map((image) => image.decode?.().catch(() => {})));
+      await pause(i ? 30 : 350);
+      const canvas = await window.html2canvas(host.firstElementChild, { scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false, width: 794, height: 1123, windowWidth: 794, ignoreElements });
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.92));
+      canvas.width = canvas.height = 0;
       if (i) doc.addPage([794, 1123], 'portrait');
-      doc.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, 794, 1123);
+      doc.addImage(new Uint8Array(await blob.arrayBuffer()), 'JPEG', 0, 0, 794, 1123);
     }
     host.remove(); cover.remove();
     doc.save(filename);
