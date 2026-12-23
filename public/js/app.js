@@ -104,7 +104,7 @@ async function loadMe() {
   state.needsCharacter = false;
   if (data) {
     state.species = CHARACTERS.some((character) => character.id === av?.species) ? av.species : null;
-    state.needsCharacter = !error && !state.species && data.role === 'student';
+    state.needsCharacter = !error && !state.species && data.role === 'student' && !signedInByCode();
     setCharacter(state.species || 'Leopard'); }
   rememberMe();
 }
@@ -186,75 +186,224 @@ views.home = async () => {
 };
 
 // ---------- auth
-views.auth = async () => {
+// A student code is the whole login: the account behind it was made together with the code.
+// People type it with a Cyrillic keyboard too, so look-alike letters are accepted.
+const CODE_LOOKALIKES = { А: 'A', В: 'B', С: 'C', Е: 'E', Н: 'H', К: 'K', М: 'M', Р: 'P', Т: 'T', Х: 'X', У: 'Y', Ү: 'Y' };
+const cleanCode = (value) => String(value || '').toUpperCase().replace(/[А-ЯҮ]/g, (c) => CODE_LOOKALIKES[c] || c).replace(/[^A-Z0-9]/g, '');
+const isStudentCode = (value) => /^[2-9A-HJKMNP-Z]{8}$/.test(cleanCode(value));
+const CODE_MAIL = '@kod.bagyt.invalid';
+const signedInByCode = () => !!state.session?.user?.email?.endsWith(CODE_MAIL);
+
+async function signInByCode(value, onWait) {
+  const code = cleanCode(value);
+  for (let attempt = 0; ; attempt++) {
+    const { error } = await withDeadline(sb.auth.signInWithPassword({ email: code.toLowerCase() + CODE_MAIL, password: code }), 40000)
+      .catch((late) => ({ error: Object.assign(late, { status: 503 }) }));
+    if (!error) return;
+    // Many students behind one school address: Supabase asks to wait, so wait and try again.
+    const busy = error.status === 429 || error.status >= 500 || error.name === 'AuthRetryableFetchError';
+    if (!busy || attempt >= 12) throw error;
+    onWait();
+    await new Promise((done) => setTimeout(done, 8000 + Math.random() * 12000));
+  }
+}
+
+views.code = (code) => views.auth(code);
+
+const codeInput = (value = '') => `<input name="code" required maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX" value="${esc(value)}" class="code-input">`;
+
+// Fills a code form with its behaviour. Used on the sign-in page and on a group link.
+function bindCodeForm(form, note) {
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    const button = form.querySelector('button');
+    if (button.disabled) return;
+    if (!isStudentCode(form.code.value)) {
+      note.textContent = tr(['Код 8 таңбадан тұрады. Қайта тексеріп жазшы.', 'В коде 8 символов. Проверь и введи ещё раз.', 'The code has 8 characters. Check it and try again.']);
+      return;
+    }
+    const label = button.textContent;
+    button.disabled = true;
+    button.textContent = tr(['Кіріп жатырмыз…', 'Входим…', 'Signing in…']);
+    try {
+      await enterByCode(form.code.value, note);
+    } catch (error) {
+      console.warn(error);
+      note.textContent = error?.code === 'invalid_credentials' || error?.status === 400
+        ? tr(['Мұндай код жоқ. Әріптері мен сандарын тексеріп, қайта жазшы.', 'Такого кода нет. Проверь буквы и цифры и введи ещё раз.', 'There is no such code. Check the letters and digits.'])
+        : tr(['Кіре алмадық. Интернетіңді тексеріп, қайта басып көр.', 'Войти не получилось. Проверь интернет и нажми ещё раз.', 'Could not sign in. Check your connection and try again.']);
+    } finally {
+      button.disabled = false;
+      button.textContent = label;
+    }
+  };
+}
+async function enterByCode(code, note) {
+  await signInByCode(code, () => {
+    note.textContent = tr(['Қазір кіріп жатқандар көп. Бетті жаппа, өзі қайта кіріп көреді.', 'Сейчас входит много людей. Не закрывай страницу, вход повторится сам.', 'Many people are signing in. Keep this page open, it will try again by itself.']);
+  });
+  // syncSession() opens the tests for a new sign-in; the same student signing in again gets there from here.
+  if (state.me && signedInByCode() && !/^#\/tests?/.test(location.hash)) location.hash = '#/tests';
+}
+
+// ---------- group link: #/s/SLUG  (name, school, gender -> a code of one's own -> tests)
+const CLAIM_KEY = 'bagyt-claim';
+views.s = async (slug) => {
+  if (!sb) return;
+  const hash = location.hash;
+  const { data, error } = await withDeadline(sb.rpc('link_info', { p_slug: slug || '' }), 20000);
+  if (hash !== location.hash) return;
+  if (error) throw error;
+  const link = data[0];
+  const returning = `<details class="surface pad" ${link?.available ? '' : 'open'}><summary>${tr(['Кодың бар ма? Осымен кір', 'Уже есть код? Войди по нему', 'Already have a code? Use it here'])}</summary>
+    <form id="code-form" class="form"><label>${tr(['Промокодың', 'Твой промокод', 'Your code'])}${codeInput()}</label><button class="btn">${tr(['Кіру', 'Войти', 'Sign in'])}</button><p class="muted" id="code-note" role="status"></p></form></details>`;
+  if (!link?.available) {
+    app().innerHTML = `<div class="narrow"><section class="surface pad"><h1>${link ? tr(['Бұл сілтемемен тіркелу аяқталды', 'Запись по этой ссылке закончилась', 'This link is no longer taking students']) : tr(['Сілтеме табылмады', 'Ссылка не найдена', 'Link not found'])}</h1>
+      <p>${tr(['Сілтемені жіберген адамнан сұра. Бұрын код алған болсаң, төменнен кір.', 'Спроси того, кто её прислал. Если код уже есть, войди ниже.', 'Ask the person who sent it. If you already have a code, sign in below.'])}</p></section>${returning}</div>`;
+    bindCodeForm($('#code-form'), $('#code-note'));
+    return;
+  }
+  // Joining would replace the counselor's own session with the new student's.
+  if (['admin', 'counselor'].includes(state.me?.role)) {
+    app().innerHTML = `<section class="surface pad narrow"><h1>${esc(link.name)}</h1><p>${tr(['Сілтеме жұмыс істеп тұр. Оқушы не көретінін байқау үшін сілтемені браузердің жасырын терезесінде не басқа телефоннан ашыңыз, әйтпесе өз аккаунтыңыздан шығып кетесіз.', 'Ссылка работает. Чтобы увидеть её глазами ученика, откройте её в окне инкогнито или на другом телефоне, иначе вы выйдете из своего аккаунта.', 'The link works. To see it as a student does, open it in a private window or on another phone, otherwise you would be signed out.'])}</p>
+      <a class="btn primary" href="#/admin/links">← ${t('back')}</a></section>`;
+    return;
+  }
+  const names = [...MAIN_TESTS, ...TESTS].filter((test, i, all) => link.tests.includes(test.key) && all.indexOf(test) === i).map(testName);
+  app().innerHTML = `<div class="narrow">
+    ${state.me ? `<section class="surface pad"><p>${tr([`Сен қазір ${displayName(state.me)} болып кіріп тұрсың.`, `Сейчас открыт аккаунт: ${displayName(state.me)}.`, `You are signed in as ${displayName(state.me)}.`])}</p>
+      <a class="btn primary" href="#/tests">${tr(['Тестімді жалғастыру', 'Продолжить мои тесты', 'Continue my tests'])}</a>
+      ${signedInByCode() ? `<p class="muted">${tr(['Басқа оқушы болсаң, төмендегіні толтыр.', 'Если ты другой ученик, заполни форму ниже.', 'If you are another student, fill in the form below.'])}</p>` : ''}</section>` : ''}
+    <section class="surface pad"><h1>${t('ob_title')}</h1>
+      <p class="muted">${tr(['Пошта да, құпиясөз де керек емес. Осыны толтырсаң, тесттер бірден ашылады.', 'Почта и пароль не нужны. Заполни это, и тесты сразу откроются.', 'No email or password needed. Fill this in and the tests open.'])}</p>
+      <form id="claim" class="form">
+        <label>${t('first_name')}<input name="first" required maxlength="40" autocomplete="given-name"></label>
+        <label>${tr(['Тегі', 'Фамилия', 'Surname'])}<input name="last" required maxlength="60" autocomplete="family-name"></label>
+        <label>${t('school')}<input name="school" required maxlength="120"></label>
+        <fieldset class="roles g2"><legend>${t('gender')}</legend>${['m', 'f'].map((g) => `<label class="role-card small"><input type="radio" name="gender" value="${g}" required><span class="rc-ic">${icon('user', 32)}</span><b>${t('gender_' + g)}</b></label>`).join('')}</fieldset>
+        <label class="check"><input type="checkbox" name="ok" required> <span>${t('consent')}</span></label>
+        <label class="check"><input type="checkbox" name="live"> <span>${tr(['Нәтижемді тікелей эфирде талдауға өзім де, ата-анам да келісеміз. (Міндетті емес, белгілемесең де тест ашылады.)', 'Я и мои родители согласны на разбор моего результата в прямом эфире. (Необязательно, тесты откроются и без этого.)', 'My parents and I agree to my result being discussed live on air. (Optional, the tests open either way.)'])}</span></label>
+        <button class="btn primary">${tr(['Тестке кіру', 'Перейти к тестам', 'Go to the tests'])}</button>
+        <p class="muted" id="claim-note" role="status"></p>
+      </form>
+      <p class="muted">${names.map(esc).join(' · ')}</p></section>${returning}</div>`;
+  bindCodeForm($('#code-form'), $('#code-note'));
+  const form = $('#claim'), note = $('#claim-note');
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    const button = form.querySelector('button');
+    if (button.disabled) return;
+    const person = [slug, form.first.value.trim(), form.last.value.trim()].join('|');
+    if (!isClean(form.first.value) || !isClean(form.last.value)) { note.textContent = t('bad_words'); return; }
+    // The key lets a repeated request return the same code instead of using up a second one.
+    let claim;
+    try { claim = JSON.parse(preferences.getItem(CLAIM_KEY)); } catch { /* A new key is made below. */ }
+    if (claim?.person !== person) {
+      claim = { person, key: crypto.randomUUID?.() || '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, (c) => (+c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (+c / 4)))).toString(16)) };
+      preferences.setItem(CLAIM_KEY, JSON.stringify(claim));
+    }
+    const label = button.textContent;
+    button.disabled = true;
+    button.textContent = tr(['Тесттер ашылып жатыр…', 'Открываем тесты…', 'Opening the tests…']);
+    note.textContent = '';
+    try {
+      let code;
+      for (let attempt = 0; !code; attempt++) {
+        const { data: given, error: failed } = await withDeadline(sb.rpc('claim_code', {
+          p_slug: slug, p_key: claim.key, p_first: form.first.value, p_last: form.last.value, p_school: form.school.value,
+          p_gender: form.gender.value, p_live: form.live.checked, p_lang: getLang(),
+        }), 30000).catch((late) => ({ error: late }));
+        if (given) code = given;
+        else if (/NO_CODES|LINK_CLOSED|FILL_REQUIRED/.test(failed?.message)) throw failed;
+        else if (attempt >= 8) throw failed;
+        else {
+          note.textContent = tr(['Қазір кіріп жатқандар көп. Бетті жаппа, өзі қайта көреді.', 'Сейчас заходит много людей. Не закрывай страницу, попытка повторится сама.', 'Many people are joining. Keep this page open, it will try again by itself.']);
+          await new Promise((done) => setTimeout(done, 2000 + Math.random() * 5000));
+        }
+      }
+      await enterByCode(code, note);
+      preferences.removeItem(CLAIM_KEY);
+    } catch (error) {
+      console.warn(error);
+      note.textContent = /NO_CODES|LINK_CLOSED/.test(error?.message)
+        ? tr(['Бұл сілтемедегі орын бітті. Сілтемені жіберген адамға хабарлас.', 'Места по этой ссылке закончились. Напиши тому, кто её прислал.', 'This link has no places left. Contact the person who sent it.'])
+        : /FILL_REQUIRED/.test(error?.message) ? t('fill_required')
+        : tr(['Ашылмай қалды. Интернетіңді тексеріп, қайта бас. Жазғаның сақталып тұр.', 'Не получилось. Проверь интернет и нажми ещё раз. Данные на месте.', 'It did not work. Check your connection and press again. Your entries are kept.']);
+    } finally {
+      button.disabled = false;
+      button.textContent = label;
+    }
+  };
+};
+
+views.auth = async (givenCode) => {
   if (!sb) { app().innerHTML = `<section class="surface pad"><p>${t('setup_needed')}</p></section>`; return; }
+  if (state.me && !(givenCode && isStudentCode(givenCode))) { location.hash = '#/cabinet'; return; }
+  app().innerHTML = `<section class="surface pad narrow auth"><h1>${tr(['Тестке кіру', 'Вход к тестам', 'Go to the tests'])}</h1>
+    <form id="code-form" class="form"><label>${tr(['Промокодың', 'Твой промокод', 'Your code'])}${codeInput(givenCode ? decodeURIComponent(givenCode) : '')}</label>
+      <button class="btn primary">${tr(['Кіру', 'Войти', 'Sign in'])}</button>
+      <p class="muted" id="code-note" role="status">${tr(['Пошта да, құпиясөз де керек емес. Промокод болмаса, профориентологың жіберген сілтемені аш.', 'Почта и пароль не нужны. Если кода нет, открой ссылку от профориентолога.', 'No email or password needed. Without a code, open the link your counselor sent.'])}</p></form>
+    <p>${tr(['Мамандықтар мен университеттер промокодсыз-ақ ашық:', 'Профессии и университеты открыты без кода:', 'Professions and universities are open without a code:'])} <a class="link" href="#/specialties">${t('nav_specialties')}</a> · <a class="link" href="#/universities">${t('nav_universities')}</a></p>
+    <p><a class="muted" href="#/staff">${tr(['Профориентологтар мен әкімшіге кіру', 'Вход для профориентологов и администратора', 'Counselor and admin sign-in'])}</a></p></section>`;
+  bindCodeForm($('#code-form'), $('#code-note'));
+};
+
+// ---------- staff sign-in. Registration by email is off for now; existing accounts keep working.
+views.staff = async () => {
+  if (!sb) return;
   if (state.me) { location.hash = '#/cabinet'; return; }
-  let mode = 'signin';
-  const draw = () => {
-    app().innerHTML = `
+  app().innerHTML = `
     <section class="surface pad narrow auth">
-      <h1>${t('auth_title')}</h1>
-      <p class="muted">${t('auth_lead')}</p>
+      <h1>${tr(['Профориентологтар мен әкімшіге кіру', 'Вход для профориентологов и администратора', 'Counselor and admin sign-in'])}</h1>
       <button class="btn google" id="g">${googleLogo} ${t('with_google')}</button>
       <div class="sep"><span>${t('or_email')}</span></div>
       <form id="f" class="form">
         <label>${t('email')}<input type="email" name="email" required autocomplete="email"></label>
-        <label>${t('password')}<input type="password" name="password" minlength="8" required autocomplete="${mode === 'signup' ? 'new-password' : 'current-password'}"></label>
-        <button class="btn primary">${mode === 'signup' ? t('create_account') : t('sign_in')}</button>
+        <label>${t('password')}<input type="password" name="password" minlength="8" required autocomplete="current-password"></label>
+        <button class="btn primary">${t('sign_in')}</button>
       </form>
-      <p class="row"><button class="link" id="sw">${mode === 'signup' ? t('have_account') : t('no_account')}</button>
-      <button class="link" id="fg">${t('forgot')}</button></p>
+      <p class="row"><button class="link" id="fg">${t('forgot')}</button></p>
     </section>`;
-    const google = $('#g');
-    google.onclick = async () => {
-      const label = google.innerHTML;
-      google.disabled = true;
-      google.textContent = tr(['Google ашылып жатыр…', 'Подключение к Google…', 'Connecting to Google…']);
-      try {
-        const { error } = await withDeadline(sb.auth.signInWithOAuth({
-          provider: 'google', options: { redirectTo: location.origin + location.pathname },
-        }), 12000);
-        if (error) throw error;
-      } catch (error) {
-        fail(error);
-      } finally {
-        google.disabled = false;
-        google.innerHTML = label;
-      }
-    };
-    $('#sw').onclick = () => { mode = mode === 'signup' ? 'signin' : 'signup'; draw(); };
-    $('#fg').onclick = async () => {
-      const email = $('#f').email.value.trim();
-      if (!email) { $('#f').email.focus(); return; }
-      const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname + '#/reset' });
-      error ? fail(error) : toast(t('reset_sent'));
-    };
-    $('#f').onsubmit = async (e) => {
-      e.preventDefault();
-      const form = e.currentTarget;
-      const submit = form.querySelector('button');
-      if (submit.disabled) return;
-      const label = submit.textContent;
-      const email = form.email.value.trim(), password = form.password.value;
-      submit.disabled = true;
-      submit.textContent = tr(['Қосылып жатырмыз…', 'Подключение…', 'Connecting…']);
-      try {
-        const signingUp = mode === 'signup';
-        const request = signingUp
-          ? sb.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + location.pathname } })
-          : sb.auth.signInWithPassword({ email, password });
-        const { data, error } = await withDeadline(request, 12000);
-        if (error) throw error;
-        if (signingUp && !data.session) toast(t('confirm_sent'));
-      } catch (error) {
-        fail(error);
-      } finally {
-        submit.disabled = false;
-        submit.textContent = label;
-      }
-    };
+  const google = $('#g');
+  google.onclick = async () => {
+    const label = google.innerHTML;
+    google.disabled = true;
+    google.textContent = tr(['Google ашылып жатыр…', 'Подключение к Google…', 'Connecting to Google…']);
+    try {
+      const { error } = await withDeadline(sb.auth.signInWithOAuth({
+        provider: 'google', options: { redirectTo: location.origin + location.pathname },
+      }), 12000);
+      if (error) throw error;
+    } catch (error) {
+      fail(error);
+    } finally {
+      google.disabled = false;
+      google.innerHTML = label;
+    }
   };
-  draw();
+  $('#fg').onclick = async () => {
+    const email = $('#f').email.value.trim();
+    if (!email) { $('#f').email.focus(); return; }
+    const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname + '#/reset' });
+    error ? fail(error) : toast(t('reset_sent'));
+  };
+  $('#f').onsubmit = async (e) => {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const submit = form.querySelector('button');
+    if (submit.disabled) return;
+    submit.disabled = true;
+    submit.textContent = tr(['Қосылып жатырмыз…', 'Подключение…', 'Connecting…']);
+    try {
+      const { error } = await withDeadline(sb.auth.signInWithPassword({ email: form.email.value.trim(), password: form.password.value }), 12000);
+      if (error) throw error;
+    } catch (error) {
+      fail(error);
+    } finally {
+      submit.disabled = false;
+      submit.textContent = t('sign_in');
+    }
+  };
 };
 
 views.reset = async () => {
@@ -272,7 +421,7 @@ views.reset = async () => {
 // ---------- invite links: #/join/CODE  (stored until the user finishes sign-up)
 views.join = async (code) => {
   if (code) preferences.setItem('bagyt-invite', code);
-  if (!state.me) { location.hash = '#/auth'; return; }
+  if (!state.me) { location.hash = '#/staff'; return; }
   if (needsOnboarding()) { location.hash = '#/onboarding'; return; }
   const { error } = await sb.rpc('join_by_invite', { p_code: code });
   preferences.removeItem('bagyt-invite');
@@ -402,6 +551,7 @@ views.cabinet = async () => {
     const form = e.currentTarget;
     const submit = form.querySelector('button');
     if (submit.disabled) return;
+    if (isStudentCode(form.code.value)) { location.hash = '#/code/' + cleanCode(form.code.value); return; }
     submit.disabled = true;
     submit.textContent = tr(['Тексеріліп жатыр…', 'Проверяем код…', 'Checking code…']);
     try {
@@ -429,12 +579,13 @@ views.consultation = async (studentId) => {
   const hash = location.hash;
   const id = studentId || me.id;
   if (id !== me.id && !['admin', 'counselor'].includes(me.role)) { location.hash = '#/tests'; return; }
-  const [{ data: owner, error: profileError }, { data: sessions, error }, resources, { fullReport }, { reportHtml, bindReport }] =
+  const [{ data: owner, error: profileError }, { data: sessions, error }, resources, { fullReport }, { reportHtml, bindReport }, { data: given }] =
     await withDeadline(Promise.all([
       id === me.id ? { data: me } : sb.from('profiles').select('id,first_name,last_initial,counselor_id,counselor_confirmed').eq('id', id).maybeSingle(),
       sb.from('test_sessions').select('test_key,status,result,answers,completed_at').eq('user_id', id).eq('status', 'completed').order('completed_at', { ascending: false }),
       loadTestResources(),
       import('./insight/report.js?v=68'), import('./insight/blocks.js?v=68'),
+      sb.from('promo_codes').select('allowed_tests').eq('assigned_to', id).eq('kind', 'tests'),
     ]), 20000);
   if (location.hash !== hash || state.me?.id !== me.id) return;
   if (profileError || error) throw profileError || error;
@@ -442,7 +593,8 @@ views.consultation = async (studentId) => {
     app().textContent = t('not_found');
     return;
   }
-  const report = await fullReport(sessions || [], resources, owner);
+  const report = await fullReport(sessions || [], resources, owner,
+    given?.length && given.every((c) => c.allowed_tests) ? given.flatMap((c) => c.allowed_tests) : null);
   if (location.hash !== hash || state.me?.id !== me.id) return;
   const back = id === me.id ? '#/tests' : '#/counselor/student/' + encodeURIComponent(id);
   const download = `<button type="button" class="btn primary consultation-pdf">${tr(['Толық есепті PDF жүктеп алу', 'Скачать полный отчёт в PDF', 'Download the full report PDF'])}</button>`;
@@ -476,9 +628,12 @@ views.tests = async () => {
     return `<${tag2} ${href ? `href="${href}"` : ''} class="test-card ${cls} t-${x.key} ${href ? 'go' : ''}">${storyImage(coverOf(x.key), 'test-cover')}<h3>${testName(x)}</h3><p>${tr(x.lead)}</p><small>${testQuestionCount(x)} ${t('questions')}</small><em>${tag}</em></${tag2}>`;
   };
   const tests = visibleTests(role, access);
+  const ownCode = access.find((c) => c.sign_in)?.code;
   const primary = tests.filter(test => MAIN_TESTS.includes(test));
   const extra = tests.filter(test => !MAIN_TESTS.includes(test));
   app().innerHTML = `<div class="page-head"><h1>${t('tests_title')}</h1></div>
+    ${ownCode ? `<section class="surface pad own-code"><p>${tr(['Сенің промокодың', 'Твой промокод', 'Your code'])}: <b>${esc(ownCode)}</b> <button type="button" class="btn small" id="own-copy">${t('copy')}</button></p>
+      <p class="muted">${tr(['Жазып ал не скриншот жаса. Бет жабылып қалса не басқа телефоннан кірсең, осы кодпен жалғастырасың. Ешкімге берме.', 'Запиши его или сделай скриншот. С ним продолжишь, если страница закроется или сменится телефон. Никому не давай.', 'Write it down or take a screenshot. You can continue with it on any device. Do not share it.'])}</p></section>` : ''}
     <p class="muted">${tests.length === 1 ? tr([
       'Әзірге анкетаны толтыра бер. Қалған тесттерді профориентологың ашады.',
       'Анкета доступна. Остальные тесты появятся после выдачи доступа.',
@@ -490,6 +645,9 @@ views.tests = async () => {
       <div class="test-grid" style="margin-top:16px">${extra.map(renderTest).join('')}</div></details>` : ''}
     <section class="surface pad" style="margin-top:20px"><h2>${consultationLabel()}</h2>
       <a class="btn primary" href="#/consultation">${tr(['Есепті ашу', 'Открыть отчёт', 'Open report'])}</a></section>`;
+  if (ownCode) $('#own-copy').onclick = async () => {
+    try { await navigator.clipboard.writeText(ownCode); toast(t('copied')); } catch { toast(ownCode); }
+  };
 };
 
 // ---------- one test (game runner)
@@ -497,6 +655,40 @@ views.tests = async () => {
 async function autosave(sid, answers, progress) {
   const { error } = await sb.rpc('save_test', { p_session: sid, p_answers: answers, p_progress: progress });
   if (error) console.warn('Autosave failed', error);
+}
+
+// Every answer is kept on the device at once; the database gets them in portions,
+// so a thousand students answering together do not send a thousand requests a second.
+const SAVE_EVERY = 15000;
+const draftKey = (sid) => 'bagyt-draft-' + sid;
+function answerSaver(sid) {
+  let timer, latest;
+  const send = () => { clearTimeout(timer); timer = undefined; if (latest) { const [answers, progress] = latest; latest = undefined; autosave(sid, answers, progress); } };
+  const onHide = () => { if (document.visibilityState === 'hidden') send(); };
+  const stop = () => { clearTimeout(timer); timer = latest = undefined; document.removeEventListener('visibilitychange', onHide); };
+  document.addEventListener('visibilitychange', onHide);
+  return {
+    save(answers, progress) {
+      preferences.setItem(draftKey(sid), JSON.stringify(answers));
+      latest = [answers, progress];
+      timer ??= setTimeout(send, SAVE_EVERY * (0.8 + Math.random() * 0.4));
+    },
+    // Leaving the test page: send what is waiting, then stop listening.
+    leave() { send(); stop(); },
+    stop,
+    done() { stop(); preferences.removeItem(draftKey(sid)); },
+  };
+}
+function withDraft(sid, stored) {
+  try {
+    const draft = JSON.parse(preferences.getItem(draftKey(sid)));
+    if (draft && Object.keys(draft).length >= Object.keys(stored).length) return draft;
+  } catch { /* A damaged draft is ignored; the stored answers are used. */ }
+  return stored;
+}
+// The quest is disposed when the student opens another page, which also hands over the unsent answers.
+function savingQuest(quest, saver) {
+  return { ...quest, dispose() { saver.leave(); quest.dispose?.(); } };
 }
 
 // Resolves once the finished test is stored; keeps the answers and offers a retry when the connection fails.
@@ -544,16 +736,17 @@ views.test = async (key) => {
   const { data: sess, error: readError } = await withDeadline(sb.from('test_sessions').select('answers').eq('id', sid).maybeSingle(), 12000);
   if (!current()) return;
   if (readError) return fail(readError);
-  const answers = sess?.answers || {};
+  const answers = withDraft(sid, sess?.answers || {});
   const form = key === 'qabilet' ? testResources.qabiletForSession(state.me.role, answers) : def;
-  let timer;
-  state.quest = testResources.runQuest(app(), form, {
+  const saver = answerSaver(sid);
+  state.quest = savingQuest(testResources.runQuest(app(), form, {
     answers,
-    onSave: (answers, progress) => { clearTimeout(timer); timer = setTimeout(() => autosave(sid, answers, progress), 400); },
+    onSave: saver.save,
     onFinish: async (answers, xp) => {
-      clearTimeout(timer);
+      saver.stop();
       const result = form.score ? form.score(answers) : { answered: Object.values(answers).filter((v) => v !== null).length };
       await finishTest(sid, answers, result, xp);
+      saver.done();
       if (!current()) return;
       const { data: fin } = await sb.from('test_sessions').select('*').eq('id', sid).maybeSingle();
       const { count } = await sb.from('test_sessions').select('id', { count: 'exact', head: true }).eq('user_id', state.me.id).eq('status', 'completed');
@@ -561,7 +754,7 @@ views.test = async (key) => {
       showResult(def, fin);
       journey(Math.max(0, (count || 1) - 1), count || 1, xp, tr([def.title.kk, def.title.ru, def.title.en]));
     },
-  });
+  }), saver);
 };
 
 function answerText(def, qid, v) {
@@ -606,10 +799,9 @@ function bindRetake() {
     const def = b.dataset.k === 'qabilet' ? testResources.qabiletForSession(state.me.role) : testResources.DEFS[b.dataset.k];
     const { data: sid, error } = await sb.rpc('start_test', { p_test: b.dataset.k });
     if (error) return fail(error);
-    let timer;
-    state.quest = testResources.runQuest(app(), def, { answers: {},
-      onSave: (answers, progress) => { clearTimeout(timer); timer = setTimeout(() => autosave(sid, answers, progress), 400); },
-      onFinish: async (answers, xp) => { clearTimeout(timer); const result = def.score ? def.score(answers) : {}; await finishTest(sid, answers, result, xp); route(); } });
+    const saver = answerSaver(sid);
+    state.quest = savingQuest(testResources.runQuest(app(), def, { answers: {}, onSave: saver.save,
+      onFinish: async (answers, xp) => { saver.stop(); const result = def.score ? def.score(answers) : {}; await finishTest(sid, answers, result, xp); saver.done(); route(); } }), saver);
   };
 }
 
@@ -756,7 +948,8 @@ views.counselor = async (sub, id) => {
       sb.from('profiles').select('*').eq('counselor_id', me.id).order('created_at', { ascending: false }),
       sb.from('class_groups').select('*').eq('counselor_id', me.id).order('name')]);
     const ids = (studs || []).filter((s) => s.counselor_confirmed).map((s) => s.id);
-    const { data: sess } = ids.length ? await sb.from('test_sessions').select('user_id,test_key,status').in('user_id', ids) : { data: [] };
+    const sess = (await Promise.all(Array.from({ length: Math.ceil(ids.length / 100) }, (_, i) =>
+      allRows(() => sb.from('test_sessions').select('user_id,test_key,status').in('user_id', ids.slice(i * 100, i * 100 + 100)).order('id'))))).flat();
     if (hash !== location.hash) return;
     const doneCount = (uid) => MAIN_TESTS.filter((test) => (sess || []).some((s) => s.user_id === uid && s.test_key === test.key && s.status === 'completed')).length;
     const pending = (studs || []).filter((s) => !s.counselor_confirmed);
@@ -809,9 +1002,10 @@ views.counselor = async (sub, id) => {
   }
 
   if (tab === 'codes') {
-    const [{ data: codes }, { data: reqs }] = await Promise.all([
-      sb.from('promo_codes').select('*').eq('owner_id', me.id).order('created_at', { ascending: false }),
+    const [allCodes, { data: reqs }] = await Promise.all([
+      allRows(() => sb.from('promo_codes').select('*').eq('owner_id', me.id).order('created_at', { ascending: false }).order('code')),
       sb.from('promo_requests').select('*').eq('counselor_id', me.id).order('created_at', { ascending: false }).limit(10)]);
+    const codes = allCodes.filter((c) => !c.sign_in);  // student codes have their own admin tab
     const holderIds = [...new Set((codes || []).map((c) => c.assigned_to).filter(Boolean))];
     const { data: holders } = holderIds.length ? await sb.from('profiles').select('id,first_name,last_initial').in('id', holderIds) : { data: [] };
     if (hash !== location.hash) return;
@@ -899,9 +1093,9 @@ async function counselorStudent(id) {
   </div>
   ${(() => { const a = (sess || []).find((q) => q.test_key === 'anketa' && q.status === 'completed'); return a ? `<section class="surface pad"><h2>📝 ${tr(testResources.ANKETA.title ? [testResources.ANKETA.title.kk, testResources.ANKETA.title.ru, testResources.ANKETA.title.en] : 'Анкета')}</h2>${answersTable(testResources.ANKETA, a.answers)}</section>` : ''; })()}`;
   const sharePromo = async (code, scope = [], kind = 'tests') => {
-    const url = new URL('#/cabinet', location.href).href;
+    const url = new URL(isStudentCode(code) ? '#/code/' + code : '#/cabinet', location.href).href;
     const names = TESTS.filter(test => scope.includes(test.key)).map(testName);
-    const instruction = tr([
+    const instruction = isStudentCode(code) ? tr(['Сәлем! Мына сілтемемен BAĞYT-қа кір, кодың:', 'Привет! Войди в BAĞYT по ссылке, твой код:', 'Hi! Sign in to BAĞYT with this link. Your code:']) : tr([
       'Сәлем! BAĞYT-тағы кабинетіңе кіріп, «Промокодым бар» дегенді бас та, мына кодты жаз.',
       'Привет! Войди в личный кабинет BAĞYT и введи код в разделе «У меня есть промокод».',
       'Hi! Sign in to your BAĞYT account and enter the code under “I have a promo code”.',
@@ -969,14 +1163,150 @@ async function counselorStudent(id) {
 }
 
 // ---------- admin
+async function allRows(query) {
+  const rows = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await query().range(from, from + 999);
+    if (error) throw error;
+    rows.push(...data);
+    if (data.length < 1000) return rows;
+  }
+}
+
+const adminHead = (tab) => `<div class="page-head"><h1>${t('nav_admin')}</h1></div>
+  <nav class="tabs">${[['', tr(['Жалпы', 'Общее', 'Overview'])], ['find', tr(['Оқушыны іздеу', 'Найти ученика', 'Find a student'])], ['links', tr(['Сілтеме мен промокод', 'Ссылки и промокоды', 'Links and codes'])]]
+    .map(([key, label]) => `<a href="#/admin${key && '/' + key}" class="${key === tab ? 'active' : ''}">${label}</a>`).join('')}</nav>`;
+
+// Search by name. Starts empty on purpose: the page may be on air.
+const studentRow = (s) => {
+  const keys = s.tests || MAIN_TESTS.map((test) => test.key);
+  const count = keys.filter((key) => s.done.includes(key)).length;
+  const where = [s.grade && s.grade + tr(['-сынып', ' класс', ' grade']), s.school, s.city, s.link_name].filter(Boolean).map(esc).join(' · ');
+  return `<li class="wrap"><span><b>${esc([s.first_name, s.last_name].filter(Boolean).join(' '))}</b><br><span class="muted">${where}</span></span>
+    <span class="status ${count === keys.length ? 'ok' : 'wait'}">${count}/${keys.length} ${tr(['тест бітті', 'тестов пройдено', 'tests done'])}</span>
+    <span class="status ${s.live_ok ? 'ok' : 'bad'}">${s.live_ok ? tr(['Эфирге келіскен', 'Согласен на эфир', 'Agreed to go on air']) : tr(['Эфирге келіспеген', 'Нет согласия на эфир', 'No consent for air'])}</span>
+    <span><a class="btn small primary" href="#/consultation/${s.id}">${tr(['Нәтижесін ашу', 'Открыть результат', 'Open results'])}</a> <a class="btn small ghost" href="#/counselor/student/${s.id}">${tr(['Толығырақ', 'Подробнее', 'Details'])}</a></span></li>`;
+};
+
+// Search by name. Starts empty on purpose: the page may be on air.
+function adminFind() {
+  app().innerHTML = `${adminHead('find')}
+    <section class="surface pad"><h2>${tr(['Оқушының аты-жөнін жазыңыз', 'Введите имя ученика', 'Type the student’s name'])}</h2>
+      <form id="find" class="inline"><input name="q" type="search" autocomplete="off" required minlength="2" placeholder="${tr(['Аты, тегі немесе промокоды', 'Имя, фамилия или промокод', 'Name, surname or code'])}" style="flex:1"><button class="btn primary">${tr(['Іздеу', 'Найти', 'Search'])}</button></form>
+      <div id="found" role="status" style="margin-top:16px"></div></section>`;
+  const form = $('#find'), box = $('#found');
+  let timer, turn = 0;
+  const search = async () => {
+    clearTimeout(timer);
+    const query = form.q.value.trim(), mine = ++turn;
+    if (query.length < 2) { box.innerHTML = ''; return; }
+    const { data, error } = await sb.rpc('admin_find_students', { p_query: query });
+    if (mine !== turn || !box.isConnected) return;
+    if (error) return fail(error);
+    if (!data.length) { box.innerHTML = `<p class="muted">${tr(['Ондай оқушы табылмады. Атын не тегін ғана жазып көріңіз.', 'Такого ученика нет. Попробуйте только имя или только фамилию.', 'No such student. Try only the first or last name.'])}</p>`; return; }
+    box.innerHTML = `<ul class="list">${data.map(studentRow).join('')}</ul>
+      ${data.length === 30 ? `<p class="muted">${tr(['Алғашқы 30 оқушы көрсетілді. Тегін қосып жазыңыз.', 'Показаны первые 30. Уточните фамилию.', 'The first 30 are shown. Add the surname.'])}</p>` : ''}`;
+  };
+  form.q.oninput = () => { clearTimeout(timer); timer = setTimeout(search, 350); };
+  form.onsubmit = (e) => { e.preventDefault(); search(); };
+  form.q.focus();
+}
+
+function saveFile(name, text) {
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob(['\ufeff' + text], { type: 'text/csv;charset=utf-8' }));
+  link.download = name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+}
+// Names are typed by strangers: a leading = + - @ would run as a formula in Excel.
+const csvCell = (value) => { const text = String(value ?? ''); return `"${(/^[=+\-@\t]/.test(text) ? "'" + text : text).replaceAll('"', '""')}"`; };
+
+const linkAddress = (slug) => `${location.origin}${location.pathname}#/s/${slug}`;
+
+async function adminLinks() {
+  const hash = location.hash;
+  const { data: links, error } = await sb.rpc('admin_links');
+  if (hash !== location.hash) return;
+  if (error) throw error;
+  const choices = [...MAIN_TESTS, ...TESTS.filter((test) => !MAIN_TESTS.includes(test))].filter((test) => !['anketa', 'qabilet'].includes(test.key));
+  app().innerHTML = `${adminHead('links')}
+    <section class="surface pad"><h2>${tr(['Жаңа сілтеме жасау', 'Новая ссылка', 'New link'])}</h2>
+      <p class="muted">${tr(['Бір сілтемені бәріне жібересіз. Оны ашқан әр оқушы аты-жөнін, мектебін, жынысын жазады да, өз промокодын алады.', 'Одна ссылка для всех. Каждый ученик пишет имя, школу и пол и получает свой промокод.', 'One link for everybody. Each student writes a name, school and gender and gets a code of their own.'])}</p>
+      <form id="mk" class="form">
+        <label>${tr(['Атауы (мысалы, мекеме не мектеп аты)', 'Название (например, школа или организация)', 'Name (for example, a school)'])}<input name="b" maxlength="80" required></label>
+        <label>${tr(['Промокод саны', 'Сколько промокодов', 'Number of codes'])}<input name="n" type="number" min="1" max="20000" value="1000" required></label>
+        <label>${t('c_validity')}<select name="d">${DAYS.map((d) => `<option value="${d}" ${d === 30 ? 'selected' : ''}>${t('d' + d)}</option>`).join('')}</select></label>
+        <fieldset><legend>${tr(['Қай тесттер ашылады', 'Какие тесты откроются', 'Which tests open'])}</legend>
+          <label class="check"><input type="checkbox" checked disabled> ${testName(MAIN_TESTS[0])} (${tr(['әрқашан бірінші', 'всегда первая', 'always first'])})</label>
+          ${choices.map((x) => `<label class="check"><input type="checkbox" name="t" value="${x.key}" ${MAIN_TESTS.includes(x) ? 'checked' : ''}> ${testName(x)} · ${testQuestionCount(x)} ${t('questions')}</label>`).join('')}</fieldset>
+        <button class="btn primary">${tr(['Сілтеме жасау', 'Создать ссылку', 'Create link'])}</button></form></section>
+    ${links.map((l, i) => `<section class="surface pad" data-link="${i}"><div class="row between"><h2>${esc(l.name)}</h2><span class="status ${l.open ? 'ok' : 'bad'}">${l.open ? tr(['Ашық', 'Открыта', 'Open']) : tr(['Жабық', 'Закрыта', 'Closed'])}</span></div>
+      <div class="inline"><input readonly value="${esc(linkAddress(l.slug))}"><button class="btn primary" data-do="copy">${t('copy')}</button></div>
+      <p><b>${l.used}</b> / ${l.max_codes} ${tr(['промокод алынды', 'промокодов выдано', 'codes given'])} · <b>${l.finished}</b> ${tr(['оқушы бәрін бітірді', 'прошли все тесты', 'finished everything'])}</p>
+      <p class="muted">${l.tests.map((key) => testName(TESTS.find((test) => test.key === key))).map(esc).join(' · ')}</p>
+      <p class="row"><a class="btn small" href="#/admin/link/${l.slug}">${tr(['Оқушылар тізімі', 'Список учеников', 'Students'])}</a>
+        <button class="btn small ghost" data-do="more">${tr(['Промокод қосу', 'Добавить промокоды', 'Add codes'])}</button>
+        <button class="btn small ghost" data-do="toggle">${l.open ? tr(['Жабу', 'Закрыть', 'Close']) : tr(['Қайта ашу', 'Открыть снова', 'Reopen'])}</button></p></section>`).join('')}`;
+  $('#mk').onsubmit = async (e) => {
+    e.preventDefault();
+    const form = e.currentTarget, button = form.querySelector('button');
+    const tests = [...form.querySelectorAll('input[name=t]:checked')].map((c) => c.value);
+    if (!tests.length) return toast(tr(['Кемінде бір тест таңдаңыз.', 'Выберите хотя бы один тест.', 'Choose at least one test.']), true);
+    button.disabled = true;
+    const { error: failed } = await sb.rpc('admin_create_link', { p_name: form.b.value.trim(), p_tests: ['anketa', ...tests], p_max: +form.n.value, p_days: +form.d.value });
+    button.disabled = false;
+    if (failed) return fail(failed);
+    if (hash === location.hash) { await adminLinks().catch(fail); app().querySelector('[data-link]')?.scrollIntoView({ block: 'center' }); }
+  };
+  app().querySelectorAll('[data-do]').forEach((button) => (button.onclick = async () => {
+    const box = button.closest('[data-link]'), l = links[box.dataset.link];
+    if (button.dataset.do === 'copy') {
+      try { await navigator.clipboard.writeText(linkAddress(l.slug)); toast(t('copied')); } catch { box.querySelector('input').select(); }
+      return;
+    }
+    if (button.dataset.do === 'more' && !button.dataset.asked) {
+      button.dataset.asked = '1';
+      button.insertAdjacentHTML('beforebegin', `<input type="number" min="${Math.max(1, l.used)}" max="20000" value="${l.max_codes}" aria-label="${tr(['Жалпы саны', 'Всего', 'Total'])}" style="width:7em">`);
+      button.textContent = t('save');
+      return;
+    }
+    const total = button.dataset.do === 'more' ? +button.previousElementSibling.value : l.max_codes;
+    button.disabled = true;
+    const { error: failed } = await sb.rpc('admin_set_link', { p_slug: l.slug, p_max: total, p_open: button.dataset.do === 'toggle' ? !l.open : l.open });
+    button.disabled = false;
+    if (failed) return fail(failed);
+    if (hash === location.hash) adminLinks().catch(fail);
+  }));
+}
+
+async function adminLinkStudents(slug) {
+  const hash = location.hash;
+  const students = await allRows(() => sb.rpc('admin_find_students', { p_query: '', p_slug: slug }));
+  if (hash !== location.hash) return;
+  app().innerHTML = `<p><a class="link" href="#/admin/links">← ${t('back')}</a></p>
+    <section class="surface pad"><div class="row between"><h2>${esc(students[0]?.link_name || '')} · ${students.length}</h2>
+      ${students.length ? `<button class="btn small" id="csv">${tr(['Excel-ге жүктеу', 'Скачать для Excel', 'Download for Excel'])}</button>` : ''}</div>
+      ${students.length ? `<ul class="list">${students.map(studentRow).join('')}</ul>` : `<p class="muted">${t('nothing_yet')}</p>`}</section>`;
+  if (students.length) $('#csv').onclick = () => {
+    const head = [['Тегі', 'Фамилия', 'Surname'], ['Аты', 'Имя', 'First name'], ['Мектебі', 'Школа', 'School'], ['Промокод', 'Промокод', 'Code'], ['Біткен тест', 'Пройдено тестов', 'Tests done'], ['Эфирге келісім', 'Согласие на эфир', 'Consent for air']];
+    saveFile('bagyt-oqushylar.csv', [head.map((h) => csvCell(tr(h))), ...students.map((s) => [s.last_name, s.first_name, s.school, s.code,
+      `${s.done.length} (${s.tests?.length ?? ''})`, s.live_ok ? tr(['иә', 'да', 'yes']) : tr(['жоқ', 'нет', 'no'])].map(csvCell))].map((line) => line.join(';')).join('\r\n'));
+  };
+}
+
 views.admin = async (sub, id) => {
   const me = state.me;
   if (me?.role !== 'admin') { location.hash = '#/'; return; }
   const hash = location.hash;
-  const [{ data: people }, { data: reqs }, { data: codes }] = await Promise.all([
-    sb.from('profiles').select('*').order('created_at', { ascending: false }).limit(2000),
+  if (sub === 'find') return adminFind();
+  if (sub === 'links') return adminLinks();
+  if (sub === 'link') return adminLinkStudents(id);
+  // Supabase returns at most 1000 rows at a time, so long lists are read page by page.
+  const [people, { data: reqs }, codes] = await Promise.all([
+    allRows(() => sb.from('profiles').select('*').order('created_at', { ascending: false }).order('id')),
     sb.from('promo_requests').select('*').eq('status', 'pending').order('created_at'),
-    sb.from('promo_codes').select('kind,owner_id,assigned_to,expires_at,revoked')]);
+    allRows(() => sb.from('promo_codes').select('kind,owner_id,assigned_to,expires_at,revoked').order('code'))]);
   if (hash !== location.hash) return;
   const counselors = (people || []).filter((p) => p.role === 'counselor' || p.role === 'admin');
   const byId = Object.fromEntries((people || []).map((p) => [p.id, p]));
@@ -998,7 +1328,7 @@ views.admin = async (sub, id) => {
   }
   const count = (role) => (people || []).filter((p) => p.role === role).length;
   app().innerHTML = `
-  <div class="page-head"><h1>${t('nav_admin')}</h1></div>
+  ${adminHead('')}
   <div class="grid4">${['counselor', 'student', 'adult'].map((r) => `<section class="surface pad stat"><p>${t('role_name_' + r)}</p><b>${count(r)}</b></section>`).join('')}
     <section class="surface pad stat"><p>${t('c_codes')}</p><b>${(codes || []).length}</b></section></div>
   <section class="surface pad"><h2>${t('a_requests')}</h2>${reqs?.length ? `<ul class="list">${reqs.map((r) => `
@@ -1042,7 +1372,7 @@ async function route() {
   state.quest = null;
   const [, name = '', a, b, c] = (location.hash || '#/').split('/');
   if (state.me && needsOnboarding() && name !== 'onboarding' && name !== 'join' && name !== 'reset') { location.hash = '#/onboarding'; return; }
-  if (state.me && state.needsCharacter && name !== 'avatar' && name !== 'join' && name !== 'reset') {
+  if (state.me && state.needsCharacter && !needsOnboarding() && name !== 'avatar' && name !== 'join' && name !== 'reset') {
     location.hash = '#/avatar'; return;
   }
   renderShell();
@@ -1138,11 +1468,15 @@ async function syncSession(event, session) {
   if (!session) preferences.removeItem(ME_KEY);
   if (event === 'PASSWORD_RECOVERY') { location.hash = '#/reset'; return; }
   if (!changed) return;
-  try { await withDeadline(loadMe()); } catch (error) { console.warn(error); }
+  for (let attempt = 0; attempt < 4; attempt++) {
+    try { await withDeadline(loadMe(), 12000); break; } catch (error) { console.warn(error); }
+    await new Promise((done) => setTimeout(done, 2000 + Math.random() * 3000));
+    if (state.session?.user?.id !== session?.user?.id) return;
+  }
   if (state.session?.user?.id !== session?.user?.id) return;
   const invite = preferences.getItem('bagyt-invite');
   const target = state.me
-    ? (needsOnboarding() ? '#/onboarding' : invite ? '#/join/' + invite : '#/cabinet')
+    ? (needsOnboarding() ? '#/onboarding' : invite ? '#/join/' + invite : signedInByCode() ? '#/tests' : '#/cabinet')
     : '#/';
   if (location.hash === target) route();
   else location.hash = target;

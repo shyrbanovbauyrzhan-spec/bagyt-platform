@@ -307,10 +307,11 @@ function nextSteps(careers, details) {
   ] };
 }
 
-export async function fullReport(sessions, resources, student = {}) {
+// opened: keys of the tests this student has access to; null means all of them.
+export async function fullReport(sessions, resources, student = {}, opened = null) {
   const latest = latestSessions(sessions), name = student.first_name || '', plain = await loadPlain(resources);
   const result = recommend(latest), { model, careers } = result, details = await careerDetails(careers);
-  const missing = MAIN_TESTS.filter(test => !latest.has(test.key));
+  const missing = MAIN_TESTS.filter(test => !latest.has(test.key) && (!opened || opened.includes(test.key)));
   const tests = orderedTests.filter(test => test.key !== 'anketa').map(test => testSection(test.key, latest.get(test.key)?.result, resources, plain, { name, testName: testName(test), brief: !MAIN_TESTS.includes(test) })).filter(Boolean);
   const traitsOf = Object.fromEntries(PORTRAITS.map(portrait => [portrait.id, portrait.traits.map(trait => readTrait(trait, latest, plain)).filter(Boolean)]));
   const traits = Object.values(traitsOf).flat(), context = { latest, resources, plain, model, traits, traitsOf, tests, missing, careers, name, details };
