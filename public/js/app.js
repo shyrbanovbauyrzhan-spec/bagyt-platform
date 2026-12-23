@@ -482,6 +482,31 @@ views.tests = async () => {
 };
 
 // ---------- one test (game runner)
+// A Supabase query is only sent once it is awaited (or .then is called).
+async function autosave(sid, answers, progress) {
+  const { error } = await sb.rpc('save_test', { p_session: sid, p_answers: answers, p_progress: progress });
+  if (error) console.warn('Autosave failed', error);
+}
+
+// Resolves once the finished test is stored; keeps the answers and offers a retry when the connection fails.
+async function finishTest(sid, answers, result, xp) {
+  for (;;) {
+    try {
+      const { error } = await withDeadline(sb.rpc('save_test', { p_session: sid, p_answers: answers, p_progress: 100, p_finish: true, p_result: result, p_xp: xp }), 15000);
+      if (!error) return;
+      console.warn(error);
+    } catch (error) { console.warn(error); }
+    const waiting = app().innerHTML;
+    await new Promise((retry) => {
+      app().innerHTML = `<section class="surface pad"><h2>${tr(['Нәтиже әлі сақталмады', 'Результат ещё не сохранён', 'Your result is not saved yet'])}</h2>
+        <p>${tr(['Жауаптарың осы бетте тұр. Интернетті тексеріп, қайта сақтап көр. Бетті жаппа.', 'Твои ответы остались на этой странице. Проверь интернет и сохрани ещё раз. Не закрывай страницу.', 'Your answers are still on this page. Check your connection and save again. Keep this page open.'])}</p>
+        <button type="button" class="btn primary" id="retry-save">${tr(['Қайта сақтау', 'Сохранить ещё раз', 'Save again'])}</button></section>`;
+      $('#retry-save').onclick = retry;
+    });
+    app().innerHTML = waiting;
+  }
+}
+
 views.test = async (key) => {
   if (!state.me) { location.hash = '#/auth'; return; }
   const { id, role } = state.me;
@@ -513,12 +538,12 @@ views.test = async (key) => {
   let timer;
   state.quest = testResources.runQuest(app(), form, {
     answers,
-    onSave: (answers, progress) => { clearTimeout(timer); timer = setTimeout(() => sb.rpc('save_test', { p_session: sid, p_answers: answers, p_progress: progress }), 400); },
+    onSave: (answers, progress) => { clearTimeout(timer); timer = setTimeout(() => autosave(sid, answers, progress), 400); },
     onFinish: async (answers, xp) => {
       clearTimeout(timer);
       const result = form.score ? form.score(answers) : { answered: Object.values(answers).filter((v) => v !== null).length };
-      const { error: e2 } = await sb.rpc('save_test', { p_session: sid, p_answers: answers, p_progress: 100, p_finish: true, p_result: result, p_xp: xp });
-      if (e2) return fail(e2);
+      await finishTest(sid, answers, result, xp);
+      if (!current()) return;
       const { data: fin } = await sb.from('test_sessions').select('*').eq('id', sid).maybeSingle();
       const { count } = await sb.from('test_sessions').select('id', { count: 'exact', head: true }).eq('user_id', state.me.id).eq('status', 'completed');
       state.quest = null;
@@ -676,8 +701,8 @@ function bindRetake() {
     if (error) return fail(error);
     let timer;
     state.quest = testResources.runQuest(app(), def, { answers: {},
-      onSave: (answers, progress) => { clearTimeout(timer); timer = setTimeout(() => sb.rpc('save_test', { p_session: sid, p_answers: answers, p_progress: progress }), 400); },
-      onFinish: async (answers, xp) => { clearTimeout(timer); const result = def.score ? def.score(answers) : {}; await sb.rpc('save_test', { p_session: sid, p_answers: answers, p_progress: 100, p_finish: true, p_result: result, p_xp: xp }); route(); } });
+      onSave: (answers, progress) => { clearTimeout(timer); timer = setTimeout(() => autosave(sid, answers, progress), 400); },
+      onFinish: async (answers, xp) => { clearTimeout(timer); const result = def.score ? def.score(answers) : {}; await finishTest(sid, answers, result, xp); route(); } });
   };
 }
 
@@ -813,7 +838,7 @@ views.specialties = async (mode, next, detail) => {
 };
 views.universities = async (id, group) => {
   const hash = location.hash;
-  const { showUniversities } = await import('./university-directory.js?v=63');
+  const { showUniversities } = await import('./university-directory.js?v=64');
   if (hash === location.hash) await showUniversities(app(), id, group);
 };
 views.applicant = async () => {
@@ -822,7 +847,9 @@ views.applicant = async () => {
   if (hash === location.hash) showApplicant(app());
 };
 views.grants = async () => {
+  const hash = location.hash;
   const ok = state.me && (state.me.role === 'admin' || (await myAccess()).some((c) => c.kind === 'grant'));
+  if (hash !== location.hash) return;
   app().innerHTML = `<div class="page-head"><h1>${t('nav_grants')}</h1></div>
     <section class="surface pad"><p>${ok ? t('catalog_soon') : '🔒 ' + t('grant_locked')}</p></section>`;
 };
@@ -831,6 +858,7 @@ views.grants = async () => {
 views.chat = async (peerId) => {
   if (!state.me) { location.hash = '#/auth'; return; }
   const me = state.me;
+  const hash = location.hash;
   let peers = [];
   if (me.role === 'student' || me.role === 'adult') {
     if (!me.counselor_confirmed) { app().innerHTML = `<section class="surface pad"><p>${t('chat_locked')}</p></section>`; return; }
@@ -845,6 +873,7 @@ views.chat = async (peerId) => {
       .or(`role.eq.counselor,counselor_id.eq.${me.id}`);
     peers = (data || []).filter((p) => p.role === 'counselor' || p.counselor_confirmed);
   }
+  if (hash !== location.hash) return;
   const peer = peers.find((p) => p.id === peerId) || (peers.length === 1 ? peers[0] : null);
   app().innerHTML = `
   <div class="page-head"><h1>${t('chat_title')}</h1></div>
@@ -857,15 +886,18 @@ views.chat = async (peerId) => {
   const load = async () => {
     const { data } = await sb.from('messages').select('*')
       .or(`and(sender_id.eq.${me.id},receiver_id.eq.${peer.id}),and(sender_id.eq.${peer.id},receiver_id.eq.${me.id})`)
-      .order('created_at').limit(300);
-    const box = $('#msgs'); if (!box) return;
+      .order('created_at', { ascending: false }).limit(300);
+    const box = $('#msgs'); if (!box || !data || hash !== location.hash) return;
+    data.reverse();
     const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
     box.innerHTML = (data || []).map((m) => `<div class="msg ${m.sender_id === me.id ? 'mine' : ''}"><p>${esc(m.body)}</p><time>${new Date(m.created_at).toLocaleString(getLang() === 'en' ? 'en-GB' : 'ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</time></div>`).join('');
     if (atBottom) box.scrollTop = box.scrollHeight;
     const unread = (data || []).filter((m) => m.receiver_id === me.id && !m.read_at).map((m) => m.id);
     if (unread.length) sb.from('messages').update({ read_at: new Date().toISOString() }).in('id', unread).then(() => {});
   };
-  await load(); $('#msgs').scrollTop = 1e9;
+  await load();
+  if (hash !== location.hash) return;
+  $('#msgs').scrollTop = 1e9;
   state.chatTimer = setInterval(load, 4000);
   $('#mf').onsubmit = async (e) => {
     e.preventDefault();
@@ -882,6 +914,7 @@ views.counselor = async (sub, id) => {
   const me = state.me;
   if (!me || (me.role !== 'counselor' && me.role !== 'admin')) { location.hash = '#/'; return; }
   if (sub === 'student') return counselorStudent(id);
+  const hash = location.hash;
   const tab = sub || 'students';
   const tabs = [['students', t('c_students')], ['codes', t('c_codes')], ['diary', t('c_diary')]];
   const head = `<div class="page-head"><h1>${t('nav_counselor')}</h1></div>
@@ -896,7 +929,8 @@ views.counselor = async (sub, id) => {
       sb.from('class_groups').select('*').eq('counselor_id', me.id).order('name')]);
     const ids = (studs || []).filter((s) => s.counselor_confirmed).map((s) => s.id);
     const { data: sess } = ids.length ? await sb.from('test_sessions').select('user_id,test_key,status').in('user_id', ids) : { data: [] };
-    const doneCount = (uid) => (sess || []).filter((s) => s.user_id === uid && s.status === 'completed').length;
+    if (hash !== location.hash) return;
+    const doneCount = (uid) => MAIN_TESTS.filter((test) => (sess || []).some((s) => s.user_id === uid && s.test_key === test.key && s.status === 'completed')).length;
     const pending = (studs || []).filter((s) => !s.counselor_confirmed);
     const confirmed = (studs || []).filter((s) => s.counselor_confirmed);
     const byGroup = {};
@@ -913,7 +947,7 @@ views.counselor = async (sub, id) => {
         <h3 class="group-h">${esc(groups?.find((g) => g.id === gid)?.name || t('c_no_group'))}</h3>
         <table class="tbl"><thead><tr><th>${t('first_name')}</th><th>${t('grade')}</th><th>${t('school')}</th><th>${t('c_progress')}</th><th>${t('c_groups')}</th><th></th></tr></thead><tbody>
         ${list.map((s) => `<tr><td>${displayName(s)}</td><td>${s.grade || '—'}</td><td>${esc(s.school || '—')}</td>
-          <td><div class="mini-bar"><i style="width:${Math.round(doneCount(s.id) / TESTS.length * 100)}%"></i></div> ${doneCount(s.id)}/${TESTS.length}</td>
+          <td><div class="mini-bar"><i style="width:${Math.round(doneCount(s.id) / MAIN_TESTS.length * 100)}%"></i></div> ${doneCount(s.id)}/${MAIN_TESTS.length}</td>
           <td><select data-g="${s.id}"><option value="">—</option>${(groups || []).map((g) => `<option value="${g.id}" ${g.id === s.class_group_id ? 'selected' : ''}>${esc(g.name)}</option>`).join('')}</select></td>
           <td><a class="btn small" href="#/counselor/student/${s.id}">${t('open')}</a></td></tr>`).join('')}
         </tbody></table>`).join('') : `<p class="muted">${t('nothing_yet')}</p>`}
@@ -952,6 +986,7 @@ views.counselor = async (sub, id) => {
       sb.from('promo_requests').select('*').eq('counselor_id', me.id).order('created_at', { ascending: false }).limit(10)]);
     const holderIds = [...new Set((codes || []).map((c) => c.assigned_to).filter(Boolean))];
     const { data: holders } = holderIds.length ? await sb.from('profiles').select('id,first_name,last_initial').in('id', holderIds) : { data: [] };
+    if (hash !== location.hash) return;
     const statusOf = (c) => c.revoked ? 'expired' : !c.assigned_to ? 'free' : Date.parse(c.expires_at) < Date.now() ? 'expired' : 'active';
     const count = (k) => (codes || []).filter((c) => c.kind === k && statusOf(c) === 'free').length;
     app().innerHTML = head + `
@@ -977,6 +1012,7 @@ views.counselor = async (sub, id) => {
 
   if (tab === 'diary') {
     const { data: entries } = await sb.from('diary_entries').select('*').eq('counselor_id', me.id).order('due_on', { ascending: true, nullsFirst: false }).limit(200);
+    if (hash !== location.hash) return;
     const today = new Date().toISOString().slice(0, 10);
     const todays = (entries || []).filter((e) => e.due_on === today && !e.done);
     app().innerHTML = head + `
@@ -1108,10 +1144,12 @@ async function counselorStudent(id) {
 views.admin = async (sub, id) => {
   const me = state.me;
   if (me?.role !== 'admin') { location.hash = '#/'; return; }
+  const hash = location.hash;
   const [{ data: people }, { data: reqs }, { data: codes }] = await Promise.all([
     sb.from('profiles').select('*').order('created_at', { ascending: false }).limit(2000),
     sb.from('promo_requests').select('*').eq('status', 'pending').order('created_at'),
     sb.from('promo_codes').select('kind,owner_id,assigned_to,expires_at,revoked')]);
+  if (hash !== location.hash) return;
   const counselors = (people || []).filter((p) => p.role === 'counselor' || p.role === 'admin');
   const byId = Object.fromEntries((people || []).map((p) => [p.id, p]));
   if (sub === 'counselor') {
@@ -1202,6 +1240,12 @@ async function route() {
   if (inTests) app().innerHTML = `<section class="surface pad"><p role="status">${tr([
     'Тест жүктеліп жатыр…', 'Загружаем тест…', 'Loading the test…'
   ])}</p></section>`;
+  // Until the new view draws, the old page stays on screen; say so instead of looking frozen.
+  const previous = app().firstElementChild;
+  const loading = setTimeout(() => {
+    if (hash !== location.hash || app().firstElementChild !== previous) return;
+    app().innerHTML = `<section class="surface pad" id="route-loading"><p role="status">${tr(['Жүктеліп жатыр…', 'Загружаем…', 'Loading…'])}</p></section>`;
+  }, 150);
   try { await view(a, b, c); } catch (e) {
     if (hash !== location.hash) return;
     fail(e);
@@ -1214,7 +1258,11 @@ async function route() {
       app().innerHTML = `<section class="surface pad"><p>${message}</p><button type="button" class="btn primary" id="retry-test">${tr(['Қайта көру', 'Повторить', 'Try again'])}</button></section>`;
       $('#retry-test').onclick = route;
     }
-  }
+    if ($('#route-loading')) {
+      app().innerHTML = `<section class="surface pad"><p>${tr(['Бет жүктелмеді. Интернетті тексеріңіз.', 'Страница не загрузилась. Проверьте интернет.', 'The page could not load. Check your connection.'])}</p><button type="button" class="btn primary" id="retry-route">${tr(['Қайталау', 'Повторить', 'Retry'])}</button></section>`;
+      $('#retry-route').onclick = route;
+    }
+  } finally { clearTimeout(loading); }
   if (hash === location.hash) window.scrollTo(0, 0);
 }
 

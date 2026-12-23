@@ -1,4 +1,4 @@
-import { compareNav } from './university-directory.js?v=61';
+import { compareNav } from './university-directory.js?v=64';
 import { additionalInterestProfiles } from './spec/interest-profiles.js';
 import { pageSession } from './startup.js?v=46';
 import {added,pairs} from './spec/more.js?v=41';

@@ -394,10 +394,10 @@ aside#side{width:var(--sidebar);padding:18px 12px;transition:width .35s cubic-be
 .brand-txt b{display:block;font-size:30px;line-height:1;letter-spacing:.04em}
 .brand-txt small{display:block;font-size:12px;opacity:.85;margin-top:3px;white-space:normal;max-width:160px}
 .logo-anim{flex:none;display:grid;place-items:center;width:58px;height:58px;border-radius:16px;transition:transform .3s;filter:drop-shadow(0 4px 12px #0006)}
-.logo-anim .star{transform-origin:45px 15px;animation:twinkle 2.6s ease-in-out infinite}
-.logo-anim .trail{stroke-dashoffset:0;animation:trail 3s linear infinite;opacity:.8}
+.logo-anim .star{transform-origin:45px 15px}
+/* No endless animation here: the logo is on every page, and repainting it kept slow computers busy. */
+.logo-anim .trail{opacity:.8}
 @keyframes twinkle{0%,100%{transform:scale(1);filter:drop-shadow(0 0 0 #f4c765)}50%{transform:scale(1.18) rotate(18deg);filter:drop-shadow(0 0 5px #f4c765)}}
-@keyframes trail{to{stroke-dashoffset:-36}}
 .brand:hover .logo-anim{transform:scale(1.07) rotate(-4deg)}
 #nav{margin-top:28px}
 #nav a{position:relative;justify-content:flex-start;padding:12px 18px;white-space:nowrap}
@@ -408,7 +408,7 @@ body.side-open aside#side{width:290px;box-shadow:12px 0 40px #0b1a3a55}
 body.side-open .brand-txt{opacity:1;transform:none}
 body.side-open #nav a span{opacity:1}
 body.side-open #nav a:hover::after{content:none}
-body.side-open .logo-anim .star{animation:fly 1.2s ease-out 1, twinkle 2.6s ease-in-out 1.2s infinite}
+body.side-open .logo-anim .star{animation:fly 1.2s ease-out 1}
 @keyframes fly{0%{transform:translate(-26px,30px) scale(.4);opacity:.2}60%{transform:translate(4px,-4px) scale(1.3);opacity:1}100%{transform:none}}
 main{margin-left:var(--sidebar)}
 @media(max-width:1000px){:root{--sidebar:72px}aside#side{padding:14px 8px}#nav a{padding:10px 14px}.logo-anim{width:50px;height:50px}.logo-anim svg{width:44px;height:44px}}
@@ -430,8 +430,7 @@ main{margin-left:var(--sidebar)}
 @media(max-width:620px){.lang-btn span{display:none}.lang-btn{padding:6px 9px}}
 
 /* brand when sidebar is open */
-.brand-txt b{background:linear-gradient(100deg,#fff 0%,#ffe08a 40%,#fff 55%,#ffd35a 75%,#fff 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 5s linear infinite;text-shadow:none;filter:drop-shadow(0 2px 6px #f4c76555)}
-@keyframes shine{to{background-position:-220% 0}}
+.brand-txt b{background:linear-gradient(100deg,#fff 0%,#ffe08a 40%,#fff 55%,#ffd35a 75%,#fff 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 2px 6px #f4c76555)}
 .brand-txt small{letter-spacing:.04em;color:#cfe0ff;opacity:1;font-weight:500}
 body.side-open .brand{padding-bottom:14px;border-bottom:1px solid #ffffff22;margin-bottom:6px}
 body.side-open #nav{margin-top:16px}
