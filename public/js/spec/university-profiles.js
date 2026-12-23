@@ -437,7 +437,13 @@ export const universityProfiles = {
         "Программа по ИИ и машинному обучению сочетает программирование, структуры данных и инженерию данных.",
         "AI and Machine Learning combines programming, data structures and data engineering."
       ]
-    ]
+    ],
+    "note": [
+      "Министрліктің 2026 жылғы хабарламасында алғашқы студенттердің 1 қыркүйектен бастап қабылданғаны айтылған. Хабарлама жарияланған кезде бакалавриатта 391 студент оқыған.",
+      "По сообщению министерства за 2026 год, первый набор начался 1 сентября. На дату публикации в бакалавриате обучался 391 студент.",
+      "The ministry reported that the first intake began on 1 September 2026. At the time of publication, 391 undergraduate students were enrolled."
+    ],
+    "noteSource": "https://www.gov.kz/org/sci/press/news/details/1303382?lang=kk"
   },
   "116": {
     "contact": "https://bolashaq.edu.kz/abiturient/",
@@ -448,7 +454,20 @@ export const universityProfiles = {
         "Дошкольное и начальное образование разделены. Есть вариант подготовки учителя начальных классов со знанием иностранного языка.",
         "Preschool and primary education are separate. Primary teaching has a foreign-language pathway."
       ]
-    ]
+    ],
+    "paid": {
+      "year": "2025–2026",
+      "source": "https://bolashaq.edu.kz/wp-content/uploads/2025/06/правила-приема-каз-2025-бакалавриат.pdf",
+      "groups": {
+        "B001": 75,
+        "B002": 75,
+        "B003": 75,
+        "B016": 75,
+        "B018": 75,
+        "B046": 50,
+        "B085": 70
+      }
+    }
   },
   "122": {
     "contact": "https://keu.kz/ru/122-obuchenie/stud.html",
@@ -499,6 +518,15 @@ export const universityProfiles = {
         "Есть отдельные программы подготовки учителей физкультуры и истории.",
         "Physical education and history teaching have separate programmes."
       ]
+    ],
+    "intakeHistory": [
+      {
+        "year": "2025–2026",
+        "total": 2400,
+        "approximate": true,
+        "scope": "all",
+        "source": "https://www.tashenev.edu.kz/index.php/kz/media/item/546"
+      }
     ]
   },
   "145": {
@@ -510,7 +538,31 @@ export const universityProfiles = {
         "Для методики начального обучения и профессионального обучения предусмотрены разные программы.",
         "Primary teaching methods and vocational teaching have separate programmes."
       ]
-    ]
+    ],
+    "paid": {
+      "year": "2026–2027",
+      "source": "https://kosstu.edu.kz/kk/talapker-kyntizbesi/",
+      "groups": {
+        "B001": 75,
+        "B003": 75,
+        "B005": 75,
+        "B007": 75,
+        "B010": 75,
+        "B014": 75,
+        "B015": 75,
+        "B016": 75,
+        "B036": 50,
+        "B044": 50,
+        "B045": 50,
+        "B046": 50,
+        "B051": 50,
+        "B057": 50,
+        "B062": 50,
+        "B065": 50,
+        "B076": 50,
+        "B091": 50
+      }
+    }
   },
   "146": {
     "contact": "https://ineu.edu.kz/bachelor-program/1518-bakalavriat.html",
@@ -543,7 +595,35 @@ export const universityProfiles = {
         "Информационные системы и IT-менеджмент дают разные траектории: разработка систем и управление цифровыми проектами.",
         "Information systems and IT management offer different paths in systems development and digital project management."
       ]
-    ]
+    ],
+    "note": [
+      "2026 жылғы 1 қыркүйектегі қабылдау қағидасында толық мерзімге ақылы түсудің жалпы ҰБТ шегі көрсетілген. Педагогика мен құқыққа 75, өзге бағдарламаларға 50 балл керек.",
+      "Правила приёма от 1 сентября 2026 года устанавливают общие пороги ЕНТ для платного обучения на полный срок. Для педагогики и права — 75, для остальных программ — 50 баллов.",
+      "The admissions rules dated 1 September 2026 set general UNT thresholds for full-length paid study. Education and law require 75 points, and other programmes require 50."
+    ],
+    "noteSource": "https://kafu.edu.kz/wp-content/uploads/2026/12/pravila-priema-kasu-2026.pdf",
+    "paid": {
+      "year": "2026",
+      "source": "https://kafu.edu.kz/wp-content/uploads/2026/12/pravila-priema-kasu-2026.pdf",
+      "groups": {
+        "B003": 75,
+        "B005": 75,
+        "B016": 75,
+        "B017": 75,
+        "B018": 75,
+        "B036": 50,
+        "B041": 50,
+        "B042": 50,
+        "B044": 50,
+        "B045": 50,
+        "B046": 50,
+        "B049": 75,
+        "B057": 50,
+        "B091": 50,
+        "B093": 50,
+        "B140": 50
+      }
+    }
   },
   "154": {
     "contact": "https://www.ageu.edu.kz/admissions",
@@ -668,7 +748,13 @@ export const universityProfiles = {
       "year": "2026–2027",
       "total": 2439,
       "source": "https://www.zhanibekov.edu.kz/publics/news/649/"
-    }
+    },
+    "note": [
+      "2025 жылғы 29 қыркүйекте бекітілген академиялық саясатта педагогикаға 75, өнер мен гуманитарлық ғылымдарға және жаратылыстану, математика мен статистикаға 50 баллдық ҰБТ шегі көрсетілген.",
+      "Академическая политика от 29 сентября 2025 года указывает порог ЕНТ 75 для педагогики и 50 для искусств, гуманитарных и естественных наук, математики и статистики.",
+      "The academic policy of 29 September 2025 lists a 75-point UNT threshold for teacher education and 50 for arts, humanities, natural sciences, mathematics and statistics."
+    ],
+    "noteSource": "https://zhanibekov.edu.kz/media/register/content/category/files/Академиялық_саясат_29.09.25.pdf#page=26"
   },
   "198": {
     "contact": "https://wkitu.kz/ru/abiturientu/kontakty-priemnoj-komissii/",
@@ -844,7 +930,21 @@ export const universityProfiles = {
         "Алматинский филиал предлагает электротехнику и информационные технологии на английском языке.",
         "The Almaty branch offers electrical engineering and information technology taught in English."
       ]
-    ]
+    ],
+    "paid": {
+      "year": "2026–2027",
+      "source": "https://anhalt.university/wp-content/uploads/2026/07/pravila-priema-v-anhalt_rus.pdf#page=13",
+      "groups": {
+        "B063": 50,
+        "B064": 50
+      }
+    },
+    "note": [
+      "2025–2026 жылы Алматы филиалының «Электр техникасы және ақпараттық технологиялар» бағдарламасында 52 бакалавриат студенті оқуын бастаған.",
+      "В 2025–2026 году 52 студента начали бакалавриат по электротехнике и информационным технологиям в алматинском филиале.",
+      "In 2025–2026, 52 undergraduate students started the Electrical and Computer Engineering programme at the Almaty branch."
+    ],
+    "noteSource": "https://www.hs-anhalt.de/en/university/news-and-events/news-2.html"
   },
   "543": {
     "contact": "https://www.ulytau.edu.kz/admission",
@@ -971,7 +1071,13 @@ export const universityProfiles = {
         "Драматическое актёрское искусство, театральная режиссура и режиссура кино и телевидения — разные творческие направления.",
         "Drama acting, theatre directing and screen directing are distinct creative pathways."
       ]
-    ]
+    ],
+    "note": [
+      "2026 жылғы қабылдау құжатында «Графикалық дизайн» бағдарламасының ақылы қабылдауға арналған шегі 100 балл деп көрсетілген. Бұл бағдарламада шығармашылық емтихан қарастырылған.",
+      "В документе приёма 2026 года порог для платного поступления на «Графический дизайн» указан как 100 баллов. Программа предусматривает творческий экзамен.",
+      "The 2026 admissions document gives a paid-entry threshold of 100 points for Graphic Design. The programme has a creative examination."
+    ],
+    "noteSource": "https://kaznui.edu.kz/dbs/admission/4/2026/kaz/11/6B02139%20%C2%AB%D0%93%D1%80%D0%B0%D1%84%D0%B8%D0%BA%D0%B0%D0%BB%D1%8B%D2%9B%20%D0%B4%D0%B8%D0%B7%D0%B0%D0%B9%D0%BD%C2%BB.pdf#page=1"
   },
   "020": {
     "contact": "https://kazast.edu.kz/ru/бакалавриат/",
