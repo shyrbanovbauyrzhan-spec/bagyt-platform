@@ -109,7 +109,7 @@ async function loadMe() {
   state.needsCharacter = false;
   if (data) {
     state.species = CHARACTERS.some((character) => character.id === av?.species) ? av.species : null;
-    state.needsCharacter = !error && !state.species && data.role === 'student' && !signedInByCode();
+    state.needsCharacter = !error && !state.species && data.role === 'student';
     setCharacter(state.species || 'Leopard');
     countToday();
   }
@@ -522,8 +522,9 @@ views.avatar = async () => {
   app().querySelectorAll('.char').forEach((b) => (b.onclick = async () => {
     const buttons = [...app().querySelectorAll('.char')];
     buttons.forEach((item) => { item.disabled = true; });
-    const { error } = await sb.from('avatars').upsert({ user_id: state.me.id, species: b.dataset.c }, { onConflict: 'user_id' });
-    if (error) { buttons.forEach((item) => { item.disabled = false; }); return fail(error); }
+    const { error } = await withDeadline(sb.from('avatars').upsert({ user_id: state.me.id, species: b.dataset.c }, { onConflict: 'user_id' }), 8000).catch((late) => ({ error: late }));
+    // A whole class may be joining at once: a character that was not stored must not keep anyone from the tests.
+    if (error && !(state.needsCharacter && signedInByCode())) { buttons.forEach((item) => { item.disabled = false; }); return fail(error); }
     buttons.forEach((item) => {
       item.classList.toggle('on', item === b);
       item.setAttribute('aria-pressed', String(item === b));
