@@ -110,6 +110,7 @@ export const universityProfiles = {
     noteSource: 'https://satbayev.university/kk/undergraduate',
   },
   '045': {
+    intakeHistory: [{ year: '2026–2027', total: 5876, scope: 'all', source: 'https://auezov.edu.kz/news/15176' }],
     address: ['Шымкент, Тәуке хан даңғылы, 5','Шымкент, проспект Тауке хана, 5','5 Tauke Khan Avenue, Shymkent'],
     phone: '+7 7252 21 01 41',
     contact: 'https://auezov.edu.kz/kaz/contacts.html',
@@ -204,5 +205,147 @@ export const universityProfiles = {
     note: ['Экономика мен басқаруға қызықсаң, университеттің сол бағытқа арналған бағдарламаларын бөлек салыстыр.','Если интересуют экономика и управление, сравни программы этого направления отдельно.','If you are interested in economics and management, compare the programmes in that department.'],
     noteSource: 'https://korkyt.edu.kz/departments/1',
     intakeHistory: [{ year: '2025–2026', total: 4252, scope: 'all', source: 'https://korkyt.edu.kz/ru/article/2053' }],
+  },
+  '002': {
+    phone: '+7 7172 31 75 56',
+    contact: 'https://kazatu.edu.kz/ru/pages/abiturientu/kontaktnye-dannye',
+    programs: 'https://kazatu.edu.kz/ru/edu-program/agronomia',
+    study: [
+      ['Агрономияда дақыл өсіру мен шаруашылықтағы өндіріс тәсілдері оқытылады','В агрономии изучают выращивание культур и технологии сельхозпроизводства','Agronomy covers crop production and farm production methods'],
+      ['Тағам өндірісін инженерлік бағытта оқуға болады','Для пищевых производств есть отдельное инженерное направление','Food production has its own engineering track'],
+    ],
+    note: ['ҰБТ шектерін бағдарлама тобы бойынша ресми тізімнен қара.','Сверь порог ЕНТ по группе с официальным перечнем.','Check the official UNT threshold list for your programme group.'],
+    noteSource: 'https://kazatu.edu.kz/files/docs/kaz-porogovye-bally-nasego-vuza-na-2026-god-a5e0dcfc6c264cd0a558507d20074689.pdf',
+  },
+  '005': {
+    email: 'admissions@zhubanov.edu.kz',
+    contact: 'https://zhubanov.edu.kz/kk/campus_hw/category/21/',
+    programs: 'https://zhubanov.edu.kz/kk/campus_hw/category/11/',
+    study: [
+      ['Ақтөбедегі Heriot-Watt кампусында инженерлік және цифрлық бағыттарды қарауға болады','В кампусе Heriot-Watt в Актобе есть инженерные и цифровые направления','The Heriot-Watt campus in Aktobe offers engineering and digital study options'],
+      ['Негізгі университетте жаратылыстану пәндерінің мұғалімдерін және тау-кен ісі мамандарын даярлайды','Основной университет готовит учителей естественных наук и специалистов горного дела','The main university prepares science teachers and mining specialists'],
+    ],
+    note: ['Heriot-Watt кампусы үшін қабылдау талаптары бөлек берілген.','Для кампуса Heriot-Watt действуют отдельные требования.','The Heriot-Watt campus has separate entry requirements.'],
+    noteSource: 'https://zhubanov.edu.kz/kk/campus_hw/category/11/',
+    paid: { year: '2026–2027', source: 'https://zhubanov.edu.kz/media/uploads/sagyn_a/2026/11/23/2026-4.pdf', groups: {"B005":100,"B009":85,"B010":85,"B012":80,"B013":80,"B014":80,"B015":80,"B016":100,"B018":100,"B028":100,"B031":100,"B034":75,"B036":75,"B037":75,"B041":70,"B049":90,"B050":70,"B051":70,"B052":70,"B053":70,"B054":75,"B055":75,"B057":70,"B062":70,"B063":70,"B065":70,"B068":70,"B070":70,"B071":70,"B074":70,"B171":70,"B092":70} },
+  },
+  '012': {
+    contact: 'https://www.ektu.kz/divisions/admissionscommittee.aspx?lang=ru',
+    programs: 'https://ektu.kz/matriculant/specialitylist.aspx?lang=ru',
+    study: [
+      ['Тау-кен бағытында кен орнын барлау, өндіру және байыту бағдарламаларын бөлек салыстыруға болады','В горном деле можно сравнить программы разведки, добычи и обогащения','Mining applicants can compare exploration, extraction and mineral processing'],
+      ['Тау-кен ісі бағдарламасында зертхана мен кәсіпорын базасында тәжірибе қарастырылған','Программа горного дела предусматривает практику в лабораториях и на предприятиях','Mining engineering includes laboratory and industry practice'],
+    ],
+    studySource: 'https://ektu.kz/departments/fnoz/eduproglist/undergraduate/mining.aspx?lang=ru',
+    note: ['2026 жылғы қабылдау ережесінде толық оқу мерзіміне ақылы қабылдаудың жалпы ҰБТ шегі 50 балл деп көрсетілген.','В правилах приёма 2026 года общий порог ЕНТ для платного поступления на полный срок составляет 50 баллов.','The 2026 admissions rules set a general paid-entry minimum of 50 UNT points for full-length study.'],
+    noteSource: 'https://ektu.kz/files/corporategovernance/doc/Pr_NAO_EKTU_051-VI-2026_rus.pdf#page=7',
+  },
+  '019': {
+    contact: 'https://alt.edu.kz/',
+    programs: 'https://alt.edu.kz/oqugha-tuesushilerge/bakalavriat/v265-temirzhol-koeligi-zhaene-tehnologiyalary/',
+    study: [
+      ['Теміржол бағыты инфрақұрылымды, қозғалыс қауіпсіздігін және тасымалды ұйымдастыруды қамтиды','Железнодорожное направление охватывает инфраструктуру, безопасность движения и организацию перевозок','Railway studies cover infrastructure, running safety and transport operations'],
+      ['Көлік техникасында машиналар мен тасымалдау жүйелерінің жұмысын оқиды','В транспортной технике изучают работу машин и транспортных систем','Transport engineering covers vehicles and transport systems'],
+    ],
+  },
+  '025': {
+    contact: 'https://www.qyzpu.edu.kz/kz/postupit-na-bakalavriat',
+    programs: 'https://www.qyzpu.edu.kz/kz/postupit-na-bakalavriat',
+    study: [
+      ['Мектепке дейінгі бағытта тәрбиеші мен логопедті қатар даярлайтын бағдарлама бар','Дошкольное направление включает программу подготовки воспитателя и логопеда','Early years education includes a combined educator and speech therapist programme'],
+      ['Мұғалімдік бағыттарда бастауыш білім, информатика мен робототехника және арнайы педагогика ұсынылады','Среди педагогических вариантов есть начальное образование, информатика с робототехникой и специальная педагогика','Teacher-training options include primary education, informatics with robotics and special education'],
+    ],
+    intake: { year: '2026–2027', total: 4921, source: 'https://qyzpu.edu.kz/kz/a/news/4791-v-qyzpu-v-etom-godu-zachisleno-okolo-5-tisyach-abiturientov' },
+    paid: { year: '2026–2027', groups: {"B001":75,"B002":75,"B003":75,"B005":75,"B006":75,"B007":75,"B008":75,"B009":75,"B010":75,"B011":75,"B012":75,"B013":75,"B014":75,"B015":75,"B016":75,"B017":75,"B018":75,"B019":75,"B020":75,"B028":65,"B034":65,"B036":65,"B037":65,"B038":65,"B043":65,"B050":65,"B053":65,"B054":65,"B057":65,"B090":65,"B092":65,"B091":65} },
+    note: ['B041 тобында «Психология» бағдарламасына 65 балл, «Клиникалық психологияға» 70 балл қажет.','В группе B041 для программы «Психология» нужно 65 баллов, для клинической психологии — 70.','In B041, Psychology requires 65 points and Clinical Psychology requires 70.'],
+    noteSource: 'https://www.qyzpu.edu.kz/kz/postupit-na-bakalavriat',
+  },
+  '030': {
+    contact: 'https://qmu.edu.kz/ru',
+    programs: 'https://qmu.edu.kz/ru/obuchayushchimsya/shkoly-i-kafedry/shkoly/shkola-stomatologii/index.php',
+    study: [
+      ['Стоматологияда клиникалық ортаға ерте кіріспе беріліп, жоғары курстарда тәжірибе стоматологиялық клиникада өтеді','Знакомство с клиникой начинается на младших курсах стоматологии, старшие курсы проходят практику в стоматологической клинике','Dentistry introduces students to clinical work in the early years and provides later practice in a dental clinic'],
+    ],
+  },
+  '031': {
+    address: ['Қарағанды, Университет көшесі, 28','Караганда, улица Университетская, 28','28 Universitetskaya Street, Karaganda'],
+    phone: '+7 7212 35 64 05',
+    contact: 'https://buketov.edu.kz/kz/page/contacts',
+    programs: 'https://talapker.buketov.edu.kz/',
+    study: [
+      ['Мұғалім даярлауда ағылшын тілі мен қазақ тілі және әдебиеті жеке бағыт есебінде оқытылады','В подготовке учителей английский язык и казахский язык с литературой выделены в отдельные направления','English teaching and Kazakh language and literature teaching are distinct tracks'],
+      ['Өндіріс жағына қызыққан талапкер фармацевтикалық өндіріс технологиясын қарай алады','Для тех, кому интересно производство, есть технология фармацевтического производства','Applicants interested in industry can explore pharmaceutical manufacturing technology'],
+    ],
+    studySource: 'https://buketov.edu.kz/ru/media/otet-rektora-za-20242025-uebniy-god-991',
+    intakeHistory: [{ year: '2025–2026', total: 3256, scope: 'undergraduate', source: 'https://up.buketov.edu.kz/buketov/ОТЧЕТ%20Ректора%202024-2025%20РУС.pdf#page=8' }],
+  },
+  '038': {
+    contact: 'https://tou.edu.kz/ru/component/abitur?view=bach',
+    programs: 'https://tou.edu.kz/ru/component/abitur?view=bach',
+    study: [
+      ['Машина жасау бағытында технологиялық жабдық пен өндірістік машиналарды оқуға болады','В машиностроении изучают технологическое оборудование и производственные машины','Mechanical engineering options cover process equipment and industrial machinery'],
+      ['Биотехнология және табиғи ресурстарды ұтымды пайдалану бөлек бағыттар ретінде ұсынылады','Биотехнология и рациональное использование природных ресурсов представлены как отдельные направления','Biotechnology and natural resource management are distinct study tracks'],
+    ],
+  },
+  '040': {
+    contact: 'https://ku.edu.kz/ru/news/13405',
+    programs: 'https://astra.ku.edu.kz/marketing-main?ln=en',
+    study: [
+      ['Аризона университетімен бірлескен бағытта басқарудағы ақпараттық жүйелерді оқуға болады','С Университетом Аризоны предлагается совместная программа по информационным системам в управлении','The University of Arizona partnership offers information systems in management'],
+      ['Серіктестік бағдарламалардың пәндері мен ағылшын тіліне талаптары қабылдау бетінде берілген','Предметы и требования к английскому для партнёрских программ указаны на странице приёма','The admissions page lists subjects and English requirements for partnered degrees'],
+    ],
+    paid: { year: '2026–2027', source: 'https://ku.edu.kz/ru/blog/6/qaView/15397', groups: { B001: 75, B020: 75 } },
+  },
+  '041': {
+    contact: 'https://smu.edu.kz/ru/',
+    programs: 'https://smu.edu.kz/ru/obrazovatelnaya-programma/stomatologiya/',
+    study: [
+      ['Стоматология бағдарламасында ауыз қуысы ауруларын анықтау, емдеу және клиникалық практика оқытылады','Стоматология охватывает диагностику и лечение заболеваний полости рта и клиническую практику','Dentistry covers oral diagnosis, treatment and clinical practice'],
+    ],
+  },
+  '043': {
+    contact: 'https://dulaty.edu.kz/',
+    programs: 'https://dulaty.edu.kz/schools/engineering',
+    study: [
+      ['Жеңіл өнеркәсіп бағытында материалтану, тоқыма және өндіріс сапасын басқару оқытылады','Для лёгкой промышленности есть материаловедение, текстиль и управление качеством','Light industry options include materials science, textiles and quality management'],
+      ['Тағам технологиясында өнімді өндіру және өңдеу үдерістерін оқуға болады','Пищевая технология охватывает производство и переработку продуктов','Food technology covers product manufacture and processing'],
+    ],
+    intakeHistory: [{ year: '2026–2027', total: 3400, approximate: true, scope: 'firstYear', source: 'https://dulaty.edu.kz/storage/pages/blocks/files/01M8XYQKHW0ZQ26D5QC2T0KWN2.pdf#page=3' }],
+    paid: { source: 'https://dulaty.edu.kz/images/document/talapker/26-15.pdf', groups: {"B001":75,"B002":75,"B003":75,"B004":75,"B005":75,"B006":75,"B007":75,"B009":75,"B010":75,"B011":75,"B012":75,"B013":75,"B014":75,"B015":75,"B016":75,"B017":75,"B018":75,"B019":75,"B020":75,"B028":50,"B031":50,"B034":50,"B036":50,"B037":50,"B041":50,"B042":50,"B044":50,"B045":50,"B046":50,"B050":50,"B051":50,"B052":50,"B053":50,"B054":50,"B055":50,"B057":50,"B059":50,"B060":50,"B061":50,"B062":50,"B063":50,"B064":50,"B065":50,"B068":50,"B070":50,"B071":50,"B073":50,"B074":50,"B075":50,"B076":50,"B077":50,"B082":50,"B091":50,"B092":50,"B093":50,"B094":50,"B095":50,"B145":50,"B173":50,"B175":50,"B176":50,"B049":75} },
+  },
+  '044': {
+    contact: 'https://www.skma.edu.kz/',
+    programs: 'https://www.skma.edu.kz/ru/education-programs/6',
+    study: [
+      ['Фармация және фармацевтикалық өндіріс технологиясы екі түрлі оқу бағыты ретінде ұсынылады','Фармация и технология фармацевтического производства представлены как разные направления','Pharmacy and pharmaceutical manufacturing technology are distinct study pathways'],
+      ['Клиникалық бағыттар арасында медицина, педиатрия және стоматология бар','К клиническим вариантам относятся медицина, педиатрия и стоматология','Clinical pathways include medicine, paediatrics and dentistry'],
+    ],
+    paid: { source: 'https://www.skma.edu.kz/uploads/Для%20поступающих/Бакалавриат/Пороговые%20баллы%20ЕНТ%20(бакалавриат).pdf', groups: { BM086: 70, BM087: 70, BM088: 70, BM089: 70, B085: 70, B089: 70, B084: 70, B072: 50 } },
+  },
+  '053': {
+    contact: 'https://atu.edu.kz/kk/welcome/bachelor/food-product/',
+    programs: 'https://atu.edu.kz/kk/welcome/bachelor/processing-plants/',
+    study: [
+      ['Тағам өндірісінде өңдеу технологиялары мен өнім сапасына көңіл бөлінеді','На пищевых программах изучают технологии переработки и качество продукции','Food programmes focus on processing technologies and product quality'],
+      ['Университетте тағам технологиясымен қатар деректерді талдау бағдарламасы бар','Наряду с пищевой технологией есть программа по анализу данных','Alongside food technology, the university offers data science'],
+    ],
+  },
+  '190': {
+    address: ['Алматы, Манас көшесі, 34/1','Алматы, улица Манаса, 34/1','34/1 Manas Street, Almaty'],
+    phone: '+7 727 320 00 00',
+    contact: 'https://iitu.edu.kz/ru/contacts/',
+    programs: 'https://iitu.edu.kz/kk/applicants/bachelor/',
+    study: [
+      ['Ақпараттық технологиялардан бөлек киберқауіпсіздік пен телекоммуникация бағыттары бар','Помимо IT, есть отдельные направления по кибербезопасности и телекоммуникациям','Beyond IT, the university offers dedicated cybersecurity and telecommunications tracks'],
+      ['Деректерге бейім талапкер математикалық және компьютерлік модельдеуді қарай алады','Для работы с данными есть отдельное направление математического и компьютерного моделирования','Mathematical and computer modelling is a separate path for applicants interested in data'],
+    ],
+    paid: { groups: { B042: 50, B044: 50, B046: 50, B057: 50, B058: 50, B157: 50, B059: 50 } },
+  },
+  '523': {
+    contact: 'https://talapker.iuth.edu.kz/en/',
+    programs: 'https://iuth.edu.kz/oku-akysy/',
+    study: [
+      ['Туризм мен меймандостық бағыттарына маманданған университет. Қонақүй және туристік қызмет бағдарламаларын салыстыруға болады','Университет специализируется на туризме и гостеприимстве. Можно сравнить программы гостиничного и туристского сервиса','A specialised tourism and hospitality university with hotel and tourism service programmes'],
+    ],
   },
 };
