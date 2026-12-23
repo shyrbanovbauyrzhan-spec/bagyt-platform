@@ -835,11 +835,11 @@ views.specialties = async (mode, next, detail) => {
       const [profiles, response, maxima, counts] = await Promise.all([
         lang === 'en' ? null : withDeadline(fetch(`./js/spec/profiles/${mode}.json?v=67`).then(response =>
           response.ok ? response.json() : null), 6000).catch(() => null),
-        withDeadline(fetch(`./js/spec/eduser/${mode}.json?v=55`).then(response =>
+        withDeadline(fetch(`./js/spec/eduser/${mode}.json?v=67`).then(response =>
           response.ok ? response.json() : null), 2500).catch(() => null),
         withDeadline(fetch('./js/spec/quota-maxima.json?v=61').then(response =>
           response.ok ? response.json() : {}), 2500).catch(() => ({})),
-        withDeadline(fetch('./js/spec/grant-counts.json?v=61').then(response =>
+        withDeadline(fetch('./js/spec/grant-counts.json?v=67').then(response =>
           response.ok ? response.json() : {}), 2500).catch(() => ({})),
       ]);
       if (hash === location.hash) return specPage(app(), mode, response, profiles?.[lang], maxima[mode], counts[mode]);

@@ -3,7 +3,7 @@ import directory from './directory43.js'
 import { bindGallery } from './role-gallery.js';
 import { profileSections } from './profile-page.js';
 import {fees,arts} from './fees43.js?v=45'
-import {admissions, eduserLink} from './admit60.js?v=61'
+import {admissions, eduserLink} from './admit60.js?v=67'
 import {focus,matchUni} from './focus43.js?v=45'
 import {added,pairs,institutes} from './more.js?v=41';
 import {extended,hfPair,fallbackNames} from './extended.js?v=40';
