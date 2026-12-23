@@ -4,21 +4,48 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#132d57">
-<meta name="description" content="BAĞYT — кәсіби бағдар беру платформасы: тесттер, мамандықтар, университеттер, грант талдауы.">
-<title>BAĞYT · Кәсіби бағдар беру платформасы</title>
+<meta name="description" content="BAĞYT — мамандық таңдауға көмектесетін платформа: тесттер, мамандықтар, университеттер, гранттар.">
+<title>BAĞYT · Мамандық таңдауға көмектесетін платформа</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="css/design.css?v=39">
-<link rel="stylesheet" href="css/app.css?v=65">
+<link rel="stylesheet" href="css/app.css?v=66">
 <link rel="stylesheet" href="css/admissions.css?v=61">
+<!-- preload:start (scripts/preload.mjs) -->
+<link rel="modulepreload" href="js/app.js?v=66">
+<link rel="modulepreload" href="js/startup.js?v=46">
+<link rel="modulepreload" href="js/config.js?v=39">
+<link rel="modulepreload" href="js/i18n.js?v=39">
+<link rel="modulepreload" href="js/test-plan.js?v=54">
+<link rel="modulepreload" href="js/clean.js?v=39">
+<link rel="modulepreload" href="js/img.js?v=39">
+<link rel="modulepreload" href="js/art.js?v=39">
+<link rel="modulepreload" href="js/avatar.js?v=39">
+<link rel="modulepreload" href="js/test-stories.js?v=39">
+<!-- preload:end -->
+<script>
+// Signed-in visitors need the account library at once, so fetch it alongside the app.
+try {
+  if (Object.keys(localStorage).some(key => /^sb-.+-auth-token$/.test(key))) {
+    const link = document.createElement('link');
+    link.rel = 'preload'; link.as = 'script'; link.href = 'js/vendor/supabase-2.120.1.js';
+    document.head.append(link);
+  }
+} catch { /* Storage is blocked: the app loads the library itself. */ }
+// The web font waits until the page works; until then the system font is shown.
+addEventListener('load', () => setTimeout(() => {
+  const link = document.createElement('link');
+  link.rel = 'stylesheet';
+  link.href = 'https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap';
+  document.head.append(link);
+}, 0));
+</script>
 </head>
 <body>
 <aside id="side">
   <button class="brand" id="brand" aria-label="Menu">
     <span class="logo-anim"><svg viewBox="0 0 64 64" width="52" height="52"><rect width="64" height="64" rx="15" fill="#102d58"/><path class="road" d="M10 56 Q18 34 42 20 Q30 36 36 56Z" fill="#83b9ff"/><path class="trail" d="M14 52 Q24 34 44 18" fill="none" stroke="#f4c765" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 5"/><path class="star" d="M45 6l2.6 6.2 6.7.6-5.1 4.4 1.5 6.6L45 20.4l-5.8 3.4 1.5-6.6-5.1-4.4 6.7-.6z" fill="#f4c765"/></svg></span>
-    <span class="brand-txt"><b>BAĞYT</b><small id="brand-sub">Кәсіби бағдар беру платформасы</small></span>
+    <span class="brand-txt"><b>BAĞYT</b><small id="brand-sub">Мамандық таңдауға көмектесетін платформа</small></span>
   </button>
   <nav id="nav"></nav>
 </aside>
@@ -36,23 +63,23 @@
   <div id="app" aria-live="polite">
     <section class="surface pad" id="startup-message">
       <h1>BAĞYT</h1>
-      <p role="status">Сайт жүктеліп жатыр…</p>
-      <noscript><p>Сайтты пайдалану үшін браузерде JavaScript қосулы болуы керек.</p></noscript>
+      <p role="status">Ашылып жатыр…</p>
+      <noscript><p>Сайт ашылуы үшін браузерде JavaScript қосулы болуы керек.</p></noscript>
     </section>
   </div>
 </main>
 <nav id="mobile-nav"></nav>
 <script>
-window.BAGYT_V = '65';
+window.BAGYT_V = '66';
 function startupFailed() {
   if (window.BAGYT_APP_READY) return;
   const message = document.querySelector('#startup-message');
   if (!message) return;
-  message.innerHTML = '<h1>BAĞYT</h1><p>Сайт жүктелмеді. Байланысты тексеріп, бетті қайта ашып көріңіз.</p><button type="button" class="btn primary">Қайта жүктеу</button>';
+  message.innerHTML = '<h1>BAĞYT</h1><p>Сайт ашылмады. Интернетіңді тексеріп, қайта көр.</p><button type="button" class="btn primary">Қайта ашу</button>';
   message.querySelector('button').onclick = () => location.reload();
 }
 setTimeout(startupFailed, 12000);
 </script>
-<script type="module" src="js/app.js?v=65" onerror="startupFailed()"></script>
+<script type="module" src="js/app.js?v=66" onerror="startupFailed()"></script>
 </body>
 </html>

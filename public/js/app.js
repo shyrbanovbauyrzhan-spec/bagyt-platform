@@ -1,5 +1,4 @@
-import { preferences, pageSession, withDeadline } from './startup.js?v=46';
-import { loadSupabase } from './startup.js?v=52';
+import { preferences, pageSession, withDeadline, loadSupabase } from './startup.js?v=46';
 import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=39';
 import { t, tr, getLang, setLang, TESTS } from './i18n.js?v=39';
 import { MAIN_TESTS, testName, canOpenTest, visibleTests, testQuestionCount } from './test-plan.js?v=54';
@@ -26,6 +25,7 @@ const $ = (s, r = document) => r.querySelector(s);
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const app = () => $('#app');
 const fmtDate = (d) => d ? new Date(d).toLocaleDateString(getLang() === 'en' ? 'en-GB' : 'ru-RU') : '';
+const untilDate = (d) => getLang() === 'kk' ? `${fmtDate(d)} ${t('until')}` : `${t('until')} ${fmtDate(d)}`;
 const displayName = (p) => p ? `${esc(p.first_name || '—')}${p.last_initial ? ' ' + esc(p.last_initial) + '.' : ''}` : '—';
 
 const state = { session: null, me: null, chatTimer: null, quest: null };
@@ -94,15 +94,38 @@ const fail = (e) => { console.error(e); toast(t('error') + (e?.message ? ': ' + 
 async function loadMe() {
   if (!sb || !state.session) { state.me = null; return; }
   const userId = state.session.user.id;
-  const { data } = await sb.from('profiles').select('*').eq('id', userId).maybeSingle();
+  const [{ data, error: profileError }, { data: av, error }] = await Promise.all([
+    sb.from('profiles').select('*').eq('id', userId).maybeSingle(),
+    sb.from('avatars').select('species').eq('user_id', userId).maybeSingle(),
+  ]);
   if (state.session?.user?.id !== userId) return;
+  if (profileError) throw profileError;
   state.me = data;
   state.needsCharacter = false;
-  if (data) { const { data: av, error } = await sb.from('avatars').select('species').eq('user_id', data.id).maybeSingle();
-    if (state.session?.user?.id !== userId) return;
+  if (data) {
     state.species = CHARACTERS.some((character) => character.id === av?.species) ? av.species : null;
     state.needsCharacter = !error && !state.species && data.role === 'student';
     setCharacter(state.species || 'Leopard'); }
+  rememberMe();
+}
+
+// The last known profile lets a returning user see their page at once; loadMe() then refreshes it.
+const ME_KEY = 'bagyt-me';
+const meSnapshot = () => JSON.stringify({ me: state.me, species: state.species });
+function rememberMe() {
+  if (state.me?.consent_at && !state.needsCharacter) preferences.setItem(ME_KEY, meSnapshot());
+  else preferences.removeItem(ME_KEY);
+}
+function recallMe() {
+  try {
+    const saved = JSON.parse(preferences.getItem(ME_KEY));
+    if (saved?.me?.id !== state.session.user.id) return false;
+    state.me = saved.me;
+    state.species = saved.species;
+    state.needsCharacter = false;
+    setCharacter(state.species || 'Leopard');
+    return true;
+  } catch { return false; }
 }
 const needsOnboarding = () => state.me && !state.me.consent_at;
 
@@ -186,7 +209,7 @@ views.auth = async () => {
     google.onclick = async () => {
       const label = google.innerHTML;
       google.disabled = true;
-      google.textContent = tr(['Google-ға қосылып жатыр…', 'Подключение к Google…', 'Connecting to Google…']);
+      google.textContent = tr(['Google ашылып жатыр…', 'Подключение к Google…', 'Connecting to Google…']);
       try {
         const { error } = await withDeadline(sb.auth.signInWithOAuth({
           provider: 'google', options: { redirectTo: location.origin + location.pathname },
@@ -214,7 +237,7 @@ views.auth = async () => {
       const label = submit.textContent;
       const email = form.email.value.trim(), password = form.password.value;
       submit.disabled = true;
-      submit.textContent = tr(['Байланыс орнатылып жатыр…', 'Подключение…', 'Connecting…']);
+      submit.textContent = tr(['Қосылып жатырмыз…', 'Подключение…', 'Connecting…']);
       try {
         const signingUp = mode === 'signup';
         const request = signingUp
@@ -359,7 +382,7 @@ views.cabinet = async () => {
     </section>` : ''}
     <section class="surface pad">
       <h2>${t('my_access')}</h2>
-      ${access.length ? `<ul class="list">${access.map((c) => `<li><b>${t('kind_' + c.kind)}</b><span class="muted">${t('until')} ${fmtDate(c.expires_at)}</span></li>`).join('')}</ul>` : `<p class="muted">${t('no_access')}</p>`}
+      ${access.length ? `<ul class="list">${access.map((c) => `<li><b>${t('kind_' + c.kind)}</b><span class="muted">${untilDate(c.expires_at)}</span></li>`).join('')}</ul>` : `<p class="muted">${t('no_access')}</p>`}
       <details><summary>${t('have_code')}</summary>
         <form id="rc" class="inline"><input name="code" placeholder="BGT-XXXXXXXX" required><button class="btn">${t('activate')}</button></form>
       </details>
@@ -469,7 +492,7 @@ views.tests = async () => {
   const extra = tests.filter(test => !MAIN_TESTS.includes(test));
   app().innerHTML = `<div class="page-head"><h1>${t('tests_title')}</h1></div>
     <p class="muted">${tests.length === 1 ? tr([
-      'Анкета ашық. Басқа тесттер профориентолог рұқсат бергенде көрінеді.',
+      'Әзірге анкетаны толтыра бер. Қалған тесттерді профориентологың ашады.',
       'Анкета доступна. Остальные тесты появятся после выдачи доступа.',
       'The questionnaire is available. Other tests appear when access is granted.'
     ]) : t('tests_lead')}</p>
@@ -499,7 +522,7 @@ async function finishTest(sid, answers, result, xp) {
     const waiting = app().innerHTML;
     await new Promise((retry) => {
       app().innerHTML = `<section class="surface pad"><h2>${tr(['Нәтиже әлі сақталмады', 'Результат ещё не сохранён', 'Your result is not saved yet'])}</h2>
-        <p>${tr(['Жауаптарың осы бетте тұр. Интернетті тексеріп, қайта сақтап көр. Бетті жаппа.', 'Твои ответы остались на этой странице. Проверь интернет и сохрани ещё раз. Не закрывай страницу.', 'Your answers are still on this page. Check your connection and save again. Keep this page open.'])}</p>
+        <p>${tr(['Жауаптарың жоғалған жоқ, осы бетте тұр. Интернетіңді тексеріп, батырманы қайта бас. Бетті жаппа.', 'Твои ответы остались на этой странице. Проверь интернет и сохрани ещё раз. Не закрывай страницу.', 'Your answers are still on this page. Check your connection and save again. Keep this page open.'])}</p>
         <button type="button" class="btn primary" id="retry-save">${tr(['Қайта сақтау', 'Сохранить ещё раз', 'Save again'])}</button></section>`;
       $('#retry-save').onclick = retry;
     });
@@ -953,7 +976,7 @@ views.counselor = async (sub, id) => {
         </tbody></table>`).join('') : `<p class="muted">${t('nothing_yet')}</p>`}
     </section>`;
     $('#cp').onclick = async () => {
-      if (!inv?.[0]?.code) return fail(new Error(tr(['Шақыру сілтемесі әзірге дайын емес.', 'Ссылка для приглашения пока недоступна.', 'The invite link is not available yet.'])));
+      if (!inv?.[0]?.code) return fail(new Error(tr(['Сілтеме әлі дайын емес. Бетті қайта ашып көріңіз.', 'Ссылка для приглашения пока недоступна.', 'The invite link is not available yet.'])));
       try {
         await navigator.clipboard.writeText(link);
         toast(t('copied'));
@@ -962,7 +985,7 @@ views.counselor = async (sub, id) => {
         input.focus();
         input.select();
         input.setSelectionRange(0, input.value.length);
-        toast(tr(['Сілтемені белгіледім. Көшіріп алыңыз.', 'Ссылка выделена. Скопируйте её.', 'The link is selected. Copy it to share.']));
+        toast(tr(['Сілтеме белгіленді, көшіріп алыңыз.', 'Ссылка выделена. Скопируйте её.', 'The link is selected. Copy it to share.']));
       }
     };
     app().querySelectorAll('[data-ok],[data-no]').forEach((b) => (b.onclick = async () => {
@@ -994,7 +1017,7 @@ views.counselor = async (sub, id) => {
     <section class="surface pad"><h2>${t('c_request')}</h2>
       <form id="rq" class="inline wrap"><select name="k">${['tests', 'grant', 'qabilet'].map((k) => `<option value="${k}">${t('kind_' + k)}</option>`).join('')}</select>
       <input name="q" type="number" min="1" max="500" value="30" aria-label="${t('c_qty')}"><input name="n" placeholder="${t('c_note')}" maxlength="200"><button class="btn primary">${t('c_send_request')}</button></form>
-      ${reqs?.length ? `<ul class="list">${reqs.map((r) => `<li><span>${t('kind_' + r.kind)} × ${r.quantity}</span><span class="status ${r.status === 'approved' ? 'ok' : r.status === 'rejected' ? 'bad' : 'wait'}">${r.status}</span></li>`).join('')}</ul>` : ''}
+      ${reqs?.length ? `<ul class="list">${reqs.map((r) => `<li><span>${t('kind_' + r.kind)} × ${r.quantity}</span><span class="status ${r.status === 'approved' ? 'ok' : r.status === 'rejected' ? 'bad' : 'wait'}">${t('request_' + r.status)}</span></li>`).join('')}</ul>` : ''}
     </section>
     <section class="surface pad"><h2>${t('c_codes')}</h2>
       ${codes?.length ? `<table class="tbl"><thead><tr><th>Code</th><th></th><th></th><th></th><th></th></tr></thead><tbody>${codes.map((c) => {
@@ -1053,7 +1076,7 @@ async function counselorStudent(id) {
   <p><a class="btn ghost" href="#/consultation/${encodeURIComponent(s.id)}">${consultationLabel()}</a></p>
   <div class="grid2">
     <section class="surface pad"><h2>${t('c_give_access')}</h2>
-      ${live.length ? `<ul class="list">${live.map((c) => `<li class="wrap"><b>${t('kind_' + c.kind)}</b><span class="muted">${t('until')} ${fmtDate(c.expires_at)}</span>
+      ${live.length ? `<ul class="list">${live.map((c) => `<li class="wrap"><b>${t('kind_' + c.kind)}</b><span class="muted">${untilDate(c.expires_at)}</span>
       ${c.code ? `<button type="button" class="btn small ghost" data-share-promo="${esc(c.code)}">${tr(['Кодты жіберу', 'Отправить код', 'Share code'])}</button>` : ''}</li>`).join('')}</ul>` : ''}
       <form id="ga" class="form">
         <label>${t('kind_tests')}/QABILET/${t('kind_grant')}<select name="k">${['tests', 'qabilet', 'grant'].map((k) => `<option value="${k}">${t('kind_' + k)}</option>`).join('')}</select></label>
@@ -1074,7 +1097,7 @@ async function counselorStudent(id) {
     const url = new URL('#/cabinet', location.href).href;
     const names = TESTS.filter(test => scope.includes(test.key)).map(testName);
     const instruction = tr([
-      'Сәлем! BAĞYT-тағы жеке кабинетіңе кіріп, «Промокодым бар» бөліміне осы кодты енгіз.',
+      'Сәлем! BAĞYT-тағы кабинетіңе кіріп, «Промокодым бар» дегенді бас та, мына кодты жаз.',
       'Привет! Войди в личный кабинет BAĞYT и введи код в разделе «У меня есть промокод».',
       'Hi! Sign in to your BAĞYT account and enter the code under “I have a promo code”.',
     ]);
@@ -1083,7 +1106,7 @@ async function counselorStudent(id) {
       try { await navigator.share({ title: 'BAĞYT', text: message }); return; }
       catch (error) { if (error.name === 'AbortError') return; }
     }
-    try { await navigator.clipboard.writeText(message); toast(tr(['Жіберуге дайын мәтін көшірілді.', 'Сообщение для отправки скопировано.', 'The ready-to-send message was copied.'])); }
+    try { await navigator.clipboard.writeText(message); toast(tr(['Мәтін көшірілді, енді оқушыға жіберіңіз.', 'Сообщение для отправки скопировано.', 'The ready-to-send message was copied.'])); }
     catch {
       if (location.hash !== hash) return;
       $('#promo-share-fallback')?.remove();
@@ -1119,7 +1142,7 @@ async function counselorStudent(id) {
         <button type="button" class="btn ghost" data-copy-code>${t('copy')}</button>
         <button type="button" class="btn primary" data-send-code>${tr(['Оқушыға жіберу', 'Отправить ученику', 'Share with student'])}</button></div>
         ${kind === 'tests' ? `<p>${TESTS.filter(x => x.key === 'anketa' || tests.includes(x.key)).map(test => esc(testName(test))).join(' · ')}</p>` : ''}
-        <p class="muted">${tr(['Код осы оқушының аккаунтына бекітілді.', 'Код привязан к аккаунту этого ученика.', 'The code is assigned to this student’s account.'])}</p>`;
+        <p class="muted">${tr(['Бұл код тек осы оқушыға жарайды.', 'Код привязан к аккаунту этого ученика.', 'The code is assigned to this student’s account.'])}</p>`;
       box.querySelector('[data-send-code]').onclick = () => sharePromo(code, kind === 'tests' ? ['anketa', ...tests] : [], kind);
       if (!live.some(entry => entry.code === code)) live.push({ code, kind, allowed_tests: kind === 'tests' ? ['anketa', ...tests] : [] });
       box.querySelector('[data-copy-code]').onclick = async () => {
@@ -1225,20 +1248,20 @@ async function route() {
   if (!isPublic && authStatus !== 'ready') {
     const pending = authStatus === 'loading';
     app().innerHTML = `<section class="surface pad"><p role="status">${pending
-      ? tr(['Байланыс орнатылып жатыр…', 'Подключение…', 'Connecting…'])
-      : tr(['Аккаунтқа қосылу мүмкін болмады. Бетті қайта жүктеп көріңіз.', 'Не удалось подключиться к аккаунту. Перезагрузите страницу.', 'Could not connect to your account. Reload the page to try again.'])}</p>${pending ? '' : `<button class="btn primary" id="retry-startup">${tr(['Қайта жүктеу','Перезагрузить','Reload'])}</button>`}</section>`;
+      ? tr(['Қосылып жатырмыз…', 'Подключение…', 'Connecting…'])
+      : tr(['Аккаунтқа кіре алмадық. Бетті қайта ашып көр.', 'Не удалось подключиться к аккаунту. Перезагрузите страницу.', 'Could not connect to your account. Reload the page to try again.'])}</p>${pending ? '' : `<button class="btn primary" id="retry-startup">${tr(['Қайта жүктеу','Перезагрузить','Reload'])}</button>`}</section>`;
     $('#retry-startup')?.addEventListener('click', () => location.reload());
     return;
   }
   if (isEducation && !app().firstElementChild) {
-    app().innerHTML = `<section class="surface pad"><p role="status">${tr(['Мамандықтар жүктеліп жатыр…','Загружаем каталог…','Loading the catalog…'])}</p></section>`;
+    app().innerHTML = `<section class="surface pad"><p role="status">${tr(['Ашылып жатыр…','Загружаем каталог…','Loading the catalog…'])}</p></section>`;
   }
   const inTests = name === 'test' || name === 'tests' || name === 'consultation';
   if (name === 'cabinet') app().innerHTML = `<section class="surface pad"><p role="status">${tr([
-    'Жеке кабинет ашылып жатыр…', 'Открываем личный кабинет…', 'Opening your account…'
+    'Кабинетің ашылып жатыр…', 'Открываем личный кабинет…', 'Opening your account…'
   ])}</p></section>`;
   if (inTests) app().innerHTML = `<section class="surface pad"><p role="status">${tr([
-    'Тест жүктеліп жатыр…', 'Загружаем тест…', 'Loading the test…'
+    'Тест ашылып жатыр…', 'Загружаем тест…', 'Loading the test…'
   ])}</p></section>`;
   // Until the new view draws, the old page stays on screen; say so instead of looking frozen.
   const previous = app().firstElementChild;
@@ -1249,17 +1272,17 @@ async function route() {
   try { await view(a, b, c); } catch (e) {
     if (hash !== location.hash) return;
     fail(e);
-    if (isEducation) app().innerHTML = `<section class="surface pad"><p>${tr(['Каталог жүктелмеді.', 'Каталог не загрузился.', 'The catalog could not load.'])}</p><button class="btn" id="retry-catalog">${tr(['Қайталау','Повторить','Retry'])}</button></section>`;
+    if (isEducation) app().innerHTML = `<section class="surface pad"><p>${tr(['Бөлім ашылмады.', 'Каталог не загрузился.', 'The catalog could not load.'])}</p><button class="btn" id="retry-catalog">${tr(['Қайталау','Повторить','Retry'])}</button></section>`;
     $('#retry-catalog')?.addEventListener('click', () => location.reload());
     if (inTests || name === 'cabinet') {
       const message = name === 'cabinet'
-        ? tr(['Жеке кабинетті ашу мүмкін болмады.', 'Не удалось открыть личный кабинет.', 'Could not open your account.'])
-        : tr(['Тесті жүктеу мүмкін болмады.', 'Не удалось загрузить тест.', 'Could not load the test.']);
-      app().innerHTML = `<section class="surface pad"><p>${message}</p><button type="button" class="btn primary" id="retry-test">${tr(['Қайта көру', 'Повторить', 'Try again'])}</button></section>`;
+        ? tr(['Кабинет ашылмады.', 'Не удалось открыть личный кабинет.', 'Could not open your account.'])
+        : tr(['Тест ашылмады.', 'Не удалось загрузить тест.', 'Could not load the test.']);
+      app().innerHTML = `<section class="surface pad"><p>${message}</p><button type="button" class="btn primary" id="retry-test">${tr(['Қайталап көру', 'Повторить', 'Try again'])}</button></section>`;
       $('#retry-test').onclick = route;
     }
     if ($('#route-loading')) {
-      app().innerHTML = `<section class="surface pad"><p>${tr(['Бет жүктелмеді. Интернетті тексеріңіз.', 'Страница не загрузилась. Проверьте интернет.', 'The page could not load. Check your connection.'])}</p><button type="button" class="btn primary" id="retry-route">${tr(['Қайталау', 'Повторить', 'Retry'])}</button></section>`;
+      app().innerHTML = `<section class="surface pad"><p>${tr(['Бет ашылмады. Интернетіңді тексер.', 'Страница не загрузилась. Проверьте интернет.', 'The page could not load. Check your connection.'])}</p><button type="button" class="btn primary" id="retry-route">${tr(['Қайталау', 'Повторить', 'Retry'])}</button></section>`;
       $('#retry-route').onclick = route;
     }
   } finally { clearTimeout(loading); }
@@ -1307,6 +1330,7 @@ route();
 async function syncSession(event, session) {
   const changed = (session?.user?.id || null) !== (state.session?.user?.id || null);
   state.session = session;
+  if (!session) preferences.removeItem(ME_KEY);
   if (event === 'PASSWORD_RECOVERY') { location.hash = '#/reset'; return; }
   if (!changed) return;
   try { await withDeadline(loadMe()); } catch (error) { console.warn(error); }
@@ -1331,9 +1355,12 @@ async function startAuth() {
     const { data, error } = await withDeadline(sb.auth.getSession(), 16000);
     if (error) throw error;
     state.session = data.session;
-    if (state.session) {
+    if (state.session && recallMe()) {
+      const before = meSnapshot();
+      withDeadline(loadMe(), 12000).then(() => { if (meSnapshot() !== before && !state.quest) route(); }).catch(error => console.warn(error));
+    } else if (state.session) {
       try { await withDeadline(loadMe(), 5000); } catch (error) { console.warn(error); }
-    }
+    } else preferences.removeItem(ME_KEY);
     authStatus = 'ready';
   } catch (error) {
     authStatus = 'unavailable';
@@ -1345,3 +1372,13 @@ async function startAuth() {
   route();
 }
 startAuth();
+
+// Once the first page is up, fetch the sections people open next, so they appear without a wait.
+window.addEventListener('load', () => setTimeout(async () => {
+  if (navigator.connection?.saveData) return;
+  try {
+    await import('./university-directory.js?v=64');
+    await import('./career-catalog60.js?v=61');
+    if (state.me) await loadTestResources();
+  } catch { /* Each section loads its own files when it is opened. */ }
+}, 2500));

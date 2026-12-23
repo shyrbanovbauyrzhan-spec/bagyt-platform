@@ -1339,3 +1339,5 @@ svg.result-thumb{width:62px;height:62px;aspect-ratio:1;border-radius:14px}
  .q-rating.plain button{grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){.q-face{transition:none}}
+/* Test covers stay still: their endless motion kept phones busy on the start page of a test. */
+svg.story-emblem *{animation:none}

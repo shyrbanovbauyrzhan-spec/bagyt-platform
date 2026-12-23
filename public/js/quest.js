@@ -41,10 +41,10 @@ function face(level) {
 const breaksFor = (total) => (total <= 50 ? [] : total <= 75 ? [25] : [Math.round(total / 3), Math.round((total * 2) / 3)]);
 
 /** The honest introduction of a test, also shown under its result. */
-export function aboutTest(key) {
+export function aboutTest(key, picture = true) {
   const about = ABOUT[key];
   if (!about) return '';
-  return `<section class="q-about" style="--t:${about.color};--ts:${about.soft}"><h2>${tx(UI.about)}</h2><div class="q-about-row">${storyImage(coverOf(key), 'q-about-art')}
+  return `<section class="q-about" style="--t:${about.color};--ts:${about.soft}"><h2>${tx(UI.about)}</h2><div class="${picture ? 'q-about-row' : ''}">${picture ? storyImage(coverOf(key), 'q-about-art') : ''}
     <dl>${['what', 'finds', 'helps', 'limit'].map((part) => `<div><dt>${tx(UI[part])}</dt><dd>${esc(tx(about[part]))}</dd></div>`).join('')}</dl></div></section>`;
 }
 
@@ -78,7 +78,7 @@ export function runQuest(root, def, { answers = {}, onSave, onFinish }) {
           ${started ? `<p>${tx(UI.resume)}</p>` : ''}
           <button class="gold-action" id="qs">${started ? tx(UI.cont) : tx(UI.start)} →</button>
         </div>
-      </div>${aboutTest(def.key)}</section>`;
+      </div>${aboutTest(def.key, false)}</section>`;
     $('#qs', root).onclick = () => { started = true; card(); };
   }
 
