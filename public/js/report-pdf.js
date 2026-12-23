@@ -303,11 +303,19 @@ export async function saveReportPdf(report, { student, date, filename, cover = t
     career: careerBlock,
   };
 
+  /** One page per profession: long texts get tighter lines until the page is enough. */
   async function careerBlock(block) {
-    // One page per profession.
     if (y > TOP + 1) runningHead();
-    const usual = leading;
-    if (block.tasks.length) leading = 1.3;
+    const usual = leading, real = doc, top = y, page = pages;
+    for (const space of block.tasks.length ? [1.33, 1.26, 1.19] : [usual]) {
+      doc = draft; leading = space; await careerPage(block);
+      const used = pages - page; doc = real; pages = page; y = top;
+      if (!used) break;
+    }
+    await careerPage(block);
+    leading = usual;
+  }
+  async function careerPage(block) {
     const image = await photoPicture(block.photo, 0.72), side = image ? (block.tasks.length ? 54 : 62) : 0, width = WIDTH - side - (side ? 6 : 0), x = LEFT + (side ? side + 6 : 0);
     const title = wrap(block.title, 17, width - 13, 'bold'), group = wrap(`${block.group} · ${block.code}`, 9.4, width - 13), does = paragraph(block.does, 11, width);
     const headTall = Math.max(tall(title, 17) + tall(group, 9.4), 11), textTall = headTall + 3 + lineHeight(11.5) + parasTall(does, 11), first = Math.max(side * 0.72, textTall);
@@ -334,7 +342,6 @@ export async function saveReportPdf(report, { student, date, filename, cover = t
     draw.two2(block); y += 3.5;
     const facts = [block.uni && { title: block.uni.heading, text: block.uni.text }, block.subjects && { title: block.labels.subjects, text: block.subjects }, { title: block.labels.trial, text: block.trial, tone: 'good' }].filter(Boolean);
     draw.tiles({ columns: facts.length, items: facts });
-    leading = usual;
   }
   // Why it suits and what to think about: one box when there is nothing to warn about.
   draw.two2 = block => {
