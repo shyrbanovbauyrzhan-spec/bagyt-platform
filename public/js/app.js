@@ -660,11 +660,13 @@ views.tests = async () => {
   };
   const tests = visibleTests(role, access);
   const ownCode = access.find((c) => c.sign_in)?.code;
+  const path = testPath(role, access, (sessions || []).filter((s) => s.status === 'completed').map((s) => s.test_key));
   const primary = tests.filter(test => MAIN_TESTS.includes(test));
   const extra = tests.filter(test => !MAIN_TESTS.includes(test));
   app().innerHTML = `<div class="page-head"><h1>${t('tests_title')}</h1></div>
     ${ownCode ? `<section class="surface pad own-code"><p>${tr(['Сенің промокодың', 'Твой промокод', 'Your code'])}: <b>${esc(ownCode)}</b> <button type="button" class="btn small" id="own-copy">${t('copy')}</button></p>
       <p class="muted">${tr(['Жазып ал не скриншот жаса. Бет жабылып қалса не басқа телефоннан кірсең, осы кодпен жалғастырасың. Ешкімге берме.', 'Запиши его или сделай скриншот. С ним продолжишь, если страница закроется или сменится телефон. Никому не давай.', 'Write it down or take a screenshot. You can continue with it on any device. Do not share it.'])}</p></section>` : ''}
+    ${role === 'student' ? nextStep(path) : ''}
     <p class="muted">${tests.length === 1 ? tr([
       'Әзірге анкетаны толтыра бер. Қалған тесттерді профориентологың ашады.',
       'Анкета доступна. Остальные тесты появятся после выдачи доступа.',
@@ -807,8 +809,9 @@ const PDF_LABEL = ['PDF жүктеп алу', 'Скачать PDF', 'Download PD
 /** After a result: the road so far and one clear button to the next test, or to the combined analysis at the end. */
 function nextStep(path) {
   const next = path.find((stop) => !stop.done), left = path.filter((stop) => !stop.done).length;
-  const only = path.length === 1;
-  const [title, href, label] = next ? [tr([`Келесі тест: ${testName(next.test)}`, `Следующий тест: ${testName(next.test)}`, `Next test: ${testName(next.test)}`]), `#/test/${next.test.key}`,
+  const only = path.length === 1, first = next && !path.some((stop) => stop.done);
+  const [title, href, label] = first ? [tr([`Анкетадан баста`, `Начни с теста «${testName(next.test)}»`, `Start with: ${testName(next.test)}`]), `#/test/${next.test.key}`, tr(['Бастау', 'Начать', 'Start'])]
+    : next ? [tr([`Келесі тест: ${testName(next.test)}`, `Следующий тест: ${testName(next.test)}`, `Next test: ${testName(next.test)}`]), `#/test/${next.test.key}`,
     tr(['Келесі тестке өту', 'Перейти к следующему тесту', 'Go to the next test'])]
     : only ? [tr(['Анкета дайын', 'Анкета готова', 'The questionnaire is done']), '#/cabinet', tr(['Промокодты енгізу', 'Ввести промокод', 'Enter a promo code'])]
     : [tr(['Бәрін бітірдің! Ортақ талдауың дайын', 'Всё пройдено! Общий анализ готов', 'All done! Your combined analysis is ready']), '#/consultation', tr(['Ортақ талдауды ашу', 'Открыть общий анализ', 'Open the combined analysis'])];

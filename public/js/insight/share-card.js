@@ -34,7 +34,7 @@ export async function cardCanvas(card) {
 
   paint.textAlign = 'center';
   line('BAĞYT', WIDTH / 2, 140, 46, GOLD);
-  line(card.name ? tr([`${card.name}, бұл сен`, `${card.name}, это ты`, `${card.name}, this is you`]) : tr(['Бұл мен', 'Это я', 'This is me']), WIDTH / 2, 208, 40, '#dbe5ff', 400);
+  line(card.name ? tr([`${card.name} · менің нәтижем`, `${card.name} · мой результат`, `${card.name} · my result`]) : tr(['Менің нәтижем', 'Мой результат', 'My result']), WIDTH / 2, 208, 40, '#dbe5ff', 400);
   const size = 560, left = (WIDTH - size) / 2, top = 256;
   paint.fillStyle = GOLD; paint.beginPath(); paint.roundRect(left - 12, top - 12, size + 24, size + 24, 72); paint.fill();
   if (picture) {

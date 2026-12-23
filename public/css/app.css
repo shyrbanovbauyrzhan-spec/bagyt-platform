@@ -1402,7 +1402,7 @@ svg.story-emblem *{animation:none}
 .own-code b{font-size:1.25rem;letter-spacing:.06em}
 
 /* Results: the way to the next test and the picture to share */
-.next-step{margin:0 0 20px;padding:20px 22px;border-radius:22px;background:linear-gradient(140deg,#12305a,#3a3f9a);color:#fff}
+.next-step{margin:18px 0 20px;padding:20px 22px;border-radius:22px;background:linear-gradient(140deg,#12305a,#3a3f9a);color:#fff}
 .rp+.next-step{margin-top:22px}
 .next-step h2{margin:14px 0 4px;color:#fff;font-size:clamp(20px,3vw,27px)}.next-step p{margin:0 0 14px;color:#dbe5ff}
 .next-step .btn{background:#f4c765;border-color:#f4c765;color:#12284f;font-weight:700}
