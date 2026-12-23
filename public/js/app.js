@@ -828,13 +828,13 @@ function drawResult(def, sess) {
 views.specialties = async (mode, next, detail) => {
   const hash = location.hash;
   if (/^BM?\d{3}$/.test(mode || '')) {
-    const [{ specGroups, specPage }, graduateCareers] = await Promise.all([
-      import('./spec/view.js?v=61'),
-      getLang() === 'kk' && mode !== 'B001' ? import('./spec/graduate-careers.js?v=56') : null,
-    ]);
+    const { specGroups, specPage } = await import('./spec/view.js?v=67');
     if (hash !== location.hash) return;
     if (specGroups().some(group => group.code === mode)) {
-      const [response, maxima, counts] = await Promise.all([
+      const lang = getLang();
+      const [profiles, response, maxima, counts] = await Promise.all([
+        lang === 'en' ? null : withDeadline(fetch(`./js/spec/profiles/${mode}.json?v=67`).then(response =>
+          response.ok ? response.json() : null), 6000).catch(() => null),
         withDeadline(fetch(`./js/spec/eduser/${mode}.json?v=55`).then(response =>
           response.ok ? response.json() : null), 2500).catch(() => null),
         withDeadline(fetch('./js/spec/quota-maxima.json?v=61').then(response =>
@@ -842,7 +842,7 @@ views.specialties = async (mode, next, detail) => {
         withDeadline(fetch('./js/spec/grant-counts.json?v=61').then(response =>
           response.ok ? response.json() : {}), 2500).catch(() => ({})),
       ]);
-      if (hash === location.hash) return specPage(app(), mode, response, graduateCareers?.default[mode], maxima[mode], counts[mode]);
+      if (hash === location.hash) return specPage(app(), mode, response, profiles?.[lang], maxima[mode], counts[mode]);
       return;
     }
   }
