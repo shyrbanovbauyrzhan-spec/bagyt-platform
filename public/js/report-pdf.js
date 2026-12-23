@@ -281,8 +281,9 @@ export async function saveReportPdf(report, { student, date, filename, cover = t
           outline(x, y, width, height - 3, mix(topic.color, 0.35));
           if (image) place(image, x + 0.6, y + 0.6, width - 1.2, photo - 0.6); else box(x, y, width, photo, mix(topic.color, 0.25));
           badge(item.number, x + 2.4, y + 2.4, topic.color, 8);
-          const title = wrap(item.title, 10.6, width - 6, 'bold').slice(0, 2);
-          write(title, x + 3, y + photo + 2.6, 10.6, INK, 'bold');
+          font(10.6, INK, 'bold');
+          const size = item.title.split(' ').some(word => doc.getTextWidth(word) > width - 6) ? 9 : 10.6, title = wrap(item.title, size, width - 6, 'bold').slice(0, 2);
+          write(title, x + 3, y + photo + 2.6, size, INK, 'bold');
           write(wrap(item.field, 8.4, width - 6).slice(0, 3 - title.length), x + 3, y + photo + 3.2 + tall(title, 10.6), 8.4, GREY);
         }
         y += height + 1;
@@ -305,7 +306,9 @@ export async function saveReportPdf(report, { student, date, filename, cover = t
   async function careerBlock(block) {
     // One page per profession.
     if (y > TOP + 1) runningHead();
-    const image = await photoPicture(block.photo, 0.72), side = image ? 62 : 0, width = WIDTH - side - (side ? 6 : 0), x = LEFT + (side ? side + 6 : 0);
+    const usual = leading;
+    if (block.tasks.length) leading = 1.3;
+    const image = await photoPicture(block.photo, 0.72), side = image ? (block.tasks.length ? 54 : 62) : 0, width = WIDTH - side - (side ? 6 : 0), x = LEFT + (side ? side + 6 : 0);
     const title = wrap(block.title, 17, width - 13, 'bold'), group = wrap(`${block.group} · ${block.code}`, 9.4, width - 13), does = paragraph(block.does, 11, width);
     const headTall = Math.max(tall(title, 17) + tall(group, 9.4), 11), textTall = headTall + 3 + lineHeight(11.5) + parasTall(does, 11), first = Math.max(side * 0.72, textTall);
     need(first + 40);
@@ -326,12 +329,12 @@ export async function saveReportPdf(report, { student, date, filename, cover = t
     }
     if (block.roles.length) {
       draw.tiles({ heading: block.labels.roles, columns: 2, items: block.roles.map(role => ({ title: role.title, text: [role.task, role.place && `${block.labels.place}: ${role.place}`].filter(Boolean).join('\n') })) });
-      y += 5;
+      y += 4;
     }
-    draw.two2(block); y += 4;
-    const facts = [block.uni && { title: block.uni.heading, text: block.uni.text }, block.subjects && { title: block.labels.subjects, text: block.subjects }].filter(Boolean);
-    if (facts.length) { draw.tiles({ columns: facts.length, items: facts }); y += 4; }
-    draw.note({ heading: block.labels.trial, text: block.trial });
+    draw.two2(block); y += 3.5;
+    const facts = [block.uni && { title: block.uni.heading, text: block.uni.text }, block.subjects && { title: block.labels.subjects, text: block.subjects }, { title: block.labels.trial, text: block.trial, tone: 'good' }].filter(Boolean);
+    draw.tiles({ columns: facts.length, items: facts });
+    leading = usual;
   }
   // Why it suits and what to think about: one box when there is nothing to warn about.
   draw.two2 = block => {

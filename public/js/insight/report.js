@@ -227,12 +227,12 @@ const SHORT_UNI = { '013': ['ЕҰУ', 'ЕНУ'], '027': ['ҚазҰУ', 'КазН
   '057': ['АЭжБУ', 'АУЭС'], '037': ['Ясауи университеті', 'Университет Ясави'], '032': ['Қарағанды техникалық ун.', 'КарТУ'], '026': ['ҚазҰМУ', 'КазНМУ'], '302': ['SDU', 'SDU'], '031': ['Е. Бөкетов ат. Қарағанды ун.', 'Карагандинский ун. им. Букетова'], '030': ['Қарағанды медицина ун.', 'Медицинский ун. Караганды'], '036': ['Қостанай өңірлік ун.', 'Костанайский ун.'], '040': ['Солтүстік Қазақстан ун.', 'Северо-Казахстанский ун.'], '005': ['Ақтөбе өңірлік ун.', 'Актюбинский ун.'], '042': ['Шәкәрім университеті', 'Университет Шакарима'],
   '035': ['Көкшетау ун.', 'Кокшетауский ун.'], '016': ['Батыс Қазақстан ун.', 'Западно-Казахстанский ун.'], '011': ['Шығыс Қазақстан ун.', 'Восточно-Казахстанский ун.'], '010': ['Атырау ун.', 'Атырауский ун.'], '003': ['Yessenov University', 'Yessenov University'], '527': ['Қазақ ұлттық спорт ун.', 'Казахский нац. ун. спорта'], '020': ['Қазақ спорт академиясы', 'Казахская академия спорта'], '041': ['Семей медицина ун.', 'Медицинский ун. Семей'],
   '190': ['IITU', 'МУИТ'], '196': ['Ө. Жәнібеков ат. ОҚПУ', 'ЮКПУ им. Жанибекова'], '522': ['Astana IT University', 'Astana IT University'], '001': ['Астана медицина ун.', 'Медицинский ун. Астана'], '053': ['Алматы технологиялық ун.', 'АТУ'], '083': ['AlmaU', 'AlmaU'], '093': ['Тұран', 'Туран'],
-  '004': ['М. Оспанов ат. БҚМУ', 'ЗКМУ им. Оспанова'], '044': ['Оңтүстік Қазақстан медицина академиясы', 'Южно-Казахстанская медакадемия'], '034': ['Қорқыт Ата ун.', 'Университет Коркыт Ата'], '038': ['Торайғыров ун.', 'Торайгыров ун.'], '043': ['М. Дулати ат. Тараз ун.', 'Таразский ун. им. Дулати'] };
+  '004': ['М. Оспанов ат. БҚМУ', 'ЗКМУ им. Оспанова'], '080': ['ҚРМУ', 'КРМУ'], '044': ['Оңтүстік Қазақстан медицина академиясы', 'Южно-Казахстанская медакадемия'], '034': ['Қорқыт Ата ун.', 'Университет Коркыт Ата'], '038': ['Торайғыров ун.', 'Торайгыров ун.'], '043': ['М. Дулати ат. Тараз ун.', 'Таразский ун. им. Дулати'] };
 function universities(group, evidence) {
   const index = getLang() === 'kk' ? 0 : 1, known = specUniversityNames();
   const label = id => SHORT_UNI[id]?.[index] || known[id]?.[0] || '';
   const byGrants = [...(group?.uni || [])].filter(row => Number(row[1]) > 0 && label(row[0])).sort((a, b) => b[1] - a[1]).slice(0, 3).map(row => label(row[0]));
-  if (byGrants.length) return { heading: n('Қайда оқуға болады (2026 жылы гранты ең көп)', 'Где учиться (больше всего грантов в 2026)', 'Where to study (most grants in 2026)'), text: byGrants.join(', ') };
+  if (byGrants.length) return { heading: n('Қайда оқуға болады', 'Где учиться', 'Where to study'), text: byGrants.join(', ') + n(' (2026 жылы гранты ең көп)', ' (больше всего грантов в 2026)', ' (most grants in 2026)') };
   const listed = Object.entries(evidence?.universities || {}).map(([id, row]) => SHORT_UNI[id]?.[index] || (getLang() === 'kk' && known[id]?.[0]) || row[0]).slice(0, 3);
   return listed.length ? { heading: n('Қайда оқытады', 'Где учат', 'Where it is taught'), text: listed.join(', ') } : null;
 }
@@ -250,7 +250,7 @@ async function careerDetails(careers) {
       || (catalogue?.roles || []).map(role => ({ title: say(role[1]), task: say(role[2]), place: say(role[3]) }));
     const does = page ? page.about.slice(0, 1) : [old[code]?.task || roles[0]?.task].filter(Boolean);
     const main = catalogue?.roles?.[0]?.[1];
-    return [code, { title: (page && roles[0]?.title) || (main && say(main)) || say(catalogue?.title || ''), roles: roles.slice(0, 4), does, tasks: page ? [page.does].flat().slice(0, 4) : [], uni: universities(catalogue, evidence) }];
+    return [code, { title: ((page && roles[0]?.title) || (main && say(main)) || say(catalogue?.title || '')).replace(' (backend)', ''), roles: roles.slice(0, 4), does, tasks: page ? [page.does].flat().slice(0, 4) : [], uni: universities(catalogue, evidence) }];
   })));
 }
 
@@ -287,9 +287,9 @@ function careerSection(result, context) {
     : n('Мамандықтар шығуы үшін RIASEC тестін немесе басқа екі тестті аяқта.', 'Чтобы появились профессии, закончи тест RIASEC или два других.', 'To see professions, finish the RIASEC test or two others.') }] };
   const items = careers.map((career, index) => careerItem(career, index, context));
   const fields = new Set(items.map(item => item.field)).size;
-  return { ...base, title: n(`Саған лайық ${items.length} мамандық`, `Профессии для тебя: ${items.length}`, `${items.length} professions for you`), subtitle: n(`${fields} түрлі саладан таңдалды`, `Из разных сфер: ${fields}`, `From ${fields} different fields`), blocks: [
-    { kind: 'cards', items }, { kind: 'note', heading: n('Қалай таңдадық', 'Как мы выбирали', 'How we chose'), text: n('Тест нәтижелеріңе, ұнайтын пәндеріңе және анкетада жазған арманыңа қарадық. Әр саладан бір-екі мамандық алдық. Ең жақыны бірінші тұр.', 'Мы смотрели на результаты тестов, любимые предметы и мечты из анкеты. Из каждой сферы взяли одну-две профессии. Самая близкая стоит первой.', 'We looked at your tests, favourite subjects and dreams from the questionnaire. One or two professions come from each field, the closest first.')
-      + (weak ? ' ' + n('Жауаптарың бір-біріне жақын, сондықтан мұны танысу тізімі деп қара.', 'Ответы близки друг к другу, поэтому считай это списком для знакомства.', 'Your answers are close, so treat it as a list to explore.') : '') },
+  return { ...base, title: n(`Саған лайық ${items.length} мамандық`, `Профессии для тебя: ${items.length}`, `${items.length} professions for you`), subtitle: n(`${fields} түрлі саладан алдық. Тест нәтижеңе, ұнайтын пәніңе және арманыңа қарадық. Ең жақыны бірінші тұр.`, `Из разных сфер: ${fields}. Смотрели на тесты, любимые предметы и мечты. Самая близкая стоит первой.`, `From ${fields} fields, based on your tests, favourite subjects and dreams. The closest comes first.`), blocks: [
+    { kind: 'cards', items },
+    weak && { kind: 'note', heading: n('Бұл танысу тізімі', 'Это список для знакомства', 'This is a list to explore'), text: n('Жауаптарың бір-біріне жақын шықты, сондықтан бір бағыт анық бөлінбеді. Тізімнен өзіңе қызық көрінгенін таңдап, жақынырақ таныс.', 'Ответы близки друг к другу, и одно направление не выделилось. Выбери из списка то, что интересно, и познакомься поближе.', 'Your answers are close, so no single direction stands out. Pick what looks interesting and learn more.') },
     ...items,
   ] };
 }
