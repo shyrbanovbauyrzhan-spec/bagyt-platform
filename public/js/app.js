@@ -7,7 +7,7 @@ import { fl } from './img.js?v=39';
 import { art } from './art.js?v=39';
 const TART = { anketa: ['map', 'ticket', '#5b8def', '#24499a'], types16: ['compass', 'shield', '#9b7ad8', '#3b2a6b'], gardner: ['globe', 'circle', '#6a5fd8', '#1b1f5c'], klimov: ['mountain', 'square', '#4caf7a', '#1f6f8b'], riasec: ['puzzle', 'hex', '#2fa7a0', '#175e6a'], egogram: ['mask', 'drop', '#e0607e', '#7a2a4b'], enneagram: ['star', 'star', '#3d4f9c', '#141b4d'], motivation: ['flame', 'drop', '#f08a3a', '#9a3a0c'], values: ['diamond', 'gem', '#3bb0c9', '#1d5f8a'], work_prefs: ['briefcase', 'square', '#7d8fa8', '#34465e'], qabilet: ['spark', 'circle', '#f4c765', '#b9841f'] };
 const tArt = (k, size) => { const a = TART[k] || ['star', 'circle', '#5b8def', '#24499a']; return art(a[0], { shape: a[1], c1: a[2], c2: a[3], size }); };
-import { CHARACTERS, avatarHtml, journey, pickerHtml, setCharacter } from './avatar.js?v=39';
+import { CHARACTERS, avatarHtml, journey, lightFlame, pickerHtml, setCharacter, visitToday } from './avatar.js?v=70';
 import { coverOf, storyImage, workScene } from './test-stories.js?v=39';
 let testsReady;
 let testResources;
@@ -91,6 +91,11 @@ function toast(msg, bad = false) {
 const fail = (e) => { console.error(e); toast(t('error') + (e?.message ? ': ' + e.message : ''), true); };
 
 // ---------------------------------------------------------------- data
+// Students and adults have a companion with a flame; counsellors and admins do not.
+const countsDays = () => state.me?.consent_at && ['student', 'adult'].includes(state.me.role);
+const onHome = () => ['', '#/', '#/home'].includes(location.hash);
+const countToday = () => { if (countsDays()) visitToday(sb, state.me.id, () => { if (onHome()) route(); }); };
+
 async function loadMe() {
   if (!sb || !state.session) { state.me = null; return; }
   const userId = state.session.user.id;
@@ -105,7 +110,9 @@ async function loadMe() {
   if (data) {
     state.species = CHARACTERS.some((character) => character.id === av?.species) ? av.species : null;
     state.needsCharacter = !error && !state.species && data.role === 'student';
-    setCharacter(state.species || 'Leopard'); }
+    setCharacter(state.species || 'Leopard');
+    countToday();
+  }
   rememberMe();
 }
 
@@ -124,6 +131,7 @@ function recallMe() {
     state.species = saved.species;
     state.needsCharacter = false;
     setCharacter(state.species || 'Leopard');
+    countToday();
     return true;
   } catch { return false; }
 }
@@ -138,24 +146,45 @@ async function myAccess() {
 // ---------------------------------------------------------------- views
 const views = {};
 
+async function showLanding() {
+  const { landing } = await import('./landing.js?v=70');
+  if (!onHome() || state.me) return;
+  document.body.classList.add('landing');
+  landing(app(), { onLang: (code) => { setLang(code); route(); } });
+}
+
 views.home = async () => {
-  let done = [], avXp = 0, access = [];
+  if (!state.me) {
+    // A returning visitor sees their own page a moment later; do not flash the public one.
+    if (authStatus === 'loading' && preferences.getItem(ME_KEY)) return;
+    return showLanding();
+  }
+  let done = [], avXp = 0, access = [], sessions = null;
   const userId = state.me?.id;
   const homeHash = location.hash;
   if (userId) {
     try {
       const [{ data }, { data: av }, codes] = await withDeadline(Promise.all([
-        sb.from('test_sessions').select('test_key,status').eq('user_id', userId),
+        sb.from('test_sessions').select('test_key,status,progress').eq('user_id', userId),
         sb.from('avatars').select('xp').eq('user_id', userId).maybeSingle(),
         myAccess(),
-      ]), 3500);
+      ]), 5000);
       done = (data || []).filter((s) => s.status === 'completed').map((s) => s.test_key);
+      sessions = data || [];
       avXp = av?.xp || 0;
       access = codes;
     } catch { /* The home page remains usable without progress totals. */ }
     if (location.hash !== homeHash || state.me?.id !== userId) return;
   }
-  const shown = state.me ? visibleTests(state.me.role, access).map(test => test.key) : MAIN_TESTS.map(test => test.key);
+  if (countsDays()) {
+    const { studentHome } = await import('./student-home.js?v=70');
+    if (!onHome() || state.me?.id !== userId) return;
+    return studentHome(app(), {
+      name: state.me.first_name, sessions, xp: avXp, role: state.me.role, access,
+      onLight: () => lightFlame(sb, userId),
+    });
+  }
+  const shown = visibleTests(state.me.role, access).map(test => test.key);
   const pct = Math.round(shown.filter(key => done.includes(key)).length / shown.length * 100);
   app().innerHTML = `
   <div class="bento">
@@ -1046,6 +1075,7 @@ async function route() {
     location.hash = '#/avatar'; return;
   }
   renderShell();
+  document.body.classList.toggle('landing', !!document.querySelector('#app > .ld') && !state.me && onHome());
   const view = views[name || 'home'] || views.home;
   const hash = location.hash;
   const isEducation = ['specialties','universities','applicant'].includes(name);
@@ -1173,7 +1203,7 @@ async function startAuth() {
   }
   const name = (location.hash || '#/').split('/')[1];
   if (['specialties','universities','applicant'].includes(name) && !state.me) return;
-  if (['', 'home'].includes(name) && !state.me) return;
+  if (['', 'home'].includes(name) && !state.me && document.body.classList.contains('landing')) return;
   route();
 }
 startAuth();
