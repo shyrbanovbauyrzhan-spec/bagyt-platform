@@ -6,8 +6,8 @@ import { ABOUT } from '../tests/about-tests.js?v=68';
 import { specGroups, specUniversityNames } from '../spec/view.js?v=67';
 import careerVisuals from '../spec/career-visuals.js?v=58';
 import { say } from './test-sections.js?v=68';
-import { testSection, aboutBlock, characterOf, marked } from './test-report.js?v=69';
-import { loadPlain } from './plain.js?v=69';
+import { testSection, aboutBlock, characterOf, marked } from './test-report.js?v=72';
+import { loadPlain } from './plain.js?v=72';
 import { hexagon } from './figures.js?v=68';
 import { PORTRAITS } from './portrait-texts.js?v=68';
 import { scale, list } from './evidence.js?v=65';
@@ -328,10 +328,11 @@ function nextSteps(careers, details) {
   ] };
 }
 
-export async function fullReport(sessions, resources, student = {}) {
+// opened: keys of the tests this student has access to; null means all of them.
+export async function fullReport(sessions, resources, student = {}, opened = null) {
   const latest = latestSessions(sessions), name = student.first_name || '', plain = await loadPlain(resources);
   const result = recommend(latest), { model, careers } = result, details = await careerDetails(careers);
-  const missing = MAIN_TESTS.filter(test => !latest.has(test.key));
+  const missing = MAIN_TESTS.filter(test => !latest.has(test.key) && (!opened || opened.includes(test.key)));
   const tests = orderedTests.filter(test => test.key !== 'anketa').map(test => testSection(test.key, latest.get(test.key)?.result, resources, plain, { name, testName: testName(test), brief: !MAIN_TESTS.includes(test) })).filter(Boolean);
   const traitsOf = Object.fromEntries(PORTRAITS.map(portrait => [portrait.id, portrait.traits.map(trait => readTrait(trait, latest, plain)).filter(Boolean)]));
   const traits = Object.values(traitsOf).flat(), context = { latest, resources, plain, model, traits, traitsOf, tests, missing, careers, name, details };

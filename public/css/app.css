@@ -1396,3 +1396,7 @@ svg.story-emblem *{animation:none}
  .rp-about{grid-template-columns:1fr}.rp-about .story-image,.rp-about svg.story-emblem{width:120px}
  .result-actions .btn{flex:1 1 100%;text-align:center}
 }
+
+/* student codes */
+.code-input{font-size:1.35rem;letter-spacing:.08em;text-transform:uppercase}
+.own-code b{font-size:1.25rem;letter-spacing:.06em}
