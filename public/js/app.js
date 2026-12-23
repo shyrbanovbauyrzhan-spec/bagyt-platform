@@ -277,6 +277,14 @@ async function enterByCode(code, note) {
 
 // ---------- group link: #/s/SLUG  (name, school, gender -> a code of one's own -> tests)
 const CLAIM_KEY = 'bagyt-claim';
+// '' when nothing was written, null when it cannot be a phone number. Kazakh numbers become +7XXXXXXXXXX.
+function cleanPhone(value) {
+  const digits = value.replace(/\D/g, '');
+  if (!digits) return value.trim() ? null : '';
+  if (digits.length === 10 && digits[0] === '7') return '+7' + digits;
+  if (digits.length === 11 && /^[78]/.test(digits)) return '+7' + digits.slice(1);
+  return value.trim().startsWith('+') && digits.length >= 11 && digits.length <= 15 ? '+' + digits : null;
+}
 views.s = async (slug) => {
   if (!sb) return;
   const hash = location.hash;
@@ -309,6 +317,7 @@ views.s = async (slug) => {
         <label>${t('first_name')}<input name="first" required maxlength="40" autocomplete="given-name"></label>
         <label>${tr(['Тегі', 'Фамилия', 'Surname'])}<input name="last" required maxlength="60" autocomplete="family-name"></label>
         <label>${t('school')}<input name="school" required maxlength="120"></label>
+        <label>${tr(['Телефон нөмірің (міндетті емес)', 'Номер телефона (необязательно)', 'Phone number (optional)'])}<input name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="+7 7__ ___ __ __"><small class="muted">${tr(['Нөміріңді тек консультация өткізетін маман көреді.', 'Номер увидит только специалист, который проводит консультацию.', 'Only the specialist who gives the consultation sees it.'])}</small></label>
         <fieldset class="roles g2"><legend>${t('gender')}</legend>${['m', 'f'].map((g) => `<label class="role-card small"><input type="radio" name="gender" value="${g}" required><span class="rc-ic">${icon('user', 32)}</span><b>${t('gender_' + g)}</b></label>`).join('')}</fieldset>
         <label class="check"><input type="checkbox" name="ok" required> <span>${t('consent')}</span></label>
         <label class="check"><input type="checkbox" name="live"> <span>${tr(['Нәтижемді тікелей эфирде талдауға өзім де, ата-анам да келісеміз. (Міндетті емес, белгілемесең де тест ашылады.)', 'Я и мои родители согласны на разбор моего результата в прямом эфире. (Необязательно, тесты откроются и без этого.)', 'My parents and I agree to my result being discussed live on air. (Optional, the tests open either way.)'])}</span></label>
@@ -324,6 +333,12 @@ views.s = async (slug) => {
     if (button.disabled) return;
     const person = [slug, form.first.value.trim(), form.last.value.trim()].join('|');
     if (!isClean(form.first.value) || !isClean(form.last.value)) { note.textContent = t('bad_words'); return; }
+    const phone = cleanPhone(form.phone.value);
+    if (phone === null) {
+      note.textContent = tr(['Телефон нөмірін қайта тексерші. Жазғың келмесе, бос қалдыра бер.', 'Проверь номер телефона. Если не хочешь указывать, оставь поле пустым.', 'Check the phone number, or leave it empty.']);
+      form.phone.focus();
+      return;
+    }
     // The key lets a repeated request return the same code instead of using up a second one.
     let claim;
     try { claim = JSON.parse(preferences.getItem(CLAIM_KEY)); } catch { /* A new key is made below. */ }
@@ -338,9 +353,9 @@ views.s = async (slug) => {
     try {
       let code;
       for (let attempt = 0; !code; attempt++) {
-        const { data: given, error: failed } = await withDeadline(sb.rpc('claim_code', {
+        const { data: given, error: failed } = await withDeadline(sb.rpc('join_link', {
           p_slug: slug, p_key: claim.key, p_first: form.first.value, p_last: form.last.value, p_school: form.school.value,
-          p_gender: form.gender.value, p_live: form.live.checked, p_lang: getLang(),
+          p_gender: form.gender.value, p_live: form.live.checked, p_lang: getLang(), p_phone: phone,
         }), 30000).catch((late) => ({ error: late }));
         if (given) code = given;
         else if (/NO_CODES|LINK_CLOSED|FILL_REQUIRED/.test(failed?.message)) throw failed;
@@ -1088,12 +1103,13 @@ views.counselor = async (sub, id) => {
 
 async function counselorStudent(id) {
   const hash = location.hash;
-  const [{ data: s }, { data: sess }, { data: codes }, { data: unt }] = await Promise.all([
+  const [{ data: s }, { data: sess }, { data: codes }, { data: unt }, { data: contact }] = await Promise.all([
 
     sb.from('profiles').select('*').eq('id', id).maybeSingle(),
     sb.from('test_sessions').select('*').eq('user_id', id).order('started_at'),
     sb.from('promo_codes').select('*').eq('assigned_to', id),
     sb.from('unt_scores').select('*').eq('student_id', id).order('created_at', { ascending: false }),
+    state.me.role === 'admin' ? sb.from('student_contacts').select('phone').eq('user_id', id).maybeSingle() : { data: null },
     loadTestResources()]);
   if (location.hash !== hash) return;
   if (!s) { app().innerHTML = `<p>${t('not_found')}</p>`; return; }
@@ -1101,7 +1117,8 @@ async function counselorStudent(id) {
   app().innerHTML = `
   <p><a href="#/counselor/students" class="link">← ${t('back')}</a></p>
   <div class="page-head"><h1>${displayName(s)}</h1><span class="badge">${s.grade ? s.grade + ' · ' : ''}${esc(s.school || '')} · ${esc(s.city || '')}</span></div>
-  <p><a class="btn ghost" href="#/consultation/${encodeURIComponent(s.id)}">${consultationLabel()}</a></p>
+  <p class="row"><a class="btn ghost" href="#/consultation/${encodeURIComponent(s.id)}">${consultationLabel()}</a>
+    ${contact ? `<a class="btn ghost" href="tel:${esc(contact.phone)}">${tr(['Телефоны', 'Телефон', 'Phone'])}: ${esc(contact.phone)}</a>` : ''}</p>
   <div class="grid2">
     <section class="surface pad"><h2>${t('c_give_access')}</h2>
       ${live.length ? `<ul class="list">${live.map((c) => `<li class="wrap"><b>${t('kind_' + c.kind)}</b><span class="muted">${untilDate(c.expires_at)}</span>
@@ -1317,10 +1334,13 @@ async function adminLinkStudents(slug) {
     <section class="surface pad"><div class="row between"><h2>${esc(students[0]?.link_name || '')} · ${students.length}</h2>
       ${students.length ? `<button class="btn small" id="csv">${tr(['Excel-ге жүктеу', 'Скачать для Excel', 'Download for Excel'])}</button>` : ''}</div>
       ${students.length ? `<ul class="list">${students.map(studentRow).join('')}</ul>` : `<p class="muted">${t('nothing_yet')}</p>`}</section>`;
-  if (students.length) $('#csv').onclick = () => {
-    const head = [['Тегі', 'Фамилия', 'Surname'], ['Аты', 'Имя', 'First name'], ['Мектебі', 'Школа', 'School'], ['Промокод', 'Промокод', 'Code'], ['Біткен тест', 'Пройдено тестов', 'Tests done'], ['Эфирге келісім', 'Согласие на эфир', 'Consent for air']];
+  if (students.length) $('#csv').onclick = async () => {
+    let phones;
+    try { phones = new Map((await allRows(() => sb.from('student_contacts').select('user_id,phone').order('user_id'))).map((c) => [c.user_id, c.phone])); }
+    catch (error) { return fail(error); }
+    const head = [['Тегі', 'Фамилия', 'Surname'], ['Аты', 'Имя', 'First name'], ['Мектебі', 'Школа', 'School'], ['Промокод', 'Промокод', 'Code'], ['Біткен тест', 'Пройдено тестов', 'Tests done'], ['Эфирге келісім', 'Согласие на эфир', 'Consent for air'], ['Телефоны', 'Телефон', 'Phone']];
     saveFile('bagyt-oqushylar.csv', [head.map((h) => csvCell(tr(h))), ...students.map((s) => [s.last_name, s.first_name, s.school, s.code,
-      `${s.done.length} (${s.tests?.length ?? ''})`, s.live_ok ? tr(['иә', 'да', 'yes']) : tr(['жоқ', 'нет', 'no'])].map(csvCell))].map((line) => line.join(';')).join('\r\n'));
+      `${s.done.length} (${s.tests?.length ?? ''})`, s.live_ok ? tr(['иә', 'да', 'yes']) : tr(['жоқ', 'нет', 'no']), phones.get(s.id)?.slice(1)].map(csvCell))].map((line) => line.join(';')).join('\r\n'));
   };
 }
 
