@@ -348,4 +348,84 @@ export const universityProfiles = {
       ['Туризм мен меймандостық бағыттарына маманданған университет. Қонақүй және туристік қызмет бағдарламаларын салыстыруға болады','Университет специализируется на туризме и гостеприимстве. Можно сравнить программы гостиничного и туристского сервиса','A specialised tourism and hospitality university with hotel and tourism service programmes'],
     ],
   },
+  '003': {
+    contact: 'https://admission.yu.edu.kz/',
+    programs: 'https://admission.yu.edu.kz/2026/06/09/6b07118-tengiz-koeligi-zhaene-tehnologiyalary/',
+    study: [
+      ['Теңіз көлігі бағдарламасы кеме пайдалану мен порттағы тасымалды ұйымдастыруға бағытталады','Морской транспорт включает эксплуатацию судов и организацию портовых перевозок','Marine transport covers vessel operations and the organisation of port logistics'],
+      ['Мұнай-газ инжинирингі мен теңіз құқығын да бөлек бағдарлама ретінде оқуға болады','Нефтегазовый инжиниринг и морское право доступны как отдельные программы','Oil and gas engineering and maritime law are separate study options'],
+    ],
+    note: ['2026 жылы мектептен кейін «Теңіз көлігі және технологиялары» бағдарламасына құжат тапсыру үшін ҰБТ шегі — 50 балл.','Для подачи документов после школы на программу морского транспорта в 2026 году порог ЕНТ — 50 баллов.','The 2026 school-leaver application threshold for Marine Transport and Technology is 50 UNT points.'],
+    noteSource: 'https://admission.yu.edu.kz/2026/06/09/6b07118-tengiz-koeligi-zhaene-tehnologiyalary/',
+  },
+  '015': {
+    contact: 'https://zhetysu.edu.kz/оқуға-қабылдау-3/',
+    programs: 'https://zhetysu.edu.kz/бакалавриат-2/',
+    study: [
+      ['Педагогика бағытындағы бағдарламалар пән бойынша бөлінген және арнайы емтихан тәртібі бөлек көрсетілген','Педагогические программы разделены по предметам, требования специального экзамена опубликованы отдельно','Teacher education is organised by subject, with separate special exam requirements'],
+      ['Ақпараттық жүйелерде компьютерлік технологиялар бағыты ұсынылады','В информационных системах есть траектория компьютерных технологий','Information systems includes a computer technology pathway'],
+    ],
+    intakeHistory: [{ year: '2025–2026', total: 1586, scope: 'undergraduate', source: 'https://zhetysu.edu.kz/2025/09/18/freshman-party-%D0%B6%D0%B5%D1%82%D1%96%D1%81%D1%83-style-%D1%81%D1%82%D1%83%D0%B4%D0%B5%D0%BD%D1%82%D1%82%D0%B5%D1%80-%D2%9B%D0%B0%D1%82%D0%B0%D1%80%D1%8B%D0%BD%D0%B0-%D2%9B%D0%B0/' }],
+  },
+  '016': {
+    contact: 'https://wku.edu.kz/ru/',
+    programs: 'https://wku.edu.kz/images/2026/report-rektor2025-ru.pdf#page=3',
+    study: [
+      ['Мұғалім даярлауда химия, биология, физика мен тілді оқыту бағдарламалары бар','В подготовке учителей есть химия, биология, физика и преподавание языков','Teacher education options include chemistry, biology, physics and languages'],
+      ['Мектепке дейінгі және бастауыш білім беру бағдарламалары жеке ұсынылады','Дошкольное и начальное образование представлены отдельными программами','Early years and primary education are available as separate programmes'],
+    ],
+  },
+  '032': {
+    contact: 'https://www.kstu.kz/2026-2027-o-u-zhylyna-arnal-o-u-ny/',
+    programs: 'https://www.kstu.kz/kafedra-dizajn-arhitektura/?lang=ru',
+    study: [
+      ['Құрылыс бағыты автомобиль жолдарын салу мен пайдалануды қамтиды','Строительное направление охватывает строительство и эксплуатацию автодорог','The construction pathway covers building and operating roads'],
+      ['Кеңістік сәулеті мен тау-кен ісін бөлек бағдарлама ретінде қарауға болады','Архитектура средовых пространств и горное дело — отдельные программы','Environmental architecture and mining are separate programmes'],
+    ],
+    paid: { year: '2026–2027', source: 'https://www.kstu.kz/wp-content/uploads/2023/02/porogovyj-bal-rus.pdf', groups: {"B044":50,"B045":50,"B046":50,"B047":50,"B050":50,"B057":55,"B058":60,"B059":50,"B060":50,"B061":50,"B062":50,"B063":50,"B064":50,"B065":50,"B071":50,"B073":90,"B074":50,"B075":50,"B076":50,"B094":50,"B095":50,"B126":50,"B162":50,"B171":50,"B271":50} },
+    note: ['Кестеде университет 2026–2027 оқу жылына ұсынған күндізгі толық оқу шектері берілген.','В таблице указаны предложенные вузом пороги очного полного обучения на 2026–2027 год.','The table gives the university’s proposed 2026–2027 full-time admission thresholds.'],
+    noteSource: 'https://www.kstu.kz/wp-content/uploads/2023/02/porogovyj-bal-rus.pdf',
+  },
+  '035': {
+    phone: '+7 7162 72 11 12',
+    contact: 'https://shokan.edu.kz/ru/contacts/',
+    programs: 'https://shokan.edu.kz/kk/undergraduate/',
+    study: [
+      ['Медицина мен педагогика бағдарламалары бакалавриат қабылдауында бөлек берілген','Медицинские и педагогические программы выделены отдельно при приёме','Medical and teacher-education programmes have separate admission pathways'],
+      ['Медициналық бағытты таңдағанда психометриялық сынаққа қойылатын талапты қара','Для медицинских программ проверь требования психометрического тестирования','For medical pathways, check the psychometric testing requirements'],
+    ],
+    studySource: 'https://shokan.edu.kz/kk/undergraduate/',
+  },
+  '042': {
+    contact: 'https://shakarim.edu.kz/',
+    programs: 'https://shakarim.edu.kz/storage/files/01K96XMB6SMWJD0FAS7A4HHRB4.pdf#page=35',
+    study: [
+      ['Ветеринария мен ауыл шаруашылығына қатысты бағыттар денсаулық сақтау және өндіріс жағынан бөлек қарастырылады','Ветеринария и сельскохозяйственные направления ведут к разным профессиональным траекториям','Veterinary and agricultural degrees lead to different professional pathways'],
+      ['Биология мен биоресурстарға қызығатын талапкер жаратылыстану бағдарламаларын қарай алады','Тем, кому интересны биология и биоресурсы, стоит посмотреть естественно-научные программы','Applicants interested in biology and resources can explore the natural sciences pathways'],
+    ],
+  },
+  '057': {
+    contact: 'https://aues.edu.kz/ru',
+    programs: 'https://aues.edu.kz/frontend/web/uploads/bachelor-admission-rule/1646308327_EMJ8xB.pdf#page=11',
+    study: [
+      ['Энергетика бағытына қоса телекоммуникация мен ақпараттық технологиялар оқытылады','Помимо энергетики, доступны телекоммуникации и информационные технологии','Alongside power engineering, the university offers telecommunications and information technology'],
+      ['Өнеркәсіптік су дайындау бағдарламасы технологиялық жүйелерге бағытталған','Промышленная водоподготовка ориентирована на технологические системы','Industrial water treatment focuses on process systems'],
+    ],
+  },
+  '083': {
+    contact: 'https://almau.edu.kz/en/admission-conditions/',
+    programs: 'https://almau.edu.kz/ru/bakalavr-shkoly/?id=77',
+    study: [
+      ['Логистикада тасымалды жоспарлау, қор мен қойма жұмысын басқару оқытылады','В логистике изучают планирование перевозок, управление запасами и работу склада','Logistics covers transport planning, stock management and warehouse operations'],
+      ['Маркетингте бренд, деректерді талдау және цифрлық арналар бойынша жұмысқа дайындалады','Маркетинг включает работу с брендами, аналитикой и цифровыми каналами','Marketing prepares students for brand, analytics and digital channel work'],
+    ],
+  },
+  '174': {
+    contact: 'https://mnu.kz/ru/',
+    programs: 'https://mnu.kz/ru/educational/law/',
+    study: [
+      ['Құқық бағдарламасы заң құжаттарын жазу мен оқу сотында іс жүргізуді қамтиды','Юридическая программа включает составление документов и учебные судебные процессы','Law includes legal drafting and simulated court proceedings'],
+      ['Студент халықаралық құқық немесе құқық қорғау қызметі бойынша тереңдете оқи алады','Можно выбрать концентрацию по международному праву или правоохранительной деятельности','Students can specialise in international law or law enforcement'],
+    ],
+  },
 };
