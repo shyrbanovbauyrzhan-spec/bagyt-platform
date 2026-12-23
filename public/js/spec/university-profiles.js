@@ -1,6 +1,9 @@
 // Selected details from institutional admissions pages. Years apply only to the stated metric.
 export const universityProfiles = {
   '007': {
+    paid: { source: 'https://abiturient.abaiuniversity.edu.kz/uploads/minimum%20scores.pdf', groups: {
+      B001: 80, B002: 80, B003: 80, B008: 80, B009: 80, B041: 70, B046: 65, B050: 70, B055: 70, B057: 70,
+    } },
     title: ['Абай атындағы Қазақ ұлттық педагогикалық университеті','Казахский национальный педагогический университет имени Абая','Abai Kazakh National Pedagogical University'],
     address: ['Алматы, Достық даңғылы, 13','Алматы, проспект Достык, 13','13 Dostyk Avenue, Almaty'],
     phone: '+7 727 390 60 04',
@@ -21,6 +24,12 @@ export const universityProfiles = {
     contact: 'https://welcome.kaznu.kz/kz/19389/page',
     programs: 'https://welcome.kaznu.kz/kz/',
     intake: { year: '2026–2027', total: 6236, source: 'https://www.farabi.university/news/106498?lang=kz' },
+    intakeHistory: [{ year: '2025–2026', total: 6625, scope: 'firstYear', source: 'https://farabi.university/news/100280?lang=kz' }],
+    paid: {
+      year: '2026–2027',
+      source: 'https://welcome.kaznu.kz/media/admissions/bachelor/editor/2026-2027-porog-bally_3yzxkra_m4T9Eg9.pdf',
+      groups: { B001: 75, B005: 75, B013: 75, B015: 75, B016: 80, B017: 80, B018: 100, B019: 75, B029: 80, B031: 80, B032: 70, B033: 70, B034: 70, B035: 80, B036: 80, B037: 80, B038: 70, B039: 70, B040: 70, B041: 70, B042: 80, B043: 70, B044: 70, B045: 70, B046: 70, B047: 70, B049: 75, B050: 70, B051: 70, B052: 70, B053: 80, B054: 70, B055: 95, B056: 70, B057: 90, B058: 95, B059: 70, B060: 70, B061: 70, B062: 70, B063: 70, B067: 70, B068: 75, B071: 75, B072: 75, B073: 75, B074: 70, B075: 70, B076: 70, B080: 70, B084: 75, B085: 80, B089: 75, B090: 70, B091: 75, B093: 75, B094: 70, B095: 70, B096: 70, B098: 75, B134: 70, B135: 70, B140: 70, B141: 70, B142: 80, B157: 90, B158: 90, B162: 70, B234: 70, BM086: 110, BM087: 90 },
+    },
     study: [
       ['Биология және биотехнология','Биология и биотехнология','Biology and biotechnology'],
       ['Филология','Филология','Philology'],
@@ -34,6 +43,9 @@ export const universityProfiles = {
     },
   },
   '522': {
+    paid: { year: '2026–2027', source: 'https://astanait.edu.kz/kz/how-to-apply', groups: {
+      B042: 70, B044: 70, B049: 75, B057: 70, B058: 70, B059: 70, B062: 70, B063: 70,
+    } },
     address: ['Астана, Мәңгілік Ел даңғылы, 55/1, EXPO, C1 блогы','Астана, проспект Мәңгілік Ел, 55/1, EXPO, блок C1','55/1 Mangilik El Avenue, EXPO Block C1, Astana'],
     phone: '+7 7172 64 57 10', email: 'admission@astanait.edu.kz',
     contact: 'https://astanait.edu.kz/kz/contacts',
@@ -47,6 +59,7 @@ export const universityProfiles = {
     noteSource: 'https://astanait.edu.kz/kz/how-to-apply',
   },
   '013': {
+    intakeHistory: [{ year: '2025–2026', total: 7000, approximate: true, scope: 'all', source: 'https://enu.kz/kz/news/7662' }],
     address: ['Астана, Сәтбаев көшесі, 2','Астана, улица Сатпаева, 2','2 Satpayev Street, Astana'],
     phone: '+7 7172 70 94 50',
     contact: 'https://enu.kz/kz/page/applicants/contacts-of-the-admission-committee',
@@ -71,9 +84,9 @@ export const universityProfiles = {
     ],
   },
   '026': {
-    address: ['Алматы, Төле би көшесі, 94','Алматы, улица Толе би, 94','94 Tole Bi Street, Almaty'],
+    address: ['Алматы, Бөгенбай батыр көшесі, 151','Алматы, улица Богенбай батыра, 151','151 Bogenbay Batyr Street, Almaty'],
     phone: '+7 727 338 70 27',
-    contact: 'https://kaznmu.edu.kz/ru/контакты/',
+    contact: 'https://kaznmu.edu.kz/Түсушілерге/бакалавриат/',
     programs: 'https://do.kaznmu.edu.kz/bilim-beru-ba-darlamalary/kk-bakalavriat/',
     study: [
       ['Медицина, педиатрия және стоматология','Медицина, педиатрия и стоматология','Medicine, paediatrics and dentistry'],
@@ -120,5 +133,76 @@ export const universityProfiles = {
     ],
     note: ['2026–2027 оқу ақысының кестесі қабылдау бетінде жарияланған. Төлемді жоспарлағанда бағдарлама ақысы мен студенттік жарнаны бірге қара.','Тарифы на 2026–2027 год опубликованы на странице приёма. При планировании расходов учитывай стоимость программы и студенческий взнос.','The admissions page lists 2026–2027 tuition. Budget for both programme fees and the student contribution.'],
     noteSource: 'https://kbtu.edu.kz/kz/khbtu-khabyldau-komyssyiasy',
+  },
+  '001': {
+    address: ['Астана, Абай көшесі, 47','Астана, улица Абая, 47','47 Abay Street, Astana'],
+    phone: '+7 7172 53 95 12',
+    contact: 'https://amu.edu.kz/ru/infocenter/news/15237/',
+    programs: 'https://amu.edu.kz/postupayushchim/abiturientam/statistika-priema-dokumentov-na-konkurs-po-platnomu-obucheniyu-na-2025-2026-uchebnyy-god/',
+    study: [
+      ['Клиникалық бағыттар — медицина, стоматология және педиатрия','Клинические направления — медицина, стоматология и педиатрия','Clinical tracks in medicine, dentistry and paediatrics'],
+      ['Фармация — негізгі және қос дипломды бағдарлама','Pharmacy — standard and dual-degree programmes','Pharmacy through standard and dual-degree programmes'],
+      ['Мейіргер ісі және аурулардың алдын алу','Сестринское дело и профилактическая медицина','Nursing and preventive medicine'],
+    ],
+    paid: { year: '2026–2027', groups: { B084: 70, B085: 70, BM086: 90, BM087: 100, BM088: 70, BM089: 70 } },
+  },
+  '021': {
+    address: ['Алматы, Жандосов көшесі, 55','Алматы, улица Жандосова, 55','55 Zhandosov Street, Almaty'],
+    contact: 'https://narxoz.edu.kz/Contacts',
+    programs: 'https://narxoz.edu.kz/education/bachelor',
+    study: [
+      ['Бизнес мектебінде қаржы мен экономиканы салыстыра аласың','В бизнес-школе можно сравнить финансы и экономику','The business school offers both finance and economics'],
+      ['Құқық пен мемлекеттік басқару жеке мектепте оқытылады','Право и государственное управление преподают в отдельной школе','Law and public administration have a dedicated school'],
+      ['Цифрлық технологиялар бойынша IT бағдарламаларын қара','IT-программы собраны в школе цифровых технологий','Explore IT programmes in the digital technology school'],
+    ],
+  },
+  '036': {
+    address: ['Қостанай, Тәуелсіздік көшесі, 118','Костанай, улица Тауелсиздик, 118','118 Tauelsizdik Street, Kostanay'],
+    phone: '+7 7142 54 28 49',
+    contact: 'https://www.ksu.edu.kz/kz/enrollee/',
+    programs: 'https://www.ksu.edu.kz/kz/enrollee/profilnye-predmety-ent/',
+    study: [
+      ['Пән мұғалімдерін дайындау және педагогика','Подготовка учителей-предметников и педагогика','Subject teacher training and pedagogy'],
+      ['Агрономия мен ветеринария — ауыл шаруашылығындағы екі бөлек оқу жолы','Агрономия и ветеринария — разные направления в сельском хозяйстве','Agronomy and veterinary medicine are separate agricultural pathways'],
+    ],
+    paid: { year: '2026–2027', source: 'https://ksu.edu.kz/kz/rectors-blog/rules/ped-test/?p=10', groups: { B049: 75 } },
+  },
+  '037': {
+    address: ['Түркістан, Бекзат Саттарханов даңғылы, 29','Туркестан, проспект Бекзата Саттарханова, 29','29 Bekzat Sattarkhanov Avenue, Turkistan'],
+    contact: 'https://talapker.ayu.edu.kz/?lang=kk',
+    programs: 'https://talapker.ayu.edu.kz/?lang=kk',
+    study: [
+      ['Медицинада клиникалық тәжірибеге көңіл бөлінеді','В медицинской подготовке уделяют внимание клинической практике','Clinical practice is part of medical training'],
+      ['Мұғалім даярлау бағдарламаларын пән бойынша салыстыруға болады','Программы подготовки учителей можно сравнить по предмету','Teacher-training programmes can be compared by subject'],
+    ],
+    studySource: 'https://ayu.edu.kz/birimler/kz/4-tip-fakultesi/hakkimizda',
+    intakeHistory: [{ year: '2025–2026', total: 2500, approximate: true, scope: 'firstYear', source: 'https://ayu.edu.kz/ru/haberler/764' }],
+  },
+  '302': {
+    address: ['Қаскелең, Абылай хан көшесі, 1/1','Каскелен, улица Абылай хана, 1/1','1/1 Abylai Khan Street, Kaskelen'],
+    phone: '+7 727 307 95 65', email: 'info@sdu.edu.kz',
+    contact: 'https://sdu.edu.kz/en/contact-us-4/',
+    programs: 'https://sdu.edu.kz/akparattyk-zhueler/',
+    study: [
+      ['Ақпараттық жүйелерде деректермен жұмыс пен бизнеске арналған бағдарламалар әзірлеу','В информационных системах изучают работу с данными и разработку для бизнеса','Information systems combines data and software for businesses'],
+      ['Менеджментте операцияларды ұйымдастыру және команда басқару','В менеджменте изучают организацию операций и управление командами','Management covers operations and leading teams'],
+    ],
+    paid: { groups: {
+      B044: { score: 60, title: ['Менеджмент','Менеджмент','Management'], source: 'https://sdu.edu.kz/aleumettik-gylymdar-business-zhane-kukyk-mektebi/bachelor-bslawkz/management-bakalavriat-kz/' },
+      B057: { score: 50, title: ['Ақпараттық жүйелер','Информационные системы','Information systems'], source: 'https://sdu.edu.kz/akparattyk-zhueler/' },
+    } },
+  },
+  '034': {
+    address: ['Қызылорда, Назарбаев даңғылы, 15, №5 оқу ғимараты','Кызылорда, проспект Назарбаева, 15, учебный корпус №5','Building 5, 15 Nazarbayev Avenue, Kyzylorda'],
+    phone: '+7 7242 71 07 45',
+    contact: 'https://korkyt.edu.kz/article/2704',
+    programs: 'https://korkyt.edu.kz/departments/8',
+    study: [
+      ['Биология, география және химия бойынша пән мұғалімдерін даярлау','Подготовка учителей биологии, географии и химии','Teacher education in biology, geography and chemistry'],
+      ['Педагогикалық бағытқа түсу үшін арнаулы емтихан өткізіледі','На педагогических направлениях проводится специальный вступительный экзамен','Teacher education requires a special entrance exam'],
+    ],
+    note: ['Экономика мен басқаруға қызықсаң, университеттің сол бағытқа арналған бағдарламаларын бөлек салыстыр.','Если интересуют экономика и управление, сравни программы этого направления отдельно.','If you are interested in economics and management, compare the programmes in that department.'],
+    noteSource: 'https://korkyt.edu.kz/departments/1',
+    intakeHistory: [{ year: '2025–2026', total: 4252, scope: 'all', source: 'https://korkyt.edu.kz/ru/article/2053' }],
   },
 };
