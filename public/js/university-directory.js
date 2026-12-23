@@ -23,7 +23,12 @@ function load(name) {
   return dataCache.get(name);
 }
 const universityName = (id, item) => tr(universityProfiles[id]?.title) || item.name;
-const humanPlace = item => item.city || item.region;
+const regions = { 'ЗКО':'Батыс Қазақстан облысы', 'Туркестанская обл.':'Түркістан облысы', 'Улытауская обл.':'Ұлытау облысы',
+  'Карагандинская обл.':'Қарағанды облысы', 'Актюбинская обл.':'Ақтөбе облысы', 'Абайская обл.':'Абай облысы' };
+const humanPlace = item => {
+  const place = (item.city || item.region || '').replace(/^г\.\s*/, '');
+  return regions[place] || place;
+};
 const groupTitle = (groups, key) => tr(groups[key]) || key;
 const linksSections = [
   ['#/specialties', ['Мамандықтар','Профессии','Careers']],
