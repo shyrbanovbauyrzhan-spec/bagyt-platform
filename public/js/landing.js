@@ -1,7 +1,7 @@
 // BAĞYT · the public home page. It has its own header, so the usual side menu is hidden while it is open.
 import { getLang, tr } from './i18n.js?v=39';
-import { CHARACTERS } from './avatar.js?v=74';
-import { petSvg } from './pets.js?v=74';
+import { CHARACTERS } from './avatar.js?v=75';
+import { petSvg } from './pets.js?v=75';
 
 const pic = (name, { alt = '', lazy = true, w = 300, h = 300 } = {}) => `<img src="img/home/${name}.webp" alt="${alt}" width="${w}" height="${h}" ${lazy ? 'loading="lazy"' : ''} decoding="async">`;
 const STAR = 'M50 8L62 37L93 39L69 59L77 90L50 73L23 90L31 59L7 39L38 37Z';

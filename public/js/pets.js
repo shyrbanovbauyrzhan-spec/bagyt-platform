@@ -1,4 +1,5 @@
 // BAĞYT · our own animal characters with a living flame. Pure SVG, animated by css/look.css.
+// Between moods the character lives: act() makes it wave, dance, look around, stretch, doze and more.
 // petSvg(id, mood): mood is 'burn' (flame alight), 'joy', 'low' (flame fading) or 'cold' (freezing).
 const INK = '#17182f';
 const HEAD = 'M200 50C288 48 344 98 345 172C346 206 330 236 304 254C276 275 238 284 200 284C162 284 124 275 96 254C70 236 54 206 55 172C56 98 112 48 200 50Z';
@@ -20,6 +21,7 @@ const path = (d, fill, width = 6, extra = '') => `<path d="${d}" fill="${fill}" 
 const line = (d, color = INK, width = 6, extra = '') => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round" ${extra}/>`;
 const plain = (d, fill, extra = '') => `<path d="${d}" fill="${fill}" ${extra}/>`;
 const mirror = (shape) => `${shape}<g transform="matrix(-1 0 0 1 400 0)">${shape}</g>`;
+const pair = (left, right) => `${left}<g transform="matrix(-1 0 0 1 400 0)">${right}</g>`;
 const spots = (list, fill) => list.map(([x, y, rx, ry, turn]) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" transform="rotate(${turn} ${x} ${y})" fill="${fill}"/>`).join('');
 
 // a, b: light and dark fur; belly; iris; muzzle; nose; paw; scarf. Shapes are drawn on a 400 × 470 field.
@@ -146,6 +148,8 @@ export function petSvg(name, mood = 'burn', { still = false, size = 1, cls = '',
   const cool = (d) => plain(d, '#5b7dff', 'class="pt-cool"');
   const tuftFill = p.tuftColor || fur;
   const cold = mood === 'cold';
+  // Only a moving, burning character carries the spare arms, eyes and mouths for its acts.
+  const alive = !still && mood === 'burn';
   const worn = (slot) => ITEMS[wear?.[slot]]?.slot === slot ? ITEMS[wear[slot]].art : '';
   const tuft = ITEMS[wear?.head]?.cover ? '' : p.tuft;
 
@@ -160,42 +164,101 @@ export function petSvg(name, mood = 'burn', { still = false, size = 1, cls = '',
   const tail = p.tail ? `<g class="pt-tail"><path d="${p.tail}" fill="${INK}" stroke="${INK}" stroke-width="17" stroke-linejoin="round"/>${path(p.tail, p.tailColor || furBody, 3)}${p.tailMarks || ''}${cool(p.tail)}</g>` : '';
   const body = `<g class="pt-body"><path d="${BODY}" fill="${INK}" stroke="${INK}" stroke-width="17"/>${plain(BODY, furBody)}
     ${plain('M200 300C160 300 138 340 140 390C142 430 166 442 200 442C234 442 258 430 260 390C262 340 240 300 200 300Z', p.belly)}${p.chest || ''}${plain(BODY, warm, 'class="pt-warm"')}${cool(BODY)}</g>`;
-  const feet = `<g fill="${p.paw}" stroke="${INK}" stroke-width="7" stroke-linejoin="round">${mirror('<path d="M92 430C86 404 112 394 136 398C164 402 172 424 162 444C150 456 98 456 92 430Z"/><path d="M116 440v-12M136 442v-12" fill="none" stroke-width="5" stroke-linecap="round"/>')}</g>`;
+  const foot = (n) => `<g class="pt-foot f${n}"><path d="M92 430C86 404 112 394 136 398C164 402 172 424 162 444C150 456 98 456 92 430Z"/><path d="M116 440v-12M136 442v-12" fill="none" stroke-width="5" stroke-linecap="round"/></g>`;
+  const feet = `<g fill="${p.paw}" stroke="${INK}" stroke-width="7" stroke-linejoin="round">${pair(foot(1), foot(2))}</g>`;
   const scarf = `${path('M118 272C150 300 250 300 282 272C296 284 292 304 276 312C236 328 164 328 124 312C108 304 104 284 118 272Z', p.scarf)}${line('M126 290Q200 322 274 290', '#fff', 4, 'stroke-dasharray="2 13" opacity=".8"')}`;
   const ears = p.ear ? mirror(`<g class="pt-ear">${path(p.ear, INK, 17)}${plain(p.ear, p.earColor || fur)}${p.earIn ? plain(p.earIn, p.earInColor) : ''}${p.earTip || ''}${cool(p.ear)}</g>`) : '';
 
   const eye = (x) => `<g class="pt-eye"><ellipse cx="${x}" cy="176" rx="29" ry="35" fill="url(#${id}e)" stroke="${INK}" stroke-width="5"/><ellipse cx="${x}" cy="194" rx="17" ry="11" fill="${p.iris}" opacity=".55"/>
     <g class="pt-look"><circle cx="${x - 8}" cy="161" r="11" fill="#fff"/><circle cx="${x + 11}" cy="185" r="5.5" fill="#fff" opacity=".9"/><circle cx="${x - 2}" cy="201" r="4" fill="#ffd27a"/></g></g>`;
-  const eyes = mood === 'joy'
-    ? mirror(line('M114 186Q142 146 170 186', name === 'Panda' ? '#fff' : INK, 10))
+  const arc = line('M114 186Q142 146 170 186', name === 'Panda' ? '#fff' : INK, 10);
+  const other = (shape) => `<g transform="matrix(-1 0 0 1 400 0)">${shape}</g>`;
+  const restEyes = mood === 'joy'
+    ? mirror(arc)
     : `${eye(142)}${eye(258)}${mood === 'low' ? mirror(path('M106 172C108 136 176 130 178 168C160 156 126 158 106 172Z', p.lid || p.b, 5)) : ''}`;
+  const starEye = (x) => `<g><ellipse cx="${x}" cy="176" rx="33" ry="39" fill="url(#${id}e)" stroke="${INK}" stroke-width="5"/>${plain(STAR, '#fff', `transform="translate(${x} 172) scale(1.05)"`)}<circle cx="${x + 12}" cy="198" r="5" fill="#fff"/></g>`;
+  const eyes = !alive ? restEyes : `<g class="v e-rest">${restEyes}</g><g class="v e-shut">${mirror(arc)}</g><g class="v e-wink">${eye(142)}${other(arc)}</g><g class="v e-star">${starEye(142)}${starEye(258)}</g>
+    <g class="v e-sleep">${mirror(line('M114 176Q142 204 170 176', name === 'Panda' ? '#fff' : INK, 9))}</g>`;
   const brows = mirror(line(p.stern ? 'M118 126Q138 118 166 142' : p.bird ? 'M118 126Q138 118 162 126' : 'M118 128Q138 116 162 126', INK, 8, `class="pt-brow" opacity="${name === 'Owl' || name === 'Penguin' ? '.7' : '.9'}"`));
 
-  let snout;
-  if (p.bird) {
-    snout = `${mood === 'joy' ? path('M176 232Q200 244 224 232C220 256 212 268 200 268C188 268 180 256 176 232Z', '#c93a55', 5) : ''}
-      ${path(p.beak || 'M200 196C222 196 234 208 230 222C224 240 210 246 200 262C190 246 176 240 170 222C166 208 178 196 200 196Z', '#ffb52e', 6, mood === 'joy' ? 'transform="translate(0 32) scale(1 .84)"' : '')}${line('M184 210Q200 200 216 210', '#fff0b8')}
-      ${mood === 'joy' ? '' : line('M174 226Q200 238 226 226', INK, 5)}`;
-  } else {
-    snout = plain(p.wide ? 'M200 190C142 186 128 216 136 238C146 262 178 266 200 260C222 266 254 262 264 238C272 216 258 186 200 190Z' : 'M200 198C160 192 146 214 152 232C158 250 184 254 200 246C216 254 242 250 248 232C254 214 240 192 200 198Z', p.muzzle)
-      + (p.wide ? mirror(spots([[178, 212, 7, 10, 18]], INK)) : plain('M182 200Q200 190 218 200C222 210 208 222 200 222C192 222 178 210 182 200Z', p.nose) + line('M190 203Q197 199 204 202', '#fff', 4, 'opacity=".65"'));
-    if (mood === 'joy') snout += path('M172 230Q200 240 228 230C230 256 216 270 200 270C184 270 170 256 172 230Z', '#8e2446', 5) + plain('M184 258Q200 246 216 258Q210 268 200 268Q190 268 184 258Z', '#ff7d92');
-    else if (cold) snout += line('M176 240L184 233L192 240L200 233L208 240L216 233L224 240', INK, 5.5);
-    else snout += line(p.wide ? 'M174 234Q200 250 226 234' : 'M200 222V232M172 232Q186 248 200 233Q214 248 228 232');
-  }
+  const snoutOf = (mood) => {
+    let snout;
+      if (p.bird) {
+      snout = `${mood === 'joy' ? path('M176 232Q200 244 224 232C220 256 212 268 200 268C188 268 180 256 176 232Z', '#c93a55', 5) : ''}
+        ${path(p.beak || 'M200 196C222 196 234 208 230 222C224 240 210 246 200 262C190 246 176 240 170 222C166 208 178 196 200 196Z', '#ffb52e', 6, mood === 'joy' ? 'transform="translate(0 32) scale(1 .84)"' : '')}${line('M184 210Q200 200 216 210', '#fff0b8')}
+        ${mood !== 'burn' && mood !== 'low' && mood !== 'cold' ? '' : line('M174 226Q200 238 226 226', INK, 5)}`;
+    } else {
+      snout = plain(p.wide ? 'M200 190C142 186 128 216 136 238C146 262 178 266 200 260C222 266 254 262 264 238C272 216 258 186 200 190Z' : 'M200 198C160 192 146 214 152 232C158 250 184 254 200 246C216 254 242 250 248 232C254 214 240 192 200 198Z', p.muzzle)
+        + (p.wide ? mirror(spots([[178, 212, 7, 10, 18]], INK)) : plain('M182 200Q200 190 218 200C222 210 208 222 200 222C192 222 178 210 182 200Z', p.nose) + line('M190 203Q197 199 204 202', '#fff', 4, 'opacity=".65"'));
+      if (mood === 'none') return snout;
+      if (mood === 'joy') snout += path('M172 230Q200 240 228 230C230 256 216 270 200 270C184 270 170 256 172 230Z', '#8e2446', 5) + plain('M184 258Q200 246 216 258Q210 268 200 268Q190 268 184 258Z', '#ff7d92');
+      else if (cold) snout += line('M176 240L184 233L192 240L200 233L208 240L216 233L224 240', INK, 5.5);
+      else snout += line(p.wide ? 'M174 234Q200 250 226 234' : 'M200 222V232M172 232Q186 248 200 233Q214 248 228 232');
+    }
+    return snout;
+  };
+  const round = `${p.bird ? '' : line('M200 222V232')}${path('M200 236C214 236 220 246 218 256C216 268 208 272 200 272C192 272 184 268 182 256C180 246 186 236 200 236Z', '#8e2446', 5)}`;
+  const snout = alive ? `<g class="v m-rest">${snoutOf('burn')}</g><g class="v m-open">${snoutOf('joy')}</g><g class="v m-o">${snoutOf('none')}${round}</g>` : snoutOf(mood);
   const snow = cold ? path('M112 78C120 50 160 34 200 34C244 34 282 50 290 80C276 92 266 78 250 84C236 98 222 80 204 88C188 100 172 80 156 88C140 96 126 90 112 78Z', '#fff', 5) : '';
   const head = `<g class="pt-head">${p.behind ? p.behind + (p.behindTop || '') : ''}<path d="${HEAD}" fill="${INK}" stroke="${INK}" stroke-width="17"/>${ears}${tuft ? path(tuft, tuftFill, 8) : ''}${plain(HEAD, fur)}${tuft ? plain(tuft, tuftFill) : ''}
-    <g clip-path="url(#${id}c)">${p.face || ''}<ellipse cx="140" cy="92" rx="46" ry="20" transform="rotate(-24 140 92)" fill="#fff" opacity=".22"/>${mirror('<ellipse cx="98" cy="222" rx="22" ry="13" fill="#ff7f9c" opacity=".42"/>')}${plain(HEAD, warm, 'class="pt-warm"')}${cool(HEAD)}</g>
-    ${snout}${eyes}${brows}${worn('face')}${worn('head') || snow}</g>`;
+    <g clip-path="url(#${id}c)"><g class="pt-face">${p.face || ''}</g><ellipse cx="140" cy="92" rx="46" ry="20" transform="rotate(-24 140 92)" fill="#fff" opacity=".22"/>${mirror('<ellipse cx="98" cy="222" rx="22" ry="13" fill="#ff7f9c" opacity=".42"/>')}${plain(HEAD, warm, 'class="pt-warm"')}${cool(HEAD)}</g>
+    <g class="pt-face">${snout}${eyes}${brows}${worn('face')}</g>${worn('head') || snow}</g>`;
 
   const toes = p.bird ? '' : line('M122 382v10M138 388v10', INK, 5);
-  const hold = `<g transform="translate(200 452)"><g class="pt-size" style="--fs:${mood === 'low' ? size * 0.55 : size}">${flame(id)}</g></g>${mirror(`<g class="pt-arm">${path(p.bird
+  const down = path(p.bird
     ? 'M110 296C70 326 58 380 78 414C92 408 96 404 102 396C108 408 116 408 122 398C132 404 142 398 144 386C162 372 158 340 136 306Z'
-    : 'M112 306C84 326 76 372 98 392C116 408 156 404 164 384C170 366 156 356 144 352C140 336 138 322 134 308Z', arm)}${toes}</g>`)}`;
+    : 'M112 306C84 326 76 372 98 392C116 408 156 404 164 384C170 366 156 356 144 352C140 336 138 322 134 308Z', arm) + toes;
+  const up = path(p.bird
+    ? 'M138 292C104 280 76 242 40 206C28 216 28 230 36 240C22 240 18 254 28 266C18 274 24 290 40 296C62 328 104 348 142 348Z'
+    : 'M138 296C112 292 94 270 88 238C82 212 48 208 38 230C28 254 42 290 64 312C86 332 112 342 140 346Z', arm);
+  const armOf = (n) => (alive ? `<g class="v pt-arm a-down${n}">${down}</g><g class="v pt-up a-up${n}">${up}</g>` : `<g class="pt-arm">${down}</g>`);
+  const hold = `<g transform="translate(200 452)"><g class="pt-size" style="--fs:${mood === 'low' ? size * 0.55 : size}"><g class="pt-flare">${flame(id)}</g></g></g>${pair(armOf(1), armOf(2))}`;
   const freeze = `${path('M276 304C312 330 306 372 270 378C230 384 176 372 158 354C146 338 160 324 178 330C210 340 240 338 252 330Z', arm)}${path('M124 304C88 330 94 376 130 384C172 390 224 380 244 362C256 346 242 330 224 336C192 346 162 344 148 334Z', arm)}
     <g transform="translate(200 452) scale(.36)">${flame(id)}</g>${line('M200 392q-12 -14 0 -28t0 -28', '#a9b7dd', 6, 'class="pt-smoke"')}`;
   const breath = cold ? [0, 1, 2].map((i) => `<circle class="pt-breath b${i}" cx="${252 + i * 4}" cy="244" r="${9 + i * 2}" fill="#dff0ff"/>`).join('') : '';
 
+  const extras = alive ? `<g class="v x-toss">${path(STAR, '#ffe07a', 4, 'transform="translate(200 300) scale(1.7)"')}</g>
+    <g class="v x-notes">${[[40, 120, '#ffd45a'], [352, 90, '#ff9ec2'], [372, 190, '#8fd0ff']].map(([x, y, c], i) => `<g class="n${i}"><path d="M${x} ${y}v-44l26 -8v42" fill="none" stroke="${c}" stroke-width="8" stroke-linejoin="round"/><ellipse cx="${x - 7}" cy="${y}" rx="11" ry="8" fill="${c}"/><ellipse cx="${x + 19}" cy="${y - 10}" rx="11" ry="8" fill="${c}"/></g>`).join('')}</g>
+    <g class="v x-zzz">${[[316, 90, 1], [346, 48, 1.4], [384, -4, 1.8]].map(([x, y, k], i) => `<path class="n${i}" d="M${x} ${y}h${18 * k}l${-18 * k} ${20 * k}h${18 * k}" fill="none" stroke="#cfe0ff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}</g>
+    <g class="v x-spark">${[[20, 90], [376, 70], [350, 250], [36, 250]].map(([x, y], i) => plain(STAR, '#ffe07a', `class="n${i % 3}" transform="translate(${x} ${y})"`)).join('')}</g>` : '';
+
   return `<svg class="pet ${mood} ${still ? 'still' : ''} ${cls}" viewBox="-40 -40 480 520" aria-hidden="true">${defs}${still || cold ? '' : `<circle class="pt-glow" cx="200" cy="370" r="235" fill="url(#${id}g)"/>`}
-    <ellipse cx="200" cy="452" rx="150" ry="17" fill="#050a22" opacity=".35"/><g class="pt-all">${tail}${worn('back')}${body}${feet}${scarf}${head}${cold ? freeze : hold}${worn('pin')}</g>${breath}</svg>`;
+    <ellipse cx="200" cy="452" rx="150" ry="17" fill="#050a22" opacity=".35"/><g class="pt-all">${tail}${worn('back')}${body}${feet}${scarf}${head}${cold ? freeze : hold}${worn('pin')}</g>${extras}${breath}</svg>`;
 }
+
+// ---------- acts: name -> how long it lasts, ms. css/look.css holds the movement of each.
+const ACTS = { wave: 2400, look: 3200, hop: 1500, dance: 3600, stretch: 2800, wow: 2200, toss: 2200, spin: 1300, giggle: 1500, cheer: 1800, doze: 5200 };
+const IDLE = ['look', 'wave', 'hop', 'toss', 'dance', 'look', 'stretch', 'spin', 'wow'];
+const calmMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+/** Plays one act on a character drawn by petSvg; a newer act replaces the running one. */
+export function act(pet, name) {
+  if (!pet?.classList.contains('burn') || pet.classList.contains('still') || calmMotion.matches) return;
+  clearTimeout(pet.actEnd);
+  delete pet.dataset.act;
+  void pet.getBoundingClientRect(); // the same act starts again from its beginning
+  pet.dataset.act = name;
+  pet.actEnd = setTimeout(() => { delete pet.dataset.act; }, ACTS[name]);
+}
+
+// One slow clock for the whole page: every few seconds one character in view does something by itself.
+let quiet = 0, last = '';
+function live() {
+  const pets = document.hidden ? [] : [...document.querySelectorAll('.pet.burn:not(.still):not([data-act])')].filter((pet) => {
+    const box = pet.getBoundingClientRect();
+    return box.width > 0 && box.bottom > 0 && box.top < innerHeight && !pet.closest('.walk');
+  });
+  if (pets.length) {
+    const choice = ++quiet > 14 ? ['doze'] : IDLE.filter((name) => name !== last);
+    last = choice[Math.floor(Math.random() * choice.length)];
+    act(pets[Math.floor(Math.random() * pets.length)], last);
+  }
+  setTimeout(live, pets.length > 1 ? 1500 + Math.random() * 1200 : 3800 + Math.random() * 2600);
+}
+setTimeout(live, 1800);
+document.addEventListener('pointerdown', ({ target }) => {
+  quiet = 0;
+  const pet = target.closest?.('.pet.burn:not(.still)');
+  if (pet && !pet.closest('[aria-pressed]')) act(pet, ['giggle', 'cheer', 'spin', 'wow'][Math.floor(Math.random() * 4)]);
+}, { passive: true });
+document.addEventListener('keydown', () => { quiet = 0; }, { passive: true });

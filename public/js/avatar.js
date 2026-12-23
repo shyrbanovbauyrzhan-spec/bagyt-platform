@@ -2,7 +2,7 @@
 // and carries a flame that shows how many days the student came. Test results never depend on it.
 import { getLang } from './i18n.js?v=39';
 import { preferences, withDeadline } from './startup.js?v=46';
-import { itemSvg, petSvg, slotOf } from './pets.js?v=74';
+import { itemSvg, petSvg, slotOf } from './pets.js?v=75';
 import { icon } from './art.js?v=39';
 const tx = (o) => o[getLang()] ?? o.kk;
 const L = (kk, ru, en) => ({ kk, ru, en });

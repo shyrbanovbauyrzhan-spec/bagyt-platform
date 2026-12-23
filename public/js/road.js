@@ -1,12 +1,12 @@
 // BAĞYT · the student's road map and the bag with things the character can wear.
 import { TESTS, getLang, tr } from './i18n.js?v=39';
-import { THINGS, charOf, flameNow, flameSize, gamesWon, hasThing, myPet, thingRule, wearNow } from './avatar.js?v=74';
-import { itemSvg, slotOf } from './pets.js?v=74';
-import { STOP_COLORS, readStops } from './stops.js?v=74';
+import { THINGS, charOf, flameNow, flameSize, gamesWon, hasThing, myPet, thingRule, wearNow } from './avatar.js?v=75';
+import { itemSvg, slotOf } from './pets.js?v=75';
+import { STOP_COLORS, readStops } from './stops.js?v=75';
+import { scenery } from './road-scenes.js?v=75';
 import { testName } from './test-plan.js?v=72';
 import { preferences } from './startup.js?v=46';
 
-const INK = '#17182f';
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const tx = (o) => o[getLang()] ?? o.kk;
 const date = (value) => value ? new Date(value).toLocaleDateString(getLang() === 'en' ? 'en-GB' : 'ru-RU') : '';
@@ -16,14 +16,20 @@ const TASK = ['#ff9f7a', '#8fd0ff', '#8fdcae'];
 const glyph = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const BOOK = glyph('<path d="M4 5q5-2 8 1q3-3 8-1v14q-5-2-8 1q-3-3-8-1zM12 6v14"/>');
 const NOTE = glyph('<path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h3"/>');
-const LOCK = glyph('<rect x="6" y="11" width="12" height="9" rx="2"/><path d="M8.500 11V8a3.500 3.500 0 0 1 7 0v3"/>');
+const LOCK = glyph('<rect x="6" y="11" width="12" height="9" rx="2"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/>');
 const TICK = glyph('<path d="M5 12l5 5L20 7"/>');
 const STAR = '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 8L62 37L93 39L69 59L77 90L50 73L23 90L31 59L7 39L38 37Z" fill="#fff8dc" stroke="#e09a17" stroke-width="5" stroke-linejoin="round"/></svg>';
 
-const yurt = (x, y) => `<g transform="translate(${x} ${y})"><path d="M-34 0V-26Q0 -62 34 -26V0Z" fill="#fff4dc" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><path d="M-34 -14H34V-24H-34Z" fill="#e0475f"/><path d="M-10 0V-22H10V0Z" fill="#8a4b2a" stroke="${INK}" stroke-width="3"/><path d="M-8 -46Q0 -56 8 -46Z" fill="#e0475f" stroke="${INK}" stroke-width="3"/></g>`;
-const tree = (x, y) => `<g transform="translate(${x} ${y})"><path d="M0 0V-18" stroke="${INK}" stroke-width="7"/><path d="M0 -74Q22 -40 14 -16Q0 -8 -14 -16Q-22 -40 0 -74Z" fill="#2f9f86" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/></g>`;
-const hill = (x, y) => `<g transform="translate(${x} ${y})"><path d="M-70 0L-22 -78L4 -40L26 -66L74 0Z" fill="#6a5bd0" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><path d="M-22 -78L-38 -52L-26 -56L-18 -46L-6 -55ZM26 -66L15 -50L26 -53L36 -52Z" fill="#fff" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/></g>`;
-const DECOR = [hill, tree, yurt];
+const FLAG = '<svg class="rd-flag" viewBox="0 0 40 52" aria-hidden="true"><path d="M6 50V4" stroke="#17182f" stroke-width="5" stroke-linecap="round"/><path d="M8 5Q18 0 26 6T38 6V25Q30 30 22 25T8 26Z" fill="#2fbf83" stroke="#17182f" stroke-width="3.5" stroke-linejoin="round"/></svg>';
+const PICTURES = {
+  anketa: '<path d="M6 4h12v17H6zM9 2.5h6V6H9zM9 11h6M9 15h4"/>',
+  riasec: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5L13.5 13.500L8.5 15.500L10.5 10.500Z"/>',
+  personality: '<path d="M12 20C4 14.5 3 11 3 8.500A4.5 4.5 0 0 1 12 7A4.5 4.5 0 0 1 21 8.500C21 11 20 14.5 12 20Z"/>',
+  types16: '<circle cx="8.5" cy="9" r="3.5"/><circle cx="16.5" cy="10" r="2.8"/><path d="M2.5 20Q3 14.5 8.5 14.500T14.5 20M17 15.500Q21 15.5 21.5 20"/>',
+  gardner: '<path d="M9 18h6M10 21h4M8.5 15C5 12.5 5 4 12 3.500C19 4 19 12.5 15.5 15Z"/>',
+  enneagram: '<path d="M12 3L14.5 9.200L21 9.700L16 14L17.6 20.500L12 17L6.4 20.500L8 14L3 9.700L9.5 9.200Z"/>',
+};
+const OTHER = '<path d="M5 20V9M12 20V4M19 20v-8"/>';
 
 /** A smooth line through the points, as one curve per stop so that its length can be measured stop by stop. */
 function curves(points) {
@@ -64,30 +70,38 @@ export function roadMap(root, data, onAnswer) {
 
   const draw = (walkFrom) => {
     const phone = map.clientWidth < 620;
-    const per = phone ? 2 : 4, W = phone ? 360 : 960, step = phone ? 216 : 246;
+    const per = phone ? 2 : 3, W = phone ? 360 : 960, step = phone ? 232 : 270, top = phone ? 218 : 236;
     const points = list.map((_, i) => {
       const row = Math.floor(i / per), k = i % per, col = row % 2 ? per - 1 - k : k;
-      return [Math.round(W * (col + 0.5) / per + (phone ? (col ? 8 : -8) : 0)), 170 + row * step + (k % 2 ? 26 : 0)];
+      return [Math.round(W * (col + 0.5) / per + (phone ? (col ? 8 : -8) : 0)), top + row * step + (k % 2 ? 26 : 0)];
     });
-    const H = points.at(-1)[1] + 130;
+    const H = points.at(-1)[1] + 162;
     const start = [points[0][0] - (phone ? 90 : 150), points[0][1] + 20];
     const parts = curves([start, ...points]);
     const line = `M${start.join(' ')}${parts.join('')}`;
-    const rows = Math.ceil(list.length / per);
-    const decor = Array.from({ length: rows }, (_, r) => DECOR[r % 3](phone ? 180 : 480, 170 + r * step - 54)).join('');
-    map.innerHTML = `<div class="rd-in"><svg class="rd-line" viewBox="0 0 ${W} ${H}" aria-hidden="true">
-      <circle cx="${points.at(-1)[0]}" cy="${points.at(-1)[1]}" r="92" fill="#fff" opacity=".22"/><circle cx="${points.at(-1)[0]}" cy="${points.at(-1)[1]}" r="62" fill="#fff" opacity=".28"/>
-      <path d="M0 ${H - 60}Q${W * 0.25} ${H - 110} ${W * 0.5} ${H - 60}T${W} ${H - 74}V${H}H0Z" fill="#c5648a" opacity=".5"/><path d="M0 ${H - 26}Q${W * 0.3} ${H - 70} ${W * 0.6} ${H - 30}T${W} ${H - 40}V${H}H0Z" fill="#7d4a8c" opacity=".6"/>${decor}
-      <path d="${line}" fill="none" stroke="#17182f" stroke-opacity=".35" stroke-width="42" stroke-linecap="round"/><path d="${line}" fill="none" stroke="#83b9ff" stroke-width="34" stroke-linecap="round"/><path d="${line}" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-dasharray="14 18"/><path class="rd-measure" d="M0 0" fill="none"/></svg>
-      <ol>${list.map((s, i) => `<li style="left:${points[i][0] / W * 100}%;top:${points[i][1] / H * 100}%"><button type="button" class="${s.state} ${s.type}" style="--c:${s.color}" data-i="${i}" aria-pressed="${i === chosen}"><i>${s.type === 'star' ? STAR : s.state === 'done' ? TICK : s.state === 'shut' ? LOCK : s.type === 'task' ? NOTE : s.type === 'report' ? BOOK : i + 1}</i><b>${esc(shortName(s.label))}</b></button></li>`).join('')}</ol>
+    const rows = Array.from({ length: Math.ceil(list.length / per) }, (_, r) => top + r * step + 13);
+    const { ground, moving } = scenery({ W, H, rows, stops: points.slice(0, per).map(([x]) => x), end: points.at(-1), phone });
+    const road = (attrs) => `<path d="${line}" fill="none" stroke-linecap="round" ${attrs}/>`;
+    const islands = points.map(([x, y], i) => `<ellipse cx="${x}" cy="${y + 22}" rx="56" ry="24" fill="#17182f"/><ellipse cx="${x}" cy="${y + 17}" rx="51" ry="20" fill="${list[i].state === 'shut' ? '#7f8cc0' : '#fff'}"/><ellipse cx="${x}" cy="${y + 15}" rx="43" ry="15" fill="${list[i].state === 'shut' ? '#97a4d2' : list[i].color}" opacity=".7"/>`).join('');
+    const picture = (s) => s.type === 'star' ? STAR : s.type === 'task' ? NOTE : s.type === 'report' ? BOOK : s.type === 'later' ? NOTE : glyph(PICTURES[s.key] || OTHER);
+    const gift = (s) => { const thing = s.type === 'test' && s.state !== 'done' && THINGS.find((item) => item.after.test === s.key); return thing ? `<em>${itemSvg(thing.id)}</em>` : ''; };
+    map.innerHTML = `<div class="rd-in"><svg class="rd-land" viewBox="0 0 ${W} ${H}" aria-hidden="true">${ground}</svg><div class="rd-sky">${moving}</div><svg class="rd-line" viewBox="0 0 ${W} ${H}" aria-hidden="true">
+      ${road('stroke="#17182f" stroke-width="44"')}${road('stroke="#cfd9ff" stroke-width="34"')}${road('class="rd-gone" stroke="#ffc83d" stroke-width="34"')}${road('stroke="#fff" stroke-width="4" stroke-dasharray="14 18"')}${islands}<path class="rd-measure" d="M0 0" fill="none"/></svg>
+      <ol>${list.map((s, i) => `<li style="left:${points[i][0] / W * 100}%;top:${points[i][1] / H * 100}%"><button type="button" class="${s.state} ${s.type}${i === here ? ' here' : ''}" style="--c:${s.color}" data-i="${i}" aria-pressed="${i === chosen}"><i>${picture(s)}<u>${s.state === 'done' ? TICK : s.state === 'shut' ? LOCK : i + 1}</u></i>${s.state === 'done' ? FLAG : ''}${gift(s)}<b>${esc(shortName(s.label))}</b></button></li>`).join('')}</ol>
       <div class="rd-pet"><div>${myPet(flameNow().mood, { size: flameSize(journey.facts.tests.length) })}</div></div></div>`;
     map.style.setProperty('--ratio', `${W} / ${H}`);
 
     const pet = map.querySelector('.rd-pet'), measure = map.querySelector('.rd-measure');
     const place = ([x, y]) => { pet.style.left = `${x / W * 100}%`; pet.style.top = `${y / H * 100}%`; };
-    place(points[walkFrom]);
-    if (walkFrom === here || matchMedia('(prefers-reduced-motion:reduce)').matches) return place(points[here]);
     const lengthTo = (i) => { measure.setAttribute('d', `M${start.join(' ')}${parts.slice(0, i + 1).join('')}`); return measure.getTotalLength(); };
+    // The road behind the character is golden.
+    const gone = map.querySelector('.rd-gone'), whole = gone.getTotalLength();
+    gone.setAttribute('stroke-dasharray', `${whole} ${whole}`);
+    const paint = (length) => gone.setAttribute('stroke-dashoffset', String(whole - length));
+    const still = walkFrom === here || matchMedia('(prefers-reduced-motion:reduce)').matches;
+    place(points[still ? here : walkFrom]);
+    paint(lengthTo(still ? here : walkFrom));
+    if (still) return;
     const a = lengthTo(walkFrom), b = lengthTo(here), time = Math.min(3200, 900 + (b - a) * 2.4);
     let begin;
     const walk = (now) => {
@@ -96,6 +110,7 @@ export function roadMap(root, data, onAnswer) {
       const t = Math.min(1, Math.max(0, (now - begin) / time)), ease = t < 0.5 ? 2 * t * t : 1 - 2 * (1 - t) ** 2;
       const p = measure.getPointAtLength(a + (b - a) * ease);
       place([p.x, p.y]);
+      paint(a + (b - a) * ease);
       pet.classList.toggle('walk', t > 0 && t < 1);
       if (t < 1) requestAnimationFrame(walk);
       else {

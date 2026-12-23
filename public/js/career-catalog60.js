@@ -1,6 +1,6 @@
 import { compareNav } from './university-directory.js?v=64';
 import { additionalInterestProfiles } from './spec/interest-profiles.js';
-import { cards } from './spec/cards.js?v=74';
+import { cards } from './spec/cards.js?v=75';
 import { pageSession } from './startup.js?v=46';
 import {added,pairs} from './spec/more.js?v=41';
 import {extended,hfPair} from './spec/extended.js?v=40';

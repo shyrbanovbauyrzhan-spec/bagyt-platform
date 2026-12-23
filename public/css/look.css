@@ -39,6 +39,55 @@
 @keyframes pt-shrink{0%,100%{transform:translateY(12px) rotate(-1.5deg)}50%{transform:translateY(16px) rotate(1.5deg)}}
 @keyframes pt-smoke{0%{opacity:0;transform:translateY(14px)}35%{opacity:.7}100%{opacity:0;transform:translateY(-26px)}}
 @keyframes pt-breath{0%{transform:translate(-6px,0);opacity:0}20%{opacity:.75}100%{transform:translate(46px,-26px);opacity:0}}
+/* acts: spare arms, eyes and mouths stay hidden until an act needs them */
+.pet .v{display:none}.pet :is(.e-rest,.m-rest,.a-down1,.a-down2){display:inline}
+.pt-face{transition:transform .25s}
+.pet[data-act=wave] :is(.a-down2,.m-rest),.pet:is([data-act=cheer],[data-act=dance],[data-act=stretch]) :is(.a-down1,.a-down2){display:none}
+.pet[data-act=wave] .a-up2,.pet:is([data-act=cheer],[data-act=dance],[data-act=stretch]) :is(.a-up1,.a-up2){display:inline}
+.pet:is([data-act=hop],[data-act=cheer],[data-act=dance],[data-act=stretch],[data-act=wow],[data-act=giggle],[data-act=doze],[data-act=spin]) .e-rest{display:none}
+.pet:is([data-act=cheer],[data-act=dance],[data-act=stretch],[data-act=giggle],[data-act=spin]) .e-shut,.pet[data-act=hop] .e-wink,.pet[data-act=wow] .e-star,.pet[data-act=doze] .e-sleep{display:inline}
+.pet:is([data-act=hop],[data-act=cheer],[data-act=dance],[data-act=stretch],[data-act=wow],[data-act=giggle],[data-act=spin],[data-act=toss]) .m-rest{display:none}
+.pet:is([data-act=wave],[data-act=hop],[data-act=cheer],[data-act=dance],[data-act=giggle],[data-act=spin],[data-act=toss]) .m-open,.pet:is([data-act=stretch],[data-act=wow]) .m-o{display:inline}
+.pet[data-act=toss] .x-toss,.pet[data-act=dance] .x-notes,.pet[data-act=doze] .x-zzz,.pet:is([data-act=cheer],[data-act=wow]) .x-spark{display:inline}
+.pt-up{transform-origin:128px 326px}.pt-foot{transform-origin:128px 440px}
+.pet[data-act] :is(.pt-all,.pt-head,.pt-body){transform-origin:200px 450px}.pet[data-act] .pt-head{transform-origin:200px 290px}
+.pet[data-act=wave] .a-up2{animation:pa-wave .42s ease-in-out infinite alternate}.pet[data-act=wave] .pt-head{animation:pa-tilt 2.4s ease-in-out}
+.pet[data-act=look] .pt-face{animation:pa-look 3.2s ease-in-out}.pet[data-act=look] .pt-head{animation:pa-turn 3.2s ease-in-out}
+.pet[data-act=hop] .pt-all{animation:pa-hop .75s cubic-bezier(.4,0,.5,1) 2}.pet[data-act=hop] .pt-foot{animation:pa-foot .75s 2}
+.pet[data-act=cheer] .pt-all{animation:pt-jump .6s cubic-bezier(.4,0,.5,1) 3}.pet[data-act=cheer] .pt-up{animation:pa-wave .3s ease-in-out infinite alternate}
+.pet[data-act=dance] .pt-all{animation:pa-sway .9s ease-in-out 4}.pet[data-act=dance] .pt-head{animation:pa-bob .45s ease-in-out 8 alternate}.pet[data-act=dance] .a-up1{animation:pa-wave .45s ease-in-out infinite alternate}.pet[data-act=dance] .a-up2{animation:pa-wave .45s ease-in-out infinite alternate-reverse}
+.pet[data-act=dance] .f1{animation:pa-step .9s ease-in-out infinite}.pet[data-act=dance] .f2{animation:pa-step .9s -.45s ease-in-out infinite}
+.pet[data-act=stretch] .pt-all{animation:pa-stretch 2.8s ease-in-out}.pet[data-act=stretch] .pt-up{animation:pa-reach 2.8s ease-in-out}
+.pet[data-act=wow] .pt-all{animation:pa-back 2.2s cubic-bezier(.3,1.5,.5,1)}.pet[data-act=wow] .pt-flare{animation:pa-flare 2.2s ease-in-out}.pet[data-act=wow] .pt-brow{transform:translateY(-13px)}
+.pet[data-act=toss] .x-toss{animation:pa-toss 2.2s cubic-bezier(.3,0,.6,1)}.pet[data-act=toss] .pt-face{animation:pa-up 2.2s ease-in-out}.pet[data-act=toss] .pt-f3{animation:none;opacity:0}
+.pet[data-act=spin] .pt-all{animation:pa-spin 1.3s ease-in-out}.pet[data-act=giggle] .pt-all{animation:pa-giggle .18s ease-in-out infinite alternate}
+.pet[data-act=doze] .pt-head{animation:pa-nap 5.2s ease-in-out}.pet[data-act=doze] .pt-flare{transform:scale(.8);transition:transform 1s}
+.pet:is([data-act=wave],[data-act=cheer],[data-act=dance],[data-act=giggle]) .pt-tail{animation-duration:.42s}
+:is(.x-notes,.x-zzz) *{transform-box:fill-box}.pet :is(.n0,.n1,.n2){animation:pa-float 1.6s ease-out infinite}.pet .n1{animation-delay:.45s}.pet .n2{animation-delay:.9s}
+.x-spark .n0,.x-spark .n1,.x-spark .n2{animation:pa-blink .7s ease-in-out infinite alternate}.x-spark .n1{animation-delay:.25s}
+.walk .pet .pt-all{animation:pa-walk .5s ease-in-out infinite}.walk .pet .f1{animation:pa-step .5s ease-in-out infinite}.walk .pet .f2{animation:pa-step .5s -.25s ease-in-out infinite}.walk .pet .pt-tail{animation-duration:.5s}.walk .pet .pt-head{animation:pa-bob .25s ease-in-out infinite alternate}
+@keyframes pa-wave{from{transform:rotate(-14deg)}to{transform:rotate(16deg)}}
+@keyframes pa-tilt{15%,85%{transform:rotate(-7deg)}50%{transform:rotate(-3deg)}}
+@keyframes pa-look{12%,38%{transform:translate(-20px,2px)}55%,82%{transform:translate(20px,-4px)}}
+@keyframes pa-turn{12%,38%{transform:rotate(-5deg) translateX(-5px)}55%,82%{transform:rotate(5deg) translateX(5px)}}
+@keyframes pa-hop{0%,100%{transform:none}18%{transform:scale(1.1,.86)}50%{transform:translateY(-52px) scale(.95,1.07) rotate(4deg)}80%{transform:scale(1.08,.9)}}
+@keyframes pa-foot{35%,60%{transform:rotate(14deg) translateY(4px)}}
+@keyframes pa-sway{25%{transform:translate(-16px,-8px) rotate(-7deg)}50%{transform:translateY(4px) scale(1.03,.97)}75%{transform:translate(16px,-8px) rotate(7deg)}}
+@keyframes pa-bob{to{transform:translateY(8px)}}
+@keyframes pa-step{50%{transform:translateY(-20px) rotate(-10deg)}}
+@keyframes pa-stretch{20%{transform:scale(1.06,.92)}45%,75%{transform:scale(.93,1.13)}90%{transform:scale(1.04,.96)}}
+@keyframes pa-reach{0%{transform:rotate(-50deg)}45%,75%{transform:rotate(12deg) translateY(-8px)}100%{transform:rotate(-50deg)}}
+@keyframes pa-back{12%,75%{transform:translateY(-6px) scale(.97,1.06) rotate(-3deg)}}
+@keyframes pa-flare{12%,75%{transform:scale(1.5)}30%{transform:scale(1.35)}50%{transform:scale(1.55)}}
+@keyframes pa-toss{0%{transform:translateY(120px) scale(.6);opacity:0}12%{opacity:1}50%{transform:translate(0,-300px) rotate(360deg)}88%{opacity:1}100%{transform:translateY(120px) rotate(720deg) scale(.6);opacity:0}}
+.x-toss{transform-origin:200px 300px}
+@keyframes pa-up{20%,75%{transform:translateY(-15px)}}
+@keyframes pa-spin{0%{transform:none}15%{transform:scale(1.08,.9)}40%{transform:translateY(-34px) scaleX(-1)}65%{transform:translateY(-20px) scaleX(1)}85%{transform:scale(1.08,.92)}}
+@keyframes pa-giggle{from{transform:translateX(-4px) rotate(-1.5deg)}to{transform:translate(4px,-6px) rotate(1.5deg)}}
+@keyframes pa-nap{15%{transform:translateY(14px) rotate(4deg)}45%{transform:translateY(22px) rotate(8deg)}52%{transform:translateY(12px) rotate(5deg)}85%{transform:translateY(22px) rotate(8deg)}}
+@keyframes pa-float{0%{opacity:0;transform:translateY(24px) rotate(-8deg)}30%{opacity:1}100%{opacity:0;transform:translateY(-46px) rotate(10deg)}}
+@keyframes pa-blink{from{opacity:.2}to{opacity:1}}
+@keyframes pa-walk{0%,100%{transform:rotate(-4deg)}25%,75%{transform:translateY(-12px)}50%{transform:rotate(4deg)}}
 .pet.still *{animation:none!important}
 @media(prefers-reduced-motion:reduce){.pet *,.flame-icon *{animation:none!important}}
 .ld-off .pet *,.ld-off .flame-icon *{animation-play-state:paused!important}
@@ -224,20 +273,36 @@ body.landing main{margin:0;padding:0;max-width:none}
 .rd-tabs{margin-bottom:16px}
 :where(.rd,.bg,.gm) :is(h1,h2,p,ol,ul){margin:0;padding:0}:where(.rd,.bg,.gm) :is(ol,ul){list-style:none}
 .rd{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
-.rd-map{border-radius:36px;overflow:hidden;background:radial-gradient(circle at 12% 5%,#fff 0 1.5px,transparent 2px),radial-gradient(circle at 34% 9%,#fffa 0 1px,transparent 1.6px),radial-gradient(circle at 57% 4%,#fff 0 1.5px,transparent 2px),radial-gradient(circle at 78% 8%,#fffa 0 1px,transparent 1.6px),radial-gradient(circle at 92% 14%,#fff 0 1.5px,transparent 2px),radial-gradient(circle at 24% 21%,#fff9 0 1px,transparent 1.6px),linear-gradient(var(--night),#2c3192 34%,#7a4d9c 58%,#e27f86 78%,#ffcf8a)}
-.rd-in{position:relative;aspect-ratio:var(--ratio)}
-.rd-line{position:absolute;inset:0;width:100%;height:100%}
+.rd-map{border-radius:36px;overflow:hidden;background:linear-gradient(#0a1440,#252f8f 260px,#30388f)}
+.rd-in{position:relative;aspect-ratio:var(--ratio);container-type:inline-size;overflow:hidden}
+:is(.rd-line,.rd-land,.rd-sky){position:absolute;inset:0;width:100%;height:100%}.rd-land,.rd-line{will-change:transform}
+.rs{position:absolute;pointer-events:none}.rs svg{display:block;width:100%;overflow:visible}
+.rs-star{animation:rs-blink 2.8s calc(var(--n)*-.7s) ease-in-out infinite}.rs-glow{animation:rs-fly 6s calc(var(--n)*-1.4s) ease-in-out infinite}
+.rs-moon{animation:rs-float 7s ease-in-out infinite}.rs-balloon{animation:rs-float 6s ease-in-out infinite}.rs-boat{transform-origin:50% 100%;animation:rs-boat 4.5s ease-in-out infinite}
+.rs-fire{transform-origin:50% 100%;animation:rs-fire .55s ease-in-out infinite alternate}.rs-smoke{transform-origin:50% 100%;animation:rs-smoke 3.4s linear infinite}
+.rs-tulips{transform-origin:50% 100%;animation:rs-sway 2.6s calc(var(--n)*-.6s) ease-in-out infinite alternate}.rs-rotor{animation:rs-turn 5s linear infinite}.rs-rays{animation:rs-turn 40s linear infinite}
+.rs-cloud{opacity:.55;animation:rs-drift 16s calc(var(--n)*-3s) ease-in-out infinite alternate}.rs-eagle{animation:rs-eagle 22s linear infinite}
+@keyframes rs-blink{50%{opacity:.25;transform:scale(.7)}}@keyframes rs-float{50%{transform:translateY(-8%)}}@keyframes rs-boat{0%,100%{transform:translateX(-16%) rotate(-4deg)}50%{transform:translateX(16%) rotate(4deg)}}
+@keyframes rs-fire{to{transform:scale(.9,1.14) skewX(4deg)}}@keyframes rs-smoke{0%{opacity:0;transform:translateY(20%) scale(.6)}30%{opacity:1}100%{opacity:0;transform:translate(24%,-46%) scale(1.25)}}
+@keyframes rs-sway{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}@keyframes rs-turn{to{transform:rotate(1turn)}}@keyframes rs-drift{from{transform:translateX(-30%)}to{transform:translateX(35%)}}
+@keyframes rs-fly{0%,100%{opacity:.2;transform:none}35%{opacity:1;transform:translate(180%,-220%)}70%{opacity:.7;transform:translate(-160%,-90%)}}
+@keyframes rs-eagle{0%{transform:translate(-20cqw,0)}25%{transform:translate(32cqw,-18px) rotate(-4deg)}55%{transform:translate(110cqw,10px)}100%{transform:translate(110cqw,10px)}}
 .rd-in li{position:absolute;width:0;height:0}
 .rd-in button{position:absolute;left:-78px;top:-32px;width:156px;display:grid;justify-items:center;gap:8px;border:0;background:none;color:#fff;font:inherit;cursor:pointer;padding:0}
-.rd-in button i{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:var(--c);border:5px solid #17182f;color:#0c1a3f;font-style:normal;font-weight:900;font-size:25px}
-.rd-in button svg{width:30px;height:30px}.rd-in .star svg{width:44px;height:44px}
+.rd-in button i{position:relative;display:grid;place-items:center;width:64px;height:64px;box-shadow:inset 0 -7px 0 #0c1a3f2e,inset 0 5px 0 #ffffff73;border-radius:50%;background:var(--c);border:5px solid #17182f;color:#0c1a3f;font-style:normal;font-weight:900;font-size:25px}
+.rd-in button svg{width:32px;height:32px}
+.rd-in u{position:absolute;right:-12px;bottom:-9px;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;border:3px solid #17182f;background:#fff;color:#0c1a3f;font-size:14px;line-height:1;text-decoration:none}.rd-in u svg{width:16px!important;height:16px!important}.rd-in .done u{background:#2fbf83;color:#fff}
+.rd-in button .rd-flag{position:absolute;left:112px;top:-34px;width:36px;height:46px;transform-origin:12% 100%;animation:rs-sway 1.8s ease-in-out infinite alternate}
+.rd-in em{position:absolute;left:112px;top:-36px;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:#fff;border:3px solid #17182f;animation:rd-gift 2.4s ease-in-out infinite}.rd-in em svg{width:32px;height:32px}
+.rd-in button:not(.here) em{left:55px;top:-60px}
+@keyframes rd-gift{0%,60%,100%{transform:none}70%{transform:translateY(-7px) rotate(-7deg)}80%{transform:translateY(0) rotate(6deg)}90%{transform:translateY(-3px)}}
+.rd-in .here i::before{content:"";position:absolute;inset:-13px;border-radius:50%;border:5px solid #fff;animation:rd-ring 1.8s ease-out infinite}@keyframes rd-ring{from{opacity:1;transform:scale(.8)}to{opacity:0;transform:scale(1.35)}}
+.rd-in button:hover i{transform:translateY(-3px)}.rd-in button i{transition:transform .15s}.rd-in .star svg{width:44px;height:44px}
 .rd-in .shut i{background:#97a4c8;color:#33406a}.rd-in .star.shut i{background:#ffe9a8}
 .rd-in .wait i{border-style:dashed}
 .rd-in b{max-width:100%;padding:4px 10px;border-radius:14px;background:#0a1338d9;font-size:14px;font-weight:700;line-height:1.2;overflow-wrap:anywhere}
 .rd-in button[aria-pressed=true] i{border-color:#fff}.rd-in button[aria-pressed=true] b{background:#fff;color:#0c1a3f}
 .rd-pet{position:absolute;width:0;height:0;pointer-events:none}.rd-pet>div{position:absolute;left:-62px;bottom:20px;width:124px}.rd-pet .pet{width:100%}
-.rd-pet.walk>div{animation:rd-step .36s ease-in-out infinite alternate}
-@keyframes rd-step{from{transform:rotate(-4deg)}to{transform:translateY(-9px) rotate(4deg)}}
 .rd-card{position:sticky;top:20px;display:grid;gap:14px;padding:26px;border-radius:32px;background:var(--panel);font-size:17px;line-height:1.5}
 .rd-card h2{font-size:26px;line-height:1.15;overflow-wrap:anywhere}
 .rd-card form,.rd-card label{display:grid;gap:10px}.rd-card textarea{width:100%;font:inherit;padding:12px 14px;border-radius:18px;border:2px solid var(--edge);background:var(--panel);color:var(--ink)}
@@ -282,7 +347,7 @@ body.landing main{margin:0;padding:0;max-width:none}
 .tk-list .row{width:100%}.tk-list p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
 @media(max-width:1000px){.rd{grid-template-columns:minmax(0,1fr)}.rd-card{position:static;order:-1}.bg{grid-template-columns:minmax(0,1fr)}.bg-pet{grid-row:auto}.bg-pet>div{width:min(100%,280px)}.gm-list{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:620px){
-  .rd{gap:12px}.rd-map{border-radius:28px}.rd-in button i{width:56px;height:56px}.rd-in button{top:-28px}.rd-pet>div{left:-50px;width:100px;bottom:16px}.rd-card{padding:18px;border-radius:26px;font-size:16px;gap:10px}.rd-card h2{font-size:22px}
+  .rd{gap:12px}.rd-map{border-radius:28px}.rd-in button i{width:56px;height:56px}.rd-in button .rd-flag,.rd-in .here em{left:104px;top:-30px}.rd-in button:not(.here) em{left:58px;top:-52px}.rd-in em{width:40px;height:40px}.rd-in em svg{width:27px;height:27px}.rd-in button{top:-28px}.rd-pet>div{left:-50px;width:100px;bottom:16px}.rd-card{padding:18px;border-radius:26px;font-size:16px;gap:10px}.rd-card h2{font-size:22px}
   .bg-pet{padding:16px;border-radius:28px}.bg-pet>div{width:190px}.bg-things,.bg-skills{padding:18px;border-radius:26px}.bg-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.bg-grid button{padding:8px 4px 10px;border-width:3px;font-size:14px;border-radius:18px;overflow-wrap:anywhere}.bg-grid svg{width:64px;height:64px}.bg-grid small{font-size:12.5px}
   .gm-cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.gm-cards button{border-radius:18px}
   .gm-who{grid-template-columns:minmax(0,1fr);border-radius:26px}.gm-who>img{min-height:0;height:220px;object-position:50% 25%}.gm-who>div{padding:16px;gap:10px}.gm-who h2{font-size:19px}.gm-options{gap:7px}.gm-options button{min-height:48px;padding:7px 14px;border-radius:16px}
@@ -295,14 +360,30 @@ body.landing main{margin:0;padding:0;max-width:none}
 .quest .q-card h2{font-size:clamp(21px,3vw,32px);line-height:1.18}
 .quest .q-hud{display:block;margin:0 6px 20px;color:#fff}
 .q-hud-top{display:flex;justify-content:space-between;gap:16px;font-weight:700;font-size:16px}.quest .q-hud :is(b,span){color:#fff;font-size:16px}
-.q-path{position:relative;margin:88px 40px 0 10px;container-type:inline-size}
+.q-path{position:relative;margin:112px 40px 0 10px;container-type:inline-size}
 .quest .q-bar{height:12px;border-radius:6px;background:#ffffff3b;overflow:hidden}.quest .q-bar i{display:block;height:100%;border-radius:6px;background:var(--sun)}
-.q-pet{position:absolute;left:-43px;bottom:2px;width:86px;transform:translateX(calc(var(--at)*1cqw))}.q-pet .pet{width:100%}
-.q-pet.walk{animation:q-walk .45s ease-out}@keyframes q-walk{from{transform:translateX(calc(var(--from)*1cqw))}50%{transform:translateX(calc((var(--from) + var(--at))*.5cqw)) translateY(-12px)}}
+.q-pet{position:absolute;left:-56px;bottom:0;width:112px;transform:translateX(calc(var(--at)*1cqw))}.q-pet .pet{width:100%}
+.q-pet.walk{animation:q-walk .7s ease-in-out}@keyframes q-walk{from{transform:translateX(calc(var(--from)*1cqw))}50%{transform:translateX(calc((var(--from) + var(--at))*.5cqw)) translateY(-10px)}}
+.q-say{position:absolute;left:calc(var(--at)*1cqw + 60px);bottom:62px;margin:0;padding:7px 15px;border-radius:18px 18px 18px 4px;background:#fff;color:#0c1a3f;font-weight:800;font-size:16px;white-space:nowrap;animation:q-say 2.6s .55s both}.q-say.left{left:auto;right:calc(100cqw - var(--at)*1cqw + 60px);border-radius:18px 18px 4px 18px}
+@keyframes q-say{0%,100%{opacity:0;transform:scale(.6)}12%,88%{opacity:1;transform:none}}
+.quest .q-rating .q-face{overflow:visible;width:54px;height:54px;transform:none!important}
+/* Every face makes its movement once when the question opens, and at once when it is touched or chosen. */
+.fc-no{--m:fc-no}.fc-rather-no{--m:fc-rather-no}.fc-so-so{--m:fc-so-so}.fc-rather-yes{--m:fc-rather-yes}.fc-yes{--m:fc-yes}
+.quest .q-face{animation:var(--m) .75s .55s ease-in-out both;transform-origin:50% 90%}
+.quest button:nth-child(2) .q-face{animation-delay:.7s}.quest button:nth-child(3) .q-face{animation-delay:.85s}.quest button:nth-child(4) .q-face{animation-delay:1s}.quest button:nth-child(5) .q-face{animation-delay:1.15s}
+@media(hover:hover){.quest .q-rating button:hover .q-face{animation:var(--m) .75s ease-in-out infinite both}}
+.quest .q-rating button[aria-pressed=true] .q-face{animation:var(--m) .6s ease-in-out both;scale:1.18}
+.fc-sparks{transform-box:fill-box;transform-origin:center;animation:fc-spark .75s 1.15s both}button:is(:hover,[aria-pressed=true]) .fc-sparks{animation:fc-spark .6s both}
+@keyframes fc-spark{0%,100%{opacity:1;transform:none}40%{opacity:0;transform:scale(.3)}70%{opacity:1;transform:scale(1.25)}}
+@keyframes fc-no{0%,100%{transform:none}18%,54%{transform:translateX(-11%) rotate(-7deg)}36%,72%{transform:translateX(11%) rotate(7deg)}}
+@keyframes fc-rather-no{0%,100%{transform:none}30%,65%{transform:rotate(-15deg) translateX(-6%)}}
+@keyframes fc-so-so{0%,100%{transform:none}25%{transform:rotate(-14deg)}65%{transform:rotate(14deg)}}
+@keyframes fc-rather-yes{0%,44%,100%{transform:none}22%,66%{transform:translateY(9%) scaleY(.92)}}
+@keyframes fc-yes{0%,100%{transform:none}12%{transform:scale(1.12,.86)}38%{transform:translateY(-26%) scale(.95,1.07) rotate(-6deg)}62%{transform:scale(1.1,.88)}80%{transform:translateY(-9%)}}
 .q-path>.ico{position:absolute;right:-38px;bottom:-11px;color:var(--sun)}.q-path>.ico path{fill:currentColor}
 .quest .q-rating button{border-width:3px;border-radius:24px;border-color:#d8e3f5;font-weight:700}
 .quest .q-nav .btn.ghost{background:#ffffff24;border-color:transparent;color:#fff}
-@media(prefers-reduced-motion:reduce){.q-pet.walk,.rd-pet.walk>div,.one .no{animation:none}}
+@media(prefers-reduced-motion:reduce){.quest .q-face,.quest .q-rating button .q-face,.fc-sparks,.q-say,.rs,.rd-in :is(em,.rd-flag,i::before),.q-pet.walk,.rd-pet.walk>div,.one .no{animation:none}}
 .cc-top{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,320px);gap:36px;align-items:center;justify-content:space-between;margin:14px 0 20px;padding:clamp(22px,4vw,52px);border-radius:36px;color:#fff;background:radial-gradient(circle at 9% 16%,#fff 0 1.5px,transparent 2px),radial-gradient(circle at 38% 9%,#fff9 0 1px,transparent 1.6px),radial-gradient(circle at 57% 80%,#fff 0 1.5px,transparent 2px),radial-gradient(circle at 24% 88%,#fff9 0 1px,transparent 1.6px),linear-gradient(160deg,var(--night),var(--night-2) 70%,#4a3f8f)}
 .cc-top.slim{grid-template-columns:minmax(0,1fr)}
 .cc-top h1{margin:0;font-size:clamp(36px,5.4vw,66px);line-height:1;font-weight:900;letter-spacing:-.035em;text-wrap:balance}.cc-top p{margin:16px 0 22px;font-size:19px;color:#d3def7}
@@ -324,7 +405,7 @@ body.landing main{margin:0;padding:0;max-width:none}
 .sp-page .sp-hero2{border-radius:36px;box-shadow:none}.sp-page .sp-sec{border-radius:28px;box-shadow:none}
 @media(max-width:900px){.cc-top{grid-template-columns:minmax(0,1fr);gap:24px}.cc-pick{max-width:320px;transform:none}}
 @media(max-width:620px){
-  .quest .q-card,.quest .q-about{border-radius:26px;padding:16px}.quest .q-hud{margin-bottom:12px}.q-path{margin-top:66px}.q-pet{width:58px;left:-29px}.quest .q-rating button{border-width:2px;border-radius:18px}
+  .quest .q-card,.quest .q-about{border-radius:26px;padding:16px}.quest .q-hud{margin-bottom:12px}.q-path{margin:84px 40px 0 26px}.q-pet{width:84px;left:-42px}.quest .q-rating button{border-width:2px;border-radius:18px}.quest .q-rating .q-face{width:42px;height:42px}.quest .q-rating.row .q-face{width:clamp(40px,12.5vw,52px);height:auto}.q-say{left:calc(var(--at)*1cqw + 44px);bottom:44px;font-size:14px;padding:5px 12px}.q-say.left{right:calc(100cqw - var(--at)*1cqw + 44px)}
   .cc-top{border-radius:28px;padding:22px 18px}.cc-top p{font-size:17px;margin:10px 0 16px}.cc-pick{max-width:none}.cc-pick img{aspect-ratio:16/9}
   #career-groups{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#career-groups a{padding:0 11px 13px;border-radius:20px}#career-groups img{width:calc(100% + 22px);margin:0 -11px 7px}#career-groups b{font-size:15px}#career-groups small{font-size:13px}#career-groups i{left:8px;top:8px;font-size:12px;padding:2px 8px}
   .cc-pairs{border-radius:26px}.pairs45,.cc-fields{gap:7px}.pairs45 a,.cc-fields button{min-height:42px;padding:6px 14px;font-size:14.5px}

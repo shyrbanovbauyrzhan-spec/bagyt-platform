@@ -3,7 +3,9 @@ import { getLang } from './i18n.js?v=39';
 import { fl } from './img.js?v=39';
 import { coverOf, storyImage, workScene } from './test-stories.js?v=39';
 import { icon } from './art.js?v=39';
-import { myPet } from './avatar.js?v=74';
+import { myPet } from './avatar.js?v=75';
+import { act } from './pets.js?v=75';
+import { face } from './faces.js?v=75';
 import { ABOUT } from './tests/about-tests.js?v=68';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -26,17 +28,11 @@ const UI = {
   what: { kk: 'Қайдан шыққан', ru: 'Откуда он', en: 'Where it comes from' },
   finds: { kk: 'Нені көрсетеді', ru: 'Что показывает', en: 'What it shows' },
   helps: { kk: 'Саған не береді', ru: 'Что даст тебе', en: 'What you gain' },
+  quarter: { kk: 'Төрттен бірі артта!', ru: 'Четверть позади!', en: 'A quarter done!' },
+  half: { kk: 'Жартысына жеттік!', ru: 'Уже половина!', en: 'Halfway there!' },
+  almost: { kk: 'Аз қалды!', ru: 'Осталось немного!', en: 'Almost there!' },
   limit: { kk: 'Есіңде болсын', ru: 'Помни', en: 'Keep in mind' },
 };
-
-/** A drawn face for one answer: 0 is the most negative option, 1 the most positive. */
-function face(level) {
-  const color = level < 0.2 ? '#e2604f' : level < 0.45 ? '#ee9a48' : level < 0.55 ? '#e8c04a' : level < 0.8 ? '#8dbf55' : '#35a56b';
-  const bend = Math.round((level - 0.5) * 18);
-  const mouth = level > 0.95 ? '<path d="M13 23 Q20 35 27 23Z" fill="#fff" stroke="#26364a" stroke-width="2" stroke-linejoin="round"/>'
-    : `<path d="M13 ${26 - bend / 3} Q20 ${26 + bend} 27 ${26 - bend / 3}" fill="none" stroke="#26364a" stroke-width="2.4" stroke-linecap="round"/>`;
-  return `<svg class="q-face" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="${color}"/><circle cx="14" cy="16" r="2.3" fill="#26364a"/><circle cx="26" cy="16" r="2.3" fill="#26364a"/>${mouth}</svg>`;
-}
 
 // With four answers the second one is "all the same", "a little" or "rarely": a calm face, not a sad one.
 const FACE_LEVELS = { 4: [0, 0.5, 0.75, 1] };
@@ -76,11 +72,15 @@ export function runQuest(root, def, { answers = {}, onSave, onFinish }) {
   const draft = {};
 
   let walked = null;
-  const hud = () => {
+  // One character lives through the whole test: it walks on after every answer and is glad on the way, whatever the answer was.
+  const hero = document.createElement('div');
+  const said = {};
+  const cheerFor = () => ['quarter', 'half', 'almost'].find((part, n) => i === Math.ceil((total * (n + 1)) / 4) && !said[part] && (said[part] = true));
+  const hud = (word) => {
     const at = Math.round((i / total) * 1000) / 10, from = walked ?? at;
     walked = at;
     return `<div class="q-hud"><div class="q-hud-top"><b>${tx(def.title)}</b><span>${Math.min(i + 1, total)} / ${total}</span></div>
-      <div class="q-path" style="--at:${at};--from:${from}"><div class="q-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${i}"><i style="width:${at}%"></i></div><div class="q-pet${from === at ? '' : ' walk'}">${myPet('burn', { still: true })}</div>${icon('star', 34)}</div></div>`;
+      <div class="q-path" style="--at:${at};--from:${from}"><div class="q-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${i}"><i style="width:${at}%"></i></div>${word ? `<p class="q-say${at > 60 ? ' left' : ''}" role="status">${tx(UI[word])}</p>` : ''}<div class="q-pet${from === at ? '' : ' walk'}"></div>${icon('star', 34)}</div></div>`;
   };
 
   function intro() {
@@ -155,8 +155,8 @@ export function runQuest(root, def, { answers = {}, onSave, onFinish }) {
       <div class="q-rating q-p5-options" style="--rating-count:5">${[-2, -1, 0, 1, 2].map((value, n) => `<button type="button" data-v="${value}" aria-pressed="${val === value}"><b>${value < 0 ? 'A' : value > 0 ? 'B' : '—'}</b><span>${tx(P5[n])}</span></button>`).join('')}</div>`;
     if (q.type === 'text') body = `<textarea id="qt" maxlength="${q.max}" rows="3" placeholder="${esc(tx(q.hint))}">${esc(typeof val === 'string' ? val : '')}</textarea><small class="q-count"><span id="qn">${(typeof val === 'string' ? val : '').length}</span>/${q.max}</small>`;
 
-    const answered = q.id in answers;
-    root.innerHTML = `<section class="quest" ${theme}>${hud()}
+    const answered = q.id in answers, word = moveFocus && cheerFor();
+    root.innerHTML = `<section class="quest" ${theme}>${hud(word)}
       ${def.timer ? `<div class="q-timer"><i style="animation-duration:${def.timer}s"></i></div>` : ''}<div class="q-card" data-type="${q.type}">
         ${q.art ? `<div class="q-scene">${q.art}</div>` : ''}<h2 tabindex="-1">${esc(tx(q.text))}</h2>${body}
       </div>
@@ -164,6 +164,11 @@ export function runQuest(root, def, { answers = {}, onSave, onFinish }) {
         <button class="btn ghost" id="qb" ${i === 0 ? 'disabled' : ''}>← ${tx(UI.back)}</button>
         ${manual || answered ? `<button class="btn ${manual ? 'primary' : 'ghost'}" id="qn2">${tx(UI.next)} →</button>` : ''}
       </div></section>`;
+
+    if (!hero.firstChild) hero.innerHTML = myPet('burn');
+    const pet = $('.q-pet', root);
+    pet.append(hero);
+    pet.onanimationend = ({ target }) => { if (target === pet) { pet.classList.remove('walk'); if (word) act(hero.firstElementChild, 'cheer'); } };
 
     let cur = Array.isArray(val) ? [...val] : val, picked = false;
     root.querySelectorAll('.chips .q-opt').forEach((b) => (b.onclick = () => {
@@ -183,8 +188,8 @@ export function runQuest(root, def, { answers = {}, onSave, onFinish }) {
         picked = true;
         button.parentElement.querySelectorAll('[aria-pressed]').forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
         clearTimeout(tmr);
-        // The chosen face stays visible for a moment, then the next question opens by itself.
-        tmr = setTimeout(() => commit(option ? option.v : Number(raw)), 170);
+        // The chosen face finishes its movement, then the next question opens by itself.
+        tmr = setTimeout(() => commit(option ? option.v : Number(raw)), button.querySelector('.q-face') ? 330 : 170);
       };
     });
     const ta = $('#qt', root);

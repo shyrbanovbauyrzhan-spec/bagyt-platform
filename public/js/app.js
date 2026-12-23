@@ -7,12 +7,12 @@ import { fl } from './img.js?v=39';
 import { art } from './art.js?v=39';
 const TART = { anketa: ['map', 'ticket', '#5b8def', '#24499a'], types16: ['compass', 'shield', '#9b7ad8', '#3b2a6b'], gardner: ['globe', 'circle', '#6a5fd8', '#1b1f5c'], klimov: ['mountain', 'square', '#4caf7a', '#1f6f8b'], riasec: ['puzzle', 'hex', '#2fa7a0', '#175e6a'], egogram: ['mask', 'drop', '#e0607e', '#7a2a4b'], enneagram: ['star', 'star', '#3d4f9c', '#141b4d'], motivation: ['flame', 'drop', '#f08a3a', '#9a3a0c'], values: ['diamond', 'gem', '#3bb0c9', '#1d5f8a'], work_prefs: ['briefcase', 'square', '#7d8fa8', '#34465e'], qabilet: ['spark', 'circle', '#f4c765', '#b9841f'] };
 const tArt = (k, size) => { const a = TART[k] || ['star', 'circle', '#5b8def', '#24499a']; return art(a[0], { shape: a[1], c1: a[2], c2: a[3], size }); };
-import { CHARACTERS, THINGS, avatarHtml, gamesWon, hasThing, journey, lightFlame, loadOutfit, pickerHtml, setCharacter, visitToday, wearThing, winGame } from './avatar.js?v=74';
+import { CHARACTERS, THINGS, avatarHtml, gamesWon, hasThing, journey, lightFlame, loadOutfit, pickerHtml, setCharacter, visitToday, wearThing, winGame } from './avatar.js?v=75';
 import { coverOf, storyImage, workScene } from './test-stories.js?v=39';
 let testsReady;
 let testResources;
 async function loadTestResources() {
-  testsReady ??= import('./test-resources.js?v=74').catch(error => {
+  testsReady ??= import('./test-resources.js?v=75').catch(error => {
     testsReady = undefined;
     throw error;
   });
@@ -153,7 +153,7 @@ async function myAccess() {
 const views = {};
 
 async function showLanding() {
-  const { landing } = await import('./landing.js?v=74');
+  const { landing } = await import('./landing.js?v=75');
   if (!onHome() || state.me) return;
   document.body.classList.add('landing');
   landing(app(), { onLang: (code) => { setLang(code); route(); } });
@@ -180,7 +180,7 @@ async function studentRoad() {
 async function showStudentHome() {
   const { id, first_name: name } = state.me;
   const hash = location.hash;
-  const [road, { studentHome }] = await Promise.all([studentRoad(), import('./student-home.js?v=74')]);
+  const [road, { studentHome }] = await Promise.all([studentRoad(), import('./student-home.js?v=75')]);
   if (location.hash !== hash || state.me?.id !== id) return;
   studentHome(app(), { ...road, name, onLight: () => lightFlame(sb, id) });
 }
@@ -189,7 +189,7 @@ views.road = async (tab) => {
   if (!countsDays()) { location.hash = state.me ? '#/' : '#/auth'; return; }
   const { id } = state.me;
   const hash = location.hash;
-  const [road, { roadMap, bag }] = await Promise.all([studentRoad(), withDeadline(import('./road.js?v=74'), 20000)]);
+  const [road, { roadMap, bag }] = await Promise.all([studentRoad(), withDeadline(import('./road.js?v=75'), 20000)]);
   if (location.hash !== hash || state.me?.id !== id) return;
   if (tab === 'bag') return bag(app(), road, (slot, thing) => wearThing(sb, id, slot, thing));
   roadMap(app(), road, async (task, answer) => {
@@ -206,7 +206,7 @@ views.road = async (tab) => {
 // Open to everyone, signed in or not.
 views.games = async (id) => {
   const hash = location.hash;
-  const [{ GAME_LIST, gameMenu, playGame }, { roadTabs }] = await withDeadline(Promise.all([import('./games.js?v=74'), import('./road.js?v=74')]), 20000);
+  const [{ GAME_LIST, gameMenu, playGame }, { roadTabs }] = await withDeadline(Promise.all([import('./games.js?v=75'), import('./road.js?v=75')]), 20000);
   if (location.hash !== hash) return;
   if (!countsDays()) loadOutfit(null);
   if (GAME_LIST.some((game) => game.id === id)) {
@@ -978,7 +978,7 @@ views.specialties = async (mode, next, detail) => {
       return;
     }
   }
-  const { careerCatalog } = await import('./career-catalog60.js?v=74');
+  const { careerCatalog } = await import('./career-catalog60.js?v=75');
   const byInterest = mode === 'riasec';
   let result;
   if (byInterest && sb && state.me) {
@@ -1138,7 +1138,7 @@ views.counselor = async (sub, id) => {
 
   if (tab === 'tasks') {
     const [{ taskListHtml, bindTaskList, taskFormHtml, bindTaskForm }, students, classes, { data: tasks, error }] = await Promise.all([
-      import('./tasks.js?v=74'),
+      import('./tasks.js?v=75'),
       allRows(() => sb.from('profiles').select('id,first_name,last_initial,class_group_id').eq('counselor_id', me.id).eq('counselor_confirmed', true).order('first_name').order('id')),
       sb.from('class_groups').select('id,name').eq('counselor_id', me.id).order('name'),
       sb.from('tasks').select('*').eq('made_by', me.id).neq('status', 'done').order('answered_at', { ascending: true, nullsFirst: false }).limit(500)]);
@@ -1223,7 +1223,7 @@ async function counselorStudent(id) {
     sb.from('unt_scores').select('*').eq('student_id', id).order('created_at', { ascending: false }),
     state.me.role === 'admin' ? sb.from('student_contacts').select('phone').eq('user_id', id).maybeSingle() : { data: null },
     sb.from('tasks').select('*').eq('student_id', id).order('created_at', { ascending: false }),
-    import('./tasks.js?v=74'),
+    import('./tasks.js?v=75'),
     loadTestResources()]);
   if (location.hash !== hash) return;
   if (!s) { app().innerHTML = `<p>${t('not_found')}</p>`; return; }
@@ -1450,7 +1450,7 @@ async function adminLinks() {
 async function adminLinkStudents(slug) {
   const hash = location.hash;
   const [students, { taskFormHtml, bindTaskForm }] = await Promise.all([
-    allRows(() => sb.rpc('admin_find_students', { p_query: '', p_slug: slug })), import('./tasks.js?v=74')]);
+    allRows(() => sb.rpc('admin_find_students', { p_query: '', p_slug: slug })), import('./tasks.js?v=75')]);
   if (hash !== location.hash) return;
   app().innerHTML = `<p><a class="link" href="#/admin/links">← ${t('back')}</a></p>
     <section class="surface pad"><div class="row between"><h2>${esc(students[0]?.link_name || '')} · ${students.length}</h2>
@@ -1691,7 +1691,7 @@ window.addEventListener('load', () => setTimeout(async () => {
   if (navigator.connection?.saveData) return;
   try {
     await import('./university-directory.js?v=64');
-    await import('./career-catalog60.js?v=74');
+    await import('./career-catalog60.js?v=75');
     if (state.me) await loadTestResources();
   } catch { /* Each section loads its own files when it is opened. */ }
 }, 2500));
