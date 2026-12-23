@@ -100,6 +100,28 @@ const LOOKS = {
 
 export const PET_IDS = Object.keys(LOOKS);
 
+// Things a character can wear, drawn on the same field. Slots: head, face, back (behind the body) and pin (on the scarf).
+const DOME = 'M130 90C128 44 160 20 200 20C240 20 272 44 270 90C224 72 176 72 130 90Z';
+const badge = (inner, color) => `<circle cx="290" cy="316" r="25" fill="${color}" stroke="${INK}" stroke-width="6"/>${inner}`;
+const ITEMS = {
+  bag: { slot: 'back', art: path('M258 286C258 262 282 252 312 256C340 260 352 280 352 306V384C352 402 340 410 322 410H258Z', '#ff8a3d', 9) + path('M286 340H340V386C340 394 334 398 326 398H286Z', '#ffb36b', 5) + line('M300 258C300 236 328 236 328 260', INK, 9) + line('M306 354H322', INK, 5) },
+  shapan: { slot: 'back', art: path('M140 262C92 292 58 380 52 440C70 456 100 458 128 452H272C300 458 330 456 348 440C342 380 308 292 260 262Z', '#c4314b', 9) + line('M128 280C96 316 78 376 72 438M272 280C304 316 322 376 328 438', '#f4c765', 7) + mirror(line('M84 408q14 -14 26 0q-12 14 -26 0', '#f4c765', 4)) },
+  wings: { slot: 'back', art: mirror(path('M132 292C104 226 40 192 -26 206C-30 226 -18 242 -2 248C-22 254 -26 270 -14 284C-2 294 12 296 24 292C12 304 14 320 30 328C66 340 112 332 138 316Z', '#fff', 8) + line('M8 244C44 238 78 252 104 278M28 288C56 282 84 290 108 300', '#b9cbff', 6)) },
+  star: { slot: 'pin', art: badge(plain(STAR, '#fff7d6', 'transform="translate(290 317) scale(.85)"'), '#ff9a2e') },
+  compass: { slot: 'pin', art: badge(plain('M290 298L297 316L290 334L283 316Z', '#ff5a4e') + plain('M290 316L297 316L290 334L283 316Z', '#33406e'), '#e8f0ff') },
+  glasses: { slot: 'face', art: mirror('<circle cx="142" cy="178" r="41" fill="#dff0ff" fill-opacity=".18" stroke="#17182f" stroke-width="9"/><path d="M103 166L64 154" stroke="#17182f" stroke-width="9" stroke-linecap="round"/>') + line('M182 172Q200 160 218 172', INK, 9) },
+  shades: { slot: 'face', art: mirror(path('M98 150H184C188 190 172 212 142 212C112 212 96 190 98 150Z', '#26284a', 7) + line('M114 164L106 184M132 162L118 194', '#8fa2ff', 6) + line('M98 156L62 148', INK, 9)) + line('M182 156H218', INK, 10) },
+  taqiya: { slot: 'head', cover: true, art: path(DOME, '#1f8f7a', 8) + line('M136 78C178 60 222 60 264 78', '#f4c765', 7) + line('M168 50q10 -16 20 0q-10 14 -20 0M212 50q10 -16 20 0q-10 14 -20 0', '#f4c765', 5) },
+  cap: { slot: 'head', cover: true, art: path(DOME, '#ff5a4e', 8) + line('M200 22V64', '#c93440', 5) + path('M128 88C164 64 236 64 272 88C296 100 292 116 268 112C222 98 178 98 132 112C108 116 104 100 128 88Z', '#c93440', 7) + '<circle cx="200" cy="20" r="7" fill="#c93440"/>' },
+  phones: { slot: 'head', art: line('M58 178C46 66 122 14 200 14C278 14 354 66 342 178', INK, 24) + line('M58 178C46 66 122 14 200 14C278 14 354 66 342 178', '#7a5cff', 12) + mirror(path('M40 158C62 146 82 156 82 188C82 220 62 230 40 218C24 208 24 168 40 158Z', '#7a5cff', 8) + line('M58 172V204', '#c9bcff', 7)) },
+  mortar: { slot: 'head', cover: true, art: path('M142 50V88C176 72 224 72 258 88V50Z', '#2b356f', 7) + path('M200 2L314 40L200 74L86 40Z', '#3a478f', 8) + line('M200 38L290 52V92', '#f4c765', 6) + '<circle cx="290" cy="96" r="9" fill="#f4c765" stroke="#17182f" stroke-width="4"/>' },
+  crown: { slot: 'head', art: path('M138 86L122 22L164 48L200 4L236 48L278 22L262 86C224 70 176 70 138 86Z', '#ffc93a', 8) + '<circle cx="200" cy="54" r="8" fill="#ff5a7c"/><circle cx="160" cy="62" r="6" fill="#4fd0c0"/><circle cx="240" cy="62" r="6" fill="#4fd0c0"/>' },
+};
+export const slotOf = (item) => ITEMS[item]?.slot;
+const VIEWS = { face: '50 60 300 220', back: '-40 180 480 300', pin: '258 284 64 64' };
+/** One thing on its own, for the bag. */
+export const itemSvg = (item) => `<svg viewBox="${item === 'bag' ? '236 226 136 200' : item === 'phones' ? '16 -10 368 260' : ITEMS[item].slot === 'head' ? '76 -16 248 142' : VIEWS[ITEMS[item].slot]}" aria-hidden="true">${ITEMS[item].art}</svg>`;
+
 const flame = (id) => `<g class="pt-flame">${[[-34, 4], [30, 5], [6, 3.5]].map(([x, r], i) => `<circle class="pt-spark s${i}" cx="${x}" cy="-120" r="${r}" fill="#ffd45a"/>`).join('')}
   <g class="pt-f1"><path d="${FLAME}" fill="url(#${id}o)" stroke="#fff1c2" stroke-width="7" stroke-linejoin="round"/></g>
   <g class="pt-f2"><path d="${FLAME}" transform="translate(2 -7) scale(.66)" fill="url(#${id}m)"/></g>
@@ -115,8 +137,8 @@ export function flameSvg(cls = '') {
   return `<svg class="flame-icon ${cls}" viewBox="-66 -168 132 174" aria-hidden="true"><defs>${flameDefs(id)}</defs>${flame(id)}</svg>`;
 }
 
-/** still: no animation, for small pictures in lists. size: how big the flame is (about 0.6 to 1.1). */
-export function petSvg(name, mood = 'burn', { still = false, size = 1, cls = '' } = {}) {
+/** still: no animation, for small pictures in lists. size: how big the flame is (about 0.6 to 1.1). wear: { slot: item }. */
+export function petSvg(name, mood = 'burn', { still = false, size = 1, cls = '', wear = {} } = {}) {
   const p = LOOKS[name] || LOOKS.Leopard;
   const id = `pt${++drawings}`;
   const fur = `url(#${id}h)`, furBody = `url(#${id}b)`, warm = `url(#${id}w)`;
@@ -124,6 +146,8 @@ export function petSvg(name, mood = 'burn', { still = false, size = 1, cls = '' 
   const cool = (d) => plain(d, '#5b7dff', 'class="pt-cool"');
   const tuftFill = p.tuftColor || fur;
   const cold = mood === 'cold';
+  const worn = (slot) => ITEMS[wear?.[slot]]?.slot === slot ? ITEMS[wear[slot]].art : '';
+  const tuft = ITEMS[wear?.head]?.cover ? '' : p.tuft;
 
   const defs = `<defs>${flameDefs(id)}
     <radialGradient id="${id}h" gradientUnits="userSpaceOnUse" cx="178" cy="112" r="205"><stop offset="0" stop-color="${p.a}"/><stop offset=".62" stop-color="${p.a}"/><stop offset="1" stop-color="${p.b}"/></radialGradient>
@@ -160,9 +184,9 @@ export function petSvg(name, mood = 'burn', { still = false, size = 1, cls = '' 
     else snout += line(p.wide ? 'M174 234Q200 250 226 234' : 'M200 222V232M172 232Q186 248 200 233Q214 248 228 232');
   }
   const snow = cold ? path('M112 78C120 50 160 34 200 34C244 34 282 50 290 80C276 92 266 78 250 84C236 98 222 80 204 88C188 100 172 80 156 88C140 96 126 90 112 78Z', '#fff', 5) : '';
-  const head = `<g class="pt-head">${p.behind ? p.behind + (p.behindTop || '') : ''}<path d="${HEAD}" fill="${INK}" stroke="${INK}" stroke-width="17"/>${ears}${p.tuft ? path(p.tuft, tuftFill, 8) : ''}${plain(HEAD, fur)}${p.tuft ? plain(p.tuft, tuftFill) : ''}
+  const head = `<g class="pt-head">${p.behind ? p.behind + (p.behindTop || '') : ''}<path d="${HEAD}" fill="${INK}" stroke="${INK}" stroke-width="17"/>${ears}${tuft ? path(tuft, tuftFill, 8) : ''}${plain(HEAD, fur)}${tuft ? plain(tuft, tuftFill) : ''}
     <g clip-path="url(#${id}c)">${p.face || ''}<ellipse cx="140" cy="92" rx="46" ry="20" transform="rotate(-24 140 92)" fill="#fff" opacity=".22"/>${mirror('<ellipse cx="98" cy="222" rx="22" ry="13" fill="#ff7f9c" opacity=".42"/>')}${plain(HEAD, warm, 'class="pt-warm"')}${cool(HEAD)}</g>
-    ${snout}${eyes}${brows}${snow}</g>`;
+    ${snout}${eyes}${brows}${worn('face')}${worn('head') || snow}</g>`;
 
   const toes = p.bird ? '' : line('M122 382v10M138 388v10', INK, 5);
   const hold = `<g transform="translate(200 452)"><g class="pt-size" style="--fs:${mood === 'low' ? size * 0.55 : size}">${flame(id)}</g></g>${mirror(`<g class="pt-arm">${path(p.bird
@@ -173,5 +197,5 @@ export function petSvg(name, mood = 'burn', { still = false, size = 1, cls = '' 
   const breath = cold ? [0, 1, 2].map((i) => `<circle class="pt-breath b${i}" cx="${252 + i * 4}" cy="244" r="${9 + i * 2}" fill="#dff0ff"/>`).join('') : '';
 
   return `<svg class="pet ${mood} ${still ? 'still' : ''} ${cls}" viewBox="-40 -40 480 520" aria-hidden="true">${defs}${still || cold ? '' : `<circle class="pt-glow" cx="200" cy="370" r="235" fill="url(#${id}g)"/>`}
-    <ellipse cx="200" cy="452" rx="150" ry="17" fill="#050a22" opacity=".35"/><g class="pt-all">${tail}${body}${feet}${scarf}${head}${cold ? freeze : hold}</g>${breath}</svg>`;
+    <ellipse cx="200" cy="452" rx="150" ry="17" fill="#050a22" opacity=".35"/><g class="pt-all">${tail}${worn('back')}${body}${feet}${scarf}${head}${cold ? freeze : hold}${worn('pin')}</g>${breath}</svg>`;
 }

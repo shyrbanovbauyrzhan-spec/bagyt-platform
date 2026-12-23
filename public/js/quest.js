@@ -3,6 +3,7 @@ import { getLang } from './i18n.js?v=39';
 import { fl } from './img.js?v=39';
 import { coverOf, storyImage, workScene } from './test-stories.js?v=39';
 import { icon } from './art.js?v=39';
+import { myPet } from './avatar.js?v=73';
 import { ABOUT } from './tests/about-tests.js?v=68';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -65,7 +66,13 @@ export function runQuest(root, def, { answers = {}, onSave, onFinish }) {
   let screen = () => intro();
   const draft = {};
 
-  const hud = () => `<div class="q-hud">${storyImage(cover, 'q-hud-art')}<div class="q-hud-main"><b>${tx(def.title)}</b><div class="q-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${i}"><i style="width:${Math.round((i / total) * 100)}%"></i></div></div><span>${Math.min(i + 1, total)}/${total}</span></div>`;
+  let walked = null;
+  const hud = () => {
+    const at = Math.round((i / total) * 1000) / 10, from = walked ?? at;
+    walked = at;
+    return `<div class="q-hud"><div class="q-hud-top"><b>${tx(def.title)}</b><span>${Math.min(i + 1, total)} / ${total}</span></div>
+      <div class="q-path" style="--at:${at};--from:${from}"><div class="q-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${i}"><i style="width:${at}%"></i></div><div class="q-pet${from === at ? '' : ' walk'}">${myPet('burn', { still: true })}</div>${icon('star', 34)}</div></div>`;
+  };
 
   function intro() {
     clearTimeout(tmr);
