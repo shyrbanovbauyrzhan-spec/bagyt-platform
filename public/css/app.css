@@ -1286,3 +1286,6 @@ svg.result-thumb{width:62px;height:62px;aspect-ratio:1;border-radius:14px}
 .consult-list.plain{padding:0;list-style:none}
 .consult-block.starts{margin-top:30px;padding-top:20px;border-top:2px solid #d9e6f3}
 .consult-block h3.consult-sub{margin:0 0 4px;font-size:1.2rem;color:#183b61}
+
+/* Test covers stay still: their endless motion kept phones busy on the start page of a test. */
+svg.story-emblem *{animation:none}

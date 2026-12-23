@@ -15,7 +15,7 @@ export const CHARACTERS = [
   { id: 'Unicorn', name: L('Жалғызмүйіз', 'Единорог', 'Unicorn'), trait: L('Арманшыл', 'Мечтательный', 'Dreamy') },
   { id: 'Dragon', name: L('Айдаһар', 'Дракон', 'Dragon'), trait: L('Күшті', 'Могучий', 'Mighty') },
   { id: 'Panda', name: L('Панда', 'Панда', 'Panda'), trait: L('Сабырлы', 'Спокойная', 'Calm') },
-  { id: 'Dolphin', name: L('Дельфин', 'Дельфин', 'Dolphin'), trait: L('Достыққа жақын', 'Дружелюбный', 'Friendly') },
+  { id: 'Dolphin', name: L('Дельфин', 'Дельфин', 'Dolphin'), trait: L('Достыққа адал', 'Дружелюбный', 'Friendly') },
   { id: 'Penguin', name: L('Пингвин', 'Пингвин', 'Penguin'), trait: L('Табанды', 'Упорный', 'Persistent') },
   { id: 'Saiga', name: L('Киік', 'Сайгак', 'Saiga'), trait: L('Желаяқ', 'Быстрый', 'Swift') },
   { id: 'Argali', name: L('Арқар', 'Архар', 'Argali'), trait: L('Табанды', 'Стойкий', 'Steady') },
@@ -25,12 +25,12 @@ export const CHARACTERS = [
 ];
 const GEAR = ['briefcase', 'compass', 'shield', 'star', 'crown'];
 export const STAGES = [
-  { min: 0, size: 64, gear: 0, name: L('Жолдың басында', 'В начале пути', 'At the start'), line: L('Жолдың басындамыз. Алғашқы қадамды жасайық!', 'Мы в начале пути. Сделаем первый шаг!', 'We’re at the start. Let’s take the first step!') },
-  { min: 1, size: 72, gear: 1, name: L('Жолаушы', 'Путник', 'Traveller'), line: L('Рюкзак иықта — өзімді тану жолына шықтым!', 'Рюкзак за плечами — я вышел на путь познания себя!', 'Backpack on — I’m off on the path of self-discovery!') },
-  { min: 2, size: 80, gear: 2, name: L('Ізденуші', 'Искатель', 'Seeker'), line: L('Компасым бар — бағытымды сезе бастадым.', 'У меня есть компас — я начинаю чувствовать направление.', 'I have a compass — I can feel my direction.') },
-  { min: 4, size: 90, gear: 3, name: L('Батыр', 'Храбрец', 'Hero'), line: L('Мен күштірек болдым! Ешбір асу мені тоқтата алмайды.', 'Я стал сильнее! Никакой перевал меня не остановит.', 'I’m stronger now! No mountain pass can stop me.') },
-  { min: 6, size: 100, gear: 4, name: L('Дана', 'Мудрец', 'Sage'), line: L('Өзімді жақсы білемін. Енді мақсатқа қарай!', 'Я хорошо знаю себя. Теперь — к цели!', 'I know myself well. Now — towards my goal!') },
-  { min: 9, size: 112, gear: 5, name: L('Аңыз', 'Легенда', 'Legend'), line: L('Барлық жол өтілді — мен өз бағытымды таптым!', 'Все дороги пройдены — я нашёл свой путь!', 'Every road travelled — I’ve found my way!') },
+  { min: 0, size: 64, gear: 0, name: L('Жолдың басында', 'В начале пути', 'At the start'), line: L('Жолдың басында тұрмыз. Кеттік!', 'Мы в начале пути. Сделаем первый шаг!', 'We’re at the start. Let’s take the first step!') },
+  { min: 1, size: 72, gear: 1, name: L('Жолаушы', 'Путник', 'Traveller'), line: L('Сөмкемді асындым, жолға шықтық!', 'Рюкзак за плечами — я вышел на путь познания себя!', 'Backpack on — I’m off on the path of self-discovery!') },
+  { min: 2, size: 80, gear: 2, name: L('Ізденгіш', 'Искатель', 'Seeker'), line: L('Қолымда компас бар. Қай жаққа жүрерімді біле бастадым.', 'У меня есть компас — я начинаю чувствовать направление.', 'I have a compass — I can feel my direction.') },
+  { min: 4, size: 90, gear: 3, name: L('Батыр', 'Храбрец', 'Hero'), line: L('Күш жинадым! Енді қандай асудан да асамын.', 'Я стал сильнее! Никакой перевал меня не остановит.', 'I’m stronger now! No mountain pass can stop me.') },
+  { min: 6, size: 100, gear: 4, name: L('Дана', 'Мудрец', 'Sage'), line: L('Өзімді жақсы танып алдым. Енді мақсатқа қарай!', 'Я хорошо знаю себя. Теперь — к цели!', 'I know myself well. Now — towards my goal!') },
+  { min: 9, size: 112, gear: 5, name: L('Аңыз', 'Легенда', 'Legend'), line: L('Жолдың бәрін жүріп өттік. Бағытымды таптым!', 'Все дороги пройдены — я нашёл свой путь!', 'Every road travelled — I’ve found my way!') },
 ];
 export const stageOf = (n) => [...STAGES].reverse().find((s) => n >= s.min);
 export const nextStage = (n) => STAGES.find((s) => s.min > n);
