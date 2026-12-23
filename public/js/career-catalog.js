@@ -132,6 +132,20 @@ export function suggestedCareers(result, subjectChoice, limit = 12, skillResult 
     });
 }
 
+/** Every programme group with its work profile and the UNT subject pairs that accept it. */
+export function careerGroups() {
+  const groups = Object.entries(subjectPairs);
+  return new Map(collectGroups(groups).map(([code, , profile, title]) => {
+    const pairs = groups.filter(([, pair]) => pair.groups.some(group => group[0] === code));
+    return [code, {
+      code, profile, title,
+      pairTitles: pairs.map(([, pair]) => pair.title),
+      known: answer => Object.hasOwn(questionnairePairs, answer) && !!subjectPairs[questionnairePairs[answer]],
+      accepts: answer => pairs.some(([key]) => key === questionnairePairs[answer]),
+    }];
+  }));
+}
+
 export function careerCatalog(root, interestResult, resultMode, selection, group) {
   if(selection==='chemistry-physics')selection='biology-chemistry'
   const filter = selection === 'services' || Object.prototype.hasOwnProperty.call(subjectPairs, selection) || Object.prototype.hasOwnProperty.call(subjectNames, selection) ? selection : '';

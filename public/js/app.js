@@ -406,12 +406,12 @@ views.consultation = async (studentId) => {
   const hash = location.hash;
   const id = studentId || me.id;
   if (id !== me.id && !['admin', 'counselor'].includes(me.role)) { location.hash = '#/tests'; return; }
-  const [{ data: owner, error: profileError }, { data: sessions, error }, resources, { consultationReport }] =
+  const [{ data: owner, error: profileError }, { data: sessions, error }, resources, { fullReport }] =
     await withDeadline(Promise.all([
       id === me.id ? { data: me } : sb.from('profiles').select('id,first_name,last_initial,counselor_id,counselor_confirmed').eq('id', id).maybeSingle(),
       sb.from('test_sessions').select('test_key,status,result,answers,completed_at').eq('user_id', id).eq('status', 'completed').order('completed_at', { ascending: false }),
       loadTestResources(),
-      getLang() === 'kk' ? import('./consultation57.js?v=58') : import('./consultation.js?v=55'),
+      import('./insight/report.js?v=65'),
     ]), 20000);
   if (location.hash !== hash || state.me?.id !== me.id) return;
   if (profileError || error) throw profileError || error;
@@ -419,7 +419,8 @@ views.consultation = async (studentId) => {
     app().textContent = t('not_found');
     return;
   }
-  const report = consultationReport(sessions || [], resources);
+  const report = await fullReport(sessions || [], resources, owner);
+  if (location.hash !== hash || state.me?.id !== me.id) return;
   const back = id === me.id ? '#/tests' : '#/counselor/student/' + encodeURIComponent(id);
   app().innerHTML = `<p><a class="link" href="${back}">← ${t('back')}</a></p>
     <section class="surface pad consultation" style="overflow-wrap:anywhere"><h1>${report.title}</h1><p><b>${displayName(owner)}</b></p>
@@ -430,24 +431,15 @@ views.consultation = async (studentId) => {
   const button = $('#consultation-pdf');
   if (button) button.onclick = async () => {
     if (button.disabled) return;
-    if (report.sections[0]?.blocks) {
-      button.disabled = true;
-      const label = button.textContent;
-      button.textContent = 'PDF дайындалып жатыр…';
-      try {
-        const { saveConsultationPdf } = await import('./consultation-pdf.js?v=58');
-        const student = [owner.first_name || '—', owner.last_initial ? owner.last_initial + '.' : ''].filter(Boolean).join(' ');
-        await saveConsultationPdf(report, student, fmtDate(new Date()));
-      } catch (error) { fail(error); }
-      finally { button.disabled = false; button.textContent = label; }
-      return;
-    }
-    const pages = report.sections.map((section, index) => resources.simplePages(
-      report.title, displayName(owner), fmtDate(new Date()), `<h2>${esc(section.title)}</h2>${section.body}
-      <p class="muted">${index + 1} / ${report.sections.length}</p>`
-    )).join('');
-    try { await resources.downloadPdf(pages, 'BAGYT-consultation.pdf', busy => { button.disabled = busy; }); }
-    catch (error) { fail(error); }
+    button.disabled = true;
+    const label = button.textContent;
+    button.textContent = tr(['PDF дайындалып жатыр…', 'PDF готовится…', 'Preparing PDF…']);
+    try {
+      const { saveConsultationPdf } = await import('./consultation-pdf.js?v=65');
+      const student = [owner.first_name || '—', owner.last_initial ? owner.last_initial + '.' : ''].filter(Boolean).join(' ');
+      await saveConsultationPdf(report, student, fmtDate(new Date()));
+    } catch (error) { fail(error); }
+    finally { button.disabled = false; button.textContent = label; }
   };
 };
 
@@ -739,7 +731,21 @@ function klimovPdf(res, sess) {
     portraitParas: testResources.kPortrait(res, state.me?.first_name || '') });
 }
 
+// The full written analysis is added under the picture result, above the action buttons.
+async function addFullAnalysis(def, sess) {
+  const hash = location.hash, actions = $('.result-actions');
+  if (!actions || !sess.result) return;
+  try {
+    const { testResultHtml } = await import('./insight/report.js?v=65');
+    if (location.hash !== hash || !actions.isConnected) return;
+    actions.insertAdjacentHTML('beforebegin', testResultHtml(def.key, sess.result, testResources, state.me?.first_name || ''));
+  } catch (error) { console.error(error); }
+}
 function showResult(def, sess) {
+  drawResult(def, sess);
+  addFullAnalysis(def, sess);
+}
+function drawResult(def, sess) {
   if (def.key === 'qabilet' && sess.result?.rank) {
     app().innerHTML = testResources.qabiletView(sess.result, state.me?.first_name || '') + resultActions(def.key);
     testResources.bindQabilet(sess.result); bindRetake(); bindDownload(def, sess);
