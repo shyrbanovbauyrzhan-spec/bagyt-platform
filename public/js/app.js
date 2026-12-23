@@ -807,7 +807,7 @@ views.specialties = async (mode, next, detail) => {
 };
 views.universities = async (id, group) => {
   const hash = location.hash;
-  const { showUniversities } = await import('./university-directory.js?v=61');
+  const { showUniversities } = await import('./university-directory.js?v=62');
   if (hash === location.hash) await showUniversities(app(), id, group);
 };
 views.applicant = async () => {

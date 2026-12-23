@@ -1,5 +1,5 @@
 import { getLang, tr } from './i18n.js?v=39';
-import { universityProfiles } from './spec/university-profiles.js?v=61.2';
+import { universityProfiles } from './spec/university-profiles.js?v=62';
 import { grantLabels, quotaTable } from './spec/grant-visuals.js';
 
 const e = value => String(value ?? '').replace(/[&<>"']/g, ch =>
@@ -69,14 +69,17 @@ function catalog(root, index) {
   more.onclick=()=>{batch+=24;refresh();}; refresh();
 }
 
+function intakes(profile) {
+  return [profile.intake, ...(profile.intakeHistory || [])].filter(Boolean);
+}
+
 function intakeCards(profile) {
   const labels = {
     undergraduate: label('Бакалавриатқа қабылданғандар','Приняты на бакалавриат','Undergraduate intake'),
     firstYear: label('Бірінші курсқа қабылданғандар','Приняты на первый курс','First-year intake'),
     all: label('Университет бойынша қабылданғандар','Зачислено по университету','University-wide intake'),
   };
-  const rows = [profile.intake, ...(profile.intakeHistory || [])].filter(Boolean);
-  return rows.map(row => `<div><strong>${row.approximate ? '≈ ' : ''}${fmt(row.total)}</strong><small>${labels[row.scope || 'undergraduate']} · ${e(row.year)} ${official(row.source,label('Ресми дерек','Официальный источник','Official source'))}</small></div>`).join('');
+  return intakes(profile).map(row => `<div><strong>${row.approximate ? '≈ ' : ''}${fmt(row.total)}</strong><small>${e(row.title ? tr(row.title) : labels[row.scope || 'undergraduate'])} · ${e(row.year)} ${official(row.source,label('Ресми дерек','Официальный источник','Official source'))}</small></div>`).join('');
 }
 
 function paidThreshold(profile, group) {
@@ -106,7 +109,7 @@ function university(root, index, id, data, selected, maxima) {
     <section class="surface pad"><h2>${label('Оқу бағыттары','Учебные направления','Study areas')}</h2>
       ${editorial.study ? `<ul>${editorial.study.map(item=>`<li>${e(tr(item))}</li>`).join('')}</ul><p>${official(editorial.studySource || editorial.programs,label('Университет дерегі','Данные вуза','University source'))}</p>` : `<p>${label('Төмендегі бағдарлама тобын ашып, осы ЖОО ұсынатын нақты оқу нұсқаларын қара.','Открой группу ниже, чтобы посмотреть программы этого вуза.','Open a group below to see study options at this university.')}</p>`}
       ${editorial.note?`<p>${e(tr(editorial.note))} ${official(editorial.noteSource,label('Қабылдау тәртібі','Правила приёма','Admission rules'))}</p>`:''}
-      ${!editorial.intakeHistory?.some(row=>row.year==='2025–2026')?`<p class="muted">${label('2025–2026 оқу жылында қабылданғандар саны әзірге расталмаған.','Число зачисленных в 2025–2026 учебном году пока не подтверждено.','The 2025–2026 intake has not yet been confirmed.')}</p>`:''}
+      ${!intakes(editorial).some(row => row.year === '2025–2026' && row.scope !== 'programme')?`<p class="muted">${label('2025–2026 оқу жылында қабылданғандар саны әзірге расталмаған.','Число зачисленных в 2025–2026 учебном году пока не подтверждено.','The 2025–2026 intake has not yet been confirmed.')}</p>`:''}
     </section><section class="surface pad"><h2>${label('Қабылдау комиссиясы','Приёмная комиссия','Admissions office')}</h2>
       ${editorial.address?`<p>${e(tr(editorial.address))}</p>`:`<p>${e(humanPlace(uni))}</p>`}
       ${editorial.phone?`<p><a href="tel:${editorial.phone.replace(/\s/g,'')}">${e(editorial.phone)}</a></p>`:''}

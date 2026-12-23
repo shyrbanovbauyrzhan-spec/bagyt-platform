@@ -1,21 +1,71 @@
 // Selected details from institutional admissions pages. Years apply only to the stated metric.
 export const universityProfiles = {
-  '007': {
-    paid: { source: 'https://abiturient.abaiuniversity.edu.kz/uploads/minimum%20scores.pdf', groups: {
-      B001: 80, B002: 80, B003: 80, B008: 80, B009: 80, B041: 70, B046: 65, B050: 70, B055: 70, B057: 70,
-    } },
-    title: ['Абай атындағы Қазақ ұлттық педагогикалық университеті','Казахский национальный педагогический университет имени Абая','Abai Kazakh National Pedagogical University'],
-    address: ['Алматы, Достық даңғылы, 13','Алматы, проспект Достык, 13','13 Dostyk Avenue, Almaty'],
-    phone: '+7 727 390 60 04',
-    contact: 'https://abaiuniversity.edu.kz/kz/2569/page',
-    programs: 'https://abaiuniversity.edu.kz/programs',
-    study: [
-      ['Педагогика және психология','Педагогика и психология','Pedagogy and psychology'],
-      ['Мектепке дейінгі және бастауыш білім','Дошкольное и начальное образование','Early years and primary education'],
-      ['Пән мұғалімдерін даярлау','Подготовка учителей-предметников','Subject teacher education'],
+  "007": {
+    "paid": {
+      "source": "https://abiturient.abaiuniversity.edu.kz/uploads/minimum%20scores.pdf",
+      "groups": {
+        "B001": 80,
+        "B002": 80,
+        "B003": 80,
+        "B008": 80,
+        "B009": 80,
+        "B041": 70,
+        "B046": 65,
+        "B050": 70,
+        "B055": 70,
+        "B057": 70
+      }
+    },
+    "title": [
+      "Абай атындағы Қазақ ұлттық педагогикалық университеті",
+      "Казахский национальный педагогический университет имени Абая",
+      "Abai Kazakh National Pedagogical University"
     ],
-    note: ['Педагогикалық бағытты таңдасаң, бағдарлама тобын тексеріп, арнаулы емтихан тәртібін қабылдау комиссиясынан нақтыла.','Для педагогических направлений проверь группу программ и правила специального экзамена.','For teacher education, check the programme group and special exam requirements.'],
-    noteSource: 'https://abaiuniversity.edu.kz/ped-test',
+    "address": [
+      "Алматы, Достық даңғылы, 13",
+      "Алматы, проспект Достык, 13",
+      "13 Dostyk Avenue, Almaty"
+    ],
+    "phone": "+7 727 390 60 04",
+    "contact": "https://abaiuniversity.edu.kz/kz/2569/page",
+    "programs": "https://abaiuniversity.edu.kz/programs",
+    "study": [
+      [
+        "Педагогика және психология",
+        "Педагогика и психология",
+        "Pedagogy and psychology"
+      ],
+      [
+        "Мектепке дейінгі және бастауыш білім",
+        "Дошкольное и начальное образование",
+        "Early years and primary education"
+      ],
+      [
+        "Пән мұғалімдерін даярлау",
+        "Подготовка учителей-предметников",
+        "Subject teacher education"
+      ]
+    ],
+    "note": [
+      "Педагогикалық бағытты таңдасаң, бағдарлама тобын тексеріп, арнаулы емтихан тәртібін қабылдау комиссиясынан нақтыла.",
+      "Для педагогических направлений проверь группу программ и правила специального экзамена.",
+      "For teacher education, check the programme group and special exam requirements."
+    ],
+    "noteSource": "https://abaiuniversity.edu.kz/ped-test",
+    "intakeHistory": [
+      {
+        "year": "2026–2027",
+        "total": 300,
+        "scope": "programme",
+        "source": "https://www.abai.university/news/2602-godovye-itogi-akademiceskie-preobrazovaniia-zalog-razvitiia-universiteta",
+        "approximate": true,
+        "title": [
+          "Ақпараттық технологиялар және жасанды интеллект факультетіне қабылданғандар",
+          "Зачислены на факультет информационных технологий и искусственного интеллекта",
+          "Intake for the Faculty of Information Technology and Artificial Intelligence"
+        ]
+      }
+    ]
   },
   '027': {
     title: ['Әл-Фараби атындағы Қазақ ұлттық университеті','Казахский национальный университет имени аль-Фараби','Al-Farabi Kazakh National University'],
@@ -83,18 +133,66 @@ export const universityProfiles = {
       ['Аграрлық техника және энергетика','Аграрная техника и энергетика','Agricultural machinery and energy'],
     ],
   },
-  '026': {
-    address: ['Алматы, Бөгенбай батыр көшесі, 151','Алматы, улица Богенбай батыра, 151','151 Bogenbay Batyr Street, Almaty'],
-    phone: '+7 727 338 70 27',
-    contact: 'https://kaznmu.edu.kz/Түсушілерге/бакалавриат/',
-    programs: 'https://do.kaznmu.edu.kz/bilim-beru-ba-darlamalary/kk-bakalavriat/',
-    study: [
-      ['Медицина, педиатрия және стоматология','Медицина, педиатрия и стоматология','Medicine, paediatrics and dentistry'],
-      ['Фармация және фармацевтикалық өндіріс','Фармация и фармацевтическое производство','Pharmacy and pharmaceutical manufacturing'],
-      ['Қоғамдық денсаулық және мейіргер ісі','Общественное здоровье и сестринское дело','Public health and nursing'],
+  "026": {
+    "address": [
+      "Алматы, Бөгенбай батыр көшесі, 151",
+      "Алматы, улица Богенбай батыра, 151",
+      "151 Bogenbay Batyr Street, Almaty"
     ],
-    note: ['Фармация мен фармацевтикалық өндіріс технологиясын бөлек қара. Екіншісі дәріні өндіру үдерісін ұйымдастыруға көбірек бағытталған.','Сравни фармацию и технологию фармацевтического производства. Вторая программа больше связана с организацией выпуска лекарств.','Compare pharmacy and pharmaceutical manufacturing technology. The latter focuses more on organising medicine production.'],
-    noteSource: 'https://do.kaznmu.edu.kz/bilim-beru-ba-darlamalary/kk-bakalavriat/',
+    "phone": "+7 727 338 70 27",
+    "contact": "https://kaznmu.edu.kz/Түсушілерге/бакалавриат/",
+    "programs": "https://do.kaznmu.edu.kz/bilim-beru-ba-darlamalary/kk-bakalavriat/",
+    "study": [
+      [
+        "Медицина, педиатрия және стоматология",
+        "Медицина, педиатрия и стоматология",
+        "Medicine, paediatrics and dentistry"
+      ],
+      [
+        "Фармация және фармацевтикалық өндіріс",
+        "Фармация и фармацевтическое производство",
+        "Pharmacy and pharmaceutical manufacturing"
+      ],
+      [
+        "Қоғамдық денсаулық және мейіргер ісі",
+        "Общественное здоровье и сестринское дело",
+        "Public health and nursing"
+      ]
+    ],
+    "note": [
+      "Фармация мен фармацевтикалық өндіріс технологиясын бөлек қара. Екіншісі дәріні өндіру үдерісін ұйымдастыруға көбірек бағытталған.",
+      "Сравни фармацию и технологию фармацевтического производства. Вторая программа больше связана с организацией выпуска лекарств.",
+      "Compare pharmacy and pharmaceutical manufacturing technology. The latter focuses more on organising medicine production."
+    ],
+    "noteSource": "https://do.kaznmu.edu.kz/bilim-beru-ba-darlamalary/kk-bakalavriat/",
+    "intake": {
+      "year": "2026–2027",
+      "total": 2405,
+      "scope": "undergraduate",
+      "source": "https://news.kaznmu.edu.kz/%D0%B2-%D0%BA%D0%B0%D0%B7%D0%BD%D0%BC%D1%83-%D0%BF%D1%80%D0%BE%D1%88%D0%BB%D0%B0-%D1%86%D0%B5%D1%80%D0%B5%D0%BC%D0%BE%D0%BD%D0%B8%D1%8F-%D0%BF%D0%BE%D1%81%D0%B2%D1%8F%D1%89%D0%B5%D0%BD%D0%B8%D1%8F/"
+    },
+    "intakeHistory": [
+      {
+        "year": "2025–2026",
+        "total": 2223,
+        "scope": "firstYear",
+        "source": "https://news.kaznmu.edu.kz/%D0%B0%D0%B2%D0%B3%D1%83%D1%81%D1%82%D0%BE%D0%B2%D1%81%D0%BA%D0%BE%D0%B5-%D1%81%D0%BE%D0%B2%D0%B5%D1%89%D0%B0%D0%BD%D0%B8%D0%B5-%D0%B2-%D0%BA%D0%B0%D0%B7%D0%BD%D0%BC%D1%83-%D0%BF%D0%BE%D0%B4%D0%B2/"
+      }
+    ],
+    "paid": {
+      "year": "2025–2026",
+      "source": "https://kaznmu.edu.kz/wp-content/uploads/2025/07/2025-2026-%D0%BE%D2%9B%D1%83-%D0%B6%D1%8B%D0%BB%D1%8B%D0%BD%D0%B0-%D2%B0%D0%91%D0%A2-%D1%88%D0%B5%D0%BA%D1%82%D1%96-%D0%B1%D0%B0%D0%BB%D0%B4%D0%B0%D1%80%D1%8B.pdf#page=1",
+      "groups": {
+        "B072": 65,
+        "B084": 70,
+        "B085": 70,
+        "B089": 70,
+        "BM086": 80,
+        "BM087": 90,
+        "BM088": 70,
+        "BM089": 70
+      }
+    }
   },
   '029': {
     address: ['Алматы, Сәтбаев көшесі, 22А','Алматы, улица Сатпаева, 22А','22A Satpayev Street, Almaty'],
@@ -206,16 +304,79 @@ export const universityProfiles = {
     noteSource: 'https://korkyt.edu.kz/departments/1',
     intakeHistory: [{ year: '2025–2026', total: 4252, scope: 'all', source: 'https://korkyt.edu.kz/ru/article/2053' }],
   },
-  '002': {
-    phone: '+7 7172 31 75 56',
-    contact: 'https://kazatu.edu.kz/ru/pages/abiturientu/kontaktnye-dannye',
-    programs: 'https://kazatu.edu.kz/ru/edu-program/agronomia',
-    study: [
-      ['Агрономияда дақыл өсіру мен шаруашылықтағы өндіріс тәсілдері оқытылады','В агрономии изучают выращивание культур и технологии сельхозпроизводства','Agronomy covers crop production and farm production methods'],
-      ['Тағам өндірісін инженерлік бағытта оқуға болады','Для пищевых производств есть отдельное инженерное направление','Food production has its own engineering track'],
+  "002": {
+    "phone": "+7 7172 31 75 56",
+    "contact": "https://kazatu.edu.kz/ru/pages/abiturientu/kontaktnye-dannye",
+    "programs": "https://kazatu.edu.kz/ru/edu-program/agronomia",
+    "study": [
+      [
+        "Агрономияда дақыл өсіру мен шаруашылықтағы өндіріс тәсілдері оқытылады",
+        "В агрономии изучают выращивание культур и технологии сельхозпроизводства",
+        "Agronomy covers crop production and farm production methods"
+      ],
+      [
+        "Тағам өндірісін инженерлік бағытта оқуға болады",
+        "Для пищевых производств есть отдельное инженерное направление",
+        "Food production has its own engineering track"
+      ]
     ],
-    note: ['ҰБТ шектерін бағдарлама тобы бойынша ресми тізімнен қара.','Сверь порог ЕНТ по группе с официальным перечнем.','Check the official UNT threshold list for your programme group.'],
-    noteSource: 'https://kazatu.edu.kz/files/docs/kaz-porogovye-bally-nasego-vuza-na-2026-god-a5e0dcfc6c264cd0a558507d20074689.pdf',
+    "note": [
+      "ҰБТ шектерін бағдарлама тобы бойынша ресми тізімнен қара.",
+      "Сверь порог ЕНТ по группе с официальным перечнем.",
+      "Check the official UNT threshold list for your programme group."
+    ],
+    "noteSource": "https://kazatu.edu.kz/files/docs/kaz-porogovye-bally-nasego-vuza-na-2026-god-a5e0dcfc6c264cd0a558507d20074689.pdf",
+    "intakeHistory": [
+      {
+        "year": "2025–2026",
+        "total": 6831,
+        "scope": "firstYear",
+        "source": "https://kazatu.edu.kz/files/docs/Otchet-rectora-2024-2025-ru-0610882c99d8886f6537e100b71ad4b2.pdf#page=4"
+      },
+      {
+        "year": "2024–2025",
+        "total": 4998,
+        "scope": "firstYear",
+        "source": "https://kazatu.edu.kz/files/docs/Otchet-rectora-2024-2025-ru-0610882c99d8886f6537e100b71ad4b2.pdf#page=4"
+      },
+      {
+        "year": "2023–2024",
+        "total": 3746,
+        "scope": "firstYear",
+        "source": "https://kazatu.edu.kz/files/docs/Otchet-rectora-2024-2025-ru-0610882c99d8886f6537e100b71ad4b2.pdf#page=4"
+      }
+    ],
+    "paid": {
+      "year": "2026–2027",
+      "source": "https://kazatu.edu.kz/webroot/js/kcfinder/upload/files/%D0%BF%D0%BE%D0%BB%D0%BE%D0%B6%D0%B5%D0%BD%D0%B8%D1%8F%202026%20%D0%94%D0%90%D0%92/%D0%9F%D1%80%D0%B8%D0%BB%D0%BE%D0%B6%D0%B5%D0%BD%D0%B8%D0%B5%204%20%D0%9F%D1%80%D0%B0%D0%B2%D0%B8%D0%BB%D0%B0%20%D0%BF%D1%80%D0%B8%D0%B5%D0%BC%D0%B0%202026%20%D0%B3.%20%D1%80%D1%83%D1%81.pdf#page=57",
+      "groups": {
+        "B044": 50,
+        "B045": 50,
+        "B046": 50,
+        "B047": 50,
+        "B064": 50,
+        "B077": 50,
+        "B078": 50,
+        "B080": 50,
+        "B162": 50,
+        "B183": 50,
+        "B050": 55,
+        "B051": 55,
+        "B062": 55,
+        "B065": 55,
+        "B068": 55,
+        "B075": 55,
+        "B076": 55,
+        "B079": 55,
+        "B083": 55,
+        "B095": 55,
+        "B057": 60,
+        "B059": 60,
+        "B063": 60,
+        "B073": 75,
+        "B074": 65
+      }
+    }
   },
   '005': {
     email: 'admissions@zhubanov.edu.kz',
@@ -313,14 +474,35 @@ export const universityProfiles = {
     intakeHistory: [{ year: '2026–2027', total: 3400, approximate: true, scope: 'firstYear', source: 'https://dulaty.edu.kz/storage/pages/blocks/files/01M8XYQKHW0ZQ26D5QC2T0KWN2.pdf#page=3' }],
     paid: { source: 'https://dulaty.edu.kz/images/document/talapker/26-15.pdf', groups: {"B001":75,"B002":75,"B003":75,"B004":75,"B005":75,"B006":75,"B007":75,"B009":75,"B010":75,"B011":75,"B012":75,"B013":75,"B014":75,"B015":75,"B016":75,"B017":75,"B018":75,"B019":75,"B020":75,"B028":50,"B031":50,"B034":50,"B036":50,"B037":50,"B041":50,"B042":50,"B044":50,"B045":50,"B046":50,"B050":50,"B051":50,"B052":50,"B053":50,"B054":50,"B055":50,"B057":50,"B059":50,"B060":50,"B061":50,"B062":50,"B063":50,"B064":50,"B065":50,"B068":50,"B070":50,"B071":50,"B073":50,"B074":50,"B075":50,"B076":50,"B077":50,"B082":50,"B091":50,"B092":50,"B093":50,"B094":50,"B095":50,"B145":50,"B173":50,"B175":50,"B176":50,"B049":75} },
   },
-  '044': {
-    contact: 'https://www.skma.edu.kz/',
-    programs: 'https://www.skma.edu.kz/ru/education-programs/6',
-    study: [
-      ['Фармация және фармацевтикалық өндіріс технологиясы екі түрлі оқу бағыты ретінде ұсынылады','Фармация и технология фармацевтического производства представлены как разные направления','Pharmacy and pharmaceutical manufacturing technology are distinct study pathways'],
-      ['Клиникалық бағыттар арасында медицина, педиатрия және стоматология бар','К клиническим вариантам относятся медицина, педиатрия и стоматология','Clinical pathways include medicine, paediatrics and dentistry'],
+  "044": {
+    "contact": "https://www.skma.edu.kz/",
+    "programs": "https://www.skma.edu.kz/ru/education-programs/6",
+    "study": [
+      [
+        "Фармация және фармацевтикалық өндіріс технологиясы екі түрлі оқу бағыты ретінде ұсынылады",
+        "Фармация и технология фармацевтического производства представлены как разные направления",
+        "Pharmacy and pharmaceutical manufacturing technology are distinct study pathways"
+      ],
+      [
+        "Клиникалық бағыттар арасында медицина, педиатрия және стоматология бар",
+        "К клиническим вариантам относятся медицина, педиатрия и стоматология",
+        "Clinical pathways include medicine, paediatrics and dentistry"
+      ]
     ],
-    paid: { source: 'https://www.skma.edu.kz/uploads/Для%20поступающих/Бакалавриат/Пороговые%20баллы%20ЕНТ%20(бакалавриат).pdf', groups: { BM086: 70, BM087: 70, BM088: 70, BM089: 70, B085: 70, B089: 70, B084: 70, B072: 50 } },
+    "paid": {
+      "year": "2026–2027",
+      "source": "https://skma.edu.kz/uploads/%D0%94%D0%BB%D1%8F%20%D0%BF%D0%BE%D1%81%D1%82%D1%83%D0%BF%D0%B0%D1%8E%D1%89%D0%B8%D1%85/%D0%91%D0%B0%D0%BA%D0%B0%D0%BB%D0%B0%D0%B2%D1%80%D0%B8%D0%B0%D1%82/%D0%9F%D0%BE%D1%80%D0%BE%D0%B3%D0%BE%D0%B2%D1%8B%D0%B5%20%D0%B1%D0%B0%D0%BB%D0%BB%D1%8B%20-%20%D1%80%D1%83%D1%81.pdf",
+      "groups": {
+        "B072": 50,
+        "B084": 70,
+        "B085": 70,
+        "B089": 70,
+        "BM086": 70,
+        "BM087": 70,
+        "BM088": 70,
+        "BM089": 70
+      }
+    }
   },
   '053': {
     contact: 'https://atu.edu.kz/kk/welcome/bachelor/food-product/',
@@ -330,16 +512,40 @@ export const universityProfiles = {
       ['Университетте тағам технологиясымен қатар деректерді талдау бағдарламасы бар','Наряду с пищевой технологией есть программа по анализу данных','Alongside food technology, the university offers data science'],
     ],
   },
-  '190': {
-    address: ['Алматы, Манас көшесі, 34/1','Алматы, улица Манаса, 34/1','34/1 Manas Street, Almaty'],
-    phone: '+7 727 320 00 00',
-    contact: 'https://iitu.edu.kz/ru/contacts/',
-    programs: 'https://iitu.edu.kz/kk/applicants/bachelor/',
-    study: [
-      ['Ақпараттық технологиялардан бөлек киберқауіпсіздік пен телекоммуникация бағыттары бар','Помимо IT, есть отдельные направления по кибербезопасности и телекоммуникациям','Beyond IT, the university offers dedicated cybersecurity and telecommunications tracks'],
-      ['Деректерге бейім талапкер математикалық және компьютерлік модельдеуді қарай алады','Для работы с данными есть отдельное направление математического и компьютерного моделирования','Mathematical and computer modelling is a separate path for applicants interested in data'],
+  "190": {
+    "address": [
+      "Алматы, Манас көшесі, 34/1",
+      "Алматы, улица Манаса, 34/1",
+      "34/1 Manas Street, Almaty"
     ],
-    paid: { groups: { B042: 50, B044: 50, B046: 50, B057: 50, B058: 50, B157: 50, B059: 50 } },
+    "phone": "+7 727 320 00 00",
+    "contact": "https://iitu.edu.kz/ru/contacts/",
+    "programs": "https://iitu.edu.kz/kk/applicants/bachelor/",
+    "study": [
+      [
+        "Ақпараттық технологиялардан бөлек киберқауіпсіздік пен телекоммуникация бағыттары бар",
+        "Помимо IT, есть отдельные направления по кибербезопасности и телекоммуникациям",
+        "Beyond IT, the university offers dedicated cybersecurity and telecommunications tracks"
+      ],
+      [
+        "Деректерге бейім талапкер математикалық және компьютерлік модельдеуді қарай алады",
+        "Для работы с данными есть отдельное направление математического и компьютерного моделирования",
+        "Mathematical and computer modelling is a separate path for applicants interested in data"
+      ]
+    ],
+    "paid": {
+      "year": "2026–2027",
+      "source": "https://www.admission.iitu.edu.kz/",
+      "groups": {
+        "B042": 50,
+        "B044": 50,
+        "B046": 50,
+        "B057": 50,
+        "B058": 50,
+        "B059": 50,
+        "B157": 50
+      }
+    }
   },
   '523': {
     contact: 'https://talapker.iuth.edu.kz/en/',
@@ -495,6 +701,19 @@ export const universityProfiles = {
         "Робототехнические системы, промышленная стандартизация и технологии переработки представлены отдельными программами.",
         "Robotics, industrial standards and processing technology are separate programmes."
       ]
+    ],
+    "intakeHistory": [
+      {
+        "year": "2024–2025",
+        "total": 57,
+        "scope": "programme",
+        "source": "https://kineu.edu.kz/images/files/%D0%9C%D0%BE%D0%BD%D0%B8%D1%82%D0%BE%D1%80%D0%B8%D0%BD%D0%B3%20%D0%92%D0%A2%D0%B8%D0%9F%D0%9E%202024-25.pdf#page=5",
+        "title": [
+          "6B06107 «Есептеу техникасы және бағдарламалық қамтамасыз ету» бағдарламасына қабылданғандар",
+          "Зачислены на программу 6B06107 «Вычислительная техника и программное обеспечение»",
+          "Intake for 6B06107 Computer Engineering and Software"
+        ]
+      }
     ]
   },
   "141": {
@@ -720,7 +939,14 @@ export const universityProfiles = {
         "Информационные системы, вычислительную технику и гостинично-ресторанный бизнес можно рассматривать как отдельные программы.",
         "Information systems, computing and hospitality management are separate options."
       ]
-    ]
+    ],
+    "paid": {
+      "year": "2026–2027",
+      "source": "https://tau-edu.kz/content/postuplenie-2026-2027",
+      "groups": {
+        "B049": 75
+      }
+    }
   },
   "185": {
     "contact": "https://aiu.kz/admission?lang=ru",
@@ -1049,6 +1275,19 @@ export const universityProfiles = {
         "Для педагогических и творческих программ опубликованы отдельные требования к вступительным испытаниям.",
         "Teacher education and creative programmes have separate entrance-exam requirements."
       ]
+    ],
+    "intakeHistory": [
+      {
+        "year": "2026–2027",
+        "total": 425,
+        "scope": "programme",
+        "source": "https://vku.edu.kz/%D0%B2-%D0%B2%D1%8B%D1%81%D1%88%D0%B5%D0%B9-%D1%88%D0%BA%D0%BE%D0%BB%D0%B5-%D0%B3%D1%83%D0%BC%D0%B0%D0%BD%D0%B8%D1%82%D0%B0%D1%80%D0%BD%D1%8B%D1%85-%D0%BD%D0%B0%D1%83%D0%BA-%D1%81%D0%BE%D1%81%D1%82/",
+        "title": [
+          "Гуманитарлық ғылымдар жоғары мектебіне қабылданғандар",
+          "Приняты в Высшую школу гуманитарных наук",
+          "Intake for the Higher School of Humanities"
+        ]
+      }
     ]
   },
   "014": {
@@ -1112,11 +1351,27 @@ export const universityProfiles = {
       ]
     ],
     "note": [
-      "Қабылдау комиссиясы ақылы оқуға да қолданылатын жалпы шекті көрсетеді. Педагогика және құқыққа 75 балл, өзге бағдарламаларға 50 балл. Дереккөзде нақты оқу жылы көрсетілмеген.",
-      "Приёмная комиссия указывает общий порог, действующий и для платного набора: 75 по педагогике и праву, 50 для остальных программ. Учебный год не указан.",
-      "Admissions states a general threshold that includes paid entry: 75 for education and law, 50 for other programmes. The page does not specify an academic year."
+      "2025–2026 жылғы қабылдау ережесінің 2.1-қосымшасында толық және қысқартылған оқу мерзімдерінің ҰБТ шектері бөлек берілген. Төмендегі балдар толық оқу мерзіміне қатысты.",
+      "В приложении 2.1 к правилам приёма на 2025–2026 год отдельно указаны пороги для полного и сокращённого срока. Ниже — значения для полного срока.",
+      "Appendix 2.1 to the 2025–2026 rules lists separate thresholds for full-length and shortened study. The figures below apply to full-length study."
     ],
-    "noteSource": "https://www.ablaikhan.kz/admission/"
+    "noteSource": "https://www.ablaikhan.kz/images/2526/%D0%9F%D1%80%D0%B0%D0%B2%D0%B8%D0%BB%D0%B0%20%D0%BF%D1%80%D0%B8%D0%B5%D0%BC%D0%B0%20%D0%BD%D0%B0%20%D0%BE%D0%B1%D1%83%D1%87%D0%B5%D0%BD%D0%B8%D0%B5-28.05.2025.pdf#page=21",
+    "paid": {
+      "year": "2025–2026",
+      "source": "https://www.ablaikhan.kz/images/2526/%D0%9F%D1%80%D0%B0%D0%B2%D0%B8%D0%BB%D0%B0%20%D0%BF%D1%80%D0%B8%D0%B5%D0%BC%D0%B0%20%D0%BD%D0%B0%20%D0%BE%D0%B1%D1%83%D1%87%D0%B5%D0%BD%D0%B8%D0%B5-28.05.2025.pdf#page=21",
+      "groups": {
+        "B018": 80,
+        "B036": 65,
+        "B042": 65,
+        "B044": 60,
+        "B046": 60,
+        "B049": 75,
+        "B091": 55,
+        "B093": 55,
+        "B135": 65,
+        "B140": 65
+      }
+    }
   },
   "033": {
     "contact": "https://tttu.edu.kz/",
