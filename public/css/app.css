@@ -1339,6 +1339,19 @@ svg.result-thumb{width:62px;height:62px;aspect-ratio:1;border-radius:14px}
  .q-rating.plain button{grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){.q-face{transition:none}}
+/* Short answers and the 1 to 10 scale: always one row, also on the narrowest phone. */
+.quest .q-rating.row{align-items:stretch}.q-rating.row button{place-content:start center;height:auto;hyphens:none}
+.quest .q-numeric{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+.q-rating.row.plain{grid-template-columns:repeat(var(--rating-count),minmax(0,1fr))}
+.q-rating.row.plain button{place-content:center;text-align:center}
+@media(max-width:620px){
+ .quest .q-card:has(.row,.q-numeric){padding-inline:8px}.quest .q-card:has(.row,.q-numeric) h2{padding-inline:6px}
+ .quest .q-rating.row{grid-template-columns:repeat(var(--rating-count),minmax(0,1fr));gap:4px}
+ .quest .q-rating.row button{display:flex;flex-direction:column;justify-content:flex-start;align-items:center;gap:8px;min-height:124px;padding:10px 1px 8px;text-align:center;font-size:clamp(10.5px,3.3vw,13.5px);line-height:1.22;font-weight:600;overflow-wrap:normal;hyphens:manual;letter-spacing:-.01em}
+ .quest .q-rating.row.plain button{justify-content:center;min-height:64px}
+ .quest .q-rating.row .q-face{width:clamp(38px,11.5vw,50px);height:auto;flex:none}
+ .quest .q-numeric{gap:3px}.quest .q-numeric button{min-height:56px;padding:0;border-radius:10px}
+}
 /* Test covers stay still: their endless motion kept phones busy on the start page of a test. */
 svg.story-emblem *{animation:none}
 

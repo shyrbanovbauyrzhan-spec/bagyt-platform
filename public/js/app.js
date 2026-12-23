@@ -12,7 +12,7 @@ import { coverOf, storyImage, workScene } from './test-stories.js?v=39';
 let testsReady;
 let testResources;
 async function loadTestResources() {
-  testsReady ??= import('./test-resources.js?v=68').catch(error => {
+  testsReady ??= import('./test-resources.js?v=74').catch(error => {
     testsReady = undefined;
     throw error;
   });

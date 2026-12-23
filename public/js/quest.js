@@ -38,6 +38,15 @@ function face(level) {
   return `<svg class="q-face" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="${color}"/><circle cx="14" cy="16" r="2.3" fill="#26364a"/><circle cx="26" cy="16" r="2.3" fill="#26364a"/>${mouth}</svg>`;
 }
 
+// With four answers the second one is "all the same", "a little" or "rarely": a calm face, not a sad one.
+const FACE_LEVELS = { 4: [0, 0.5, 0.75, 1] };
+
+/** Marks where a long Kazakh or Russian word may break in a narrow column; the mark shows only at a break. */
+const VOWEL = 'аәеёиіоөуұүыэюя', SOUND = 'бвгғдйжзкқлмнңпрстфхһцчшщь';
+const SYLLABLE = new RegExp(`([${VOWEL}][${SOUND}]{0,2})(?=[${SOUND}][${VOWEL}])`, 'gi');
+const hyphenate = (text) => text.replace('Sometimes', 'Some\u00adtimes').replace(/[а-яёәғқңөұүһі]{7,}/gi, (word) =>
+  word.replace(SYLLABLE, (part, _, at) => (at + part.length < 3 || at + part.length > word.length - 3 ? part : `${part}\u00ad`)));
+
 /** Breaks: none up to 50 questions, one after question 25 up to 75, two evenly spaced in longer tests. */
 const breaksFor = (total) => (total <= 50 ? [] : total <= 75 ? [25] : [Math.round(total / 3), Math.round((total * 2) / 3)]);
 
@@ -119,8 +128,11 @@ export function runQuest(root, def, { answers = {}, onSave, onFinish }) {
     // Numbered answers run from "no" to "yes" and get faces; the others are plain choices.
     const ratingOptions = (options) => {
       const faces = options.every((o) => typeof o.v === 'number');
-      return `<div class="q-rating${faces ? '' : ' plain'}" style="--rating-count:${options.length}">${options.map((o, n) =>
-        `<button type="button" data-v="${esc(o.v)}" aria-pressed="${val === o.v}">${faces ? face(n / (options.length - 1)) : ''}<span>${esc(tx(o.label))}</span></button>`).join('')}</div>`;
+      // Short answers stand side by side on every screen; long ones without a face stay in a list, where they can be read.
+      const row = faces || options.every((o) => tx(o.label).length <= 14);
+      const levels = FACE_LEVELS[options.length];
+      return `<div class="q-rating${faces ? '' : ' plain'}${row ? ' row' : ''}" style="--rating-count:${options.length}">${options.map((o, n) =>
+        `<button type="button" data-v="${esc(o.v)}" aria-pressed="${val === o.v}" aria-label="${esc(tx(o.label))}">${faces ? face(levels ? levels[n] : n / (options.length - 1)) : ''}<span>${esc(row ? hyphenate(tx(o.label)) : tx(o.label))}</span></button>`).join('')}</div>`;
     };
     let body = '';
     if (q.type === 'single') body = `<div class="q-opts">${q.options.map((o) => `<button class="q-opt ${val === o.v ? 'on' : ''}" data-v="${esc(o.v)}">${esc(tx(o.label))}</button>`).join('')}</div>`;
