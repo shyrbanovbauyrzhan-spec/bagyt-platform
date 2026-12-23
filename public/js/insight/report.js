@@ -3,7 +3,7 @@
 import { TESTS, getLang } from '../i18n.js?v=39';
 import { MAIN_TESTS, testName } from '../test-plan.js?v=72';
 import { ABOUT } from '../tests/about-tests.js?v=68';
-import { specGroups, specUniversityNames } from '../spec/view.js?v=67';
+import { specGroups, specUniversityNames } from '../spec/view.js?v=75';
 import careerVisuals from '../spec/career-visuals.js?v=58';
 import { say } from './test-sections.js?v=68';
 import { testSection, aboutBlock, characterOf, marked } from './test-report.js?v=72';
@@ -271,7 +271,7 @@ async function careerDetails(careers) {
   const old = lang === 'kk' && careers.length ? (await import('../spec/graduate-careers.js?v=56')).default : {};
   return Object.fromEntries(await Promise.all(careers.map(async ({ group }) => {
     const code = group.code, catalogue = groups.get(code);
-    const [profile, evidence] = await Promise.all([lang === 'en' ? null : readJson(`./js/spec/profiles/${code}.json?v=67`), catalogue?.uni?.length ? null : readJson(`./js/spec/eduser/${code}.json?v=55`)]);
+    const [profile, evidence] = await Promise.all([lang === 'en' ? null : readJson(`./js/spec/profiles/${code}.json?v=75`), catalogue?.uni?.length ? null : readJson(`./js/spec/eduser/${code}.json?v=75`)]);
     const page = profile?.[lang], roles = page?.roles || old[code]?.roles?.map(role => ({ title: role.title, task: role.task, place: role.workplace }))
       || (catalogue?.roles || []).map(role => ({ title: say(role[1]), task: say(role[2]), place: say(role[3]) }));
     const does = page ? page.about.slice(0, 1) : [old[code]?.task || roles[0]?.task].filter(Boolean);

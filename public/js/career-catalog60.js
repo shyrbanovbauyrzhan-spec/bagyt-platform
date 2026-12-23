@@ -1,4 +1,4 @@
-import { compareNav } from './university-directory.js?v=64';
+import { compareNav } from './university-directory.js?v=75';
 import { additionalInterestProfiles } from './spec/interest-profiles.js';
 import { pageSession } from './startup.js?v=46';
 import {added,pairs} from './spec/more.js?v=41';
@@ -133,6 +133,11 @@ export function suggestedCareers(result, subjectChoice, limit = 12, skillResult 
     });
 }
 
+let careerIndex = null;
+/** Role titles and grant scores for the list; without them the list still works by name and code. */
+const loadIndex = () => careerIndex ? Promise.resolve(careerIndex) : fetch(new URL('./spec/career-index.json?v=75', import.meta.url))
+  .then(response => response.ok ? response.json() : null).then(data => (careerIndex = data)).catch(() => null);
+
 export function careerCatalog(root, interestResult, resultMode, selection, group) {
   if(selection==='chemistry-physics')selection='biology-chemistry'
   const filter = selection === 'services' || Object.prototype.hasOwnProperty.call(subjectPairs, selection) || Object.prototype.hasOwnProperty.call(subjectNames, selection) ? selection : '';
@@ -164,7 +169,7 @@ export function careerCatalog(root, interestResult, resultMode, selection, group
 #career-groups a{background:white;min-height:76px;min-width:0}
 #career-groups .career-label{min-width:0}
 #career-groups small{display:block;font-weight:500;margin-top:3px}
-#career-groups .career-number{font-variant-numeric:tabular-nums;color:#315c93}
+#career-groups .career-number{flex:none;font-variant-numeric:tabular-nums;color:#315c93}
 #career-groups .career-code{flex:none;font:700 15px system-ui;color:#184dab;background:#e9f1ff;padding:8px;border-radius:9px}
 .pairs45 a:hover,#career-groups a:hover{border-color:#6497ed;background:#eff6ff}
 .pairs45 a[aria-current]{color:white;background:#194c9f;border-color:#194c9f}
@@ -175,7 +180,7 @@ export function careerCatalog(root, interestResult, resultMode, selection, group
     </section>
     <section class="surface pad" id="career-list">
       <div class="career-listhead"><h2>${filter === 'services' ? tr(serviceTitle) : filter && subjectPairs[filter] ? tr(subjectPairs[filter].title) : tr(['Барлық мамандықтар','Все специальности','All specialties'])}</h2>
-        <label class="career-search"><input id="career-query" type="text" enterkeyhint="search" autocomplete="off" placeholder="${tr(['Мамандық атауы немесе коды','Название или код','Name or code'])}"></label></div>
+        <label class="career-search"><input id="career-query" type="text" enterkeyhint="search" autocomplete="off" placeholder="${tr(['Атауы, кәсіп не код','Профессия или код','Name or code'])}"></label></div>
       <p id="career-count" class="muted small" aria-live="polite"></p>
       ${queryMode ? `<p class="muted">${tr(['Қызығушылығыңа жақын жұмыс бағыттары алдымен шығады. Нәтижені мамандықтарды зерттеу үшін қолдан.','Сначала идут направления, близкие к твоим интересам. Используй список для знакомства с профессиями.','Directions close to your interests appear first. Use the list to explore careers.'])}</p>` : ''}
       <ol id="career-groups" class="career-groups" style="list-style:none;margin:0;padding:0"></ol>
@@ -197,11 +202,12 @@ export function careerCatalog(root, interestResult, resultMode, selection, group
   const field = { value: '' };
   const grid = root.querySelector('#career-groups');
   const counter = root.querySelector('#career-count');
+  const rolesOf = code => careerIndex?.[code]?.[lang === 'kk' ? 'kk' : 'ru'] || [];
   const draw = () => {
     const term = query.value.trim().toLocaleLowerCase(lang).replace(/^в(?=\d)/, 'b');
     const fields = groups.filter(([code, sector, interests, title]) =>
       (!field.value || sector === field.value) &&
-      (!term || [code, ...title, ...(catalogFields[sector]||[])].some(value => value.toLocaleLowerCase(lang).includes(term))));
+      (!term || [code, ...title, ...(catalogFields[sector]||[]), ...rolesOf(code)].some(value => value.toLocaleLowerCase(lang).includes(term))));
     counter.textContent = `${tr(['Бағыттар', 'Направления', 'Fields'])} · ${fields.length}/${groups.length}`;
     const codeOrder = (a, b) => a[0].localeCompare(b[0], 'en', { numeric: true });
     fields.sort((a, b) => {
@@ -211,9 +217,14 @@ export function careerCatalog(root, interestResult, resultMode, selection, group
     grid.innerHTML = fields.map(([code,,interests,title], index) => {
       const reason = queryMode && interests.length === 2
         ? `<small>${[...interests].map(key => escape(tr(interestNames[key]))).join(' · ')}</small>` : '';
-      return `<li><a href="#/specialties/${code}"><span class="career-number" aria-hidden="true">${index + 1}.</span><span class="career-code">${code}</span><span class="career-label"><b>${escape(tr(title))}</b>${reason}</span></a></li>`;
+      const wanted = term && rolesOf(code).filter(role => role.toLocaleLowerCase(lang).includes(term));
+      const roles = [...new Set([...(wanted || []), ...rolesOf(code)])].slice(0, 3).join(', ');
+      const score = careerIndex?.[code]?.score;
+      const facts = `${roles && lang !== 'en' ? `<small>${escape(roles)}</small>` : ''}${score ? `<small>${tr(['Грант балы', 'Балл на грант', 'Grant score'])}: ${score[0]} (${score[1]})</small>` : ''}`;
+      return `<li><a href="#/specialties/${code}"><span class="career-number" aria-hidden="true">${index + 1}.</span><span class="career-code">${code}</span><span class="career-label"><b>${escape(tr(title))}</b>${facts}${reason}</span></a></li>`;
     }).join('') || `<li>${tr(['Ештеңе табылмады','Ничего не найдено','No matches'])}</li>`;
   }
   query.oninput=draw
   draw()
+  if (!careerIndex) loadIndex().then(data => { if (data && grid.isConnected) draw(); });
 }

@@ -1,5 +1,6 @@
 import { getLang, tr } from './i18n.js?v=39';
-import { universityProfiles } from './spec/university-profiles.js?v=63';
+import { universityProfiles } from './spec/university-profiles.js?v=75';
+import { universityInfo, cityRu } from './spec/university-info.js';
 import { grantLabels, quotaTable } from './spec/grant-visuals.js';
 
 const e = value => String(value ?? '').replace(/[&<>"']/g, ch =>
@@ -14,7 +15,7 @@ const official = (url, title) => /^https?:\/\//i.test(url || '')
 const dataCache = new Map();
 function load(name) {
   if (!dataCache.has(name)) {
-    const request = fetch(new URL('./spec/' + name + '?v=61', import.meta.url)).then(response => {
+    const request = fetch(new URL('./spec/' + name + '?v=75', import.meta.url)).then(response => {
       if (!response.ok) throw new Error('University data unavailable');
       return response.json();
     }).catch(error => { dataCache.delete(name); throw error; });
@@ -22,12 +23,12 @@ function load(name) {
   }
   return dataCache.get(name);
 }
-const universityName = (id, item) => tr(universityProfiles[id]?.title) || item.name;
+const universityName = (id, item) => { const [kk, ru] = universityInfo[id] || []; return label(kk, ru, ru) || item.name; };
 const regions = { 'ЗКО':'Батыс Қазақстан облысы', 'Туркестанская обл.':'Түркістан облысы', 'Улытауская обл.':'Ұлытау облысы',
   'Карагандинская обл.':'Қарағанды облысы', 'Актюбинская обл.':'Ақтөбе облысы', 'Абайская обл.':'Абай облысы' };
 const humanPlace = item => {
   const place = (item.city || item.region || '').replace(/^г\.\s*/, '');
-  return regions[place] || place;
+  return getLang() === 'kk' ? regions[place] || place : cityRu[place] || place;
 };
 const groupTitle = (groups, key) => tr(groups[key]) || key;
 const linksSections = [
@@ -100,6 +101,7 @@ function paidThreshold(profile, group) {
 
 function university(root, index, id, data, selected, maxima) {
   const uni=index.universities[id], editorial=universityProfiles[id] || {};
+  const [, , , phone, addressKk, addressRu, email]=universityInfo[id] || [], address=label(addressKk,addressRu,addressRu);
   const records=Object.entries(data).sort(([a],[b])=>a.localeCompare(b));
   const uniqueProgrammes=new Set(records.flatMap(([,item])=>item.programmes.map(([code,title])=>code+'|'+title)));
   const tuitionNote=label('Бір жылдық оқу ақысы','Опубликованная стоимость','Published tuition');
@@ -116,9 +118,9 @@ function university(root, index, id, data, selected, maxima) {
       ${editorial.note?`<p>${e(tr(editorial.note))} ${official(editorial.noteSource,label('Қабылдау ережесі','Правила приёма','Admission rules'))}</p>`:''}
       ${!intakes(editorial).some(row => row.year === '2025–2026' && row.scope !== 'programme')?`<p class="muted">${label('2025–2026 оқу жылында қанша адам түскенін әлі нақтылап жатырмыз.','Число зачисленных в 2025–2026 учебном году пока не подтверждено.','The 2025–2026 intake has not yet been confirmed.')}</p>`:''}
     </section><section class="surface pad"><h2>${label('Қабылдау комиссиясы','Приёмная комиссия','Admissions office')}</h2>
-      ${editorial.address?`<p>${e(tr(editorial.address))}</p>`:`<p>${e(humanPlace(uni))}</p>`}
-      ${editorial.phone?`<p><a href="tel:${editorial.phone.replace(/\s/g,'')}">${e(editorial.phone)}</a></p>`:''}
-      ${editorial.email?`<p><a href="mailto:${editorial.email}">${e(editorial.email)}</a></p>`:''}
+      ${address?`<p>${e(address)}</p>`:`<p>${e(humanPlace(uni))}</p>`}
+      ${phone?`<p><a href="tel:${phone.replace(/\s/g,'')}">${e(phone)}</a></p>`:''}
+      ${email?`<p><a href="mailto:${e(email)}">${e(email)}</a></p>`:''}
       <p>${official(editorial.contact || uni.website, label('Университеттің байланыс беті','Официальные контакты','Official contacts'))}</p>
       ${uni.dorm===true?`<p>${label('Жатақхана бар','Есть общежитие','Dormitory available')}</p>`:''}
       ${uni.military===true?`<p>${label('Әскери кафедра бар','Есть военная кафедра','Military department available')}</p>`:''}
@@ -127,7 +129,7 @@ function university(root, index, id, data, selected, maxima) {
       <p class="muted">${label('Әр топты бассаң, құжат тапсыруға керек балды, өткен жылдары грант алғандардың балын және оқу ақысын көресің.','Порог подачи, балл обладателя гранта прошлых лет и стоимость указаны отдельно.','Application thresholds, historical grant scores and tuition are shown separately.')}</p>
       ${records.map(([key,item])=>`<details class="ad-programme" ${selected===key?'open':''}><summary><b>${e(key)}</b> <span>${e(groupTitle(index.groups,key))}</span></summary>
         <div class="ad-programme-inner">
-        ${item.programmes.length?`<ul>${item.programmes.map(([code,title])=>`<li><b>${e(code)}</b> · ${e(title)}</li>`).join('')}</ul>`:''}
+        ${item.programmes.length?`<ul>${item.programmes.map(([code,title,titleKk])=>`<li><b>${e(code)}</b> · ${e(getLang()==='kk'&&titleKk||title)}</li>`).join('')}</ul>`:''}
         ${paidThreshold(editorial,key)}
         <p>${label('Құжат тапсыруға керек балл (EdUser)','Порог вуза по EdUser','University threshold in EdUser')} · <b>${fmt(item.threshold)}</b></p>
         <p>${e(tuitionNote)} · ${item.tuition?`${fmt(item.tuition[0])} ₸ · ${item.tuition[1]}–${item.tuition[1]+1} · ${official(item.tuition[2],label('Бағасы қайдан алынды','Источник цены','Fee source'))}`:'—'}</p>
