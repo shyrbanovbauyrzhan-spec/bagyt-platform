@@ -1,9 +1,9 @@
 // BAĞYT · the illustrated result of one test as a list of blocks: its own colour, picture, figure and portrait.
-import { ABOUT } from '../tests/about-tests.js?v=67';
+import { ABOUT } from '../tests/about-tests.js?v=68';
 import { coverOf } from '../test-stories.js?v=39';
-import { say, testBlocks } from './test-sections.js?v=67';
-import { PERSONALITY_LEVELS } from './portrait-texts.js?v=67';
-import { hexagon, ninePoints, wheel, columns, RIASEC_COLORS } from './figures.js?v=67';
+import { say, testBlocks } from './test-sections.js?v=68';
+import { PERSONALITY_LEVELS } from './portrait-texts.js?v=68';
+import { hexagon, ninePoints, wheel, columns, RIASEC_COLORS } from './figures.js?v=68';
 
 const n = (...parts) => say(parts);
 const CHARACTER = { INTJ: 'Eagle', INTP: 'Owl', ENTJ: 'Leopard', ENTP: 'Fox', INFJ: 'Unicorn', INFP: 'Saiga', ENFJ: 'Horse', ENFP: 'Dragon',

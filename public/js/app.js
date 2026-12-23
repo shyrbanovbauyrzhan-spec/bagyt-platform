@@ -1,7 +1,7 @@
 import { preferences, pageSession, withDeadline, loadSupabase } from './startup.js?v=46';
 import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=39';
 import { t, tr, getLang, setLang, TESTS } from './i18n.js?v=39';
-import { MAIN_TESTS, testName, canOpenTest, visibleTests, testQuestionCount } from './test-plan.js?v=67';
+import { MAIN_TESTS, testName, canOpenTest, visibleTests, testQuestionCount } from './test-plan.js?v=68';
 import { isClean, NICK_RE } from './clean.js?v=39';
 import { fl } from './img.js?v=39';
 import { art } from './art.js?v=39';
@@ -12,7 +12,7 @@ import { coverOf, storyImage, workScene } from './test-stories.js?v=39';
 let testsReady;
 let testResources;
 async function loadTestResources() {
-  testsReady ??= import('./test-resources.js?v=67').catch(error => {
+  testsReady ??= import('./test-resources.js?v=68').catch(error => {
     testsReady = undefined;
     throw error;
   });
@@ -434,7 +434,7 @@ views.consultation = async (studentId) => {
       id === me.id ? { data: me } : sb.from('profiles').select('id,first_name,last_initial,counselor_id,counselor_confirmed').eq('id', id).maybeSingle(),
       sb.from('test_sessions').select('test_key,status,result,answers,completed_at').eq('user_id', id).eq('status', 'completed').order('completed_at', { ascending: false }),
       loadTestResources(),
-      import('./insight/report.js?v=67'), import('./insight/blocks.js?v=67'),
+      import('./insight/report.js?v=68'), import('./insight/blocks.js?v=68'),
     ]), 20000);
   if (location.hash !== hash || state.me?.id !== me.id) return;
   if (profileError || error) throw profileError || error;
@@ -593,7 +593,7 @@ function bindPdf(button, report, owner, options) {
     const label = button.textContent;
     button.textContent = tr(['PDF дайындалып жатыр…', 'PDF готовится…', 'Preparing PDF…']);
     try {
-      const { saveReportPdf } = await import('./report-pdf.js?v=67');
+      const { saveReportPdf } = await import('./report-pdf.js?v=68');
       const student = [owner.first_name || '—', owner.last_initial ? owner.last_initial + '.' : ''].filter(Boolean).join(' ');
       await saveReportPdf(report, { student, ...options });
     } catch (error) { fail(error); }
@@ -615,7 +615,7 @@ function bindRetake() {
 
 async function showResult(def, sess) {
   const hash = location.hash, owner = state.me;
-  const [{ testReport }, { sectionHtml, bindReport }] = await withDeadline(Promise.all([import('./insight/report.js?v=67'), import('./insight/blocks.js?v=67')]), 20000);
+  const [{ testReport }, { sectionHtml, bindReport }] = await withDeadline(Promise.all([import('./insight/report.js?v=68'), import('./insight/blocks.js?v=68')]), 20000);
   const report = await testReport(def.key, sess, testResources, owner);
   if (location.hash !== hash || state.me?.id !== owner.id) return;
   const ranked = def.key === 'qabilet' && sess.result?.rank;

@@ -1,15 +1,15 @@
 // BAĞYT · the full report: questionnaire → every test → what the tests say together → five portraits → professions.
 // A report is plain data: sections with blocks. blocks.js draws them on the screen, report-pdf.js in the PDF.
 import { TESTS, getLang } from '../i18n.js?v=39';
-import { MAIN_TESTS, testName } from '../test-plan.js?v=67';
-import { ABOUT } from '../tests/about-tests.js?v=67';
-import { specGroups, specUniversityNames } from '../spec/view.js?v=61';
+import { MAIN_TESTS, testName } from '../test-plan.js?v=68';
+import { ABOUT } from '../tests/about-tests.js?v=68';
+import { specGroups, specUniversityNames } from '../spec/view.js?v=67';
 import careerVisuals from '../spec/career-visuals.js?v=58';
-import { say } from './test-sections.js?v=67';
-import { testSection, aboutBlock, characterOf } from './test-report.js?v=67';
-import { loadPlain } from './plain.js?v=67';
-import { hexagon } from './figures.js?v=67';
-import { PORTRAITS } from './portrait-texts.js?v=67';
+import { say } from './test-sections.js?v=68';
+import { testSection, aboutBlock, characterOf } from './test-report.js?v=68';
+import { loadPlain } from './plain.js?v=68';
+import { hexagon } from './figures.js?v=68';
+import { PORTRAITS } from './portrait-texts.js?v=68';
 import { scale, list } from './evidence.js?v=65';
 import { recommend } from './recommend.js?v=65';
 
@@ -236,7 +236,7 @@ function universities(group, evidence) {
   const listed = Object.entries(evidence?.universities || {}).map(([id, row]) => SHORT_UNI[id]?.[index] || (getLang() === 'kk' && known[id]?.[0]) || row[0]).slice(0, 3);
   return listed.length ? { heading: n('Қайда оқытады', 'Где учат', 'Where it is taught'), text: listed.join(', ') } : null;
 }
-const photoOf = (code, order = 0) => { const index = careerVisuals[code]?.[order]; return index == null ? null : { src: `./media/career-work/${index >> 4}.webp`, tile: index % 16 }; };
+const photoOf = code => { const index = careerVisuals[code]?.[0]; return index == null ? null : { src: `./media/career-work/${index >> 4}.webp`, tile: index % 16 }; };
 
 const readJson = url => fetch(url).then(response => response.ok ? response.json() : null).catch(() => null);
 /** Texts of the profession pages, so that the site and the report say the same. */
@@ -250,14 +250,15 @@ async function careerDetails(careers) {
       || (catalogue?.roles || []).map(role => ({ title: say(role[1]), task: say(role[2]), place: say(role[3]) }));
     const does = page ? page.about.slice(0, 1) : [old[code]?.task || roles[0]?.task].filter(Boolean);
     const main = catalogue?.roles?.[0]?.[1];
-    return [code, { title: ((page && roles[0]?.title) || (main && say(main)) || say(catalogue?.title || '')).replace(' (backend)', ''), roles: roles.slice(0, 4), does, tasks: page ? [page.does].flat().slice(0, 4) : [], uni: universities(catalogue, evidence) }];
+    const shown = page?.roles.find(role => role.photo)?.photo;
+    return [code, { photo: photoOf(code) || (shown && { src: `./${shown[0]}.webp`, tile: shown[1] }), title: ((page && roles[0]?.title) || (main && say(main)) || say(catalogue?.title || '')).replace(' (backend)', ''), roles: roles.slice(0, 4), does, tasks: page ? [page.does].flat().slice(0, 4) : [], uni: universities(catalogue, evidence) }];
   })));
 }
 
 const careerLabels = () => ({ about: n('Бұл қандай жұмыс', 'Что это за работа', 'What the job is'), does: n('Не істейді', 'Чем занимается', 'What they do'), roles: n('Ішіндегі бағыттар', 'Направления внутри', 'Paths inside this field'), place: n('Қайда жұмыс істейді', 'Где работает', 'Where they work'),
   why: n('Неге саған сай', 'Почему тебе подходит', 'Why it suits you'), care: n('Нені ойлану керек', 'О чём подумать', 'What to think about'), subjects: n('ҰБТ пәндері', 'Предметы ЕНТ', 'UNT subjects'), trial: n('Байқап көр', 'Попробуй', 'Try it') });
 function careerItem(career, index, { latest, model, resources, plain, details }) {
-  const { group, family } = career, { title, roles, does, tasks, uni } = details[group.code];
+  const { group, family } = career, { photo, title, roles, does, tasks, uni } = details[group.code];
   const pct = (test, key) => scale(latest, test, key);
   // Only scales above the student's own average count as a reason.
   const above = (test, keys) => { const all = Object.values(latest.get(test)?.result?.pct || {}).filter(Number.isFinite); return [...new Set(keys)].filter(key => pct(test, key) > mean(all)); };
@@ -274,7 +275,7 @@ function careerItem(career, index, { latest, model, resources, plain, details })
     career.hard.length && n(`Қиын деген пәнің керек: ${names(career.hard)}.`, `Нужен предмет, который ты назвал трудным: ${names(career.hard)}.`, `It needs a subject you find hard: ${names(career.hard)}.`),
     group.subjectMatch === false && n(`Анкетадағы ҰБТ пәндерің бұған сай емес. Керегі: ${group.pairTitles.map(say).join(' немесе ')}.`, `Выбранные предметы ЕНТ не подходят. Нужны: ${group.pairTitles.map(say).join(' или ')}.`, `Your UNT subjects do not fit. Needed: ${group.pairTitles.map(say).join(' or ')}.`),
   ].filter(Boolean);
-  return { kind: 'career', labels: careerLabels(), number: index + 1, code: group.code, title, group: say(group.title), field: say(career.fieldName), photo: photoOf(group.code), photo2: photoOf(group.code, 1), does, tasks, roles,
+  return { kind: 'career', labels: careerLabels(), number: index + 1, code: group.code, title, group: say(group.title), field: say(career.fieldName), photo, does, tasks, roles,
     why: why.length ? why : [n('Бұл саладан сенің жауаптарыңа ең жақыны осы.', 'Из этой сферы твоим ответам ближе всего именно она.', 'In this field it is the closest to your answers.')], care,
     subjects: group.pairTitles?.length ? group.pairTitles.map(say).join(n(' немесе ', ' или ', ' or ')) : '', uni, trial: say(family.trial) };
 }

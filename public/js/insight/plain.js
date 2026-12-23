@@ -2,7 +2,7 @@
 // English is put together from the texts of the tests themselves.
 import { getLang } from '../i18n.js?v=39';
 import { EXTRA, AXIS_TEXT } from '../tests/types16more.js?v=39';
-import { PORTRAITS, DIRECTIONS_EN } from './portrait-texts.js?v=67';
+import { PORTRAITS, DIRECTIONS_EN } from './portrait-texts.js?v=68';
 
 const cache = {};
 const en = value => value?.en ?? '';
@@ -31,7 +31,7 @@ function english(resources) {
 /** Texts for reports, loaded once per language. */
 export function loadPlain(resources) {
   const lang = getLang();
-  return cache[lang] ||= (lang === 'ru' ? import('./plain-ru.js?v=67').then(file => file.default)
+  return cache[lang] ||= (lang === 'ru' ? import('./plain-ru.js?v=68').then(file => file.default)
     : lang === 'en' ? Promise.resolve(english(resources))
-    : import('./plain-kk.js?v=67').then(file => file.default)).catch(error => { delete cache[lang]; throw error; });
+    : import('./plain-kk.js?v=68').then(file => file.default)).catch(error => { delete cache[lang]; throw error; });
 }
