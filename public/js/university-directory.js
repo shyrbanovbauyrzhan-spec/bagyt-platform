@@ -1,5 +1,5 @@
 import { getLang, tr } from './i18n.js?v=39';
-import { universityProfiles } from './spec/university-profiles.js?v=62';
+import { universityProfiles } from './spec/university-profiles.js?v=63';
 import { grantLabels, quotaTable } from './spec/grant-visuals.js';
 
 const e = value => String(value ?? '').replace(/[&<>"']/g, ch =>
