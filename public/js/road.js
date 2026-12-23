@@ -137,8 +137,8 @@ export function roadMap(root, data, onAnswer) {
     const { task } = s;
     return `<h2>${esc(task.title)}</h2>${task.body ? `<p class="rd-text">${esc(task.body)}</p>` : ''}${task.due_on && s.state !== 'done' ? `<p><b>${tr(['Мерзімі', 'Срок', 'Due'])}: ${date(task.due_on)}</b></p>` : ''}
       ${task.note ? `<p class="rd-note"><b>${tr(['Маманның сөзі', 'Комментарий специалиста', 'Your counsellor says'])}:</b> ${esc(task.note)}</p>` : ''}
-      ${s.state === 'done' ? `<p class="rd-text mine">${esc(task.answer)}</p><p><b>${tr(['Қабылданды', 'Принято', 'Accepted'])}</b></p>` : `<form><label>${tr(['Жауабың', 'Твой ответ', 'Your answer'])}<textarea name="a" rows="4" maxlength="3000" required>${esc(task.answer || '')}</textarea></label>
-        <button class="sh-btn">${s.state === 'wait' ? tr(['Жауабымды жаңарту', 'Обновить ответ', 'Update my answer']) : tr(['Жіберу', 'Отправить', 'Send'])}</button></form>${s.state === 'wait' ? `<p>${tr(['Жіберілді. Маман оқып, қабылдағанда кейіпкерің ары қарай жүреді.', 'Отправлено. Когда специалист примет ответ, герой пойдёт дальше.', 'Sent. When your counsellor accepts it, your hero walks on.'])}</p>` : ''}`}`;
+      ${s.state === 'done' ? `<p class="rd-text mine">${esc(task.answer)}</p><p><b>${tr(['Қабылданды', 'Принято', 'Accepted'])}</b></p>` : `<details ${s.state === 'open' && matchMedia('(max-width:1000px)').matches ? '' : 'open'}><summary class="sh-btn">${tr(['Жауап жазу', 'Написать ответ', 'Write my answer'])}</summary><form><label>${tr(['Жауабың', 'Твой ответ', 'Your answer'])}<textarea name="a" rows="4" maxlength="3000" required>${esc(task.answer || '')}</textarea></label>
+        <button class="sh-btn">${s.state === 'wait' ? tr(['Жауабымды жаңарту', 'Обновить ответ', 'Update my answer']) : tr(['Жіберу', 'Отправить', 'Send'])}</button></form></details>${s.state === 'wait' ? `<p>${tr(['Жіберілді. Маман оқып, қабылдағанда кейіпкерің ары қарай жүреді.', 'Отправлено. Когда специалист примет ответ, герой пойдёт дальше.', 'Sent. When your counsellor accepts it, your hero walks on.'])}</p>` : ''}`}`;
   };
   const open = (i) => {
     chosen = i;
@@ -155,8 +155,11 @@ export function roadMap(root, data, onAnswer) {
   map.onclick = ({ target }) => { const b = target.closest('button'); if (b) open(Number(b.dataset.i)); };
   draw(from);
   open(here);
-  const petBox = map.querySelector('.rd-pet').getBoundingClientRect();
-  if (petBox.top > innerHeight * 0.45) scrollTo({ top: scrollY + petBox.top - innerHeight * 0.35, behavior: 'instant' });
+  // After the page has settled at its top, bring the stop the character walks to into view.
+  setTimeout(() => {
+    const top = map.querySelector('.here')?.getBoundingClientRect().top;
+    if (top > innerHeight * 0.55) scrollTo({ top: scrollY + top - innerHeight * 0.42, behavior: 'smooth' });
+  }, 60);
 
   let width = map.clientWidth;
   const watch = new ResizeObserver(() => {
