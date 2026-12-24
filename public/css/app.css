@@ -1466,5 +1466,10 @@ svg.story-emblem *{animation:none}
 .draw-result li{counter-increment:draw;display:flex;align-items:center;gap:16px;padding:16px 18px;border-radius:20px;background:linear-gradient(120deg,#12305a,#3a3f9a);color:#fff}
 .draw-result li::before{content:counter(draw);flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:#f4c765;color:#0c1a3f;font-size:20px;font-weight:800}
 .draw-result div{flex:1;min-width:0}.draw-result b{display:block;font-size:clamp(20px,3vw,28px);line-height:1.2;overflow-wrap:anywhere}.draw-result small{color:#dbe5ff;font-size:15px}
-.draw-result .rolling b{opacity:.65}
+.draw-stage{overflow-x:clip;display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:28px;align-items:start;margin-top:20px}.draw-stage .draw-result{margin-top:0}
+.draw-wheel{position:relative;padding-top:32px}.draw-wheel[hidden]{display:none}.draw-wheel canvas{display:block;width:100%;height:auto;border-radius:50%;box-shadow:0 14px 40px #0c1a3f40;will-change:transform}
+.draw-pointer{position:absolute;z-index:1;top:0;left:50%;width:34px;height:44px;margin-left:-17px;background:#e0432f;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:50% 0}.draw-pointer.knock{transform:rotate(-9deg)}
+.draw-hub{position:absolute;left:50%;top:calc(50% + 16px);width:74px;height:74px;margin:-37px;display:grid;place-items:center;border-radius:50%;background:#0c1a3f;color:#f4c765;font-size:34px;border:5px solid #f4c765}
+.link-settings{margin-top:16px;padding:16px;border:1px solid var(--edge);border-radius:16px}
+@media(max-width:900px){.draw-stage{grid-template-columns:1fr}.draw-wheel{width:min(100%,400px);margin:auto}}
 @media(max-width:560px){.draw-result li{flex-wrap:wrap}.draw-result .btn{width:100%;text-align:center}}
