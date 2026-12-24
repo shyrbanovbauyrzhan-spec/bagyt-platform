@@ -297,12 +297,14 @@ function bindCodeForm(form, note) {
     }
   };
 }
-async function enterByCode(code, note) {
+let goTo;  // where a new sign-in leads when it is not the list of tests
+async function enterByCode(code, note, target = '#/tests') {
+  goTo = target;
   await signInByCode(code, () => {
     note.textContent = tr(['Қазір кіріп жатқандар көп. Бетті жаппа, өзі қайта кіріп көреді.', 'Сейчас входит много людей. Не закрывай страницу, вход повторится сам.', 'Many people are signing in. Keep this page open, it will try again by itself.']);
   });
   // syncSession() opens the tests for a new sign-in; the same student signing in again gets there from here.
-  if (state.me && signedInByCode() && !/^#\/tests?/.test(location.hash)) location.hash = '#/tests';
+  if (state.me && signedInByCode() && !/^#\/tests?/.test(location.hash)) location.hash = target;
 }
 
 // ---------- group link: #/s/SLUG  (name, school, gender -> a code of one's own -> tests)
@@ -411,13 +413,21 @@ views.s = async (slug) => {
 };
 
 // ---------- a QABILET code for one adult: #/q/CODE
+// ---------- a link with a code of one's own: #/q/CODE for one person, #/b/BATCH for many
+const joinSite = (hash) => ({ sb, me: state.me, here: () => hash === location.hash, preferences, withDeadline, cleanPhone, enterByCode, codeInput, bindCodeForm, fail,
+  ownCode: async () => (await myAccess()).find((c) => c.sign_in)?.code || '' });
 views.q = async (code) => {
   if (!sb) return;
   const hash = location.hash, own = isStudentCode(code) ? cleanCode(code).replace(/^(.{4})/, '$1-') : String(code || '');
   if (signedInByCode() && state.session.user.email === cleanCode(own).toLowerCase() + CODE_MAIL) { location.hash = '#/tests'; return; }
-  const { personJoin } = await import('./qabilet-codes.js?v=87');
-  if (hash !== location.hash) return;
-  await personJoin(app(), own, { sb, me: state.me, here: () => hash === location.hash, preferences, withDeadline, cleanPhone, enterByCode });
+  const { personJoin } = await import('./code-join.js?v=88');
+  if (hash === location.hash) await personJoin(app(), { code: own }, joinSite(hash));
+};
+views.b = async (batch) => {
+  if (!sb) return;
+  const hash = location.hash;
+  const { personJoin } = await import('./code-join.js?v=88');
+  if (hash === location.hash) await personJoin(app(), { batch: String(batch || '') }, joinSite(hash));
 };
 
 views.auth = async (givenCode) => {
@@ -765,7 +775,8 @@ views.consultation = async (studentId, draw) => {
     given?.length && given.every((c) => c.allowed_tests) ? given.flatMap((c) => c.allowed_tests) : null);
   if (location.hash !== hash || state.me?.id !== me.id) return;
   // From the random draw the way back leads to the draw: the student's own page shows the phone number.
-  const back = id === me.id ? '#/tests' : me.role === 'admin' && draw ? (draw === 'person' ? '#/admin/person' : '#/admin/draw/' + encodeURIComponent(draw)) : '#/counselor/student/' + encodeURIComponent(id);
+  const back = id === me.id ? '#/tests' : draw === 'codes' ? (me.role === 'admin' ? '#/admin/counselor/' + encodeURIComponent(owner.counselor_id || id) : '#/counselor/codes')
+    : me.role === 'admin' && draw ? (draw === 'person' ? '#/admin/person' : '#/admin/draw/' + encodeURIComponent(draw)) : '#/counselor/student/' + encodeURIComponent(id);
   const download = `<button type="button" class="btn primary consultation-pdf">${tr(['Толық есепті PDF жүктеп алу', 'Скачать полный отчёт в PDF', 'Download the full report PDF'])}</button>`;
   app().innerHTML = `<div class="consultation"><p><a class="link" href="${back}">← ${t('back')}</a></p>
     <div class="page-head"><h1>${report.title}</h1><span class="badge">${displayName(owner)}</span></div>
@@ -825,25 +836,39 @@ views.tests = async () => {
 // ---------- one test (game runner)
 // A Supabase query is only sent once it is awaited (or .then is called).
 async function autosave(sid, answers, progress) {
-  const { error } = await sb.rpc('save_test', { p_session: sid, p_answers: answers, p_progress: progress });
-  if (error) console.warn('Autosave failed', error);
+  try {
+    const { error } = await withDeadline(sb.rpc('save_test', { p_session: sid, p_answers: answers, p_progress: progress }), 15000);
+    if (!error) return true;
+    console.warn('Autosave failed', error);
+  } catch (error) { console.warn('Autosave failed', error); }
+  return false;
 }
 
 // Every answer is kept on the device at once; the database gets them in portions,
 // so a thousand students answering together do not send a thousand requests a second.
 const SAVE_EVERY = 15000;
 const draftKey = (sid) => 'bagyt-draft-' + sid;
-function answerSaver(sid) {
+function answerSaver(sid, every = SAVE_EVERY) {
   let timer, latest;
-  const send = () => { clearTimeout(timer); timer = undefined; if (latest) { const [answers, progress] = latest; latest = undefined; autosave(sid, answers, progress); } };
+  // What could not be sent stays in line and is sent again, also when the connection comes back.
+  const send = async () => {
+    clearTimeout(timer);
+    timer = undefined;
+    if (!latest) return;
+    const sending = latest;
+    latest = undefined;
+    if (!await autosave(sid, ...sending) && !finished) { latest ??= sending; timer ??= setTimeout(send, SAVE_EVERY); }
+  };
+  let finished = false;
   const onHide = () => { if (document.visibilityState === 'hidden') send(); };
-  const stop = () => { clearTimeout(timer); timer = latest = undefined; document.removeEventListener('visibilitychange', onHide); };
+  const stop = () => { finished = true; clearTimeout(timer); timer = latest = undefined; document.removeEventListener('visibilitychange', onHide); removeEventListener('online', send); };
   document.addEventListener('visibilitychange', onHide);
+  addEventListener('online', send);
   return {
     save(answers, progress) {
       preferences.setItem(draftKey(sid), JSON.stringify(answers));
       latest = [answers, progress];
-      timer ??= setTimeout(send, SAVE_EVERY * (0.8 + Math.random() * 0.4));
+      timer ??= setTimeout(send, every * (0.8 + Math.random() * 0.4));
     },
     // Leaving the test page: send what is waiting, then stop listening.
     leave() { send(); stop(); },
@@ -888,7 +913,7 @@ views.test = async (key) => {
   const hash = location.hash;
   const current = () => location.hash === hash && state.me?.id === id;
   if (!TESTS.some(test => test.key === key)) { location.hash = '#/tests'; return; }
-  const access = key === 'anketa' || role === 'admin' ? [] : await withDeadline(myAccess(), 12000);
+  const access = (key === 'anketa' && !signedInByCode()) || role === 'admin' ? [] : await withDeadline(myAccess(), 12000);
   if (!current()) return;
   if (!canOpenTest(role, access, key)) {
     toast(key === 'qabilet' ? t('qabilet_no_code') : t('locked_code'), true);
@@ -910,7 +935,9 @@ views.test = async (key) => {
   if (readError) return fail(readError);
   const answers = withDraft(sid, sess?.answers || {});
   const form = key === 'qabilet' ? testResources.qabiletForSession(state.me.role, answers) : def;
-  const saver = answerSaver(sid);
+  // People who came by a code of their own, not by a group link, are few enough to be saved more often.
+  const own = access.find((code) => code.sign_in && !code.link)?.code;
+  const saver = answerSaver(sid, own ? 4000 : SAVE_EVERY);
   state.quest = savingQuest(testResources.runQuest(app(), form, {
     answers,
     onSave: saver.save,
@@ -929,6 +956,9 @@ views.test = async (key) => {
       journey(Math.max(0, (count || 1) - 1), count || 1, xp, tr([def.title.kk, def.title.ru, def.title.en]), key);
     },
   }), saver);
+  if (own) app().insertAdjacentHTML('afterend', `<p class="qc-mine">${tr(['Жауаптар өзі сақталып тұрады. Басқа телефоннан жалғастыру коды', 'Ответы сохраняются сами. Код, чтобы продолжить на другом телефоне', 'Answers are saved as you go. The code to continue on another phone'])}: <b>${esc(own)}</b></p>`);
+  // The name has just been written on the page of the link, so the questions come straight away.
+  if (goTo === hash) { goTo = undefined; if (!Object.keys(answers).length) $('#qs')?.click(); }
 };
 
 function answerText(def, qid, v) {
@@ -1148,6 +1178,7 @@ views.counselor = async (sub, id) => {
   const me = state.me;
   if (!me || (me.role !== 'counselor' && me.role !== 'admin')) { location.hash = '#/'; return; }
   if (sub === 'student') return counselorStudent(id);
+  if (sub === 'qabilet') return qabiletResult(id, true);
   const hash = location.hash;
   const tab = sub || 'students';
   const tabs = [['students', t('c_students')], ['codes', t('c_codes')], ['tasks', tr(['Тапсырмалар', 'Задания', 'Tasks'])], ['diary', t('c_diary')]];
@@ -1238,39 +1269,22 @@ views.counselor = async (sub, id) => {
   }
 
   if (tab === 'codes') {
-    const [allCodes, { data: reqs }] = await Promise.all([
-      allRows(() => sb.from('promo_codes').select('*').eq('owner_id', me.id).order('created_at', { ascending: false }).order('code')),
+    const [{ codeFolders }, { data: reqs }] = await Promise.all([import('./code-folders.js?v=88'),
       sb.from('promo_requests').select('*').eq('counselor_id', me.id).order('created_at', { ascending: false }).limit(10)]);
-    const codes = allCodes.filter((c) => !c.sign_in);  // student codes have their own admin tab
-    const holderIds = [...new Set((codes || []).map((c) => c.assigned_to).filter(Boolean))];
-    const { data: holders } = holderIds.length ? await sb.from('profiles').select('id,first_name,last_initial').in('id', holderIds) : { data: [] };
     if (hash !== location.hash) return;
-    const statusOf = (c) => c.revoked ? 'expired' : !c.assigned_to ? 'free' : Date.parse(c.expires_at) < Date.now() ? 'expired' : 'active';
-    const count = (k) => (codes || []).filter((c) => c.kind === k && statusOf(c) === 'free').length;
-    app().innerHTML = head + `
-    <div class="grid3">${['tests', 'grant', 'qabilet'].map((k) => `<section class="surface pad stat"><p>${t('kind_' + k)} · ${t('c_free')}</p><b>${count(k)}</b></section>`).join('')}</div>
-    <section class="surface pad"><h2>${t('c_request')}</h2>
-      <form id="rq" class="inline wrap"><select name="k">${['tests', 'grant', 'qabilet'].map((k) => `<option value="${k}">${t('kind_' + k)}</option>`).join('')}</select>
-      <input name="q" type="number" min="1" max="500" value="30" aria-label="${t('c_qty')}"><input name="n" placeholder="${t('c_note')}" maxlength="200"><button class="btn primary">${t('c_send_request')}</button></form>
+    app().innerHTML = head + `<div id="cc"></div>
+    <section class="surface pad"><h2>${tr(['Тағы промокод керек пе?', 'Нужны ещё промокоды?', 'Need more codes?'])}</h2>
+      <form id="rq" class="inline wrap"><select name="k" aria-label="${t('c_which_tests')}">${['tests', 'qabilet'].map((k) => `<option value="${k}">${t('kind_' + k)}</option>`).join('')}</select>
+      <input name="q" type="number" min="1" max="500" value="10" aria-label="${t('c_qty')}"><input name="n" placeholder="${t('c_note')}" maxlength="200"><button class="btn">${t('c_send_request')}</button></form>
       ${reqs?.length ? `<ul class="list">${reqs.map((r) => `<li><span>${t('kind_' + r.kind)} × ${r.quantity}</span><span class="status ${r.status === 'approved' ? 'ok' : r.status === 'rejected' ? 'bad' : 'wait'}">${t('request_' + r.status)}</span></li>`).join('')}</ul>` : ''}
-    </section>
-    <section class="surface pad"><h2>${t('c_codes')}</h2>
-      ${codes?.length ? `<table class="tbl"><thead><tr><th>Code</th><th></th><th></th><th></th><th></th></tr></thead><tbody>${codes.map((c) => {
-        const s = statusOf(c), h = holders?.find((x) => x.id === c.assigned_to);
-        return `<tr><td><code>${esc(c.code)}</code></td><td>${t('kind_' + c.kind)}</td><td><span class="status ${s === 'free' ? 'ok' : s === 'active' ? 'wait' : 'bad'}">${t(s === 'free' ? 'c_free' : s === 'active' ? 'c_active' : 'c_expired')}</span></td>
-        <td>${h ? displayName(h) : ''}</td><td>${c.expires_at ? fmtDate(c.expires_at) : ''}</td>${me.role === 'admin' ? `<td>${deleteButton(`data-del="${esc(c.code)}"`)}</td>` : ''}</tr>`; }).join('')}</tbody></table>` : `<p class="muted">${t('nothing_yet')}</p>`}
     </section>`;
-    app().querySelectorAll('[data-del]').forEach((button) => (button.onclick = () => {
-      app().querySelector('.ask-row')?.remove();
-      button.closest('tr').insertAdjacentHTML('afterend', '<tr class="ask-row"><td colspan="6"></td></tr>');
-      askDeleteCode(app().querySelector('.ask-row td'), button.dataset.del, '', () => { if (hash === location.hash) route(); });
-    }));
     $('#rq').onsubmit = async (e) => {
       e.preventDefault();
       const f = e.target;
       const { error } = await sb.from('promo_requests').insert({ counselor_id: me.id, kind: f.k.value, quantity: +f.q.value, note: f.n.value || null });
       error ? fail(error) : (toast(t('c_request_sent')), route());
     };
+    await codeFolders($('#cc'), { mode: 'counselor', owner: me.id, giving: false }, codesSite(hash));
   }
 
   if (tab === 'diary') {
@@ -1427,9 +1441,11 @@ async function allRows(query) {
   }
 }
 
+// The pages where codes are given are opened from the cards of the overview and lead back to it.
 const adminHead = (tab) => `<div class="page-head"><h1>${t('nav_admin')}</h1></div>
-  <nav class="tabs">${[['', tr(['Жалпы', 'Общее', 'Overview'])], ['find', tr(['Оқушыны іздеу', 'Найти ученика', 'Find a student'])], ['links', tr(['Сілтеме мен промокод', 'Ссылки и промокоды', 'Links and codes'])], ['qabilet', tr(['QABILET промокодтары', 'Промокоды QABILET', 'QABILET codes'])], ['person', tr(['Жеке промокод', 'Личный промокод', 'Personal codes'])]]
-    .map(([key, label]) => `<a href="#/admin${key && '/' + key}" class="${key === tab ? 'active' : ''}">${label}</a>`).join('')}</nav>`;
+  <nav class="tabs">${[['', tr(['Промокод беру', 'Выдать промокод', 'Give codes'])], ['find', tr(['Оқушыны іздеу', 'Найти ученика', 'Find a student'])]]
+    .map(([key, label]) => `<a href="#/admin${key && '/' + key}" class="${key === (tab === 'find' ? tab : '') ? 'active' : ''}">${label}</a>`).join('')}</nav>
+  ${tab && tab !== 'find' ? `<p><a class="link" href="#/admin${tab === 'counselor-one' ? '/counselor' : ''}">← ${t('back')}</a></p>` : ''}`;
 
 // Search by name. Starts empty on purpose: the page may be on air.
 // ---------- deleting codes for good
@@ -1687,27 +1703,45 @@ async function adminDraw(slug) {
     load: () => allRows(() => sb.rpc('admin_find_students', { p_query: '', p_slug: slug })) });
 }
 
+const codesSite = (hash) => ({ sb, me: state.me, toast, fail, allRows, fmtDate, days: DAYS, refreshButton: refreshButton(), bindRefresh, deleteButton, askDelete, askDeleteCode, here: () => hash === location.hash });
 async function adminCodes(mode) {
   const hash = location.hash;
-  const { codesAdmin } = await import('./qabilet-codes.js?v=87');
+  const { codeFolders } = await import('./code-folders.js?v=88');
   if (hash !== location.hash) return;
-  await codesAdmin(app(), mode, { sb, toast, fail, allRows, fmtDate, days: DAYS, head: adminHead(mode), refreshButton: refreshButton(), bindRefresh, deleteButton, askDeleteCode, here: () => hash === location.hash });
+  app().innerHTML = `${adminHead(mode)}<div id="cc"></div>`;
+  await codeFolders($('#cc'), { mode }, codesSite(hash));
 }
 
-async function adminQabiletResult(id) {
+// Which counsellor gets the codes. With only one there is nothing to choose.
+async function adminCounselors() {
+  const hash = location.hash;
+  const [{ data: people, error }, codes] = await Promise.all([
+    sb.from('profiles').select('id,first_name,last_initial,nickname,school').eq('role', 'counselor').order('first_name').order('id'),
+    allRows(() => sb.from('promo_codes').select('owner_id,assigned_to').not('owner_id', 'is', null).order('code'))]);
+  if (hash !== location.hash) return;
+  if (error) throw error;
+  app().innerHTML = `${adminHead('counselor')}<section class="surface pad"><h2>${tr(['Қай профориентологқа?', 'Какому профориентологу?', 'To which counsellor?'])}</h2>
+    ${people.length ? `<div class="qc-people">${people.map((c) => {
+      const own = codes.filter((x) => x.owner_id === c.id);
+      return `<a href="#/admin/counselor/${c.id}"><span><b>${displayName(c)}</b> <span class="muted">${c.nickname ? '@' + esc(c.nickname) : ''} ${esc(c.school || '')}</span></span>
+        <span class="muted">${tr(['Промокод', 'Промокодов', 'Codes'])}: ${own.length} · ${tr(['белсендірілген', 'активировано', 'activated'])}: ${own.filter((x) => x.assigned_to).length}</span><i aria-hidden="true">→</i></a>`; }).join('')}</div>`
+    : `<p class="muted">${tr(['Әзірге профориентолог тіркелмеген.', 'Профориентологов пока нет.', 'No counsellors yet.'])}</p>`}</section>`;
+}
+
+async function qabiletResult(id, ofCounselor) {
   const hash = location.hash;
   const [{ data: owner }, { data: sessions, error }, { data: contact }, resources, { testReport }, { sectionHtml, bindReport }] = await withDeadline(Promise.all([
-    sb.from('profiles').select('id,first_name,last_name,last_initial').eq('id', id).maybeSingle(),
+    sb.from('profiles').select('id,first_name,last_name,last_initial,counselor_id').eq('id', id).maybeSingle(),
     sb.from('test_sessions').select('*').eq('user_id', id).eq('test_key', 'qabilet').eq('status', 'completed').order('completed_at', { ascending: false }).limit(1),
     sb.from('student_contacts').select('phone').eq('user_id', id).maybeSingle(),
     loadTestResources(), import('./insight/report.js?v=87'), import('./insight/blocks.js?v=84')]), 20000);
   if (hash !== location.hash) return;
   if (error) throw error;
-  const sess = sessions[0];
-  if (!owner || !sess?.result?.rank) { app().innerHTML = `<p>${t('not_found')}</p><a class="link" href="#/admin/qabilet">← ${t('back')}</a>`; return; }
+  const sess = sessions[0], back = !ofCounselor ? '#/admin/qabilet' : state.me.role === 'admin' ? '#/admin/counselor/' + (owner?.counselor_id || id) : '#/counselor/codes';
+  if (!owner || !sess?.result?.rank) { app().innerHTML = `<p>${t('not_found')}</p><a class="link" href="${back}">← ${t('back')}</a>`; return; }
   const report = await testReport('qabilet', sess, resources, owner);
   if (hash !== location.hash) return;
-  app().innerHTML = `<div class="consultation"><p><a class="link" href="#/admin/qabilet">← ${t('back')}</a></p>
+  app().innerHTML = `<div class="consultation"><p><a class="link" href="${back}">← ${t('back')}</a></p>
     <div class="page-head"><h1>${esc([owner.first_name, owner.last_name].filter(Boolean).join(' '))}</h1><span class="badge">QABILET · ${fmtDate(sess.completed_at)}</span></div>
     <p class="row"><button type="button" class="btn primary" id="dl">${tr(PDF_LABEL)}</button>${contact ? ` <a class="btn ghost" href="tel:${esc(contact.phone)}">${esc(contact.phone)}</a>` : ''}</p>
     ${resources.qabiletView(sess.result, owner.first_name || '')}${report ? report.sections.map(sectionHtml).join('') : ''}</div>`;
@@ -1726,8 +1760,9 @@ views.admin = async (sub, id) => {
   if (sub === 'links') return adminLinks();
   if (sub === 'link') return adminLinkStudents(id);
   if (sub === 'draw') return adminDraw(id);
-  if (sub === 'qabilet') return id ? adminQabiletResult(id) : adminCodes('qabilet');
+  if (sub === 'qabilet') return id ? qabiletResult(id) : adminCodes('qabilet');
   if (sub === 'person') return adminCodes('person');
+  if (sub === 'counselor' && !id) return adminCounselors();
   // Supabase returns at most 1000 rows at a time, so long lists are read page by page.
   const [people, { data: reqs }, codes] = await Promise.all([
     allRows(() => sb.from('profiles').select('*').order('created_at', { ascending: false }).order('id')),
@@ -1738,18 +1773,21 @@ views.admin = async (sub, id) => {
   const byId = Object.fromEntries((people || []).map((p) => [p.id, p]));
   if (sub === 'counselor') {
     const c = byId[id];
+    if (!c) { app().innerHTML = `${adminHead('counselor-one')}<p>${t('not_found')}</p>`; return; }
     const studs = (people || []).filter((p) => p.counselor_id === id);
-    app().innerHTML = `<p><a class="link" href="#/admin">← ${t('back')}</a></p>
-      <div class="page-head"><h1>${displayName(c)} <span class="muted">@${esc(c?.nickname || '')}</span></h1></div>
-      <section class="surface pad"><table class="tbl"><thead><tr><th>${t('first_name')}</th><th>${t('grade')}</th><th>${t('school')}</th><th>${t('city')}</th><th></th><th>${t('a_move')}</th></tr></thead><tbody>
+    app().innerHTML = `${adminHead('counselor-one')}<h2>${displayName(c)} <span class="muted">${c.nickname ? '@' + esc(c.nickname) : ''}</span></h2>
+      <div id="cc"></div>
+      <details class="surface pad"><summary>${tr(['Оқушылары', 'Ученики', 'Students'])} · ${studs.length}</summary><table class="tbl"><thead><tr><th>${t('first_name')}</th><th>${t('grade')}</th><th>${t('school')}</th><th>${t('city')}</th><th></th><th>${t('a_move')}</th></tr></thead><tbody>
       ${studs.map((s) => `<tr><td>${displayName(s)}</td><td>${s.grade || '—'}</td><td>${esc(s.school || '')}</td><td>${esc(s.city || '')}</td><td>${s.counselor_confirmed ? '✓' : '…'}</td>
         <td><select data-mv="${s.id}"><option value="">—</option>${counselors.filter((x) => x.id !== id).map((x) => `<option value="${x.id}">${displayName(x)} @${esc(x.nickname || '')}</option>`).join('')}</select></td></tr>`).join('') || `<tr><td colspan="6" class="muted">${t('nothing_yet')}</td></tr>`}
-      </tbody></table></section>`;
+      </tbody></table></details>`;
     app().querySelectorAll('[data-mv]').forEach((s) => (s.onchange = async () => {
       if (!s.value) return;
       const { error } = await sb.rpc('admin_move_student', { p_student: s.dataset.mv, p_counselor: s.value });
       error ? fail(error) : route();
     }));
+    const { codeFolders } = await import('./code-folders.js?v=88');
+    if (hash === location.hash) await codeFolders($('#cc'), { mode: 'counselor', owner: c.id }, codesSite(hash));
     return;
   }
   const count = (role) => (people || []).filter((p) => p.role === role).length;
@@ -1761,22 +1799,19 @@ views.admin = async (sub, id) => {
   <section class="surface pad"><h2>${t('a_requests')}</h2>${reqs?.length ? `<ul class="list">${reqs.map((r) => `
     <li><span><b>${displayName(byId[r.counselor_id])}</b> — ${t('kind_' + r.kind)} × ${r.quantity}<br><span class="muted">${esc(r.note || '')}</span></span>
     <span><button class="btn small primary" data-ap="${r.id}">${t('a_approve')}</button> <button class="btn small ghost" data-rj="${r.id}">${t('a_reject')}</button></span></li>`).join('')}</ul>` : `<p class="muted">${t('nothing_yet')}</p>`}</section>
-  <section class="surface pad"><h2>${t('a_issue')}</h2>
-    <form id="is" class="inline wrap"><select name="c">${counselors.map((c) => `<option value="${c.id}">${displayName(c)} @${esc(c.nickname || '')}</option>`).join('')}</select>
-    <select name="k">${['tests', 'grant', 'qabilet'].map((k) => `<option value="${k}">${t('kind_' + k)}</option>`).join('')}</select>
-    <input name="q" type="number" min="1" max="500" value="10"><button class="btn primary">${t('a_issue')}</button></form></section>
   <section class="surface pad"><h2>${t('a_counselors')}</h2><table class="tbl"><thead><tr><th>${t('first_name')}</th><th>@</th><th>${t('school')}</th><th>${t('c_students')}</th><th>${t('c_free')}</th><th>${t('a_editor')}</th><th></th></tr></thead><tbody>
     ${counselors.map((c) => `<tr><td>${displayName(c)}</td><td>${esc(c.nickname || '')}</td><td>${esc(c.school || '')}</td>
       <td>${(people || []).filter((p) => p.counselor_id === c.id).length}</td>
       <td>${(codes || []).filter((x) => x.owner_id === c.id && !x.assigned_to).length}</td>
       <td>${c.role === 'admin' ? '★' : `<input type="checkbox" data-ed="${c.id}" ${c.is_editor ? 'checked' : ''}>`}</td>
-      <td><a class="btn small" href="#/admin/counselor/${c.id}">${t('open')}</a> <a class="btn small ghost" href="#/chat/${c.id}">${icon('chat', 16)}</a></td></tr>`).join('')}
+      <td><a class="btn small primary" href="#/admin/counselor/${c.id}">${tr(['Промокод беру', 'Промокоды', 'Codes'])}</a> <a class="btn small ghost" href="#/chat/${c.id}">${icon('chat', 16)}</a></td></tr>`).join('')}
   </tbody></table></section><div id="admin-pass-place" style="margin-block:16px"></div>`;
   adminPasswordForm($('#admin-pass-place'));
-  import('./qabilet-codes.js?v=87').then(({ codesEntry }) => { const place = $('#qabilet-entry'); if (place) return codesEntry(place, { sb, allRows }); }).catch(console.warn);
+  import('./code-folders.js?v=88').then(({ codesEntry }) => { const place = $('#qabilet-entry'); if (place) return codesEntry(place, { sb, allRows }); }).catch(console.warn);
   app().querySelectorAll('[data-ap]').forEach((b) => (b.onclick = async () => {
     const r = reqs.find((x) => x.id === b.dataset.ap);
-    const { error } = await sb.rpc('admin_issue_codes', { p_counselor: r.counselor_id, p_kind: r.kind, p_qty: r.quantity, p_request: r.id });
+    const { error } = r.kind === 'grant' ? await sb.rpc('admin_issue_codes', { p_counselor: r.counselor_id, p_kind: r.kind, p_qty: r.quantity, p_request: r.id })
+      : await sb.rpc('admin_issue_counselor_codes', { p_counselor: r.counselor_id, p_tests: r.kind === 'qabilet' ? ['qabilet'] : MAIN_TESTS.map((test) => test.key), p_qty: r.quantity, p_days: 365, p_request: r.id });
     error ? fail(error) : (toast(t('a_issued')), route());
   }));
   app().querySelectorAll('[data-rj]').forEach((b) => (b.onclick = async () => {
@@ -1786,12 +1821,6 @@ views.admin = async (sub, id) => {
   app().querySelectorAll('[data-ed]').forEach((c) => (c.onchange = async () => {
     const { error } = await sb.rpc('admin_set_editor', { p_user: c.dataset.ed, p_on: c.checked }); error ? fail(error) : toast(t('saved'));
   }));
-  $('#is').onsubmit = async (e) => {
-    e.preventDefault();
-    const f = e.target;
-    const { error } = await sb.rpc('admin_issue_codes', { p_counselor: f.c.value, p_kind: f.k.value, p_qty: +f.q.value });
-    error ? fail(error) : (toast(t('a_issued')), route());
-  };
 };
 
 // ---------------------------------------------------------------- router
@@ -1800,6 +1829,7 @@ async function route() {
   clearInterval(state.chatTimer);
   state.quest?.dispose();
   state.quest = null;
+  document.querySelector('.qc-mine')?.remove();
   const [, name = '', a, b, c] = (location.hash || '#/').split('/');
   const isEducation = ['specialties', 'universities', 'abroad', 'applicant', 'grants'].includes(name);
   // The catalogue is open to everyone, also to an account that has not finished signing up.
@@ -1904,7 +1934,29 @@ const stampPage = () => {
   backTo = leftAt.get(pageNumber) ?? 0;
 };
 history.replaceState({ page: pageNumber }, '');
-window.addEventListener('hashchange', () => { stampPage(); $('#side').classList.remove('open'); document.body.classList.remove('side-open'); route(); });
+// A tab may stay open for days, while its pages load parts of a newer release. The number of the live release is asked
+// for when the tab comes back into sight and when a page is opened, at most once a minute. If it differs, the new page
+// opens with a reload: never by itself, never on leaving a test (its last answers are being sent) or while signing in.
+const RELOADED = 'bagyt-reloaded';
+let versionAsked = 0, liveVersion;
+async function askVersion() {
+  if (Date.now() - versionAsked < 60000) return;
+  versionAsked = Date.now();
+  try { liveVersion = (await (await fetch('version.json', { cache: 'no-store' })).json()).v; } catch { /* Asked again later. */ }
+}
+const outdated = () => liveVersion && liveVersion !== window.BAGYT_V
+  && Date.now() - (+pageSession.getItem(RELOADED) || 0) > 180000;  // for a minute a release may be served in part, so no second try at once
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') askVersion(); });
+window.addEventListener('hashchange', async () => {
+  stampPage(); $('#side').classList.remove('open'); document.body.classList.remove('side-open');
+  const hash = location.hash;
+  if (!state.quest && !goTo && !/^#\/(reset|join|onboarding)/.test(hash)) {
+    if (Date.now() - versionAsked > 60000) await Promise.race([askVersion(), new Promise((done) => setTimeout(done, 1200))]);
+    if (hash !== location.hash) return;
+    if (outdated()) { pageSession.setItem(RELOADED, String(Date.now())); location.reload(); return; }
+  }
+  route();
+});
 
 window.BAGYT_APP_READY = true;
 route();
@@ -1923,7 +1975,7 @@ async function syncSession(event, session) {
   if (state.session?.user?.id !== session?.user?.id) return;
   const invite = preferences.getItem('bagyt-invite');
   const target = state.me
-    ? (needsOnboarding() ? '#/onboarding' : invite ? '#/join/' + invite : signedInByCode() ? '#/tests' : state.me.role === 'admin' && location.hash === '#/admin' ? '#/admin' : '#/cabinet')
+    ? (needsOnboarding() ? '#/onboarding' : invite ? '#/join/' + invite : signedInByCode() ? goTo || '#/tests' : state.me.role === 'admin' && location.hash === '#/admin' ? '#/admin' : '#/cabinet')
     : '#/';
   if (location.hash === target) route();
   else location.hash = target;
