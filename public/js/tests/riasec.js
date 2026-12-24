@@ -107,7 +107,7 @@ function city(i, total) {
 export const RIASEC = {
   key: 'riasec', theme: 'city',
   guideArt: art('puzzle', { shape: 'hex', c1: '#2fa7a0', c2: '#175e6a', size: 110, ring: true }),
-  title: L('Кәсіби қызығушылықтар', 'Профессиональные интересы', 'Career interests'),
+  title: L('Холланд тесті', 'Тест Холланда', 'Holland test'),
   intro: L('Сен алты ауданы бар қалаға келдің: Шеберлер, Ғалымдар, Өнерпаздар, Көмекшілер, Көшбасшылар және Жүйелеушілер ауданы. Әр қадамда бір іс ұсынылады — ол саған қаншалықты ұнайтынын белгіле. Жауап берген сайын аудандардың терезелерінде жарық жанады. Соңында қай аудан сенікі екенін және саған лайық мамандықтарды көресің. 48 іс, 8–10 минут.',
     'Ты приехал в город из шести районов: Мастеров, Учёных, Творцов, Помощников, Лидеров и Систематиков. На каждом шаге — одно занятие: отметь, насколько оно тебе нравится. С каждым ответом в окнах районов загорается свет. В конце узнаешь, какой район твой, и подходящие профессии. 48 занятий, 8–10 минут.',
     'You arrive in a city of six districts: Makers, Scientists, Creators, Helpers, Leaders and Organisers. At each step rate how much you like an activity; windows light up as you answer. At the end you’ll see your district and fitting careers. 48 activities, 8–10 minutes.'),
