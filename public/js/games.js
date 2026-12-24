@@ -1,6 +1,6 @@
 // BAĞYT · three short games for a rest between tests. They never touch test results.
-import { tr } from './i18n.js?v=81';
-import { CHARACTERS, myPet } from './avatar.js?v=81';
+import { tr } from './i18n.js?v=82';
+import { CHARACTERS, myPet } from './avatar.js?v=82';
 import { petSvg } from './pets.js?v=75';
 
 const photo = (name) => `<img src="img/home/${name}.webp" alt="" width="300" height="300" decoding="async">`;

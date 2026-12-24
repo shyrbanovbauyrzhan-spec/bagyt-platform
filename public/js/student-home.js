@@ -1,6 +1,6 @@
 // BAĞYT · the home page of a signed-in student: the companion with its flame, the road of tests and the next step.
-import { tr } from './i18n.js?v=81';
-import { charOf, flameNow, flameSize, myPet, nextStage, stageOf } from './avatar.js?v=81';
+import { tr } from './i18n.js?v=82';
+import { charOf, flameNow, flameSize, myPet, nextStage, stageOf } from './avatar.js?v=82';
 import { flameSvg } from './pets.js?v=75';
 import { STOP_COLORS, readStops } from './stops.js?v=82';
 

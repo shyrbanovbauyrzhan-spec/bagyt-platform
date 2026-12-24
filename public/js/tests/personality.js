@@ -1,7 +1,7 @@
 // Pilot adaptation of Goldberg's public-domain IPIP 50-item Factor Markers.
 // Source: https://ipip.ori.org/newBigFive5broadKey.htm
 import { art } from '../art.js?v=39';
-import { L, stages } from '../profile.js?v=81';
+import { L, stages } from '../profile.js?v=82';
 
 const dimensions = [
   {

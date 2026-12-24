@@ -1,7 +1,7 @@
 // BAĞYT · the result of one test as a list of blocks: figure, psychological portrait, strengths and a short summary.
 import { ABOUT } from '../tests/about-tests.js?v=82';
 import { hasEmblem } from '../emblems.js?v=78';
-import { say, testBlocks } from './test-sections.js?v=81';
+import { say, testBlocks } from './test-sections.js?v=82';
 import { PERSONALITY_LEVELS } from './portrait-texts.js?v=81';
 import { hexagon, ninePoints, wheel, columns, RIASEC_COLORS } from './figures.js?v=78';
 
