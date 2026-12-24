@@ -64,7 +64,7 @@ const SCENES = {
 };
 const ORDER = ['peaks', 'lake', 'steppe', 'city'];
 
-/** W, H: size of the map; rows: the y of the middle of each row; stops: the x of the stops in a row; end: the place of the last stop. */
+/** W, H: size of the map; rows: the y of the middle of each row; stops: the x of the places in a full row; end: the place of the last stop. */
 export function scenery({ W, H, rows, stops, end, phone }) {
   const gaps = stops.slice(1).map((x, i) => (x + stops[i]) / 2), edges = [0, W];
   const rays = phone ? 0.62 : 0.86, things = [['rays', end[0], end[1] + 130 * rays, rays]];

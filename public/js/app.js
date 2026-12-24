@@ -8,6 +8,7 @@ import { art } from './art.js?v=39';
 const TART = { anketa: ['map', 'ticket', '#5b8def', '#24499a'], types16: ['compass', 'shield', '#9b7ad8', '#3b2a6b'], gardner: ['globe', 'circle', '#6a5fd8', '#1b1f5c'], klimov: ['mountain', 'square', '#4caf7a', '#1f6f8b'], riasec: ['puzzle', 'hex', '#2fa7a0', '#175e6a'], egogram: ['mask', 'drop', '#e0607e', '#7a2a4b'], enneagram: ['star', 'star', '#3d4f9c', '#141b4d'], motivation: ['flame', 'drop', '#f08a3a', '#9a3a0c'], values: ['diamond', 'gem', '#3bb0c9', '#1d5f8a'], work_prefs: ['briefcase', 'square', '#7d8fa8', '#34465e'], qabilet: ['spark', 'circle', '#f4c765', '#b9841f'] };
 const tArt = (k, size) => { const a = TART[k] || ['star', 'circle', '#5b8def', '#24499a']; return art(a[0], { shape: a[1], c1: a[2], c2: a[3], size }); };
 import { CHARACTERS, THINGS, avatarHtml, gamesWon, hasThing, journey, lightFlame, loadOutfit, pickerHtml, setCharacter, visitToday, wearThing, winGame } from './avatar.js?v=75';
+import { careerNames, careerPicks, cleanGoal, goalBar, goalHtml, loadGoal, saveGoal } from './goal.js?v=76';
 import { coverOf, storyImage, workScene } from './test-stories.js?v=39';
 let testsReady;
 let testResources;
@@ -78,8 +79,10 @@ function renderShell() {
   // A student with a counsellor needs the chat at hand; the others need their account.
   const onPhone = !countsDays() ? ['#/', '#/tests', '#/specialties', '#/universities', '#/chat']
     : ['#/', '#/road', '#/tests', '#/specialties', state.me.counselor_id ? '#/chat' : '#/cabinet'];
+  // The full names do not fit beside the character's seat.
+  const short = { '#/road': ['Карта', 'Карта', 'Map'], '#/specialties': ['Мамандық', 'Профессии', 'Careers'], '#/universities': ['Универ', 'Вузы', 'Unis'] };
   $('#mobile-nav').innerHTML = navItems().filter(([h]) => onPhone.includes(h))
-    .map(([h, ic, label]) => `<a href="${h}" class="${active(h) ? 'active' : ''}">${icon(ic, 20)}<span>${label}</span></a>`).join('');
+    .map(([h, ic, label]) => `<a href="${h}" class="${active(h) ? 'active' : ''}" aria-label="${label}">${icon(ic, 20)}<span>${short[h] ? tr(short[h]) : label}</span></a>`).join('');
   $('#brand-sub').textContent = t('brand_sub');
   $('#search').placeholder = t('search_ph');
   drawLang();
@@ -166,13 +169,14 @@ const myTasks = async (id) => (await sb.from('tasks').select('*').eq('student_id
 /** What the home page, the road map and the bag know about the student. sessions is null when the account did not answer. */
 async function studentRoad() {
   const { id, role } = state.me;
-  const road = { userId: id, role, sessions: null, access: [], tasks: [], xp: 0 };
+  const road = { userId: id, role, sessions: null, access: [], tasks: [], xp: 0, goal: null };
   try {
-    const [{ data, error }, { data: av }, access, tasks] = await withDeadline(Promise.all([
+    const [{ data, error }, { data: av }, access, tasks, goal] = await withDeadline(Promise.all([
       sb.from('test_sessions').select('test_key,status,progress').eq('user_id', id),
       sb.from('avatars').select('xp').eq('user_id', id).maybeSingle(),
-      myAccess(), myTasks(id).catch(() => []),
+      myAccess(), myTasks(id).catch(() => []), loadGoal(sb, id),
     ]), 5000);
+    road.goal = goal;
     if (!error) Object.assign(road, { sessions: data || [], access, tasks, xp: av?.xp || 0 });
   } catch { /* The pages stay usable without progress. */ }
   return road;
@@ -181,7 +185,7 @@ async function studentRoad() {
 async function showStudentHome() {
   const { id, first_name: name } = state.me;
   const hash = location.hash;
-  const [road, { studentHome }] = await Promise.all([studentRoad(), import('./student-home.js?v=75')]);
+  const [road, { studentHome }] = await Promise.all([studentRoad(), import('./student-home.js?v=76')]);
   if (location.hash !== hash || state.me?.id !== id) return;
   studentHome(app(), { ...road, name, onLight: () => lightFlame(sb, id) });
 }
@@ -190,10 +194,11 @@ views.road = async (tab) => {
   if (!countsDays()) { location.hash = state.me ? '#/' : '#/auth'; return; }
   const { id } = state.me;
   const hash = location.hash;
-  const [road, { roadMap, bag }] = await Promise.all([studentRoad(), withDeadline(import('./road.js?v=75'), 20000)]);
+  const [road, { roadMap, bag }] = await Promise.all([studentRoad(), withDeadline(import('./road.js?v=76'), 20000)]);
   if (location.hash !== hash || state.me?.id !== id) return;
   if (tab === 'bag') return bag(app(), road, (slot, thing) => wearThing(sb, id, slot, thing));
-  roadMap(app(), road, async (task, answer) => {
+  const onGoal = (goal, walk) => { saveGoal(sb, id, goal); if (walk && location.hash === hash) route(); };
+  roadMap(app(), road, { onGoal, picks: () => careerPicks(sb, id), onAnswer: async (task, answer) => {
     try {
       const { error } = await withDeadline(sb.rpc('answer_task', { p_task: task, p_answer: answer }), 15000);
       if (error) throw error;
@@ -201,13 +206,13 @@ views.road = async (tab) => {
       if (location.hash === hash) route();
       return true;
     } catch (error) { fail(error); return false; }
-  });
+  } });
 };
 
 // Open to everyone, signed in or not.
 views.games = async (id) => {
   const hash = location.hash;
-  const [{ GAME_LIST, gameMenu, playGame }, { roadTabs }] = await withDeadline(Promise.all([import('./games.js?v=75'), import('./road.js?v=75')]), 20000);
+  const [{ GAME_LIST, gameMenu, playGame }, { roadTabs }] = await withDeadline(Promise.all([import('./games.js?v=75'), import('./road.js?v=76')]), 20000);
   if (location.hash !== hash) return;
   if (!countsDays()) loadOutfit(null);
   if (GAME_LIST.some((game) => game.id === id)) {
@@ -228,50 +233,8 @@ views.home = async () => {
     return showLanding();
   }
   if (countsDays()) return showStudentHome();
-  let done = [], avXp = 0, access = [];
-  const userId = state.me?.id;
-  const homeHash = location.hash;
-  if (userId) {
-    try {
-      const [{ data }, { data: av }, codes] = await withDeadline(Promise.all([
-        sb.from('test_sessions').select('test_key,status,progress').eq('user_id', userId),
-        sb.from('avatars').select('xp').eq('user_id', userId).maybeSingle(),
-        myAccess(),
-      ]), 5000);
-      done = (data || []).filter((s) => s.status === 'completed').map((s) => s.test_key);
-      avXp = av?.xp || 0;
-      access = codes;
-    } catch { /* The home page remains usable without progress totals. */ }
-    if (location.hash !== homeHash || state.me?.id !== userId) return;
-  }
-  const shown = visibleTests(state.me.role, access).map(test => test.key);
-  const pct = Math.round(shown.filter(key => done.includes(key)).length / shown.length * 100);
-  app().innerHTML = `
-  <div class="bento">
-    <section class="opening">
-      <h1>${t('hero_title')}</h1>
-      <a class="gold-action" href="${state.me ? '#/tests' : '#/auth'}">${t('hero_cta')} ${icon('arrow', 19)}</a>
-    </section>
-    <section class="surface bento-progress">
-      <h2>${t('my_progress')}</h2>
-      <div class="progress-body">
-        <div class="progress-ring" style="--progress:${pct}%"><b>${pct}%</b></div>
-        <ul>${shown.map((k) => `<li><span class="${done.includes(k) ? 'complete' : ''}"></span>${testName(TESTS.find((x) => x.key === k))}</li>`).join('')}</ul>
-      </div>
-    </section>
-    <div class="bento-shortcuts">
-      ${[['#/tests', 'brain', 'nav_tests', 'tile_tests', 'blue'], ['#/specialties', 'case', 'nav_specialties', 'tile_specialties', 'gold'],
-         ['#/universities', 'uni', 'nav_universities', 'tile_universities', 'violet'], ['#/grants', 'chart', 'nav_grants', 'tile_grants', 'sky']]
-        .map(([h, ic, a, b, tone]) => `<a class="bento-link tone-${tone}" href="${h}"><span class="tile-icon">${icon(ic, 40)}</span><strong>${t(a)}</strong><small>${t(b)}</small><span class="arrow">${icon('arrow', 18)}</span></a>`).join('')}
-    </div>
-    <div class="bento-middle">
-      ${!state.me || canOpenTest(state.me.role, access, 'qabilet') ? `<section class="bento-qabilet">
-        <div class="qabilet-logo">${storyImage(coverOf('qabilet'))}</div>
-        <div><h2>QABILET</h2><p>${t('qabilet_lead')}</p><a class="gold-action" href="#/tests">${t('start_test')}</a></div>
-      </section>` : ''}
-      <section class="surface bento-direction"><h2>${t('my_direction')}</h2>${state.me ? avatarHtml(done.length, avXp) : `<p>${t('my_direction_lead')}</p>`}</section>
-    </div>
-  </div>`;
+  const { staffHome } = await import('./student-home.js?v=76');
+  if (onHome() && state.me) staffHome(app(), { name: state.me.first_name, role: state.me.role });
 };
 
 // ---------- auth
@@ -688,7 +651,7 @@ views.avatar = async () => {
       item.setAttribute('aria-pressed', String(item === b));
     });
     state.species = b.dataset.c; state.needsCharacter = false; setCharacter(b.dataset.c); toast(t('saved'));
-    setTimeout(() => { location.hash = '#/tests'; }, 600);
+    setTimeout(() => { location.hash = countsDays() ? '#/tests' : '#/'; }, 600);
   }));
 };
 
@@ -1059,7 +1022,15 @@ views.specialties = async (mode, next, detail) => {
         withDeadline(fetch('./js/spec/grant-counts.json?v=67').then(response =>
           response.ok ? response.json() : {}), 2500).catch(() => ({})),
       ]);
-      if (hash === location.hash) return specPage(app(), mode, response, profiles?.[lang], maxima[mode], counts[mode]);
+      if (hash !== location.hash) return;
+      specPage(app(), mode, response, profiles?.[lang], maxima[mode], counts[mode]);
+      if (!countsDays()) return;
+      const { id } = state.me, goal = await loadGoal(sb, id), hero = app().querySelector('.sp-hero2');
+      if (hash !== location.hash || !hero?.isConnected) return;
+      goalBar(hero, mode, goal, (change, chosen) => {
+        saveGoal(sb, id, change);
+        if (chosen) { toast(tr(['Таңдауың жол картасына түсті', 'Выбор добавлен на карту пути', 'Your choice is on the road map'])); location.hash = '#/road'; }
+      });
       return;
     }
   }
@@ -1304,13 +1275,15 @@ views.counselor = async (sub, id) => {
 
 async function counselorStudent(id) {
   const hash = location.hash;
-  const [{ data: s }, { data: sess }, { data: codes }, { data: unt }, { data: contact }, { data: tasks }, taskForms] = await Promise.all([
+  const [{ data: s }, { data: sess }, { data: codes }, { data: unt }, { data: contact }, { data: tasks }, { data: goal, error: noGoals }, careerName, taskForms] = await Promise.all([
     sb.from('profiles').select('*').eq('id', id).maybeSingle(),
     sb.from('test_sessions').select('*').eq('user_id', id).order('started_at'),
     sb.from('promo_codes').select('*').eq('assigned_to', id),
     sb.from('unt_scores').select('*').eq('student_id', id).order('created_at', { ascending: false }),
     state.me.role === 'admin' ? sb.from('student_contacts').select('phone').eq('user_id', id).maybeSingle() : { data: null },
     sb.from('tasks').select('*').eq('student_id', id).order('created_at', { ascending: false }),
+    sb.from('student_goals').select('*').eq('student_id', id).maybeSingle(),
+    careerNames().catch(() => (code) => code),
     import('./tasks.js?v=75'),
     loadTestResources()]);
   if (location.hash !== hash) return;
@@ -1321,6 +1294,7 @@ async function counselorStudent(id) {
   <div class="page-head"><h1>${displayName(s)}</h1><span class="badge">${s.grade ? s.grade + ' · ' : ''}${esc(s.school || '')} · ${esc(s.city || '')}</span></div>
   <p class="row"><a class="btn ghost" href="#/consultation/${encodeURIComponent(s.id)}">${consultationLabel()}</a>
     ${contact ? `<a class="btn ghost" href="tel:${esc(contact.phone)}">${tr(['Телефоны', 'Телефон', 'Phone'])}: ${esc(contact.phone)}</a>` : ''}</p>
+  ${noGoals ? '' : `<section class="surface pad"><h2>${tr(['Мамандық таңдауы', 'Выбор профессии', 'Career choice'])}</h2>${goalHtml(cleanGoal(goal), careerName)}</section>`}
   ${tasks ? `<div class="grid2"><section class="surface pad">${taskForms.taskFormHtml(tr(['Тапсырма беру', 'Дать задание', 'Give a task']))}</section>
     <section class="surface pad"><h2>${tr(['Тапсырмалары', 'Задания', 'Tasks'])} · ${tasks.length}</h2>${tasks.length ? taskForms.taskListHtml(tasks) : `<p class="muted">${tr(['Берілген тапсырма оқушының жол картасында шығады.', 'Задание появится на карте пути ученика.', 'A task appears on the student’s road map.'])}</p>`}</section></div>` : ''}
   <div class="grid2">
@@ -1778,7 +1752,9 @@ async function route() {
       $('#retry-route').onclick = route;
     }
   } finally { clearTimeout(loading); }
-  if (hash === location.hash) window.scrollTo(0, 0);
+  if (hash !== location.hash) return;
+  window.scrollTo(0, 0);
+  import('./companion.js?v=76').then(({ companion }) => { if (hash === location.hash) companion(name === 'home' ? '' : name); }).catch(() => {});
 }
 
 const googleLogo = '<svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
