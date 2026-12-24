@@ -1408,7 +1408,7 @@ const adminHead = (tab) => `<div class="page-head"><h1>${t('nav_admin')}</h1></d
 
 // Search by name. Starts empty on purpose: the page may be on air.
 // ---------- deleting codes for good
-const deleteButton = (data) => `<button type="button" class="btn small danger" ${data} aria-label="${tr(['Біржола жою', 'Удалить навсегда', 'Delete for good'])}" title="${tr(['Біржола жою', 'Удалить навсегда', 'Delete for good'])}">✕</button>`;
+const deleteButton = (data) => `<button type="button" class="btn small danger" ${data} aria-label="${tr(['Біржола жою', 'Удалить навсегда', 'Delete for good'])}" title="${tr(['Біржола жою', 'Удалить навсегда', 'Delete for good'])}">${tr(['Өшіру', 'Удалить', 'Delete'])}</button>`;
 
 // Shows what will be lost, inside the row itself. choices: [{ label, run, word }]; with a word, it has to be typed first.
 function askDelete(place, text, choices, done) {
@@ -1516,23 +1516,67 @@ const csvCell = (value) => { const text = String(value ?? ''); return `"${(/^[=+
 
 const linkAddress = (slug) => `${location.origin}${location.pathname}#/s/${slug}`;
 
+const refreshButton = () => `<button type="button" class="btn small ghost" data-refresh>↻ ${tr(['Жаңарту', 'Обновить', 'Refresh'])}</button>`;
+function bindRefresh(load) {
+  const button = app().querySelector('[data-refresh]');
+  button.onclick = async () => {
+    const top = scrollY;
+    button.disabled = true;
+    try { await load(); scrollTo(0, top); toast(tr(['Жаңартылды', 'Обновлено', 'Updated'])); } catch (error) { button.disabled = false; fail(error); }
+  };
+}
+
+const linkTests = () => [...MAIN_TESTS, ...TESTS.filter((test) => !MAIN_TESTS.includes(test))].filter((test) => !['anketa', 'qabilet'].includes(test.key));
+const testChecks = (chosen) => `<fieldset><legend>${tr(['Қай тесттер ашылады', 'Какие тесты откроются', 'Which tests open'])}</legend>
+  <label class="check"><input type="checkbox" checked disabled> ${testName(MAIN_TESTS[0])} (${tr(['әрқашан бірінші', 'всегда первая', 'always first'])})</label>
+  ${linkTests().map((x) => `<label class="check"><input type="checkbox" name="t" value="${x.key}" ${chosen(x) ? 'checked' : ''}> ${testName(x)} · ${testQuestionCount(x)} ${t('questions')}</label>`).join('')}</fieldset>`;
+
+// The settings of a link that already exists, opened inside its card.
+function linkSettings(place, link, done) {
+  const opened = place.querySelector('.link-settings');
+  if (opened) return opened.remove();
+  const form = document.createElement('form');
+  form.className = 'form link-settings';
+  form.innerHTML = `<label>${tr(['Атауы', 'Название', 'Name'])}<input name="b" maxlength="80" required value="${esc(link.name)}"></label>
+    <label>${tr(['Промокод саны', 'Сколько промокодов', 'Number of codes'])}<input name="n" type="number" min="${Math.max(1, link.used)}" max="20000" required value="${link.max_codes}"></label>
+    ${testChecks((x) => link.tests.includes(x.key))}
+    <p class="muted">${link.used ? tr([`Өзгеріс сілтемемен кіріп қойған ${link.used} оқушыға да бірден әсер етеді. Берген жауаптары мен дайын нәтижелері жоғалмайды.`, `Изменение сразу коснётся и тех, кто уже вошёл (${link.used}). Ответы и готовые результаты не пропадут.`, `The change also applies to the ${link.used} students who have joined. Their answers and results are kept.`])
+      : tr(['Бұл сілтемемен әлі ешкім кірген жоқ.', 'По этой ссылке ещё никто не заходил.', 'Nobody has joined by this link yet.'])}</p>
+    <div class="row"><button type="submit" class="btn primary">${t('save')}</button> <button type="button" class="btn ghost" data-cancel>${tr(['Болдырмау', 'Отмена', 'Cancel'])}</button></div>`;
+  place.append(form);
+  form.b.focus();
+  form.querySelector('[data-cancel]').onclick = () => form.remove();
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    const chosen = [...form.querySelectorAll('input[name=t]:checked')].map((c) => c.value);
+    if (!chosen.length) return toast(tr(['Кемінде бір тест таңдаңыз.', 'Выберите хотя бы один тест.', 'Choose at least one test.']), true);
+    // Tests this form does not list are kept as they were.
+    const tests = ['anketa', ...chosen, ...link.tests.filter((key) => key !== 'anketa' && !linkTests().some((x) => x.key === key))];
+    const button = form.querySelector('[type=submit]');
+    button.disabled = true;
+    const { error } = await sb.rpc('admin_edit_link', { p_slug: link.slug, p_name: form.b.value.trim(), p_tests: tests, p_max: +form.n.value });
+    button.disabled = false;
+    if (error) return /BAD_COUNT/.test(error.message) ? toast(tr(['Промокод саны кірген оқушылардан аз болмауы керек.', 'Промокодов не может быть меньше, чем вошедших учеников.', 'There cannot be fewer codes than students who have joined.']), true) : fail(error);
+    toast(t('saved'));
+    done();
+  };
+}
+
 async function adminLinks() {
   const hash = location.hash;
   const [{ data: links, error }, { count: unused }] = await Promise.all([sb.rpc('admin_links'),
     sb.from('promo_codes').select('code', { count: 'exact', head: true }).eq('owner_id', state.me.id).is('assigned_to', null).is('link', null).eq('sign_in', false)]);
   if (hash !== location.hash) return;
   if (error) throw error;
-  const choices = [...MAIN_TESTS, ...TESTS.filter((test) => !MAIN_TESTS.includes(test))].filter((test) => !['anketa', 'qabilet'].includes(test.key));
   app().innerHTML = `${adminHead('links')}
+    <p>${refreshButton()}</p>
     <section class="surface pad"><h2>${tr(['Жаңа сілтеме жасау', 'Новая ссылка', 'New link'])}</h2>
       <p class="muted">${tr(['Бір сілтемені бәріне жібересіз. Оны ашқан әр оқушы аты-жөнін, мектебін, жынысын жазады да, өз промокодын алады.', 'Одна ссылка для всех. Каждый ученик пишет имя, школу и пол и получает свой промокод.', 'One link for everybody. Each student writes a name, school and gender and gets a code of their own.'])}</p>
       <form id="mk" class="form">
         <label>${tr(['Атауы (мысалы, мекеме не мектеп аты)', 'Название (например, школа или организация)', 'Name (for example, a school)'])}<input name="b" maxlength="80" required></label>
         <label>${tr(['Промокод саны', 'Сколько промокодов', 'Number of codes'])}<input name="n" type="number" min="1" max="20000" value="1000" required></label>
         <label>${t('c_validity')}<select name="d">${DAYS.map((d) => `<option value="${d}" ${d === 30 ? 'selected' : ''}>${t('d' + d)}</option>`).join('')}</select></label>
-        <fieldset><legend>${tr(['Қай тесттер ашылады', 'Какие тесты откроются', 'Which tests open'])}</legend>
-          <label class="check"><input type="checkbox" checked disabled> ${testName(MAIN_TESTS[0])} (${tr(['әрқашан бірінші', 'всегда первая', 'always first'])})</label>
-          ${choices.map((x) => `<label class="check"><input type="checkbox" name="t" value="${x.key}" ${MAIN_TESTS.includes(x) ? 'checked' : ''}> ${testName(x)} · ${testQuestionCount(x)} ${t('questions')}</label>`).join('')}</fieldset>
+        ${testChecks((x) => MAIN_TESTS.includes(x))}
         <button class="btn primary">${tr(['Сілтеме жасау', 'Создать ссылку', 'Create link'])}</button></form></section>
     ${links.map((l, i) => `<section class="surface pad" data-link="${i}"><div class="row between"><h2>${esc(l.name)}</h2><span class="status ${l.open ? 'ok' : 'bad'}">${l.open ? tr(['Ашық', 'Открыта', 'Open']) : tr(['Жабық', 'Закрыта', 'Closed'])}</span> ${deleteButton('data-do="delete"')}</div>
       <div class="inline"><input readonly value="${esc(linkAddress(l.slug))}"><button class="btn primary" data-do="copy">${t('copy')}</button></div>
@@ -1540,11 +1584,12 @@ async function adminLinks() {
       <p class="muted">${tr(['Жасалған күні', 'Создана', 'Created'])}: ${fmtDate(l.created_at)}</p>
       <p class="muted">${l.tests.map((key) => testName(TESTS.find((test) => test.key === key))).map(esc).join(' · ')}</p>
       <p class="row"><a class="btn small" href="#/admin/link/${l.slug}">${tr(['Оқушылар тізімі', 'Список учеников', 'Students'])}</a>
-        <button class="btn small ghost" data-do="more">${tr(['Промокод қосу', 'Добавить промокоды', 'Add codes'])}</button>
+        <button class="btn small ghost" data-do="settings">⚙ ${tr(['Баптау', 'Настроить', 'Settings'])}</button>
         <button class="btn small ghost" data-do="toggle">${l.open ? tr(['Жабу', 'Закрыть', 'Close']) : tr(['Қайта ашу', 'Открыть снова', 'Reopen'])}</button></p></section>`).join('')}
     ${unused ? `<section class="surface pad" id="unused"><div class="row between"><h2>${tr(['Қолданылмаған промокодтар', 'Неиспользованные промокоды', 'Unused codes'])} · ${unused}</h2>
       <button type="button" class="btn small danger">${tr(['Бәрін жою', 'Удалить все', 'Delete all'])}</button></div>
       <p class="muted">${tr(['Сілтемесіз жасалған, әлі ешкім қолданбаған өз промокодтарыңыз. Профориентологтарға берілгендері бұған кірмейді.', 'Ваши промокоды без ссылки, которыми ещё никто не пользовался. Промокоды профориентологов сюда не входят.', 'Your own codes made without a link that nobody has used. Codes given to counselors are not included.'])}</p></section>` : ''}`;
+  bindRefresh(adminLinks);
   const unusedBox = $('#unused');
   if (unusedBox) unusedBox.querySelector('.danger').onclick = () => askDelete(unusedBox,
     tr([`<b>${unused} промокод</b> біржола жойылады. Біреуге беріп қойған болсаңыз, ол енді ашылмайды.`, `Промокодов удалится навсегда: <b>${unused}</b>. Если вы их кому-то отдали, они перестанут работать.`, `<b>${unused} codes</b> will be deleted for good. Any you have handed out will stop working.`]),
@@ -1568,15 +1613,9 @@ async function adminLinks() {
       return;
     }
     if (button.dataset.do === 'delete') return askDeleteLink(box, l, () => { if (hash === location.hash) adminLinks().catch(fail); });
-    if (button.dataset.do === 'more' && !button.dataset.asked) {
-      button.dataset.asked = '1';
-      button.insertAdjacentHTML('beforebegin', `<input type="number" min="${Math.max(1, l.used)}" max="20000" value="${l.max_codes}" aria-label="${tr(['Жалпы саны', 'Всего', 'Total'])}" style="width:7em">`);
-      button.textContent = t('save');
-      return;
-    }
-    const total = button.dataset.do === 'more' ? +button.previousElementSibling.value : l.max_codes;
+    if (button.dataset.do === 'settings') return linkSettings(box, l, () => { if (hash === location.hash) adminLinks().catch(fail); });
     button.disabled = true;
-    const { error: failed } = await sb.rpc('admin_set_link', { p_slug: l.slug, p_max: total, p_open: button.dataset.do === 'toggle' ? !l.open : l.open });
+    const { error: failed } = await sb.rpc('admin_set_link', { p_slug: l.slug, p_max: l.max_codes, p_open: !l.open });
     button.disabled = false;
     if (failed) return fail(failed);
     if (hash === location.hash) adminLinks().catch(fail);
@@ -1586,16 +1625,19 @@ async function adminLinks() {
 async function adminLinkStudents(slug) {
   const hash = location.hash;
   const [students, { taskFormHtml, bindTaskForm }, { data: links }, { finishedAll }] = await Promise.all([
-    allRows(() => sb.rpc('admin_find_students', { p_query: '', p_slug: slug })), import('./tasks.js?v=75'), sb.rpc('admin_links'), import('./draw.js?v=76')]);
+    allRows(() => sb.rpc('admin_find_students', { p_query: '', p_slug: slug })), import('./tasks.js?v=75'), sb.rpc('admin_links'), import('./draw.js?v=80')]);
   if (hash !== location.hash) return;
   const link = links?.find((l) => l.slug === slug), finished = students.filter(finishedAll).length;
   app().innerHTML = `<p><a class="link" href="#/admin/links">← ${t('back')}</a></p>
     <section class="surface pad"><div class="row between"><h2>${esc(link?.name || students[0]?.link_name || '')}</h2>
+      ${refreshButton()} ${link ? `<button type="button" class="btn small ghost" id="settings">⚙ ${tr(['Баптау', 'Настроить', 'Settings'])}</button>` : ''}
       ${students.length ? `<button class="btn small" id="csv">${tr(['Excel-ге жүктеу', 'Скачать для Excel', 'Download for Excel'])}</button>` : ''}</div>
       <p>${tr(['Кірген оқушы', 'Вошли', 'Joined'])}: <b>${students.length}</b> · ${link ? `${tr(['Бос промокод', 'Свободных промокодов', 'Unused codes'])}: <b>${Math.max(0, link.max_codes - link.used)}</b> · ` : ''}${tr(['Барлық тестті бітірді', 'Прошли все тесты', 'Finished every test'])}: <b>${finished}</b></p>
-      <p><a class="btn primary" href="#/admin/draw/${esc(slug)}">${tr(['Рандомайзер', 'Рандомайзер', 'Random draw'])}</a> <span class="muted">${tr(['Тестті бітіргендердің арасынан кездейсоқ таңдайды', 'Случайный выбор среди прошедших все тесты', 'Picks at random among those who finished'])}</span></p>
+      <p><a class="btn primary" href="#/admin/draw/${esc(slug)}">${tr(['Рандомайзер', 'Рандомайзер', 'Random draw'])}</a> <span class="muted">${tr(['Тестті бітіргендердің арасынан кездейсоқ таңдайды', 'Случайный выбор среди прошедших все тесты', 'Picks at random among those who finished'])}</span></p><div id="settings-place"></div>
       ${students.length ? `<ul class="list">${students.map((s, i) => studentRow(s, i)).join('')}</ul>` : `<p class="muted">${t('nothing_yet')}</p>`}</section>
     ${students.length ? `<section class="surface pad">${taskFormHtml(tr([`Осы ${students.length} оқушының бәріне тапсырма`, `Задание для всех (${students.length})`, `A task for all ${students.length} students`]))}</section>` : ''}`;
+  bindRefresh(() => adminLinkStudents(slug));
+  if (link) $('#settings').onclick = () => linkSettings($('#settings-place'), link, () => { if (hash === location.hash) adminLinkStudents(slug).catch(fail); });
   app().querySelectorAll('[data-del]').forEach((button) => (button.onclick = () => {
     const s = students[button.dataset.del];
     askDeleteCode(button.closest('li'), s.code, [s.first_name, s.last_name].filter(Boolean).join(' '), () => { if (hash === location.hash) adminLinkStudents(slug).catch(fail); });
@@ -1613,7 +1655,7 @@ async function adminLinkStudents(slug) {
 
 async function adminDraw(slug) {
   const hash = location.hash;
-  const [{ drawPage }, { data: links, error }] = await Promise.all([import('./draw.js?v=76'), sb.rpc('admin_links')]);
+  const [{ drawPage }, { data: links, error }] = await Promise.all([import('./draw.js?v=80'), sb.rpc('admin_links')]);
   if (hash !== location.hash) return;
   if (error) throw error;
   await drawPage(app(), { slug, name: links.find((l) => l.slug === slug)?.name || '', toast, here: () => hash === location.hash,
