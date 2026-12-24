@@ -1,7 +1,7 @@
 import { getLang, tr } from './i18n.js?v=83';
 import { universityProfiles } from './spec/university-profiles.js?v=75';
-import { universityInfo, cityRu } from './spec/university-info.js';
-import { universityFacts } from './spec/university-facts.js?v=83';
+import { universityInfo, cityRu } from './spec/university-info.js?v=84';
+import { universityFacts } from './spec/university-facts.js?v=84';
 import { grantLabels, quotaTable } from './spec/grant-visuals.js';
 
 const e = value => String(value ?? '').replace(/[&<>"']/g, ch =>
@@ -184,7 +184,7 @@ function university(root, index, id, data, selected, maxima) {
     </section>
     ${neighbours.length?`<section class="surface pad"><h2>${label('Осы қаладағы басқа университеттер','Другие вузы этого города','Other universities in this city')}</h2><ul class="un-near">${neighbours.slice(0,12).map(([other,row])=>`<li><a href="${href(other)}">${e(universityName(other,row))}</a></li>`).join('')}</ul></section>`:''}
     ${sourceNotes([
-      ...(facts.src?[[label('Университет туралы','Об университете','About the university'),facts.src.about],[label('Жатақхана','Общежитие','Dormitory'),facts.src.dorm],[label('Оқу бағасы','Стоимость обучения','Tuition'),facts.src.tuition],[label('Оқу бағасы, жаңалықтан','Стоимость обучения, из новостей','Tuition, from the news'),facts.src.fee],[label('Студенттер саны: Univision','Число студентов: Univision','Student numbers: Univision'),facts.src.count]]:[]),
+      ...(facts.src?[[label('Университет туралы','Об университете','About the university'),facts.src.about],[label('Жатақхана','Общежитие','Dormitory'),facts.src.dorm],[label('Оқу бағасы','Стоимость обучения','Tuition'),facts.src.tuition],[label('Оқу бағасы, анықтама не жаңалық','Стоимость обучения, справочник или новости','Tuition, catalogue or news'),facts.src.fee],[label('Университет анықтамасы: Alfarabius','Справочник вузов: Alfarabius','University catalogue: Alfarabius'),facts.src.ref],[label('Студенттер саны','Число студентов','Student numbers'),facts.src.count]]:[]),
       ...(facts.dual||[]).map(row=>[label('Қос диплом','Двойной диплом','Double degree'),row[4]]),
       winners.length?[label('2026 жылғы грант иелері: GrantKZ','Обладатели грантов 2026: GrantKZ','2026 grant holders: GrantKZ'),'https://grantkz.com/']:[],
       ...records.filter(([,item])=>item.price).map(([,item])=>[label('Оқу бағасы','Стоимость обучения','Tuition'),item.price[1]]),
@@ -230,7 +230,7 @@ const ask = () => label('Университет сайтында жарияла�
 function tuitionText(facts, records) {
   const prices=records.map(([,item])=>item.tuition).filter(Boolean), [low,high,year]=facts.fee || [];
   const money=(a,b,when)=>`<b>${b===0?label(`${fmt(a)} ₸-ден басталады`,`от ${fmt(a)} ₸`,`from ${fmt(a)} ₸`):a===b?`${fmt(a)} ₸`:`${fmt(a)} – ${fmt(b)} ₸`}</b> ${label('жылына','в год','a year')}${when?`, ${e(when)}`:''}`;
-  if (low) return money(low,high,year);
+  if (low) return money(low,high,year)+(year?'':`<small>${label('Қай оқу жылына екені көрсетілмеген, нақтылап ал.','Учебный год не указан, уточни.','The source gives no academic year; please check.')}</small>`);
   if (prices.length) { const all=prices.map(x=>x[0]), when=prices[0][1]; return money(Math.min(...all),Math.max(...all),`${when}–${when+1}`)+`<small>${label('Төмендегі әр топтың ішінде нақты бағасы жазылған.','Точная цена указана внутри каждой группы ниже.','The exact price is inside each group below.')}</small>`; }
   // The same price can be worded two ways in different groups, for example with and without the word "programmes".
   const same=text=>text.replace(/\s*(бағдарламалары|программы|программ|programmes)/gi,'');

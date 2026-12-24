@@ -3,8 +3,8 @@ import directory from './directory43.js'
 import { bindGallery } from './role-gallery.js?v=77';
 import { profileSections } from './profile-page.js?v=77';
 import {fees,arts} from './fees43.js?v=75'
-import { universityInfo, cityRu } from './university-info.js';
-import { universityCard, cardStyle } from './university-cards.js';
+import { universityInfo, cityRu } from './university-info.js?v=84';
+import { universityCard, cardStyle } from './university-cards.js?v=84';
 import { occupationWage, wageSource } from './wages.js';
 import {admissions, admissionSources} from './admit60.js?v=75'
 import {matchUni} from './focus43.js?v=45'
