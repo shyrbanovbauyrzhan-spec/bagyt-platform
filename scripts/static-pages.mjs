@@ -101,16 +101,16 @@ async function take({ hash, kind, paths, prefix, up, lang, intro }) {
   const wait = (ms) => new Promise((done) => setTimeout(done, ms));
   root.innerHTML = '';
   if (location.hash === hash) dispatchEvent(new HashChangeEvent('hashchange')); else location.hash = hash;
-  const ready = { career: '.sp-page h1', careers: 'a[href="#/specialties/B057"]', university: '.ad-uni-hero h1', universities: '#univ-rows li' }[kind] || '#app h1';
+  const ready = { career: '.sp-page h1', careers: 'a[href="#/specialties/B057"]', university: '.tp-uni-hero h1', universities: '#univ-rows li' }[kind] || '#app h1';
   for (let i = 0; !root.querySelector(ready); i++) { if (i > 400) throw new Error('Not opened: ' + hash); await wait(25); }
   for (let button; (button = root.querySelector('#univ-more:not([hidden])'));) button.click();
   root.querySelector('#spMore')?.click();
   const page = root.cloneNode(true);
   const styles = [...page.querySelectorAll('style')].map((style) => { style.remove(); return style.textContent; });
   const name = page.querySelector('h1').textContent.trim();
-  const text = (kind === 'career' ? page.querySelector('.sp-sec p') : page.querySelector('.ad-uni-hero ~ section p'))?.textContent.trim() || '';
+  const text = (kind === 'career' ? page.querySelector('.sp-sec p') : page.querySelector('.tp-uni-hero ~ section p'))?.textContent.trim() || '';
   // Today's countdown is wrong tomorrow; the rest of the list needs scripts.
-  page.querySelectorAll('.ag-now, .ad-filters, .ad-quick, .ag-calc, #univ-count, #univ-query, .sp-back, .ad-back, .sp-regs, .uc-tools, dialog, script, select, input, [data-step], [data-job], [data-close], [hidden]').forEach((el) => el.remove());
+  page.querySelectorAll('.ag-now, .tp-filters, .tp-quick, .ag-calc, #univ-count, #univ-query, .sp-back, .tp-back, .sp-regs, .uc-tools, dialog, script, select, input, [data-step], [data-job], [data-close], [hidden]').forEach((el) => el.remove());
   page.querySelectorAll('[data-go]').forEach((link) => { if (link.matches('a')) { link.setAttribute('href', '#' + link.dataset.go); link.removeAttribute('data-go'); } });
   page.querySelectorAll('.pic42').forEach((button) => {
     const photo = document.createElement('div');

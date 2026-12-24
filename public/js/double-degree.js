@@ -7,7 +7,7 @@ import { universityInfo } from './spec/university-info.js?v=85';
 
 const e = (value) => String(value ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
 const list = (rows, tag = 'ul', cls = 'ag-list') => `<${tag} class="${cls}">${rows.map((x) => `<li>${tr(x)}</li>`).join('')}</${tag}>`;
-const terms = (rows) => `<dl class="ad-terms">${rows.map(([name, text]) => `<dt>${tr(name)}</dt><dd>${tr(text)}</dd>`).join('')}</dl>`;
+const terms = (rows) => `<dl class="tp-terms">${rows.map(([name, text]) => `<dt>${tr(name)}</dt><dd>${tr(text)}</dd>`).join('')}</dl>`;
 
 const PARTS = [
   ['dd-what', ['Не екені', 'Что это', 'What it is']],
@@ -156,10 +156,10 @@ export function doubleDegree(root, nav) {
   const countries = COUNTRIES.map(([re, title]) => [re, tr(title), rows.filter((x) => re.test(x.ru)).length]).filter(([, , n]) => n).sort((a, b) => b[2] - a[2]);
   const translated = (from) => (from === (kk ? 'kk' : getLang()) ? '' : ` · ${tr(['аударма', 'перевод', 'translation'])}`);
 
-  root.innerHTML = `<div class="ad-wrap ag">${nav}<a href="#/universities" class="ad-back">← ${tr(['Барлық университет', 'Список вузов', 'University list'])}</a>
-    <header class="surface pad ad-hero dd-hero">${diplomas}<div><h1>${tr(['Қос дипломды бағдарлама', 'Программы двойного диплома', 'Double-degree programmes'])}</h1>
+  root.innerHTML = `<div class="tp-wrap ag">${nav}<a href="#/universities" class="tp-back">← ${tr(['Барлық университет', 'Список вузов', 'University list'])}</a>
+    <header class="surface pad tp-hero dd-hero">${diplomas}<div><h1>${tr(['Қос дипломды бағдарлама', 'Программы двойного диплома', 'Double-degree programmes'])}</h1>
       <p>${tr([`Бір уақытта екі университетте оқып, екі диплом алу жолы. Қазақстандағы ${universities} университеттің бағдарламаларын тауып, бәрін осында жинадық.`, `Как учиться сразу в двух вузах и получить два диплома. Мы нашли программы в вузах Казахстана (${universities}) и собрали их здесь.`, `How to study at two universities and earn two diplomas. We found programmes at ${universities} universities in Kazakhstan.`])}</p>
-      <div class="ad-quick">${PARTS.map(([id, title]) => `<button type="button" class="btn ghost" data-go="${id}">${tr(title)}</button>`).join('')}</div></div></header>
+      <div class="tp-quick">${PARTS.map(([id, title]) => `<button type="button" class="btn ghost" data-go="${id}">${tr(title)}</button>`).join('')}</div></div></header>
     <section class="surface pad" id="dd-what"><h2>${tr(['Қос диплом деген не?', 'Что такое двойной диплом?', 'What is a double degree?'])}</h2>
       <p>${tr(['Қазақстандағы университет пен шетелдік университет бір мамандықтың оқу жоспарын бірге жасайды. Сен сол жоспармен оқып, екеуінің де талабын орындайсың. Соңында екі университеттің әрқайсысы саған өз дипломын береді.', 'Казахстанский и зарубежный вузы вместе составляют учебный план по одной специальности. Ты учишься по нему и выполняешь требования обоих. В конце каждый вуз выдаёт свой диплом.', 'A Kazakh and a foreign university build one study plan together. You follow it and meet the requirements of both. At the end each gives you its own diploma.'])}</p>
       <p>${tr(['Мұндай оқу Қазақстанның ережесіне 2011 жылы енген. 2022 жылғы дерек бойынша 41 университетте 207 бағдарлама болған, оған магистратура да кіреді. Біз төменде бакалавриатқа қатыстысын, яғни мектептен кейін түсуге болатынын жинадық.', 'Такая учёба появилась в правилах Казахстана в 2011 году. В 2022 году программ было 207 в 41 вузе, вместе с магистратурой. Ниже мы собрали бакалавриат, то есть то, куда можно поступить после школы.', 'Kazakhstan’s rules have allowed this since 2011. In 2022 there were 207 programmes at 41 universities, including master’s. Below we list bachelor’s programmes, open to school leavers.'])}</p>
@@ -174,18 +174,18 @@ export function doubleDegree(root, nav) {
       <p>${tr(['Бірнеше үлгі бар. Қайсысы екенін екі университет өзара келісіп шешеді.', 'Форматов несколько. Какой выбрать, решают сами вузы.', 'There are several formats; the two universities agree on one.'])}</p><div class="dd-formats">${FORMATS.map(([title, text], i) => `<article>${years(YEARS[i])}<h3>${tr(title)}</h3><p>${tr(text)}</p></article>`).join('')}</div>
       <p class="dd-key"><i class="c1"></i>${tr(['Қазақстанда', 'в Казахстане', 'in Kazakhstan'])} <i class="c5"></i>${tr(['шетелде', 'за границей', 'abroad'])}</p>
       <p>${tr(['Шетелге шықпай тұрып-ақ серіктес университеттің кей пәнін онлайн оқуың мүмкін. Аризона бағдарламасында студенттер өз университетінің сабағымен қатар американдық порталдағы курстарды өтеді.', 'Часть предметов партнёра можно проходить онлайн ещё до отъезда. На программе с Аризоной студенты проходят курсы на американском портале параллельно с занятиями в своём вузе.', 'You may take some partner courses online before leaving, as Arizona students do on the American portal.'])}</p>
-      <div class="ad-columns"><div><h3>${tr(['Артық жағы', 'Плюсы', 'Advantages'])}</h3>${list(GOOD)}</div><div><h3>${tr(['Қиын жағы', 'Сложности', 'Difficulties'])}</h3>${list(HARD)}</div></div></section>
+      <div class="tp-columns"><div><h3>${tr(['Артық жағы', 'Плюсы', 'Advantages'])}</h3>${list(GOOD)}</div><div><h3>${tr(['Қиын жағы', 'Сложности', 'Difficulties'])}</h3>${list(HARD)}</div></div></section>
     <section class="surface pad" id="dd-cost"><h2>${tr(['Қанша тұрады?', 'Сколько это стоит?', 'What does it cost?'])}</h2>${terms(COST)}</section>
     <section class="surface pad" id="dd-voices"><h2>${tr(['Оқыған студенттер не дейді?', 'Что говорят студенты?', 'What do students say?'])}</h2>
       <p>${tr(['Мұнда баспасөзде шыққан сөздерін ғана келтірдік.', 'Здесь только слова, опубликованные в прессе.', 'Only words published in the press are quoted here.'])}</p>
       <div class="dd-voices">${VOICES.map((v) => `<figure><blockquote>${v.quotes.map((q) => `<p>«${tr(q)}»</p>`).join('')}</blockquote>
         <figcaption><b>${tr(v.who)}</b><span>${tr(v.where)}</span><p>${tr(v.note)}</p><a href="${v.url}" target="_blank" rel="noopener noreferrer">${tr(v.source)} ↗</a><small>${translated(v.from)}</small></figcaption></figure>`).join('')}</div></section>
     <section class="surface pad"><h2>${tr(['Жиі сұрайды', 'Частые вопросы', 'Common questions'])}</h2>
-      ${FAQ.map(([q, a]) => `<details class="ad-programme"><summary>${tr(q)}</summary><div class="ad-programme-inner"><p>${tr(a)}</p></div></details>`).join('')}
+      ${FAQ.map(([q, a]) => `<details class="tp-programme"><summary>${tr(q)}</summary><div class="tp-programme-inner"><p>${tr(a)}</p></div></details>`).join('')}
       <h3>${tr(['Университеттен осыны сұра', 'Спроси в вузе', 'Ask the university'])}</h3>${list(ASK)}</section>
     <section class="surface pad" id="dd-all"><h2>${tr(['Біз тапқан барлық бағдарлама', 'Все найденные программы', 'All programmes we found'])}</h2>
-      <div class="ad-cities" id="dd-countries"><button type="button" class="btn ghost" data-country="">${tr(['Барлық ел', 'Все страны', 'All countries'])} <small>${rows.length}</small></button>${countries.map(([, title, n], i) => `<button type="button" class="btn ghost" data-country="${i}">${title} <small>${n}</small></button>`).join('')}</div>
-      <div class="ad-filters dd-find"><label>${tr(['Мамандық, университет немесе ел', 'Специальность, вуз или страна', 'Field, university or country'])}<input type="search" id="dd-query" autocomplete="off"></label></div>
+      <div class="tp-cities" id="dd-countries"><button type="button" class="btn ghost" data-country="">${tr(['Барлық ел', 'Все страны', 'All countries'])} <small>${rows.length}</small></button>${countries.map(([, title, n], i) => `<button type="button" class="btn ghost" data-country="${i}">${title} <small>${n}</small></button>`).join('')}</div>
+      <div class="tp-filters dd-find"><label>${tr(['Мамандық, университет немесе ел', 'Специальность, вуз или страна', 'Field, university or country'])}<input type="search" id="dd-query" autocomplete="off"></label></div>
       <p class="muted" id="dd-count" role="status"></p><ul class="un-dual" id="dd-rows"></ul></section>
     <details class="sp-sources"><summary>${tr(['Дереккөздер', 'Источники', 'Sources'])}</summary><ul>${SOURCES.map(([url, title]) => `<li><a href="${url}" target="_blank" rel="noopener noreferrer">${tr(title)} ↗</a></li>`).join('')}<li>${tr(['Әр бағдарламаның дереккөзі өз университетінің бетінде тұр.', 'Источник каждой программы указан на странице её вуза.', 'Each programme’s source is on its university’s page.'])}</li></ul></details></div>`;
 
@@ -195,7 +195,7 @@ export function doubleDegree(root, nav) {
   const refresh = () => {
     const q = query.value.trim().toLocaleLowerCase(getLang());
     const found = rows.filter((x) => x.find.includes(q) && (country === '' || countries[country][0].test(x.ru)));
-    for (const b of buttons) { b.classList.toggle('ad-active', b.dataset.country === country); b.setAttribute('aria-pressed', b.dataset.country === country); }
+    for (const b of buttons) { b.classList.toggle('tp-active', b.dataset.country === country); b.setAttribute('aria-pressed', b.dataset.country === country); }
     root.querySelector('#dd-count').textContent = found.length ? tr([`${found.length} бағдарлама`, `Программ: ${found.length}`, `${found.length} programmes`]) : tr(['Ештеңе табылмады. Басқа сөзбен іздеп көр.', 'Ничего не нашлось. Попробуй другое слово.', 'Nothing found. Try another word.']);
     root.querySelector('#dd-rows').innerHTML = found.map((x) => `<li><a href="#/universities/${x.id}">${e(name(x.id))} · ${x.id}</a><b>${e(x.partner)}</b><span>${x.what ? e(x.what) : tr(['Қай мамандыққа арналғанын университеттен сұра.', 'На каких специальностях, уточни в вузе.', 'Ask the university which fields it covers.'])}</span></li>`).join('');
   };

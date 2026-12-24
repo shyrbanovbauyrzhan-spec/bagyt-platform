@@ -39,12 +39,12 @@ const linksSections = [
   ['#/grants', ['Грант және ҰБТ','Грант и ЕНТ','Grants and UNT']],
   ['#/applicant', ['Талапкер','Абитуриент','Applicants']],
 ];
-export const compareNav = active => `<nav class="ad-quick" aria-label="${label('Оқу бағытын таңдау','Выбор обучения','Study navigation')}">${linksSections.map(([address, title]) =>
-  `<a class="btn ghost ${active===address ? 'ad-active' : ''}" href="${address}" ${active===address?'aria-current="page"':''}>${tr(title)}</a>`).join('')}</nav>`;
+export const compareNav = active => `<nav class="tp-quick" aria-label="${label('Оқу бағытын таңдау','Выбор обучения','Study navigation')}">${linksSections.map(([address, title]) =>
+  `<a class="btn ghost ${active===address ? 'tp-active' : ''}" href="${address}" ${active===address?'aria-current="page"':''}>${tr(title)}</a>`).join('')}</nav>`;
 function photo(id) {
   const value = universityProfiles[id]?.photo;
   if (!value) return '';
-  return `<figure class="ad-university-photo"><img src="${e(value.path)}" width="900" height="600" loading="lazy" decoding="async" alt="${label('Университет ғимараты','Здание университета','University building')}"><figcaption>${official(value.source,value.creator)} · ${official('https://creativecommons.org/licenses/by-sa/4.0/','CC BY-SA 4.0')} · ${label('Сурет кішірейтілген','Уменьшено и преобразовано в WebP','Resized and converted to WebP')}</figcaption></figure>`;
+  return `<figure class="tp-university-photo"><img src="${e(value.path)}" width="900" height="600" loading="lazy" decoding="async" alt="${label('Университет ғимараты','Здание университета','University building')}"><figcaption>${official(value.source,value.creator)} · ${official('https://creativecommons.org/licenses/by-sa/4.0/','CC BY-SA 4.0')} · ${label('Сурет кішірейтілген','Уменьшено и преобразовано в WebP','Resized and converted to WebP')}</figcaption></figure>`;
 }
 
 /** The card that leads to the double-degree page; also stands on the applicant page. */
@@ -60,17 +60,17 @@ function catalog(root, index) {
   if (!count[city]) city = '';
   const dualCount = entries.filter(([id])=>universityFacts[id]?.dual).length;
   const choices = [...new Set(entries.flatMap(([,u])=>u.groups))].sort();
-  root.innerHTML = `<div class="ad-wrap">${compareNav('#/universities')}
-    <header class="surface pad ad-hero"><h1>${label('Қазақстан университеттері','Университеты Казахстана','Universities in Kazakhstan')}</h1>
+  root.innerHTML = `<div class="tp-wrap">${compareNav('#/universities')}
+    <header class="surface pad tp-hero"><h1>${label('Қазақстан университеттері','Университеты Казахстана','Universities in Kazakhstan')}</h1>
       <p>${label('Қаланы бас, сол қаладағы университеттер шығады. Сол жақтағы сан университеттің ресми коды.','Нажми на город и увидишь его вузы. Слева стоит официальный код вуза.','Tap a city to see its universities. The number on the left is the official university code.')}</p></header>
-    <section class="surface pad ad-city"><h2>${label('Қай қалада оқығың келеді?','В каком городе хочешь учиться?','Which city do you want to study in?')}</h2>
-      <div class="ad-cities">${['',...places].map(place=>`<button type="button" class="btn ghost" data-city="${e(place)}">${place?e(place):label('Барлық қала','Все города','All cities')} <small>${place?count[place]:entries.length}</small></button>`).join('')}</div></section>
+    <section class="surface pad tp-city"><h2>${label('Қай қалада оқығың келеді?','В каком городе хочешь учиться?','Which city do you want to study in?')}</h2>
+      <div class="tp-cities">${['',...places].map(place=>`<button type="button" class="btn ghost" data-city="${e(place)}">${place?e(place):label('Барлық қала','Все города','All cities')} <small>${place?count[place]:entries.length}</small></button>`).join('')}</div></section>
     ${doubleCard(dualCount)}
-    <details class="surface pad ad-more" ${innerWidth>620||onlyDual?'open':''}><summary>${label('Аты не мамандығы бойынша іздеу','Поиск по названию или профессии','Search by name, code or field')}</summary><div class="ad-filters">
+    <details class="surface pad tp-more" ${innerWidth>620||onlyDual?'open':''}><summary>${label('Аты не мамандығы бойынша іздеу','Поиск по названию или профессии','Search by name, code or field')}</summary><div class="tp-filters">
       <label>${label('Университеттің аты немесе коды','Название или код вуза','Name or university code')}<input type="search" id="univ-query" autocomplete="off"></label>
       <label>${label('Мамандық тобы','Группа программ','Programme group')}<select id="univ-group"><option value="">${label('Барлығы','Все','All')}</option>${choices.map(code=>`<option value="${e(code)}">${e(code)} · ${e(groupTitle(index.groups,code))}</option>`).join('')}</select></label>
-      <label class="ad-check"><input type="checkbox" id="univ-dual" ${onlyDual?'checked':''}><span>${label('Тек қос дипломды бағдарламасы барлар','Только с программой двух дипломов','Only with a double-degree programme')}</span></label>
-    </div></details><p class="muted" id="univ-count" role="status"></p><ol class="ad-univ-list" id="univ-rows"></ol>
+      <label class="tp-check"><input type="checkbox" id="univ-dual" ${onlyDual?'checked':''}><span>${label('Тек қос дипломды бағдарламасы барлар','Только с программой двух дипломов','Only with a double-degree programme')}</span></label>
+    </div></details><p class="muted" id="univ-count" role="status"></p><ol class="tp-univ-list" id="univ-rows"></ol>
     <button type="button" class="btn ghost" id="univ-more">${label('Тағы көрсету','Показать ещё','Show more')}</button>
     <p class="muted">${label('Тізімде осы сайттағы мамандықтарды оқытатын университеттер ғана бар.','Охват — вузы, связанные с группами программ на этом сайте.','Coverage includes universities linked to programme groups on this site.')}</p>
     ${sourceNotes([[label('Университеттер тізімі: EdUser','Список вузов: EdUser','University list: EdUser'),'https://eduser.app/university/']])}</div>`;
@@ -84,11 +84,11 @@ function catalog(root, index) {
       && (!group.value||u.groups.includes(group.value))
       && [universityName(id,u),u.name,id,humanPlace(u)].some(value=>value.toLocaleLowerCase(getLang()).includes(q)));
     for (const button of root.querySelectorAll('[data-city]')) {
-      button.classList.toggle('ad-active',button.dataset.city===city);
+      button.classList.toggle('tp-active',button.dataset.city===city);
       button.setAttribute('aria-pressed',button.dataset.city===city);
     }
     root.querySelector('#univ-count').textContent=(city?city+': ':'')+label(`${items.length} университет, коды бойынша реттелген`,`вузов: ${items.length}, по порядку кодов`,`${items.length} universities, ordered by code`);
-    rows.innerHTML=items.slice(0,batch).map(([id,u])=>`<li><a class="surface ad-univ-link" href="${href(id)}${group.value?'/' + encodeURIComponent(group.value):''}"><span class="ad-univ-number" title="${label('Университет коды','Код вуза','University code')}">${e(id)}</span><div><strong>${e(universityName(id,u))}</strong><small>${e(humanPlace(u))} · ${u.groups.length} ${label('мамандық тобы','групп программ','programme groups')}${universityFacts[id]?.dual?` · ${label('қос диплом','двойной диплом','double degree')}`:''}</small></div><span aria-hidden="true">→</span></a></li>`).join('');
+    rows.innerHTML=items.slice(0,batch).map(([id,u])=>`<li><a class="surface tp-univ-link" href="${href(id)}${group.value?'/' + encodeURIComponent(group.value):''}"><span class="tp-univ-number" title="${label('Университет коды','Код вуза','University code')}">${e(id)}</span><div><strong>${e(universityName(id,u))}</strong><small>${e(humanPlace(u))} · ${u.groups.length} ${label('мамандық тобы','групп программ','programme groups')}${universityFacts[id]?.dual?` · ${label('қос диплом','двойной диплом','double degree')}`:''}</small></div><span aria-hidden="true">→</span></a></li>`).join('');
     more.hidden=items.length<=batch;
   }
   query.addEventListener('input',()=>{batch=24;refresh();});
@@ -152,9 +152,9 @@ function university(root, index, id, data, selected, maxima) {
   const lowest=Math.min(...records.map(([,item])=>item.threshold).filter(Number.isFinite));
   const neighbours=Object.entries(index.universities).filter(([other,row])=>other!==id&&city&&humanPlace(row)===city).sort(([,a],[,b])=>(b.grants||0)-(a.grants||0));
   const tuitionNote=label('Бір жылдық оқу ақысы','Опубликованная стоимость','Published tuition');
-  root.innerHTML=`<div class="ad-wrap ag">${compareNav('#/universities')}<a href="#/universities" class="ad-back">← ${label('Барлық университет','Список вузов','University list')}</a>
-    <header class="surface pad ad-hero ad-uni-hero"><div><p class="ad-place">${e(humanPlace(uni))} · ${label('коды','Код вуза','University code')} ${e(id)}</p>
-    <h1>${e(universityName(id,uni))}</h1><div class="ad-metrics">
+  root.innerHTML=`<div class="tp-wrap ag">${compareNav('#/universities')}<a href="#/universities" class="tp-back">← ${label('Барлық университет','Список вузов','University list')}</a>
+    <header class="surface pad tp-hero tp-uni-hero"><div><p class="tp-place">${e(humanPlace(uni))} · ${label('коды','Код вуза','University code')} ${e(id)}</p>
+    <h1>${e(universityName(id,uni))}</h1><div class="tp-metrics">
       <div><strong>${records.length}</strong><small>${label('мамандық тобы','групп на сайте','groups on this site')}</small></div>
       <div><strong>${uniqueProgrammes.size||'—'}</strong><small>${label('оқу бағдарламасы','программ в каталоге','programmes in catalog')}</small></div>
       ${uni.grants?`<div><strong>${fmt(uni.grants)}</strong><small>${label('грантпен түскендер, 2026','поступили на грант, 2026','grant holders, 2026')}</small></div>`:''}
@@ -167,7 +167,7 @@ function university(root, index, id, data, selected, maxima) {
       <dl class="un-facts">${factRows.map(([name,value])=>`<div><dt>${name}</dt><dd>${value}</dd></div>`).join('')}</dl></section>
     ${pictures(id,index,records,facts)}
     ${facts.dual?dualSection(facts):''}
-    <div class="ad-columns">
+    <div class="tp-columns">
     <section class="surface pad"><h2>${label('Мұнда не оқытады','Учебные направления','Study areas')}</h2>
       ${editorial.study ? `<ul>${editorial.study.map(item=>`<li>${e(tr(item))}</li>`).join('')}</ul>` : `<p>${label('Төмендегі топтың бірін бассаң, осы университетте не оқуға болатынын көресің.','Открой группу ниже, чтобы посмотреть программы этого вуза.','Open a group below to see study options at this university.')}</p>`}
       ${editorial.note?`<p>${e(tr(editorial.note))}</p>`:''}
@@ -186,11 +186,11 @@ function university(root, index, id, data, selected, maxima) {
         <li>${Number.isFinite(lowest)?label(`ҰБТ-дан кемінде ${lowest} балл жина. Кей топта бұдан жоғары балл керек, ол әр топтың ішінде жазылған.`,`Набери на ЕНТ не меньше ${lowest} баллов. Для некоторых групп нужно больше, это указано внутри группы.`,`Score at least ${lowest} on the UNT. Some groups need more; see inside each group.`):label('ҰБТ-дан қанша балл керегін қабылдау комиссиясынан сұра.','Нужный балл ЕНТ уточни в приёмной комиссии.','Ask the admissions office for the UNT score you need.')}</li>
         <li>${label('Грантқа 13–20 шілдеде өтініш бер. Осы университетті таңдауларыңның ішіне қос.','На грант подай заявление 13–20 июля и укажи этот вуз среди своих вариантов.','Apply for a grant on 13–20 July and list this university among your choices.')}</li>
         <li>${label('Ақылы оқысаң, құжатыңды 20 маусым мен 25 тамыз аралығында тапсыр.','На платное подай документы с 20 июня по 25 августа.','For a paid place, submit documents between 20 June and 25 August.')}</li></ol>
-      <p class="ad-quick"><a class="btn ghost" href="#/applicant">${label('Барлық қадам мен құжаттар','Все шаги и документы','All steps and documents')}</a><a class="btn ghost" href="#/grants">${label('Балымды тексеру','Проверить мой балл','Check my score')}</a></p></section>
+      <p class="tp-quick"><a class="btn ghost" href="#/applicant">${label('Барлық қадам мен құжаттар','Все шаги и документы','All steps and documents')}</a><a class="btn ghost" href="#/grants">${label('Балымды тексеру','Проверить мой балл','Check my score')}</a></p></section>
     <section class="surface pad"><h2>${label('Мамандықтар мен өту балдары','Программы и проходные баллы','Programmes and admission scores')}</h2>
       <p class="muted">${label('Әр топты бассаң, құжат тапсыруға керек балды, өткен жылдары грант алғандардың балын және оқу ақысын көресің.','Порог подачи, балл обладателя гранта прошлых лет и стоимость указаны отдельно.','Application thresholds, historical grant scores and tuition are shown separately.')}</p>
-      ${records.map(([key,item])=>`<details class="ad-programme" ${selected===key?'open':''}><summary><b>${e(key)}</b> <span>${e(groupTitle(index.groups,key))}</span></summary>
-        <div class="ad-programme-inner">
+      ${records.map(([key,item])=>`<details class="tp-programme" ${selected===key?'open':''}><summary><b>${e(key)}</b> <span>${e(groupTitle(index.groups,key))}</span></summary>
+        <div class="tp-programme-inner">
         ${item.programmes.length?`<ul>${item.programmes.map(([code,title,titleKk])=>`<li><b>${e(code)}</b> · ${e(getLang()==='kk'&&titleKk||title)}</li>`).join('')}</ul>`:''}
         ${paidThreshold(editorial,key)}
         <p>${label('Құжат тапсыруға керек балл','Балл для подачи документов','Score needed to apply')} · <b>${fmt(item.threshold)}</b></p>
@@ -279,7 +279,7 @@ function grantSection(records, index) {
   const table=list=>`<div class="ag-scroll un-grants"><table><thead><tr><th>${label('Мамандық тобы','Группа программ','Group')}</th><th>${label('Грант','Грантов','Grants')}</th><th>${label('Ең төменгі балл','Минимальный балл','Lowest score')}</th></tr></thead><tbody>${list.map(line).join('')}</tbody></table></div>`;
   return `<section class="surface pad"><h2>${label('2026 жылы грантпен кімдер түсті?','Кто поступил на грант в 2026 году?','Who won grants here in 2026?')}</h2>
     <p>${label('Қай мамандыққа қанша адам грантпен түскенін және ең төменгі балды көрсеттік. Биылғы балдар басқа болуы мүмкін.','Сколько человек прошло на грант по каждой группе и с каким минимальным баллом. В новом году баллы могут измениться.','How many people won a grant in each group and the lowest score. Scores may change this year.')}</p>
-    ${table(rows.slice(0,more))}${rows.length>more?`<details class="ad-programme"><summary>${label(`Тағы ${rows.length-more} топ`,`Остальные группы: ${rows.length-more}`,`${rows.length-more} more`)}</summary><div class="ad-programme-inner">${table(rows.slice(more))}</div></details>`:''}
+    ${table(rows.slice(0,more))}${rows.length>more?`<details class="tp-programme"><summary>${label(`Тағы ${rows.length-more} топ`,`Остальные группы: ${rows.length-more}`,`${rows.length-more} more`)}</summary><div class="tp-programme-inner">${table(rows.slice(more))}</div></details>`:''}
     <p class="ag-note">${label('Сызықша тұрса, балы жарияланған тізімде жоқ.','Прочерк означает, что балла нет в опубликованном списке.','A dash means the published list gives no score.')}</p></section>`;
 }
 const ask = () => label('Университет сайтында жарияланбаған. Қабылдау комиссиясынан сұра.','На сайте вуза не опубликовано. Спроси в приёмной комиссии.','Not published on the university’s site. Ask the admissions office.');
