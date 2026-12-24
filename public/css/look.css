@@ -395,7 +395,7 @@ body.landing main{margin:0;padding:0;max-width:none}
 .quest .q-card,.quest .q-about{border:0;border-radius:32px;box-shadow:none;padding:clamp(18px,3.4vw,38px)}
 .quest .q-card h2{font-size:clamp(21px,3vw,32px);line-height:1.18}
 .quest .q-hud{display:block;margin:0 6px 20px;color:#fff}
-.q-hud-top{display:flex;justify-content:space-between;gap:16px;font-weight:700;font-size:16px}.quest .q-hud :is(b,span){color:#fff;font-size:16px}
+.q-hud-top span{flex:none;white-space:nowrap}.q-hud-top{display:flex;justify-content:space-between;gap:16px;font-weight:700;font-size:16px}.quest .q-hud :is(b,span){color:#fff;font-size:16px}
 .q-path{position:relative;margin:112px 40px 0 48px;container-type:inline-size}
 .quest .q-bar{height:12px;border-radius:6px;background:#ffffff3b;overflow:hidden}.quest .q-bar i{display:block;height:100%;border-radius:6px;background:var(--sun)}
 .q-pet{position:absolute;left:-56px;bottom:0;width:112px;transform:translateX(calc(var(--at)*1cqw))}.q-pet .pet{width:100%}

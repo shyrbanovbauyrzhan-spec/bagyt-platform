@@ -48,11 +48,14 @@ function rateOptions(latest, model, answers, types) {
 /** Families from the closest to the farthest. */
 function rank(options) {
   const sources = [...new Set(options.flatMap(option => Object.keys(option.parts)))].filter(test => SHARES[test]);
-  const total = sources.reduce((sum, test) => sum + SHARES[test], 0);
+  // The owner splits what is left after the questionnaire and work_prefs equally between two main tests.
+  // On a link with the Klimov test in place of the 16 types, Klimov is the second main test.
+  const shareOf = test => test === 'klimov' && !sources.includes('types16') ? SHARES.types16 : SHARES[test];
+  const total = sources.reduce((sum, test) => sum + shareOf(test), 0);
   const scales = sources.map(test => {
     const values = options.map(option => option.parts[test]), average = values.reduce((sum, value) => sum + value, 0) / values.length;
     const spread = Math.sqrt(values.reduce((sum, value) => sum + (value - average) ** 2, 0) / values.length);
-    return { test, average, size: Math.max(spread, QUIET[test] || QUIET_TEST), share: SHARES[test] / total };
+    return { test, average, size: Math.max(spread, QUIET[test] || QUIET_TEST), share: shareOf(test) / total };
   });
   const families = new Map();
   for (const option of options) {

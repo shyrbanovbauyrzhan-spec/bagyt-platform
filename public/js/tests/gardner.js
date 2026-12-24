@@ -154,7 +154,7 @@ const ITEMS = {
   ],
 };
 
-const STARS = [1, 2, 3, 4, 5].map((v) => ({ v, label: [L('Мүлде олай емес', 'Совсем нет', 'Not at all'), L('Аздап солай', 'Немного', 'A little'), L('Кейде', 'Иногда', 'Sometimes'), L('Көбіне солай', 'Часто', 'Often'), L('Дәл мен!', 'Точно я!', 'Totally me!')][v - 1] }));
+const STARS = [1, 2, 3, 4, 5].map((v) => ({ v, label: [L('Мүлде ұқсамайды', 'Совсем нет', 'Not at all'), L('Аздап ұқсайды', 'Немного', 'A little'), L('Кейде', 'Иногда', 'Sometimes'), L('Көбіне ұқсайды', 'Часто', 'Often'), L('Дәл мен!', 'Точно я!', 'Totally me!')][v - 1] }));
 
 const PLANETS = [
   ['🪐', L('Сатурн шеңбері', 'Кольца Сатурна', 'Saturn’s rings')], ['🌍', L('Жер орбитасы', 'Орбита Земли', 'Earth orbit')],
@@ -168,15 +168,15 @@ export const GARDNER = {
   key: 'gardner',
   theme: 'galaxy',
   guideImg: 'Rocket',
-  title: L('Интеллект түрлері', 'Типы интеллекта', 'Multiple intelligences'),
+  title: L('Қабілет түрлері', 'Типы интеллекта', 'Multiple intelligences'),
   intro: L(
-    'Әр адамның санасы — 9 планетадан тұратын жеке галактика. Біреуінде тілдік планета жарқырайды, біреуінде — музыкалық не логикалық. Әр тұжырымға 1-ден 5-ке дейін жұлдыз қой: ол сен туралы қаншалықты дұрыс? Соңында өз галактикаңның картасын көресің. 90 тұжырым, шамамен 13 минут.',
+    'Ақылдың түрі көп: біреу сөзге шебер, біреу санға, біреу музыкаға. Экранға 90 қысқа сөйлем шығады. Әрқайсысын оқып, саған қаншалықты ұқсайтынын бас. Шамамен 13 минут алады.',
     'Разум каждого — это собственная галактика из 9 планет. У кого-то ярче всех сияет языковая планета, у кого-то — музыкальная или логическая. Ставь каждому утверждению от 1 до 5 звёзд: насколько это про тебя? В конце увидишь карту своей галактики. 90 утверждений, около 13 минут.',
     'Every mind is a galaxy of 9 planets. For some the language planet shines brightest, for others music or logic. Give each statement 1–5 stars: how true is it for you? At the end you’ll see your galaxy map. 90 statements, about 13 minutes.'),
   levels: (() => {
     const all = PLANETS.flatMap((_, li) => KEYS.map((k) => ({ id: `${k}${li}`, type: 'stars', required: true, options: STARS, intel: k, text: L(...ITEMS[k][li]) })));
     const T = [L('Ішкі планеталар', 'Внутренние планеты', 'Inner planets'), L('Астероид белдеуі', 'Пояс астероидов', 'Asteroid belt'), L('Алыс жұлдыздар', 'Далёкие звёзды', 'Distant stars')];
-    const C = [L('Галактиканың үштен бірі жарқырады! Сәл демал.', 'Треть галактики засияла! Немного отдохни.', 'A third of your galaxy is shining! Take a short break.'), L('Тағы бір бөлігі ашылды — соңғы сапар қалды!', 'Открыта ещё часть — остался последний полёт!', 'Another part revealed — one last flight to go!'), L('Галактикаң толық жарқырады!', 'Твоя галактика сияет целиком!', 'Your whole galaxy is shining!')];
+    const C = [L('Үштен бірі бітті! Сәл демал.', 'Треть галактики засияла! Немного отдохни.', 'A third of your galaxy is shining! Take a short break.'), L('Аз қалды, соңғы бөлім!', 'Открыта ещё часть — остался последний полёт!', 'Another part revealed — one last flight to go!'), L('Бәріне жауап бердің!', 'Твоя галактика сияет целиком!', 'Your whole galaxy is shining!')];
     return [0, 1, 2].map((li) => ({ id: 'g' + li, icon: ['🪐', '☄️', '✨'][li], badge: '⭐', title: T[li], cheer: C[li], q: all.slice(li * 30, li * 30 + 30) }));
   })(),
   score(answers) {

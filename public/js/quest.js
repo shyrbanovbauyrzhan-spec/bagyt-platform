@@ -23,6 +23,16 @@ const UI = {
   write: { kk: 'Осы жолға өз сөзіңмен қысқа жаз. Жазып болған соң «Әрі қарай» түймесін бас.', ru: 'Напиши здесь коротко своими словами, потом нажми «Дальше».', en: 'Write a few words of your own here, then press “Next”.' },
   like: { kk: 'Осыны істеген саған ұнай ма?', ru: 'Тебе понравилось бы это делать?', en: 'Would you like doing this?' },
   same: { kk: 'Бұл саған ұқсай ма?', ru: 'Это похоже на тебя?', en: 'Does this sound like you?' },
+  // Questions above the items of the additional tests.
+  leads: {
+    egogram: { kk: 'Бұл саған ұқсай ма?', ru: 'Это похоже на тебя?', en: 'Does this sound like you?' },
+    motivation: { kk: 'Бұл саған ұқсай ма?', ru: 'Это похоже на тебя?', en: 'Does this sound like you?' },
+    psychotype: { kk: 'Бұл саған ұқсай ма?', ru: 'Это похоже на тебя?', en: 'Does this sound like you?' },
+    gardner: { kk: 'Бұл саған ұқсай ма?', ru: 'Это похоже на тебя?', en: 'Does this sound like you?' },
+    enneagram: { kk: 'Бұл саған ұқсай ма?', ru: 'Это похоже на тебя?', en: 'Does this sound like you?' },
+    values: { kk: 'Болашақ жұмысыңда мынау саған қаншалықты маңызды?', ru: 'Насколько это важно для тебя в будущей работе?', en: 'How important is this to you in your future work?' },
+    abilities: { kk: 'Мынау қолыңнан келе ме?', ru: 'Получается ли это у тебя?', en: 'Can you do this?' },
+  },
   required: { kk: 'Алдымен жауап таңда', ru: 'Сначала выбери ответ', en: 'Choose an answer first' },
   resume: { kk: 'Тоқтаған жеріңнен жалғасады', ru: 'Продолжишь с того же места', en: 'You’ll continue where you left off' },
   questions: { kk: 'сұрақ', ru: 'вопросов', en: 'questions' },
@@ -32,6 +42,9 @@ const UI = {
   whatToDo: {
     anketa: { kk: 'Өзің туралы қысқа сұрақтарға жауап бересің. Әр сұрақтың астында не істеу керегі жазылған.', ru: 'Ответишь на короткие вопросы о себе. Под каждым вопросом написано, что делать.', en: 'You answer short questions about yourself. Each one says what to do.' },
     riasec: { kk: 'Экранға бір-бірден түрлі істер шығады. Әрқайсысын істеген саған ұнай ма, соны бас. Бұрын істеп көрмесең де, ұнайтын-ұнамайтынын ойлап жауап бер.', ru: 'На экране по одному появляются разные дела. Нажимай, понравилось бы тебе это делать. Пробовать раньше не обязательно, просто представь.', en: 'Different activities appear one by one. Tap how much you would like doing each. You need not have tried it, just imagine.' },
+    values: { kk: 'Экранға жұмыстың бір-бір жағы шығады: жалақы, еркіндік, пайда деген сияқты. Әрқайсысы саған қаншалықты маңызды, соны бас.', ru: 'На экране по одному появляются стороны работы: зарплата, свобода, польза и другие. Нажми, насколько каждая важна для тебя.', en: 'Sides of work appear one by one: pay, freedom, usefulness and others. Tap how important each is to you.' },
+    abilities: { kk: 'Экранға бір-бір іс шығады. Оны қазір қалай істей алатыныңды бас. Қолыңнан келмесе, ұялма, солай деп жауап бер.', ru: 'На экране по одному появляются дела. Нажми, как у тебя это получается сейчас. Если пока не получается, так и отвечай.', en: 'Tasks appear one by one. Tap how well you can do each now. If you cannot do it yet, just say so.' },
+    klimov: { kk: 'Экранға екі іс шығады. Екеуінің қайсысы көбірек ұнаса, соны бас. Қолыңнан келе ме, ақшасы көп пе, оны ойлама.', ru: 'На экране появляются два дела. Нажми то, которое нравится больше. Не думай о том, умеешь ли ты это и сколько за это платят.', en: 'Two activities appear. Tap the one you like more. Do not think about skill or pay.' },
     same: { kk: 'Экранға бір-бірден қысқа сөйлемдер шығады. Әрқайсысын оқып, саған қаншалықты ұқсайтынын бас.', ru: 'На экране по одному появляются короткие фразы. Прочитай каждую и нажми, насколько она похожа на тебя.', en: 'Short sentences appear one by one. Read each and tap how much it sounds like you.' },
   },
   how: { kk: 'Көп ойланба, бірден ойыңа келгенін бас. Жауапты басқанда келесі сұрақ өзі ашылады. Қателессең, «Артқа» түймесімен қайтып, өзгерте аласың.', ru: 'Не думай долго, нажимай то, что пришло первым. После ответа следующий вопрос откроется сам. Нажалось не то — вернись кнопкой «Назад» и поменяй.', en: 'Do not think too long, tap what comes first. The next question opens by itself. To change an answer, go back.' },
@@ -101,7 +114,7 @@ export function runQuest(root, def, { answers = {}, onSave, onFinish }) {
   function intro() {
     clearTimeout(tmr);
     screen = intro;
-    const task = UI.whatToDo[def.key] || (options5(flat[0]) || def.key === 'work_prefs' ? UI.whatToDo.same : null);
+    const task = UI.whatToDo[def.key] || (options5(flat[0]) || UI.leads[def.key] || def.key === 'work_prefs' ? UI.whatToDo.same : null);
     const minutes = def.key === 'anketa' ? 8 : Math.max(3, Math.round(total * (def.timer ? 10 : 9) / 60));
     root.innerHTML = `<section class="quest" ${theme}><div class="q-intro">
         ${storyImage(cover, 'q-story-cover')}
@@ -174,7 +187,7 @@ export function runQuest(root, def, { answers = {}, onSave, onFinish }) {
     if (q.type === 'text') body = `<textarea id="qt" maxlength="${q.max}" rows="3" placeholder="${esc(tx(q.hint))}">${esc(typeof val === 'string' ? val : '')}</textarea><small class="q-count"><span id="qn">${(typeof val === 'string' ? val : '').length}</span>/${q.max}</small>`;
 
     // Interests are deeds and character items are sentences: a short question above them says what is asked.
-    const lead = def.key === 'riasec' ? UI.like : options5(q) || def.key === 'work_prefs' ? UI.same : null;
+    const lead = def.key === 'riasec' ? UI.like : UI.leads[def.key] ? UI.leads[def.key] : options5(q) || def.key === 'work_prefs' ? UI.same : null;
     const note = q.note || (q.type === 'text' ? UI.write : q.type === 'scale' ? scaleNote(q) : ['single', 'pics', 'emoji'].includes(q.type) && !lead ? UI.one : null);
     if (note && !['multi', 'rank'].includes(q.type)) body = `<p class="q-note">${esc(tx(note))}</p>${body}`;
     const answered = q.id in answers, word = moveFocus && cheerFor();
