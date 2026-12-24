@@ -1,7 +1,7 @@
 import { preferences, pageSession, withDeadline, loadSupabase } from './startup.js?v=46';
 import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=39';
 import { t, tr, getLang, setLang, TESTS } from './i18n.js?v=83';
-import { MAIN_TESTS, testName, canOpenTest, visibleTests, testQuestionCount, testPath } from './test-plan.js?v=83';
+import { MAIN_TESTS, testName, canOpenTest, onlyQabilet, visibleTests, testQuestionCount, testPath } from './test-plan.js?v=83';
 import { isClean, NICK_RE } from './clean.js?v=39';
 import { fl } from './img.js?v=39';
 import { art } from './art.js?v=39';
@@ -281,6 +281,11 @@ function bindCodeForm(form, note) {
       await enterByCode(form.code.value, note);
     } catch (error) {
       console.warn(error);
+      // A QABILET code that nobody has opened yet has no account: it begins with the name.
+      if (error?.code === 'invalid_credentials' || error?.status === 400) {
+        const { data: found } = await sb.rpc('qabilet_code_state', { p_code: form.code.value });
+        if (found === 'new') { location.hash = '#/q/' + cleanCode(form.code.value).replace(/^(.{4})/, '$1-'); return; }
+      }
       note.textContent = error?.code === 'invalid_credentials' || error?.status === 400
         ? tr(['Мұндай код жоқ. Әріптері мен сандарын тексеріп, қайта жазшы.', 'Такого кода нет. Проверь буквы и цифры и введи ещё раз.', 'There is no such code. Check the letters and digits.'])
         : tr(['Кіре алмадық. Интернетіңді тексеріп, қайта басып көр.', 'Войти не получилось. Проверь интернет и нажми ещё раз.', 'Could not sign in. Check your connection and try again.']);
@@ -401,6 +406,16 @@ views.s = async (slug) => {
       button.textContent = label;
     }
   };
+};
+
+// ---------- a QABILET code for one adult: #/q/CODE
+views.q = async (code) => {
+  if (!sb) return;
+  const hash = location.hash, own = isStudentCode(code) ? cleanCode(code).replace(/^(.{4})/, '$1-') : String(code || '');
+  if (signedInByCode() && state.session.user.email === cleanCode(own).toLowerCase() + CODE_MAIL) { location.hash = '#/tests'; return; }
+  const { qabiletJoin } = await import('./qabilet-codes.js?v=84');
+  if (hash !== location.hash) return;
+  await qabiletJoin(app(), own, { sb, me: state.me, here: () => hash === location.hash, preferences, withDeadline, cleanPhone, enterByCode });
 };
 
 views.auth = async (givenCode) => {
@@ -781,15 +796,15 @@ views.tests = async () => {
     return `<${tag2} ${href ? `href="${href}"` : ''} class="test-card ${cls} t-${x.key} ${href ? 'go' : ''}">${storyImage(coverOf(x.key), 'test-cover')}<h3>${testName(x)}</h3><p>${tr(x.lead)}</p><small>${testQuestionCount(x)} ${t('questions')}</small><em>${tag}</em></${tag2}>`;
   };
   const tests = visibleTests(role, access);
-  const ownCode = access.find((c) => c.sign_in)?.code;
+  const ownCode = access.find((c) => c.sign_in)?.code, alone = onlyQabilet(role, access);
   const path = testPath(role, access, (sessions || []).filter((s) => s.status === 'completed').map((s) => s.test_key));
   const primary = tests.filter(test => MAIN_TESTS.includes(test));
   const extra = tests.filter(test => !MAIN_TESTS.includes(test));
   app().innerHTML = `<div class="page-head"><h1>${t('tests_title')}</h1></div>
-    ${ownCode ? `<section class="surface pad own-code"><p>${tr(['Сенің промокодың', 'Твой промокод', 'Your code'])}: <b>${esc(ownCode)}</b> <button type="button" class="btn small" id="own-copy">${t('copy')}</button></p>
-      <p class="muted">${tr(['Жазып ал не скриншот жаса. Бет жабылып қалса не басқа телефоннан кірсең, осы кодпен жалғастырасың. Ешкімге берме.', 'Запиши его или сделай скриншот. С ним продолжишь, если страница закроется или сменится телефон. Никому не давай.', 'Write it down or take a screenshot. You can continue with it on any device. Do not share it.'])}</p></section>` : ''}
+    ${ownCode ? `<section class="surface pad own-code"><p>${alone ? tr(['Сіздің промокодыңыз', 'Ваш промокод', 'Your code']) : tr(['Сенің промокодың', 'Твой промокод', 'Your code'])}: <b>${esc(ownCode)}</b> <button type="button" class="btn small" id="own-copy">${t('copy')}</button></p>
+      <p class="muted">${alone ? tr(['Жазып алыңыз не скриншот жасаңыз. Бет жабылып қалса не басқа телефоннан кірсеңіз, осы кодпен жалғастырасыз.', 'Запишите его или сделайте скриншот. С ним вы продолжите, если страница закроется или сменится телефон.', 'Write it down or take a screenshot. You can continue with it on any device.']) : tr(['Жазып ал не скриншот жаса. Бет жабылып қалса не басқа телефоннан кірсең, осы кодпен жалғастырасың. Ешкімге берме.', 'Запиши его или сделай скриншот. С ним продолжишь, если страница закроется или сменится телефон. Никому не давай.', 'Write it down or take a screenshot. You can continue with it on any device. Do not share it.'])}</p></section>` : ''}
     ${role === 'student' ? nextStep(path) : ''}
-    <p class="muted">${tests.length === 1 ? tr([
+    <p class="muted">${alone ? tr(['Тестті ашу үшін төмендегі суретті басыңыз. Жауаптарыңыз сақталып отырады.', 'Нажмите на карточку ниже, чтобы открыть тест. Ответы сохраняются.', 'Press the card below to open the test. Your answers are saved.']) : tests.length === 1 ? tr([
       'Әзірге анкетаны толтыра бер. Қалған тесттерді профориентологың ашады.',
       'Анкета доступна. Остальные тесты появятся после выдачи доступа.',
       'The questionnaire is available. Other tests appear when access is granted.'
@@ -798,8 +813,8 @@ views.tests = async () => {
     ${role === 'admin' && extra.length ? `<details class="surface pad" style="margin-top:20px">
       <summary>${tr(['Қосымша тесттер', 'Дополнительные тесты', 'Additional tests'])}</summary>
       <div class="test-grid" style="margin-top:16px">${extra.map(renderTest).join('')}</div></details>` : ''}
-    <section class="surface pad" style="margin-top:20px"><h2>${consultationLabel()}</h2>
-      <a class="btn primary" href="#/consultation">${tr(['Есепті ашу', 'Открыть отчёт', 'Open report'])}</a></section>`;
+    ${alone ? '' : `<section class="surface pad" style="margin-top:20px"><h2>${consultationLabel()}</h2>
+      <a class="btn primary" href="#/consultation">${tr(['Есепті ашу', 'Открыть отчёт', 'Open report'])}</a></section>`}`;
   if (ownCode) $('#own-copy').onclick = async () => {
     try { await navigator.clipboard.writeText(ownCode); toast(t('copied')); } catch { toast(ownCode); }
   };
@@ -954,9 +969,9 @@ async function loadPath(key) {
   } catch (error) { console.warn(error); return null; }
 }
 
-const resultActions = (key) => `<div class="result-actions">
+const resultActions = (key, alone) => `<div class="result-actions">
   <button type="button" class="btn primary" id="dl">${tr(PDF_LABEL)}</button>
-  <a class="btn ghost" href="#/consultation">${consultationLabel()}</a>
+  ${alone ? '' : `<a class="btn ghost" href="#/consultation">${consultationLabel()}</a>`}
   <a class="btn ghost" href="#/tests">${t('nav_tests')}</a>
   ${state.me?.role === 'admin' ? `<button class="btn ghost" id="retake" data-k="${key}">${tr(['Қайта тапсыру (әкімші сынағы)', 'Пройти заново (тест админа)', 'Retake (admin test)'])}</button>` : ''}</div>`;
 // The button stays disabled while the file is being made.
@@ -991,12 +1006,13 @@ async function showResult(def, sess, known) {
   const hash = location.hash, owner = state.me;
   const [{ testReport }, { sectionHtml, bindReport }] = await withDeadline(Promise.all([import('./insight/report.js?v=84'), import('./insight/blocks.js?v=83')]), 20000);
   const [report, path] = await Promise.all([testReport(def.key, sess, testResources, owner), known || loadPath(def.key)]);
-  const step = path ? nextStep(path) : '';
+  const alone = path?.length === 1 && def.key === 'qabilet';  // nothing follows a QABILET code
+  const step = path && !alone ? nextStep(path) : '';
   if (location.hash !== hash || state.me?.id !== owner.id) return;
   const ranked = def.key === 'qabilet' && sess.result?.rank;
   app().innerHTML = `<div class="consultation">${step}${ranked ? testResources.qabiletView(sess.result, owner.first_name || '') : ''}
     ${report ? report.sections.map(sectionHtml).join('') : `<section class="surface pad"><h1>${testName(TESTS.find(test => test.key === def.key))}</h1><p>${t('done')}</p>${answersTable(def, sess.answers)}</section>`}
-    ${step}${resultActions(def.key)}</div>`;
+    ${step}${resultActions(def.key, alone)}</div>`;
   if (ranked) testResources.bindQabilet(sess.result);
   bindReport(app()); bindRetake();
   const button = $('#dl');
@@ -1403,7 +1419,7 @@ async function allRows(query) {
 }
 
 const adminHead = (tab) => `<div class="page-head"><h1>${t('nav_admin')}</h1></div>
-  <nav class="tabs">${[['', tr(['Жалпы', 'Общее', 'Overview'])], ['find', tr(['Оқушыны іздеу', 'Найти ученика', 'Find a student'])], ['links', tr(['Сілтеме мен промокод', 'Ссылки и промокоды', 'Links and codes'])]]
+  <nav class="tabs">${[['', tr(['Жалпы', 'Общее', 'Overview'])], ['find', tr(['Оқушыны іздеу', 'Найти ученика', 'Find a student'])], ['links', tr(['Сілтеме мен промокод', 'Ссылки и промокоды', 'Links and codes'])], ['qabilet', tr(['QABILET промокодтары', 'Промокоды QABILET', 'QABILET codes'])]]
     .map(([key, label]) => `<a href="#/admin${key && '/' + key}" class="${key === tab ? 'active' : ''}">${label}</a>`).join('')}</nav>`;
 
 // Search by name. Starts empty on purpose: the page may be on air.
@@ -1443,10 +1459,10 @@ async function askDeleteCode(place, code, name, done) {
   if (!place.isConnected) return;
   const { students, results, sign_in: own } = data[0];
   const who = esc(name || code);
-  const text = own
-    ? tr([`<b>${who}</b> біржола жойылады: промокоды да, ${results ? `${results} тестінің нәтижесі де` : 'аккаунты да'}. Қайтару мүмкін емес, оқушы бұл кодпен енді кіре алмайды.`,
-      `<b>${who}</b> удалится навсегда: промокод и ${results ? `результаты (тестов: ${results})` : 'аккаунт'}. Вернуть нельзя, войти по этому коду ученик больше не сможет.`,
-      `<b>${who}</b> will be deleted for good: the code and ${results ? `${results} test result(s)` : 'the account'}. This cannot be undone and the student can no longer sign in with the code.`])
+  const text = own && students
+    ? tr([`<b>${who}</b> біржола жойылады: промокоды да, ${results ? `${results} тестінің нәтижесі де` : 'аккаунты да'}. Қайтару мүмкін емес, бұл кодпен енді ешкім кіре алмайды.`,
+      `<b>${who}</b> удалится навсегда: промокод и ${results ? `результаты (тестов: ${results})` : 'аккаунт'}. Вернуть нельзя, войти по этому коду больше нельзя.`,
+      `<b>${who}</b> will be deleted for good: the code and ${results ? `${results} test result(s)` : 'the account'}. This cannot be undone and nobody can sign in with the code any more.`])
     : students ? tr([`<b>${esc(code)}</b> жойылады. Оқушы бітірмеген тесттерін аша алмайды, ал аккаунты мен дайын нәтижелері сақталады.`,
       `<b>${esc(code)}</b> удалится. Непройденные тесты закроются, аккаунт и готовые результаты ученика останутся.`,
       `<b>${esc(code)}</b> will be deleted. Unfinished tests close; the student’s account and results stay.`])
@@ -1526,7 +1542,7 @@ function bindRefresh(load) {
   };
 }
 
-const linkTests = () => [...MAIN_TESTS, ...TESTS.filter((test) => !MAIN_TESTS.includes(test))].filter((test) => !['anketa', 'qabilet'].includes(test.key));
+const linkTests = () => [...MAIN_TESTS, ...TESTS.filter((test) => !MAIN_TESTS.includes(test))].filter((test) => test.key !== 'anketa');
 const testChecks = (chosen) => `<fieldset><legend>${tr(['Қай тесттер ашылады', 'Какие тесты откроются', 'Which tests open'])}</legend>
   <label class="check"><input type="checkbox" checked disabled> ${testName(MAIN_TESTS[0])} (${tr(['әрқашан бірінші', 'всегда первая', 'always first'])})</label>
   ${linkTests().map((x) => `<label class="check"><input type="checkbox" name="t" value="${x.key}" ${chosen(x) ? 'checked' : ''}> ${testName(x)} · ${testQuestionCount(x)} ${t('questions')}</label>`).join('')}</fieldset>`;
@@ -1662,6 +1678,36 @@ async function adminDraw(slug) {
     load: () => allRows(() => sb.rpc('admin_find_students', { p_query: '', p_slug: slug })) });
 }
 
+async function adminQabilet() {
+  const hash = location.hash;
+  const { qabiletAdmin } = await import('./qabilet-codes.js?v=84');
+  if (hash !== location.hash) return;
+  await qabiletAdmin(app(), { sb, toast, fail, allRows, fmtDate, days: DAYS, head: adminHead('qabilet'), refreshButton: refreshButton(), bindRefresh, deleteButton, askDeleteCode, here: () => hash === location.hash });
+}
+
+async function adminQabiletResult(id) {
+  const hash = location.hash;
+  const [{ data: owner }, { data: sessions, error }, { data: contact }, resources, { testReport }, { sectionHtml, bindReport }] = await withDeadline(Promise.all([
+    sb.from('profiles').select('id,first_name,last_name,last_initial').eq('id', id).maybeSingle(),
+    sb.from('test_sessions').select('*').eq('user_id', id).eq('test_key', 'qabilet').eq('status', 'completed').order('completed_at', { ascending: false }).limit(1),
+    sb.from('student_contacts').select('phone').eq('user_id', id).maybeSingle(),
+    loadTestResources(), import('./insight/report.js?v=84'), import('./insight/blocks.js?v=83')]), 20000);
+  if (hash !== location.hash) return;
+  if (error) throw error;
+  const sess = sessions[0];
+  if (!owner || !sess?.result?.rank) { app().innerHTML = `<p>${t('not_found')}</p><a class="link" href="#/admin/qabilet">← ${t('back')}</a>`; return; }
+  const report = await testReport('qabilet', sess, resources, owner);
+  if (hash !== location.hash) return;
+  app().innerHTML = `<div class="consultation"><p><a class="link" href="#/admin/qabilet">← ${t('back')}</a></p>
+    <div class="page-head"><h1>${esc([owner.first_name, owner.last_name].filter(Boolean).join(' '))}</h1><span class="badge">QABILET · ${fmtDate(sess.completed_at)}</span></div>
+    <p class="row"><button type="button" class="btn primary" id="dl">${tr(PDF_LABEL)}</button>${contact ? ` <a class="btn ghost" href="tel:${esc(contact.phone)}">${esc(contact.phone)}</a>` : ''}</p>
+    ${resources.qabiletView(sess.result, owner.first_name || '')}${report ? report.sections.map(sectionHtml).join('') : ''}</div>`;
+  resources.bindQabilet(sess.result);
+  bindReport(app());
+  if (report) bindPdf($('#dl'), report, owner, { date: fmtDate(sess.completed_at), filename: 'BAGYT-qabilet.pdf', cover: false });
+  else $('#dl').remove();
+}
+
 views.admin = async (sub, id) => {
   const me = state.me;
   if (!me) return adminSignIn();
@@ -1671,6 +1717,7 @@ views.admin = async (sub, id) => {
   if (sub === 'links') return adminLinks();
   if (sub === 'link') return adminLinkStudents(id);
   if (sub === 'draw') return adminDraw(id);
+  if (sub === 'qabilet') return id ? adminQabiletResult(id) : adminQabilet();
   // Supabase returns at most 1000 rows at a time, so long lists are read page by page.
   const [people, { data: reqs }, codes] = await Promise.all([
     allRows(() => sb.from('profiles').select('*').order('created_at', { ascending: false }).order('id')),
@@ -1698,6 +1745,7 @@ views.admin = async (sub, id) => {
   const count = (role) => (people || []).filter((p) => p.role === role).length;
   app().innerHTML = `
   ${adminHead('')}
+  <div id="qabilet-entry"></div>
   <div class="grid4">${['counselor', 'student', 'adult'].map((r) => `<section class="surface pad stat"><p>${t('role_name_' + r)}</p><b>${count(r)}</b></section>`).join('')}
     <section class="surface pad stat"><p>${t('c_codes')}</p><b>${(codes || []).length}</b></section></div>
   <section class="surface pad"><h2>${t('a_requests')}</h2>${reqs?.length ? `<ul class="list">${reqs.map((r) => `
@@ -1715,6 +1763,7 @@ views.admin = async (sub, id) => {
       <td><a class="btn small" href="#/admin/counselor/${c.id}">${t('open')}</a> <a class="btn small ghost" href="#/chat/${c.id}">${icon('chat', 16)}</a></td></tr>`).join('')}
   </tbody></table></section><div id="admin-pass-place" style="margin-block:16px"></div>`;
   adminPasswordForm($('#admin-pass-place'));
+  import('./qabilet-codes.js?v=84').then(({ qabiletEntry }) => { const place = $('#qabilet-entry'); if (place) return qabiletEntry(place, { sb, allRows }); }).catch(console.warn);
   app().querySelectorAll('[data-ap]').forEach((b) => (b.onclick = async () => {
     const r = reqs.find((x) => x.id === b.dataset.ap);
     const { error } = await sb.rpc('admin_issue_codes', { p_counselor: r.counselor_id, p_kind: r.kind, p_qty: r.quantity, p_request: r.id });
