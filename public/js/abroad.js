@@ -94,7 +94,7 @@ const COUNTRIES = [
     money: ['Stipendium Hungaricum бойынша оқу тегін. Айына 43 700 форинт, жатақхана немесе пәтерге 40 000 форинт, медициналық сақтандыру. Бұл күнделікті шығынның бәріне жетпейді, отбасының көмегі керек болады.', 'По Stipendium Hungaricum учёба бесплатная. 43 700 форинтов в месяц, общежитие или 40 000 форинтов на жильё, медстраховка. На все расходы этого не хватит, понадобится помощь семьи.', 'With Stipendium Hungaricum tuition is free, plus 43,700 forints a month, a dormitory or 40,000 forints for rent, and insurance. It does not cover all living costs.'],
     need: ['2027 жылғы 31 тамызға дейін 18-ге толуың керек. Екі бағдарламаға дейін таңдайсың. Бітірген соң Қазақстанға қайтып, бір жыл жұмыс істейсің.', 'До 31 августа 2027 года должно исполниться 18 лет. Можно выбрать до двух программ. После учёбы нужно вернуться и год отработать в Казахстане.', 'You must turn 18 by 31 August 2027. You may list two programmes. Afterwards you return and work in Kazakhstan for a year.'],
     when: ['Желтоқсан – қаңтар', 'Декабрь – январь', 'December – January'], link: 'https://stipendiumhungaricum.hu/' },
-  { flag: '🇨🇳', tags: ['grant'], name: ['Қытай', 'Китай', 'China'], short: ['2027 жылға 46 грант, техника мен медицина күшті', '46 грантов на 2027 год', '46 grants for 2027'],
+  { flag: '🇨🇳', tags: ['grant'], name: ['Қытай', 'Китай', 'China'], short: ['2027 жылға 46 грант, жатақханасы бірге', '46 грантов на 2027 год вместе с общежитием', '46 grants for 2027, dormitory included'],
     lang: ['Қытайша. Ол үшін HSK сертификаты міндетті. Кейбір бағдарлама ағылшынша жүреді.', 'Китайский, сертификат HSK обязателен. Есть программы на английском.', 'Chinese, with a mandatory HSK certificate. Some programmes are in English.'],
     after: ['Аттестатпен түсесің, грантқа жасың 25-ке толмауы керек.', 'Поступаешь с аттестатом, для гранта нужно быть младше 25 лет.', 'You enter with your certificate; for the grant you must be under 25.'],
     money: ['Мемлекеттік грант оқуды, жатақхананы, сақтандыруды жабады, айына 2 500 юань шамасында стипендия бар. Жол мен тамақ өз қалтаңнан. Грантсыз оқу жылына шамамен 3 000 – 8 000 $.', 'Госгрант покрывает учёбу, общежитие и страховку, стипендия около 2 500 юаней в месяц. Дорога и еда за свой счёт. Без гранта учёба стоит примерно 3 000 – 8 000 $ в год.', 'The state grant covers tuition, dormitory and insurance, with about 2,500 yuan a month. Flights and food are on you. Without it, roughly $3,000–8,000 a year.'],
@@ -259,7 +259,7 @@ export function showAbroad(root) {
         ['Мерзімдерді күнтізбеге белгілеңіз. Көп оқушы білімінен емес, құжатын кеш жинағаннан қалып қояды.', 'Отметьте сроки в календаре. Часто подводят не знания, а поздно собранные документы.', 'Mark the deadlines. Late papers, not weak knowledge, often spoil the chance.'],
         ['Агентпен сөйлескенде баламен бірге отырыңыз, келісімшартты өзіңіз оқып шығыңыз.', 'На встречу с агентом приходите вместе и сами прочитайте договор.', 'Attend meetings with an agent together and read the contract yourself.'],
       ]))}</section>
-    ${sourceList(Object.keys(SOURCES), SOURCES)}</div>`;
+    ${sourceList(Object.keys(SOURCES), SOURCES)}</div>`.replace(/(\d) (?=\d{3}|[€₸$£])/g, '$1\u00a0'); // keeps 43 700 and 992 € on one line
 
   for (const b of root.querySelectorAll('[data-go]')) b.onclick = () => root.querySelector('#' + b.dataset.go).scrollIntoView({ behavior: 'smooth' });
   const buttons = [...root.querySelectorAll('[data-tag]')];
