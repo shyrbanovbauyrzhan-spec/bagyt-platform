@@ -447,9 +447,78 @@ views.auth = async (givenCode) => {
       <button class="btn primary">${tr(['Кіру', 'Войти', 'Sign in'])}</button>
       <p class="muted" id="code-note" role="status">${tr(['Пошта да, құпиясөз де керек емес. Промокод болмаса, профориентологың жіберген сілтемені аш.', 'Почта и пароль не нужны. Если кода нет, открой ссылку от профориентолога.', 'No email or password needed. Without a code, open the link your counselor sent.'])}</p></form>
     <p>${tr(['Мамандықтар мен университеттер промокодсыз-ақ ашық:', 'Профессии и университеты открыты без кода:', 'Professions and universities are open without a code:'])} <a class="link" href="#/specialties">${t('nav_specialties')}</a> · <a class="link" href="#/universities">${t('nav_universities')}</a></p>
-    <p><a class="muted" href="#/staff">${tr(['Профориентологтар мен әкімшіге кіру', 'Вход для профориентологов и администратора', 'Counselor and admin sign-in'])}</a></p></section>`;
+    <p><a class="muted" href="#/staff">${tr(['Профориентологтарға кіру', 'Вход для профориентологов', 'Counselor sign-in'])}</a> · <a class="muted" href="#/admin">${tr(['Әкімші', 'Администратор', 'Admin'])}</a></p></section>`;
   bindCodeForm($('#code-form'), $('#code-note'));
 };
+
+// ---------- admin sign-in by password alone. The server checks it (supabase/011_admin_password.sql) and answers
+// with a one-time token, which is exchanged here for a normal session.
+function adminSignIn() {
+  if (!sb) return;
+  app().innerHTML = `<section class="surface pad narrow auth"><h1>${tr(['Әкімші', 'Администратор', 'Admin'])}</h1>
+    <form id="admin-in" class="form"><input type="text" name="username" value="admin" autocomplete="username" hidden>
+      <label>${t('password')}<input type="password" name="password" required maxlength="72" autocomplete="current-password" autofocus></label>
+      <button class="btn primary">${t('sign_in')}</button><p class="muted" id="admin-note" role="status"></p></form>
+    <p><a class="muted" href="#/staff">${tr(['Google арқылы кіру', 'Войти через Google', 'Sign in with Google'])}</a></p></section>`;
+  const note = $('#admin-note');
+  $('#admin-in').onsubmit = async (e) => {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const button = form.querySelector('button');
+    if (button.disabled) return;
+    button.disabled = true;
+    note.textContent = tr(['Тексеріп жатырмыз…', 'Проверяем…', 'Checking…']);
+    try {
+      const { data, error } = await withDeadline(sb.rpc('admin_enter', { p_password: form.password.value }), 15000);
+      if (error) throw error;
+      if (data.status === 'ok') {
+        const { error: refused } = await withDeadline(sb.auth.verifyOtp({ token_hash: data.token, type: 'magiclink' }), 15000);
+        if (refused) throw refused;
+        return;
+      }
+      note.textContent = {
+        wrong: tr(['Құпия сөз дұрыс емес.', 'Неверный пароль.', 'Wrong password.']),
+        wait: tr(['Қате көп терілді. 15 минуттан кейін қайта көріңіз немесе Google арқылы кіріңіз.', 'Слишком много неверных попыток. Попробуйте через 15 минут или войдите через Google.', 'Too many wrong tries. Try again in 15 minutes or sign in with Google.']),
+        not_set: tr(['Құпия сөз әлі қойылмаған. Алдымен Google арқылы кіріп, «Әкімші» бетінде құпия сөз қойыңыз.', 'Пароль ещё не задан. Сначала войдите через Google и задайте его на странице «Админ».', 'No password is set yet. Sign in with Google first and set one on the Admin page.']),
+      }[data.status] || tr(['Қайта басып көріңіз.', 'Нажмите ещё раз.', 'Press again.']);
+      form.password.select();
+    } catch (error) {
+      console.warn(error);
+      note.textContent = tr(['Кіре алмадық. Интернетті тексеріп, қайта басып көріңіз.', 'Не получилось войти. Проверьте интернет и попробуйте ещё раз.', 'Could not sign in. Check your connection and try again.']);
+    } finally { button.disabled = false; }
+  };
+}
+
+// The form on the Admin page where the admin sets or changes that password.
+async function adminPasswordForm(place) {
+  const { data: setAt, error } = await sb.rpc('admin_password_set_at');
+  if (error || !place.isConnected) { if (error) console.warn(error); return; }
+  place.innerHTML = `<section class="surface pad"><h2>${tr(['Кіру құпия сөзі', 'Пароль для входа', 'Sign-in password'])}</h2>
+    <p class="muted">${setAt ? tr([`Құпия сөз қойылған: ${fmtDate(setAt)}. Жаңасын жазсаңыз, ескісі жарамай қалады, басқа құрылғылардан шығып кетесіз.`, `Пароль задан: ${fmtDate(setAt)}. Новый пароль отменит старый и завершит вход на других устройствах.`, `Password set: ${fmtDate(setAt)}. A new one replaces it and signs you out on other devices.`])
+      : tr(['Құпия сөз қойсаңыз, Google-сыз, тек сол сөзбен кіресіз.', 'Задайте пароль, чтобы входить только с ним, без Google.', 'Set a password to sign in with it alone, without Google.'])}</p>
+    <form id="admin-pass" class="form"><input type="text" name="username" value="admin" autocomplete="username" hidden>
+      <label>${tr(['Жаңа құпия сөз', 'Новый пароль', 'New password'])}<input type="password" name="one" required minlength="8" maxlength="72" autocomplete="new-password"></label>
+      <label>${tr(['Тағы бір рет жазыңыз', 'Повторите пароль', 'Repeat the password'])}<input type="password" name="two" required maxlength="72" autocomplete="new-password"></label>
+      <p class="muted">${tr(['Кемінде 8 таңба. Бір-біріне қатысы жоқ 3–4 сөзді қатар жазған сенімді. Атыңызды, туған жылыңызды қоспаңыз.', 'Не меньше 8 символов. Надёжнее всего 3–4 не связанных слова подряд, без имени и года рождения.', 'At least 8 characters. Three or four unrelated words are safest; leave out your name and birth year.'])}</p>
+      <button class="btn primary">${t('save')}</button><p class="muted" id="admin-pass-note" role="status"></p></form></section>`;
+  $('#admin-pass').onsubmit = async (e) => {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const note = $('#admin-pass-note');
+    if (form.one.value !== form.two.value) { note.textContent = tr(['Екі құпия сөз бірдей емес.', 'Пароли не совпадают.', 'The two passwords differ.']); return; }
+    const button = form.querySelector('button');
+    button.disabled = true;
+    const { error: failed } = await sb.rpc('admin_set_password', { p_password: form.one.value });
+    button.disabled = false;
+    if (failed) {
+      if (!/BAD_LENGTH/.test(failed.message)) return fail(failed);
+      note.textContent = tr(['Құпия сөз тым қысқа не тым ұзын.', 'Пароль слишком короткий или слишком длинный.', 'The password is too short or too long.']);
+      return;
+    }
+    toast(t('saved'));
+    adminPasswordForm(place);
+  };
+}
 
 // ---------- staff sign-in. Registration by email is off for now; existing accounts keep working.
 views.staff = async () => {
@@ -1542,7 +1611,8 @@ async function adminLinkStudents(slug) {
 
 views.admin = async (sub, id) => {
   const me = state.me;
-  if (me?.role !== 'admin') { location.hash = '#/'; return; }
+  if (!me) return adminSignIn();
+  if (me.role !== 'admin') { location.hash = '#/'; return; }
   const hash = location.hash;
   if (sub === 'find') return adminFind();
   if (sub === 'links') return adminLinks();
@@ -1589,7 +1659,8 @@ views.admin = async (sub, id) => {
       <td>${(codes || []).filter((x) => x.owner_id === c.id && !x.assigned_to).length}</td>
       <td>${c.role === 'admin' ? '★' : `<input type="checkbox" data-ed="${c.id}" ${c.is_editor ? 'checked' : ''}>`}</td>
       <td><a class="btn small" href="#/admin/counselor/${c.id}">${t('open')}</a> <a class="btn small ghost" href="#/chat/${c.id}">${icon('chat', 16)}</a></td></tr>`).join('')}
-  </tbody></table></section>`;
+  </tbody></table></section><div id="admin-pass-place"></div>`;
+  adminPasswordForm($('#admin-pass-place'));
   app().querySelectorAll('[data-ap]').forEach((b) => (b.onclick = async () => {
     const r = reqs.find((x) => x.id === b.dataset.ap);
     const { error } = await sb.rpc('admin_issue_codes', { p_counselor: r.counselor_id, p_kind: r.kind, p_qty: r.quantity, p_request: r.id });
@@ -1722,7 +1793,7 @@ async function syncSession(event, session) {
   if (state.session?.user?.id !== session?.user?.id) return;
   const invite = preferences.getItem('bagyt-invite');
   const target = state.me
-    ? (needsOnboarding() ? '#/onboarding' : invite ? '#/join/' + invite : signedInByCode() ? '#/tests' : '#/cabinet')
+    ? (needsOnboarding() ? '#/onboarding' : invite ? '#/join/' + invite : signedInByCode() ? '#/tests' : state.me.role === 'admin' && location.hash === '#/admin' ? '#/admin' : '#/cabinet')
     : '#/';
   if (location.hash === target) route();
   else location.hash = target;
