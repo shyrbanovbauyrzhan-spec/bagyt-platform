@@ -298,13 +298,14 @@ function bindCodeForm(form, note) {
   };
 }
 let goTo;  // where a new sign-in leads when it is not the list of tests
-async function enterByCode(code, note, target = '#/tests') {
+const homeOfCode = () => (state.me?.role === 'counselor' ? '#/counselor/codes' : '#/tests');
+async function enterByCode(code, note, target) {
   goTo = target;
   await signInByCode(code, () => {
     note.textContent = tr(['Қазір кіріп жатқандар көп. Бетті жаппа, өзі қайта кіріп көреді.', 'Сейчас входит много людей. Не закрывай страницу, вход повторится сам.', 'Many people are signing in. Keep this page open, it will try again by itself.']);
   });
   // syncSession() opens the tests for a new sign-in; the same student signing in again gets there from here.
-  if (state.me && signedInByCode() && !/^#\/tests?/.test(location.hash)) location.hash = target;
+  if (state.me && signedInByCode() && !/^#\/(tests?|counselor)/.test(location.hash)) location.hash = target || homeOfCode();
 }
 
 // ---------- group link: #/s/SLUG  (name, school, gender -> a code of one's own -> tests)
@@ -423,6 +424,13 @@ views.q = async (code) => {
   const { personJoin } = await import('./code-join.js?v=88');
   if (hash === location.hash) await personJoin(app(), { code: own }, joinSite(hash));
 };
+// ---------- an invitation for a career counsellor: #/k/SLUG
+views.k = async (slug) => {
+  if (!sb) return;
+  const hash = location.hash;
+  const { counselorJoin } = await import('./counselor-invite.js?v=88');
+  if (hash === location.hash) await counselorJoin(app(), String(slug || ''), joinSite(hash));
+};
 views.b = async (batch) => {
   if (!sb) return;
   const hash = location.hash;
@@ -532,6 +540,7 @@ views.staff = async () => {
   app().innerHTML = `
     <section class="surface pad narrow auth">
       <h1>${tr(['Профориентологтар мен әкімшіге кіру', 'Вход для профориентологов и администратора', 'Counselor and admin sign-in'])}</h1>
+      <p><a class="link" href="#/auth">${tr(['Кіру кодыңыз болса, осы жерден кіріңіз', 'Если у вас есть код для входа, войдите здесь', 'If you have a sign-in code, use it here'])}</a></p>
       <button class="btn google" id="g">${googleLogo} ${t('with_google')}</button>
       <div class="sep"><span>${t('or_email')}</span></div>
       <form id="f" class="form">
@@ -716,7 +725,7 @@ views.cabinet = async () => {
     </section>
     <section class="surface pad xp"><h2>${tr(['Менің серігім', 'Мой спутник', 'My companion'])}</h2>${avatarHtml(doneN, av?.xp || 0)}</section>
   </div>
-  <p><button class="btn ghost" id="out">${t('sign_out')}</button></p>`;
+  ${loginCode()}<p><button class="btn ghost" id="out">${t('sign_out')}</button></p>`;
   const cc = $('#cc');
   if (cc) cc.onsubmit = async (e) => {
     e.preventDefault();
@@ -1174,6 +1183,9 @@ views.chat = async (peerId) => {
 
 // ---------- counselor cabinet
 const DAYS = [7, 14, 30, 90, 365];
+// A counsellor who came by an invitation signs in on another device with this code.
+const loginCode = () => (signedInByCode() && state.me?.role === 'counselor' ? `<section class="surface pad own-code"><p>${tr(['Сіздің кіру кодыңыз', 'Ваш код для входа', 'Your sign-in code'])}: <b>${esc(state.session.user.email.split('@')[0].toUpperCase().replace(/^(.{4})/, '$1-'))}</b></p>
+  <p class="muted">${tr(['Жазып алыңыз не скриншот жасаңыз, ешкімге бермеңіз. Басқа құрылғыда сайттың «Кіру» бетіне осы кодты жазасыз.', 'Запишите его или сделайте скриншот и никому не передавайте. На другом устройстве введите его на странице входа.', 'Write it down or take a screenshot and keep it to yourself. On another device, type it on the sign-in page.'])}</p></section>` : '');
 views.counselor = async (sub, id) => {
   const me = state.me;
   if (!me || (me.role !== 'counselor' && me.role !== 'admin')) { location.hash = '#/'; return; }
@@ -1272,7 +1284,8 @@ views.counselor = async (sub, id) => {
     const [{ codeFolders }, { data: reqs }] = await Promise.all([import('./code-folders.js?v=88'),
       sb.from('promo_requests').select('*').eq('counselor_id', me.id).order('created_at', { ascending: false }).limit(10)]);
     if (hash !== location.hash) return;
-    app().innerHTML = head + `<div id="cc"></div>
+    if (goTo === hash) goTo = undefined;
+    app().innerHTML = head + loginCode() + `<div id="cc"></div>
     <section class="surface pad"><h2>${tr(['Тағы промокод керек пе?', 'Нужны ещё промокоды?', 'Need more codes?'])}</h2>
       <form id="rq" class="inline wrap"><select name="k" aria-label="${t('c_which_tests')}">${['tests', 'qabilet'].map((k) => `<option value="${k}">${t('kind_' + k)}</option>`).join('')}</select>
       <input name="q" type="number" min="1" max="500" value="10" aria-label="${t('c_qty')}"><input name="n" placeholder="${t('c_note')}" maxlength="200"><button class="btn">${t('c_send_request')}</button></form>
@@ -1470,7 +1483,7 @@ function askDelete(place, text, choices, done) {
     const buttons = box.querySelectorAll('button');
     buttons.forEach((b) => { b.disabled = true; });
     const { error } = await choices[button.dataset.choice].run();
-    if (!error) { toast(tr(['Жойылды', 'Удалено', 'Deleted'])); return done(); }
+    if (!error) { toast(choices[button.dataset.choice].done || tr(['Жойылды', 'Удалено', 'Deleted'])); return done(); }
     if (/CHANGED/.test(error.message)) {
       toast(tr(['Осы арада оқушы тест тапсырды не жаңа оқушы қосылды. Ештеңе жойылған жоқ, қайта басып көріңіз.', 'За это время появились новые результаты или ученики. Ничего не удалено, попробуйте ещё раз.', 'New results or students appeared meanwhile. Nothing was deleted, try again.']), true);
       box.remove();
@@ -1712,20 +1725,12 @@ async function adminCodes(mode) {
   await codeFolders($('#cc'), { mode }, codesSite(hash));
 }
 
-// Which counsellor gets the codes. With only one there is nothing to choose.
 async function adminCounselors() {
   const hash = location.hash;
-  const [{ data: people, error }, codes] = await Promise.all([
-    sb.from('profiles').select('id,first_name,last_initial,nickname,school').eq('role', 'counselor').order('first_name').order('id'),
-    allRows(() => sb.from('promo_codes').select('owner_id,assigned_to').not('owner_id', 'is', null).order('code'))]);
+  const { counselorList } = await import('./counselor-invite.js?v=88');
   if (hash !== location.hash) return;
-  if (error) throw error;
-  app().innerHTML = `${adminHead('counselor')}<section class="surface pad"><h2>${tr(['Қай профориентологқа?', 'Какому профориентологу?', 'To which counsellor?'])}</h2>
-    ${people.length ? `<div class="qc-people">${people.map((c) => {
-      const own = codes.filter((x) => x.owner_id === c.id);
-      return `<a href="#/admin/counselor/${c.id}"><span><b>${displayName(c)}</b> <span class="muted">${c.nickname ? '@' + esc(c.nickname) : ''} ${esc(c.school || '')}</span></span>
-        <span class="muted">${tr(['Промокод', 'Промокодов', 'Codes'])}: ${own.length} · ${tr(['белсендірілген', 'активировано', 'activated'])}: ${own.filter((x) => x.assigned_to).length}</span><i aria-hidden="true">→</i></a>`; }).join('')}</div>`
-    : `<p class="muted">${tr(['Әзірге профориентолог тіркелмеген.', 'Профориентологов пока нет.', 'No counsellors yet.'])}</p>`}</section>`;
+  app().innerHTML = `${adminHead('counselor')}<div id="cc"></div>`;
+  await counselorList($('#cc'), codesSite(hash));
 }
 
 async function qabiletResult(id, ofCounselor) {
@@ -1975,7 +1980,7 @@ async function syncSession(event, session) {
   if (state.session?.user?.id !== session?.user?.id) return;
   const invite = preferences.getItem('bagyt-invite');
   const target = state.me
-    ? (needsOnboarding() ? '#/onboarding' : invite ? '#/join/' + invite : signedInByCode() ? goTo || '#/tests' : state.me.role === 'admin' && location.hash === '#/admin' ? '#/admin' : '#/cabinet')
+    ? (needsOnboarding() ? '#/onboarding' : invite ? '#/join/' + invite : signedInByCode() ? goTo || homeOfCode() : state.me.role === 'admin' && location.hash === '#/admin' ? '#/admin' : '#/cabinet')
     : '#/';
   if (location.hash === target) route();
   else location.hash = target;
