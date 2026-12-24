@@ -58,6 +58,7 @@ function navItems() {
     ['#/tests', 'brain', t('nav_tests')],
     ['#/specialties', 'case', t('nav_specialties')],
     ['#/universities', 'uni', t('nav_universities')],
+    ['#/abroad', 'uni', tr(['Шетелде оқу', 'Учёба за рубежом', 'Study abroad'])],
     ['#/applicant', 'uni', tr(['Талапкер', 'Абитуриент', 'Applicants'])],
     ['#/grants', 'chart', tr(['Грант және ҰБТ', 'Грант и ЕНТ', 'Grants and UNT'])],
     ['#/games', 'puzzle', tr(['Ойындар', 'Игры', 'Games'])],
@@ -1052,6 +1053,11 @@ views.universities = async (id, group) => {
   const { showUniversities } = await import('./university-directory.js?v=84');
   if (hash === location.hash) await showUniversities(app(), id, group);
 };
+views.abroad = async () => {
+  const hash = location.hash;
+  const { showAbroad } = await import('./abroad.js?v=84');
+  if (hash === location.hash) showAbroad(app());
+};
 views.applicant = async () => {
   const hash = location.hash;
   const { showApplicant } = await import('./applicant.js?v=84');
@@ -1742,7 +1748,7 @@ async function route() {
   state.quest?.dispose();
   state.quest = null;
   const [, name = '', a, b, c] = (location.hash || '#/').split('/');
-  const isEducation = ['specialties', 'universities', 'applicant', 'grants'].includes(name);
+  const isEducation = ['specialties', 'universities', 'abroad', 'applicant', 'grants'].includes(name);
   // The catalogue is open to everyone, also to an account that has not finished signing up.
   const openAnyway = isEducation || name === 'join' || name === 'reset';
   if (needsOnboarding() && name !== 'onboarding' && !openAnyway) { location.hash = '#/onboarding'; return; }
@@ -1894,7 +1900,7 @@ async function startAuth() {
     console.warn(error);
   }
   const name = (location.hash || '#/').split('/')[1];
-  if (['specialties','universities','applicant','grants','games'].includes(name) && !state.me) return;
+  if (['specialties','universities','abroad','applicant','grants','games'].includes(name) && !state.me) return;
   if (['', 'home'].includes(name) && !state.me && document.body.classList.contains('landing')) return;
   route();
 }
