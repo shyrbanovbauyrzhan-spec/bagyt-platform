@@ -1956,7 +1956,9 @@ window.addEventListener('hashchange', async () => {
   stampPage(); $('#side').classList.remove('open'); document.body.classList.remove('side-open');
   const hash = location.hash;
   if (!state.quest && !goTo && !/^#\/(reset|join|onboarding)/.test(hash)) {
-    if (Date.now() - versionAsked > 60000) await Promise.race([askVersion(), new Promise((done) => setTimeout(done, 1200))]);
+    // Pages must open at once: the answer is waited for, briefly, only when the last one is old. Otherwise the next page uses it.
+    const old = Date.now() - versionAsked > 600000, asked = askVersion();
+    if (old) await Promise.race([asked, new Promise((done) => setTimeout(done, 600))]);
     if (hash !== location.hash) return;
     if (outdated()) { pageSession.setItem(RELOADED, String(Date.now())); location.reload(); return; }
   }
