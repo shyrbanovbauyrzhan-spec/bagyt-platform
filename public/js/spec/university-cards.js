@@ -1,5 +1,5 @@
 // University cards of a profession page: programmes, price, scores, 2026 grants and contacts.
-import { universityInfo } from './university-info.js?v=84';
+import { universityInfo } from './university-info.js?v=85';
 import { grantLabels } from './grant-visuals.js';
 import { icon } from '../art.js?v=39';
 

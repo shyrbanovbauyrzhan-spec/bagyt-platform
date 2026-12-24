@@ -1,7 +1,8 @@
 // The applicant's road from choosing subjects to enrolment. What a grant and the ҰБТ are is explained in grants.js.
 import { tr } from './i18n.js?v=84';
-import { compareNav } from './university-directory.js?v=84';
-import { tests, admission, period, phase, todayBox, datesNote, sourceList, REGISTER, APPLY } from './admission-dates.js?v=84';
+import { bars, icon, parts, strip } from './visuals.js?v=85';
+import { doubleCard, compareNav } from './university-directory.js?v=85';
+import { tests, admission, period, phase, todayBox, datesNote, sourceList, REGISTER, APPLY } from './admission-dates.js?v=85';
 
 const store = {
   get: (key) => { try { return localStorage.getItem(key); } catch { return null; } },
@@ -105,6 +106,29 @@ const FALLBACK = [
   [['Университетке асықпаймын', 'Пока не хочу в университет', 'I am not in a hurry'], ['11-сыныптан кейін колледжге барып, қолыңа мамандық алуға болады. Кейін сол мамандық бойынша университеттің қысқартылған бағдарламасына екі пәнмен түсесің. Келер жылы ҰБТ-ны қайта тапсыруға да құқығың бар.', 'После 11 класса можно пойти в колледж и получить профессию. Потом по этой же специальности поступают в вуз на сокращённую программу, сдав два предмета. А ЕНТ можно сдать снова на следующий год.', 'After Year 11 you can learn a trade at college, then enter a shortened university programme in the same field with two subjects. You can also retake the UNT next year.']],
 ];
 
+const ROAD = [
+  ['pen', ['Екі пән таңда', 'Выбери два предмета', 'Choose two subjects'], ['Қазірден бастап', 'Уже сейчас', 'From now']],
+  ['calendar', ['ҰБТ-ға тіркел', 'Запишись на ЕНТ', 'Register for the UNT'], ['10–25 сәуір', '10–25 апреля', '10–25 April']],
+  ['doc', ['ҰБТ тапсыр', 'Сдай ЕНТ', 'Take the UNT'], ['Мамыр мен шілде арасы', 'С мая по июль', 'May to July']],
+  ['star', ['Грантқа өтініш бер', 'Подай на грант', 'Apply for a grant'], ['13–20 шілде', '13–20 июля', '13–20 July']],
+  ['cap', ['Құжатыңды апар', 'Отнеси документы', 'Submit documents'], ['25 тамызға дейін', 'До 25 августа', 'By 25 August']],
+];
+
+const SUBJECT_COLOURS = [
+  [['Екі бейіндік пән', 'Два профильных предмета', 'Two profile subjects'], 100, 1],
+  [['Қазақстан тарихы', 'История Казахстана', 'History of Kazakhstan'], 20, 2],
+  [['Оқу сауаттылығы', 'Грамотность чтения', 'Reading literacy'], 10, 3],
+  [['Математикалық сауаттылық', 'Математическая грамотность', 'Mathematical literacy'], 10, 4],
+];
+
+const OTHER_GRANTS = [
+  [['Университеттің ректор гранты', 'Грант ректора вуза', 'Rector’s grant'], ['2026 жылы университеттер мұндай 2 000-нан астам грант бөлген. Шартын әр университет өзі қояды: ҰБТ балы, олимпиада, спорт не отбасы жағдайы. Қабылдау комиссиясынан шілденің басында сұра.', 'В 2026 году вузы выделили больше 2 000 таких грантов. Условия у каждого свои: балл ЕНТ, олимпиады, спорт или положение семьи. Спроси в приёмной комиссии в начале июля.', 'In 2026 universities gave over 2,000 of these. Each sets its own rules. Ask the admissions office in early July.']],
+  [['Әкімдік гранты', 'Грант акимата', 'Local government grant'], ['2026 жылы 2 392 орын болған. Өңірге жетіспейтін мамандықтарға беріледі, бітірген соң сол өңірде жұмыс істеуің керек болуы мүмкін. Облысың не қалаң әкімдігінің білім басқармасынан сұра.', 'В 2026 году было 2 392 места. Их дают на специальности, которых не хватает региону, после учёбы может понадобиться там отработать. Узнавай в управлении образования своего акимата.', 'There were 2,392 places in 2026, for fields the region lacks; you may have to work there afterwards. Ask your regional education department.']],
+  [['«Қазақстан халқына» қоры', 'Фонд «Қазақстан халқына»', 'Qazaqstan Khalqyna fund'], ['Ауыл, шағын қала және моноқала мектептерінің түлектеріне арналған 350 грант. Оқу ақысымен бірге айына 60 000 ₸-ге дейін стипендия төлейді.', '350 грантов для выпускников школ из сёл, малых и моногородов. Кроме учёбы фонд платит стипендию до 60 000 ₸ в месяц.', '350 grants for graduates of schools in villages and small or single-industry towns, with a stipend of up to 60,000 ₸ a month.']],
+  [['Компаниялар', 'Компании', 'Companies'], ['KAZENERGY қауымдастығы мен Қазатомөнеркәсіп мұнай, энергетика және атом саласында оқитындарға қолдау көрсетеді. Конкурс уақытын олардың сайтынан қара.', 'Ассоциация KAZENERGY и Казатомпром поддерживают тех, кто учится на нефтяных, энергетических и атомных специальностях. Сроки конкурсов смотри на их сайтах.', 'KAZENERGY and Kazatomprom support students in oil, energy and nuclear fields. Check their sites for dates.']],
+  [['Колледждегі тегін орын', 'Бесплатное место в колледже', 'Free college place'], ['2026 жылы колледждерге 140 000 грант бөлінген, құжат 25 маусымнан бастап қабылданған. Колледжге ҰБТ керек емес, 9-сыныптан кейін де, 11-сыныптан кейін де барасың.', 'В 2026 году колледжам выделили 140 000 грантов, документы принимали с 25 июня. ЕНТ для колледжа не нужно, поступают и после 9, и после 11 класса.', 'In 2026 colleges had 140,000 grants and took documents from 25 June. No UNT is needed; you can enter after Year 9 or Year 11.']],
+];
+
 const FIRST_MONTH = [
   ['Жатақханаға өтінішті құжат тапсырған күні бер. Көп жерде орын бірінші аптада бітеді.', 'Заявление на общежитие подай в день сдачи документов. Во многих вузах места заканчиваются в первую неделю.', 'Apply for a dormitory place the day you submit documents. Many universities run out in the first week.'],
   ['Университет порталының логині мен құпиясөзін ал. Сабақ кестесі, баға және төлем сол жерде тұрады.', 'Получи логин и пароль от портала вуза. Там расписание, оценки и оплата.', 'Get your login for the university portal: timetable, marks and payments are there.'],
@@ -136,6 +160,8 @@ export function showApplicant(root) {
       <p>${tr(['Мектепті бітіріп, студент болғанға дейін не істеу керек? Пән таңдаудан бастап алғашқы студенттік айға дейін ретімен жаздық.', 'Что делать от окончания школы до студенческого билета? Рассказываем по порядку: от выбора предметов до первого месяца учёбы.', 'What to do between school and university, in order: from choosing subjects to the first month of study.'])}</p>
       <div class="tp-quick">${PARTS.map(([id, name]) => `<button type="button" class="btn ghost" data-go="${id}">${tr(name)}</button>`).join('')}</div></header>
     ${todayBox()}
+    <section class="surface pad"><h2>${tr(['Мектептен университетке дейінгі бес қадам', 'Пять шагов от школы до вуза', 'Five steps from school to university'])}</h2>
+      ${strip(ROAD.map(([name, title, text]) => [name, tr(title), tr(text)]))}</section>
     <section class="surface pad"><h2>${tr(['Сен қай кезеңдесің?', 'На каком ты этапе?', 'Where are you now?'])}</h2>
       <div class="tp-quick" id="ap-who">${WHO.map((x) => `<button type="button" class="btn ghost" data-who="${x.key}">${tr(x.name)}</button>`).join('')}</div>
       <div id="ap-tips" aria-live="polite"></div></section>
@@ -158,6 +184,9 @@ export function showApplicant(root) {
       <p><a class="btn ghost" href="#/specialties">${tr(['Мамандықтарды пән бойынша қарау', 'Профессии по предметам', 'Professions by subject'])}</a></p></section>
     <section class="surface pad" id="ap-plan"><h2>${tr(['ҰБТ-ға қалай дайындаламын?', 'Как готовиться к ЕНТ?', 'How do I prepare for the UNT?'])}</h2>
       <p>${tr(['11-сынып оқушысына арналған жоспар. Бұл біздің кеңесіміз, өз кестеңе қарай өзгерте бер.', 'План для 11 класса. Это наш совет, подстрой его под своё расписание.', 'A plan for Year 11. This is our advice; fit it to your own timetable.'])}</p>
+      <h3>${tr(['140 балл қайдан жиналады?', 'Из чего складываются 140 баллов?', 'Where do the 140 points come from?'])}</h3>
+      ${parts(SUBJECT_COLOURS.map(([title, size, colour]) => [tr(title), size, colour]))}
+      <p>${tr(['Балдың көбі екі бейіндік пәнде, сондықтан уақытыңның да көбін соларға бер. Қалған үш пәннен де шекті балл жинау керек.', 'Больше всего баллов дают два профильных предмета, поэтому им и отдай больше времени. По остальным трём тоже нужно набрать порог.', 'Most points come from the two profile subjects, so give them most of your time. You must also reach the minimum in the other three.'])}</p>
       ${pairs(PLAN)}</section>
     <section class="surface pad" id="ap-choices"><h2>${tr(['Төрт таңдауды қалай толтырамын?', 'Как заполнить четыре варианта?', 'How do I fill in four choices?'])}</h2>
       <p>${tr(['Грант өтінішінде төрт орын бар, бәрінің бейіндік пәндері бірдей болуы керек. Біз былай толтыруға кеңес береміз:', 'В заявлении на грант четыре места, профильные предметы у всех вариантов должны совпадать. Мы советуем заполнять так:', 'A grant application has four places, all with the same profile subjects. We suggest this:'])}</p>
@@ -171,14 +200,20 @@ export function showApplicant(root) {
       <p><a class="btn ghost" href="#/universities">${tr(['Университеттердің 2026 жылғы балдары', 'Баллы вузов за 2026 год', 'University scores for 2026'])}</a></p></section>
     <section class="surface pad" id="ap-money"><h2>${tr(['Оқуға қанша ақша керек?', 'Сколько денег нужно на учёбу?', 'What does studying cost?'])}</h2>
       <p>${tr(['Грант алсаң, оқу тегін. Жатақхана, тамақ пен жол өз қалтаңнан шығады, стипендия соның бір бөлігін жабады.', 'С грантом учёба бесплатная. Общежитие, еду и дорогу оплачиваешь сам, часть расходов покроет стипендия.', 'With a grant tuition is free. You pay for the dormitory, food and travel; the stipend covers part of it.'])}</p>
+      <h3>${icon('coin')}${tr(['Бір жылдық ақылы оқу', 'Год платной учёбы', 'A year of paid study'])}</h3>
+      ${bars([[tr(['Ең арзаны', 'Самая низкая цена', 'The lowest price']), 450, '≈ 450 000 ₸'], [tr(['Өңірдегі көп университет', 'Многие вузы в регионах', 'Many regional universities']), 900, '600 000 – 900 000 ₸'], [tr(['Алматы мен Астанадағы кей жекеменшік университет', 'Некоторые частные вузы Алматы и Астаны', 'Some private universities in Almaty and Astana']), 3000, tr(['3 миллионнан көп', 'больше 3 миллионов', 'over 3 million'])]])}
       <ul class="ag-list">${[
         ['Ақылы оқу. Біз жинаған бағаларда ең арзаны жылына 450 000 ₸ шамасы, өңірдегі университеттердің көбінде 600 000 – 900 000 ₸, Алматы мен Астанадағы жекеменшік университеттерде 3 миллионнан асады.', 'Платная учёба. Среди собранных нами цен самые низкие около 450 000 ₸ в год, во многих региональных вузах 600 000 – 900 000 ₸, в некоторых частных вузах Алматы и Астаны больше 3 миллионов.', 'Paid study. In the prices we collected, the lowest is about 450,000 ₸ a year, many regional universities ask 600,000 – 900,000 ₸, and some private ones in Almaty and Astana over 3 million.'],
+        ['Стипендия. 2027 жылы грантта оқитын студентке айына 52 372 ₸, болашақ мұғалім мен дәрігерге 84 000 ₸. Сессияны бірыңғай «беске» жапсаң, 15 % қосылады. Бір «үш» алсаң, келесі семестрде стипендия төленбейді, кейін бағаң түзелсе қайта беріледі.', 'Стипендия. В 2027 году студент на гранте получает 52 372 ₸ в месяц, будущие учителя и врачи 84 000 ₸. За сессию на одни пятёрки добавляют 15 %. Из-за одной тройки стипендию в следующем семестре не платят, потом её можно вернуть хорошими оценками.', 'Stipend. In 2027 grant students get 52,372 ₸ a month, future teachers and doctors 84,000 ₸. All top grades add 15%. A single “3” stops it for the next semester until your marks improve.'],
         ['Жатақхана. Мемлекеттік университеттерде айына шамамен 13 500 – 35 000 ₸, жекеменшіктерде 30 000 – 70 000 ₸. Орын бәріне жете бермейді.', 'Общежитие. В государственных вузах примерно 13 500 – 35 000 ₸ в месяц, в частных 30 000 – 70 000 ₸. Мест хватает не всем.', 'Dormitory. Roughly 13,500 – 35,000 ₸ a month at state universities and 30,000 – 70,000 ₸ at private ones. There are not enough places for everyone.'],
         ['Ақыны көп университет бөліп төлеуге рұқсат береді. Келісімшартқа қол қоймас бұрын бағаның келесі курста өсетін-өспейтінін сұра.', 'Многие вузы разрешают платить частями. Перед подписанием договора спроси, вырастет ли цена на следующих курсах.', 'Many universities allow instalments. Before signing, ask whether the price rises in later years.'],
       ].map((x) => `<li>${tr(x)}</li>`).join('')}</ul></section>
     <section class="surface pad" id="ap-else"><h2>${tr(['Балым жетпесе не істеймін?', 'Что делать, если не хватило баллов?', 'What if my score is not enough?'])}</h2>
       <p>${tr(['Бір тест өміріңді шешпейді. Қай жағдайда тұрсаң да, келесі қадам бар.', 'Один тест не решает всю жизнь. В любой ситуации есть следующий шаг.', 'One test does not decide your life. There is a next step in every case.'])}</p>
-      ${pairs(FALLBACK)}</section>
+      ${pairs(FALLBACK)}
+      <h3>${tr(['Мемлекеттік гранттан бөлек тегін жолдар', 'Как учиться бесплатно без госгранта', 'Free study without the state grant'])}</h3>
+      ${pairs(OTHER_GRANTS)}</section>
+    ${doubleCard()}
     <section class="surface pad"><h2>${tr(['Студент болдың. Бірінші айда не істейсің?', 'Ты студент. Что сделать в первый месяц?', 'You are a student. What to do in the first month?'])}</h2>${list(FIRST_MONTH)}</section>
     <section class="surface pad"><h2>${tr(['Жиі сұрайды', 'Частые вопросы', 'Common questions'])}</h2>
       ${more(['Университетке барғанда не сұраймын?', 'Что спросить в университете?', 'What should I ask a university?'], list([
@@ -199,7 +234,7 @@ export function showApplicant(root) {
         ['Квотаға құқығы бар-жоғын ерте анықтап, анықтамаларды жинауға көмектесіңіз.', 'Заранее выясните, есть ли право на квоту, и помогите собрать справки.', 'Find out early whether a quota applies and help collect the papers.'],
         ['Оқушы 16-ға толмаса, тестке жеке куәліктің орнына не апару керегін тестілеу орталығынан алдын ала сұраңыз.', 'Если ученику нет 16 лет, заранее узнайте в центре тестирования, какие документы взять на тест.', 'If the student is under 16, ask the testing centre in advance which documents to bring.'],
       ]))}</section>
-    ${sourceList(['untRules', 'grantRules', 'admissionRules', 'january', 'admission2026', 'grants2026', 'winners2026', 'choices', 'fee', 'attempts2026', 'loan'])}</div>`;
+    ${sourceList(['untRules', 'grantRules', 'admissionRules', 'january', 'admission2026', 'grants2026', 'winners2026', 'choices', 'fee', 'attempts2026', 'loan', 'stipend2027', 'otherGrants', 'fundGrants', 'college2026'])}</div>`;
   for (const b of root.querySelectorAll('[data-go]')) b.onclick = () => root.querySelector('#' + b.dataset.go).scrollIntoView({ behavior: 'smooth' });
 
   const tips = root.querySelector('#ap-tips');
