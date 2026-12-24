@@ -367,15 +367,16 @@ export async function saveReportPdf(report, { student, date, filename, cover = t
       y -= gap;
     },
     two(block) {
+      const size = 10.6 - (block.small || 0);
       const width = (WIDTH - 5) / 2, sides = [[block.left, GOOD, GOOD_SOFT, true], [block.right, CARE, CARE_SOFT, false]]
-        .map(([side, color, soft, good]) => ({ side, color, soft, good, lines: side.items.map(item => wrap(item, 10.6, width - 16)) }));
-      const height = 17 + Math.max(...sides.map(({ lines }) => lines.reduce((sum, item) => sum + tall(item, 10.6) + 1.4, 0)));
+        .map(([side, color, soft, good]) => ({ side, color, soft, good, lines: side.items.map(item => wrap(item, size, width - 16)) }));
+      const height = 17 + Math.max(...sides.map(({ lines }) => lines.reduce((sum, item) => sum + tall(item, size) + 1.4, 0)));
       need(height);
       sides.forEach(({ side, color, soft, good, lines }, index) => {
         const x = LEFT + index * (width + 5); let top = y + 14;
         box(x, y, width, height, soft, 4); box(x, y, width, 10, color, 4); doc.setFillColor(color); doc.rect(x, y + 5, width, 5, 'F');
         font(12, '#ffffff', 'bold'); doc.text(side.heading, x + 5, y + 6.8);
-        for (const item of lines) { tick(x + 5, top + 0.2, good); write(item, x + 11, top, 10.6); top += tall(item, 10.6) + 1.4; }
+        for (const item of lines) { tick(x + 5, top + 0.2, good); write(item, x + 11, top, size); top += tall(item, size) + 1.4; }
       });
       y += height;
     },
@@ -488,7 +489,7 @@ export async function saveReportPdf(report, { student, date, filename, cover = t
       draw.tiles({ heading: block.labels.roles, columns: 2, small: less, items: block.roles.map(role => ({ title: role.title, text: [role.task, role.place && `${block.labels.place}: ${role.place}`].filter(Boolean).join('\n') })) });
       y += 3.4;
     }
-    draw.two2(block); y += 3.4;
+    draw.two2(block, less); y += 3.4;
     // Subjects, grants and scores on the left; universities and a first try on the right.
     const left = 98, right = WIDTH - left - 5, start = y, at = LEFT + left + 5, subjects = wrap(block.subjects, 10.4, left, 'bold');
     const facts = [block.uni && { title: block.uni.heading, text: block.uni.text }, { title: block.labels.trial, text: block.trial, good: true }].filter(Boolean).map(item => ({ ...item, head: wrap(item.title, 10.6, right - 8, 'bold'), lines: wrap(item.text, 9.8, right - 8) }));
@@ -517,13 +518,14 @@ export async function saveReportPdf(report, { student, date, filename, cover = t
     y += Math.max(leftTall, rightTall);
   }
   // Why it suits and what to think about: one box when there is nothing to warn about.
-  draw.two2 = block => {
-    if (block.care.length) return draw.two({ left: { heading: block.labels.why, items: block.why }, right: { heading: block.labels.care, items: block.care } });
-    const lines = block.why.map(item => wrap(item, 10.6, WIDTH - 16)), height = 17 + lines.reduce((sum, item) => sum + tall(item, 10.6) + 1.4, 0);
+  draw.two2 = (block, small = 0) => {
+    const size = 10.6 - small;
+    if (block.care.length) return draw.two({ small, left: { heading: block.labels.why, items: block.why }, right: { heading: block.labels.care, items: block.care } });
+    const lines = block.why.map(item => wrap(item, size, WIDTH - 16)), height = 17 + lines.reduce((sum, item) => sum + tall(item, size) + 1.4, 0);
     need(height); box(LEFT, y, WIDTH, height, GOOD_SOFT, 4); box(LEFT, y, WIDTH, 10, GOOD, 4); doc.setFillColor(GOOD); doc.rect(LEFT, y + 5, WIDTH, 5, 'F');
     font(12, '#ffffff', 'bold'); doc.text(block.labels.why, LEFT + 5, y + 6.8);
     let top = y + 14;
-    for (const item of lines) { tick(LEFT + 5, top + 0.2, true); write(item, LEFT + 11, top, 10.6); top += tall(item, 10.6) + 1.4; }
+    for (const item of lines) { tick(LEFT + 5, top + 0.2, true); write(item, LEFT + 11, top, size); top += tall(item, size) + 1.4; }
     y += height;
   };
 
