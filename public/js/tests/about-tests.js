@@ -89,7 +89,7 @@ export const ABOUT = {
   },
   psychotype: {
     color: '#7a4a9e', dark: '#48275f', soft: '#f3ebf8',
-    what: L('Психиатр Виктор Пономаренконың «7 радикал» тәсіліне сүйенеді. Радикал — адамның тұрақты қылығы.', 'Опирается на методику «7 радикалов» психиатра Виктора Пономаренко. Радикал — это устойчивая черта поведения.', 'Based on the “7 radicals” of psychiatrist Viktor Ponomarenko. A radical is a stable habit of behaviour.'),
+    what: L('Психиатр Виктор Пономаренконың мінезді жеті түрге бөлетін тәсіліне сүйенеді.', 'Опирается на методику «7 радикалов» психиатра Виктора Пономаренко. Радикал — это устойчивая черта поведения.', 'Based on the “7 radicals” of psychiatrist Viktor Ponomarenko. A radical is a stable habit of behaviour.'),
     finds: L('Мінезіңде қай қылық басым: жарқын, тәртіпті, мақсатшыл, жанашыр, ойшыл, шуақты, сақ.', 'Какая черта сильнее: яркость, порядок, цель, чуткость, мысль, веселье или осторожность.', 'Which trait is stronger: bright, orderly, driven, caring, thoughtful, cheerful or careful.'),
     helps: L('Адамдарға қалай көрінетініңді түсінесің.', 'Поймёшь, каким тебя видят люди.', 'You understand how people see you.'),
     limit: L('Бұл ауру анықтайтын тест емес. Ғылыми дәлелі де аз.', 'Это не медицинский тест, и научных подтверждений у него мало.', 'This is not a medical test, and its scientific support is limited.'),

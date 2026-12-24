@@ -6,7 +6,7 @@ import { L, fillT, lower, stages } from '../profile.js?v=81';
 const SH = 'star';
 // answers = how brightly the star shines for you
 const ANS = [
-  [0, L('Мүлде мен туралы емес', 'Совсем не про меня', 'Not me at all'), '#5b6890', '#2a3258', 44],
+  [0, L('Маған мүлде ұқсамайды', 'Совсем не про меня', 'Not me at all'), '#5b6890', '#2a3258', 44],
   [1, L('Сирек', 'Редко', 'Rarely'), '#7d8fc4', '#3b4a85', 50],
   [2, L('Жиі', 'Часто', 'Often'), '#e9c56a', '#9a7020', 56],
   [3, L('Дәл мен!', 'Точно про меня!', 'That’s me!'), '#ffe08a', '#e09a10', 64],
@@ -220,9 +220,9 @@ export const ENNEA = {
     'Look at the night sky over the steppe: nine stars show nine paths. Each path is an inner driving force — fairness, love, knowledge… Mark how true each statement is for you. After three constellations you’ll see which star guides you. 63 statements, 10–12 minutes.'),
   progressArt: constellation,
   levels: stages(QS, SKY.map((s) => s[1]),
-    [L('Бірінші шоқжұлдыз жанды! Сәл демал — көзіңді жұмып, терең тыныс ал.', 'Первое созвездие зажглось! Немного отдохни — закрой глаза и глубоко вдохни.', 'The first constellation is lit! Rest a moment — close your eyes and breathe.'),
-      L('Екінші шоқжұлдыз жанды. Тоғыз жолдың суреті айқындала бастады!', 'Второе созвездие зажглось. Картина девяти путей проясняется!', 'The second constellation is lit. The nine paths are getting clearer!'),
-      L('Аспан толық жанды — сенің жұлдызың табылды!', 'Небо полностью зажглось — твоя звезда найдена!', 'The whole sky is lit — your star is found!')], ['star', 'moon', 'compass'], 'star'),
+    [L('Бірінші бөлім бітті! Сәл демал, көзіңді жұмып, терең тыныс ал.', 'Первое созвездие зажглось! Немного отдохни — закрой глаза и глубоко вдохни.', 'The first constellation is lit! Rest a moment — close your eyes and breathe.'),
+      L('Екінші бөлім бітті. Аз қалды!', 'Второе созвездие зажглось. Картина девяти путей проясняется!', 'The second constellation is lit. The nine paths are getting clearer!'),
+      L('Бәріне жауап бердің!', 'Небо полностью зажглось — твоя звезда найдена!', 'The whole sky is lit — your star is found!')], ['star', 'moon', 'compass'], 'star'),
   score(answers) {
     const pct = {};
     ORDER.forEach((t) => {
