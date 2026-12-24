@@ -56,6 +56,7 @@ const PAGES = [
   ...codes.map((code) => ({ hash: `#/specialties/${code}`, path: `mamandyq/${code.toLowerCase()}/`, kind: 'career', id: code })),
   { hash: '#/universities', path: 'universitet/', kind: 'universities' },
   ...Object.keys(universities).map((id) => ({ hash: `#/universities/${id}`, path: `universitet/${id.toLowerCase()}/`, kind: 'university', id })),
+  { hash: '#/universities/double', path: 'universitet/qos-diplom/', kind: 'double' },
   { hash: '#/grants', path: 'grant/', kind: 'grants' },
   { hash: '#/applicant', path: 'talapker/', kind: 'applicant' },
 ];
@@ -72,6 +73,7 @@ const WORDS = {
       career: (name, text, code) => [`${name} (${code}): грант балы, айлығы, университеттер`, text],
       universities: () => ['Қазақстан университеттері: мамандықтары, өту балы, бағасы', 'Қазақстандағы 95 университет: мамандықтары, грант балдары, оқу ақысы, жатақханасы және қабылдау комиссиясының байланысы.'],
       university: (name, text) => [`${name}: мамандықтары, өту балы, оқу ақысы`, text],
+      double: () => ['Қос дипломды бағдарлама: университеттер, шарттар', 'Қазақстанда екі диплом алу жолы: қос диплом деген не, қалай түседі, қанша тұрады, қай университетте бар, студенттер не дейді.'],
       grants: () => ['Грант және ҰБТ 2027: балдар, күндер, квота', 'Грант деген не, ҰБТ қалай өтеді, қанша балл керек, қашан және қалай тапсырасың, квота кімге беріледі.'],
       applicant: () => ['Талапкерге: құжаттар, күндер, не істеу керек', 'Университетке түсетін оқушы не істеуі керек: ҰБТ-ға тіркелу, грантқа өтініш, құжаттар және күндер.'],
     },
@@ -85,6 +87,7 @@ const WORDS = {
       career: (name, text, code) => [`${name} (${code}): баллы на грант, зарплата, вузы`, text],
       universities: () => ['Университеты Казахстана: специальности, баллы, цены', '95 университетов Казахстана: специальности, баллы на грант, стоимость, общежитие и контакты приёмной комиссии.'],
       university: (name, text) => [`${name}: специальности, проходной балл, стоимость`, text],
+      double: () => ['Двойной диплом: вузы Казахстана, условия', 'Как получить два диплома в Казахстане: что это такое, как поступить, сколько стоит, в каких вузах есть и что говорят студенты.'],
       grants: () => ['Грант и ЕНТ 2027: баллы, даты, квоты', 'Что такое грант, как проходит ЕНТ, сколько нужно баллов, когда и как подавать заявление и кому положена квота.'],
       applicant: () => ['Абитуриенту: документы, даты, что делать', 'Что делать поступающему: регистрация на ЕНТ, заявление на грант, документы и даты.'],
     },
@@ -107,7 +110,7 @@ async function take({ hash, kind, paths, prefix, up, lang, intro }) {
   const name = page.querySelector('h1').textContent.trim();
   const text = (kind === 'career' ? page.querySelector('.sp-sec p') : page.querySelector('.tp-uni-hero ~ section p'))?.textContent.trim() || '';
   // Today's countdown is wrong tomorrow; the rest of the list needs scripts.
-  page.querySelectorAll('.ag-now, .tp-filters, .tp-quick, .ag-calc, #univ-count, #univ-query, .sp-back, .tp-back, .sp-regs, .uc-tools, dialog, script, select, input, [data-step], [data-job], [data-close], [hidden]').forEach((el) => el.remove());
+  page.querySelectorAll('.ag-now, #un-score, .dd-find, #dd-count, .tp-filters, .tp-quick, .ag-calc, #univ-count, #univ-query, .sp-back, .tp-back, .sp-regs, .uc-tools, dialog, script, select, input, [data-step], [data-job], [data-close], [hidden]').forEach((el) => el.remove());
   page.querySelectorAll('[data-go]').forEach((link) => { if (link.matches('a')) { link.setAttribute('href', '#' + link.dataset.go); link.removeAttribute('data-go'); } });
   page.querySelectorAll('.pic42').forEach((button) => {
     const photo = document.createElement('div');

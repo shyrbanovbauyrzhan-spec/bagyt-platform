@@ -22,6 +22,10 @@ export const SOURCES = {
   feeFree: ['https://el.kz/2027-zhyly-ubt-qay-kunderi-otedi_400056014/', ['El.kz: ҰБТ-2027 күндері', 'El.kz: даты ЕНТ-2027', 'El.kz: UNT 2027 dates']],
   main2026: ['https://dknews.kz/kz/kazak-tilindegi-makalalar/392623-kazakstanda-negizgi-ubt-2026-bastaldy-neni-bilu-kerek', ['DKNews: негізгі ҰБТ-2026', 'DKNews: основное ЕНТ-2026', 'DKNews: main UNT 2026']],
   loan: ['https://stan.kz/qazaqstanda-bilim-alu-usin-kimder-nesie-rasimdei-alady-441632', ['Stan.kz: оқу несиесін кім ала алады', 'Stan.kz: кто может взять кредит на учёбу', 'Stan.kz: who can get a student loan']],
+  stipend2027: ['https://bizmedia.kz/2026-12-23-stipendii-v-kazahstane-v-2027-godu-komu-zaplatyat-bolshe-i-za-chto-mogut-lishit-vyplat/', ['Bizmedia.kz: 2027 жылғы стипендия', 'Bizmedia.kz: стипендии 2027 года', 'Bizmedia.kz: stipends in 2027']],
+  college2026: ['https://time.kz/news/society/2026/06/22/v-kazahstane-25-iyunya-startuet-priem-dokumentov-v-kolledzhi', ['Time.kz: колледждерге қабылдау, 2026', 'Time.kz: приём в колледжи, 2026', 'Time.kz: college admission, 2026']],
+  otherGrants: ['https://orda.kz/gosgrant-ne-dostalsja-kakie-esche-varianty-uchitsja-besplatno-est-u-abiturientov-kazahstana-417590/', ['Orda.kz: мемлекеттік гранттан бөлек тегін жолдар, 2026', 'Orda.kz: бесплатная учёба без госгранта, 2026', 'Orda.kz: free study without the state grant, 2026']],
+  fundGrants: ['https://qazaqstanhalqyna.kz/ru/press/1163-qh_press_grants_kz.html', ['«Қазақстан халқына» қорының гранттары', 'Гранты фонда «Қазақстан халқына»', 'Qazaqstan Khalqyna fund grants']],
   attempts2026: ['https://ru.elordainfo.kz/obrazovaniye/stali-izvestny-daty-osnovnogo-ent-2026', ['Elorda Info: негізгі ҰБТ-ның екі мүмкіндігі', 'Elorda Info: две попытки основного ЕНТ', 'Elorda Info: two attempts at the main UNT']],
 };
 export const REGISTER = 'https://app.testcenter.kz/';
