@@ -34,6 +34,7 @@ const groupTitle = (groups, key) => tr(groups[key]) || key;
 const linksSections = [
   ['#/specialties', ['Мамандықтар','Профессии','Careers']],
   ['#/universities', ['Университеттер','Университеты','Universities']],
+  ['#/grants', ['Грант және ҰБТ','Грант и ЕНТ','Grants and UNT']],
   ['#/applicant', ['Талапкер','Абитуриент','Applicants']],
 ];
 export const compareNav = active => `<nav class="ad-quick" aria-label="${label('Оқу бағытын таңдау','Выбор обучения','Study navigation')}">${linksSections.map(([address, title]) =>

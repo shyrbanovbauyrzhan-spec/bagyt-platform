@@ -58,7 +58,7 @@ function navItems() {
     ['#/specialties', 'case', t('nav_specialties')],
     ['#/universities', 'uni', t('nav_universities')],
     ['#/applicant', 'uni', tr(['Талапкер', 'Абитуриент', 'Applicants'])],
-    ['#/grants', 'chart', t('nav_grants')],
+    ['#/grants', 'chart', tr(['Грант және ҰБТ', 'Грант и ЕНТ', 'Grants and UNT'])],
     ['#/games', 'puzzle', tr(['Ойындар', 'Игры', 'Games'])],
   ];
   if (state.me) {
@@ -1081,15 +1081,13 @@ views.universities = async (id, group) => {
 };
 views.applicant = async () => {
   const hash = location.hash;
-  const { showApplicant } = await import('./applicant.js?v=61');
+  const { showApplicant } = await import('./applicant.js?v=76');
   if (hash === location.hash) showApplicant(app());
 };
 views.grants = async () => {
   const hash = location.hash;
-  const ok = state.me && (state.me.role === 'admin' || (await myAccess()).some((c) => c.kind === 'grant'));
-  if (hash !== location.hash) return;
-  app().innerHTML = `<div class="page-head"><h1>${t('nav_grants')}</h1></div>
-    <section class="surface pad"><p>${ok ? t('catalog_soon') : '🔒 ' + t('grant_locked')}</p></section>`;
+  const { showGrants } = await import('./grants.js?v=76');
+  if (hash === location.hash) showGrants(app());
 };
 
 // ---------- chat
@@ -1720,7 +1718,7 @@ async function route() {
   document.body.classList.toggle('landing', !!document.querySelector('#app > .ld') && !state.me && onHome());
   const view = views[name || 'home'] || views.home;
   const hash = location.hash;
-  const isEducation = ['specialties','universities','applicant'].includes(name);
+  const isEducation = ['specialties','universities','applicant','grants'].includes(name);
   const isPublic = isEducation || ['', 'home', 'games'].includes(name);
   if (!isPublic && authStatus !== 'ready') {
     const pending = authStatus === 'loading';
@@ -1848,7 +1846,7 @@ async function startAuth() {
     console.warn(error);
   }
   const name = (location.hash || '#/').split('/')[1];
-  if (['specialties','universities','applicant','games'].includes(name) && !state.me) return;
+  if (['specialties','universities','applicant','grants','games'].includes(name) && !state.me) return;
   if (['', 'home'].includes(name) && !state.me && document.body.classList.contains('landing')) return;
   route();
 }
