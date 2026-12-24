@@ -3,7 +3,7 @@
 import { TESTS, getLang } from '../i18n.js?v=83';
 import { MAIN_TESTS, testName } from '../test-plan.js?v=83';
 import { ABOUT } from '../tests/about-tests.js?v=83';
-import { specGroups, specUniversityNames } from '../spec/view.js?v=84';
+import { specGroups, specUniversityNames } from '../spec/view.js?v=85';
 import careerVisuals from '../spec/career-visuals.js?v=58';
 import { say } from './test-sections.js?v=83';
 import { testSection } from './test-report.js?v=83';

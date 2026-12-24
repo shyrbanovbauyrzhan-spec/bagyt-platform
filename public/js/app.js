@@ -735,7 +735,7 @@ views.consultation = async (studentId, draw) => {
       id === me.id ? { data: me } : sb.from('profiles').select('id,first_name,last_initial,counselor_id,counselor_confirmed').eq('id', id).maybeSingle(),
       sb.from('test_sessions').select('test_key,status,result,answers,completed_at').eq('user_id', id).eq('status', 'completed').order('completed_at', { ascending: false }),
       loadTestResources(),
-      import('./insight/report.js?v=84'), import('./insight/blocks.js?v=83'), import('./insight/share-card.js?v=83'),
+      import('./insight/report.js?v=85'), import('./insight/blocks.js?v=83'), import('./insight/share-card.js?v=83'),
       sb.from('promo_codes').select('allowed_tests').eq('assigned_to', id).eq('kind', 'tests'),
     ]), 20000);
   if (location.hash !== hash || state.me?.id !== me.id) return;
@@ -989,7 +989,7 @@ function bindRetake() {
 /** `known` is the road of tests when the caller has it already, which saves two requests. */
 async function showResult(def, sess, known) {
   const hash = location.hash, owner = state.me;
-  const [{ testReport }, { sectionHtml, bindReport }] = await withDeadline(Promise.all([import('./insight/report.js?v=84'), import('./insight/blocks.js?v=83')]), 20000);
+  const [{ testReport }, { sectionHtml, bindReport }] = await withDeadline(Promise.all([import('./insight/report.js?v=85'), import('./insight/blocks.js?v=83')]), 20000);
   const [report, path] = await Promise.all([testReport(def.key, sess, testResources, owner), known || loadPath(def.key)]);
   const step = path ? nextStep(path) : '';
   if (location.hash !== hash || state.me?.id !== owner.id) return;
@@ -1008,7 +1008,7 @@ async function showResult(def, sess, known) {
 views.specialties = async (mode, next, detail) => {
   const hash = location.hash;
   if (/^BM?\d{3}$/.test(mode || '')) {
-    const { specGroups, specPage } = await import('./spec/view.js?v=84');
+    const { specGroups, specPage } = await import('./spec/view.js?v=85');
     if (hash !== location.hash) return;
     if (specGroups().some(group => group.code === mode)) {
       const lang = getLang();
@@ -1034,7 +1034,7 @@ views.specialties = async (mode, next, detail) => {
       return;
     }
   }
-  const { careerCatalog } = await import('./career-catalog60.js?v=84');
+  const { careerCatalog } = await import('./career-catalog60.js?v=85');
   const byInterest = mode === 'riasec';
   let result;
   if (byInterest && sb && state.me) {
@@ -1049,17 +1049,17 @@ views.specialties = async (mode, next, detail) => {
 };
 views.universities = async (id, group) => {
   const hash = location.hash;
-  const { showUniversities } = await import('./university-directory.js?v=84');
+  const { showUniversities } = await import('./university-directory.js?v=85');
   if (hash === location.hash) await showUniversities(app(), id, group);
 };
 views.applicant = async () => {
   const hash = location.hash;
-  const { showApplicant } = await import('./applicant.js?v=84');
+  const { showApplicant } = await import('./applicant.js?v=85');
   if (hash === location.hash) showApplicant(app());
 };
 views.grants = async () => {
   const hash = location.hash;
-  const { showGrants } = await import('./grants.js?v=84');
+  const { showGrants } = await import('./grants.js?v=85');
   if (hash === location.hash) showGrants(app());
 };
 
@@ -1904,8 +1904,8 @@ startAuth();
 window.addEventListener('load', () => setTimeout(async () => {
   if (navigator.connection?.saveData) return;
   try {
-    await import('./university-directory.js?v=84');
-    await import('./career-catalog60.js?v=84');
+    await import('./university-directory.js?v=85');
+    await import('./career-catalog60.js?v=85');
     if (state.me) await loadTestResources();
   } catch { /* Each section loads its own files when it is opened. */ }
 }, 2500));
