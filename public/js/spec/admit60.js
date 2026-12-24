@@ -1,4 +1,4 @@
-import { grantLabels as labels, grantTrend, grantCountChart, quotaTable } from './grant-visuals.js';
+import { grantLabels as labels, grantTrend, grantCountChart, quotaTable } from './grant-visuals.js?v=83';
 const years = [2024, 2025, 2026];
 
 // Arts groups run by a few universities: no public list gives their grant scores
@@ -31,7 +31,7 @@ export function admissions(data, tr, esc, subjects, code, maxima = {}, counts = 
     ${grantCountChart(counts)}
     ${quotas.map(key => `<details class="sp-quota">
       <summary>${tr(labels[key])}</summary>
-      ${years.filter(year=>data.quotas[key].some(row=>row[0]===year)).reverse().map((year,index)=>`<details class="ad-programme" ${index===0?'open':''}><summary>${year}</summary>${quotaTable(data.quotas[key].filter(row=>row[0]===year), maxima[key])}</details>`).join('')}
+      ${years.filter(year=>data.quotas[key].some(row=>row[0]===year)).reverse().map((year,index)=>`<details class="tp-programme" ${index===0?'open':''}><summary>${year}</summary>${quotaTable(data.quotas[key].filter(row=>row[0]===year), maxima[key])}</details>`).join('')}
     </details>`).join('')}
     <p class="sp-note">${tr(['Құжат тапсырудың шекті балын ЖОО-дан нақтыла. Сызықша сол жылға немесе ЖОО-ға сан жарияланбағанын білдіреді.', 'Порог подачи документов уточняй в вузе. Прочерк означает, что число для года или вуза не опубликовано.', 'Check the application threshold with the university. A dash indicates an unpublished figure for the year or university.'])}</p>
   </section>`;

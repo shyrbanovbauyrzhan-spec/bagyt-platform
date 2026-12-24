@@ -1008,7 +1008,7 @@ async function showResult(def, sess, known) {
 views.specialties = async (mode, next, detail) => {
   const hash = location.hash;
   if (/^BM?\d{3}$/.test(mode || '')) {
-    const { specGroups, specPage } = await import('./spec/view.js?v=82');
+    const { specGroups, specPage } = await import('./spec/view.js?v=83');
     if (hash !== location.hash) return;
     if (specGroups().some(group => group.code === mode)) {
       const lang = getLang();
@@ -1049,17 +1049,17 @@ views.specialties = async (mode, next, detail) => {
 };
 views.universities = async (id, group) => {
   const hash = location.hash;
-  const { showUniversities } = await import('./university-directory.js?v=82');
+  const { showUniversities } = await import('./university-directory.js?v=83');
   if (hash === location.hash) await showUniversities(app(), id, group);
 };
 views.applicant = async () => {
   const hash = location.hash;
-  const { showApplicant } = await import('./applicant.js?v=82');
+  const { showApplicant } = await import('./applicant.js?v=83');
   if (hash === location.hash) showApplicant(app());
 };
 views.grants = async () => {
   const hash = location.hash;
-  const { showGrants } = await import('./grants.js?v=82');
+  const { showGrants } = await import('./grants.js?v=83');
   if (hash === location.hash) showGrants(app());
 };
 
@@ -1904,7 +1904,7 @@ startAuth();
 window.addEventListener('load', () => setTimeout(async () => {
   if (navigator.connection?.saveData) return;
   try {
-    await import('./university-directory.js?v=82');
+    await import('./university-directory.js?v=83');
     await import('./career-catalog60.js?v=82');
     if (state.me) await loadTestResources();
   } catch { /* Each section loads its own files when it is opened. */ }

@@ -1,6 +1,6 @@
 // The applicant's road from choosing subjects to enrolment. What a grant and the ҰБТ are is explained in grants.js.
 import { tr } from './i18n.js?v=82';
-import { compareNav } from './university-directory.js?v=82';
+import { compareNav } from './university-directory.js?v=83';
 import { tests, admission, period, phase, todayBox, datesNote, sourceList, REGISTER, APPLY } from './admission-dates.js?v=82';
 
 const store = {
@@ -8,7 +8,7 @@ const store = {
   set: (key, value) => { try { localStorage.setItem(key, value); } catch { /* The page works without saving. */ } },
 };
 const testOf = (key) => tests.find((x) => x.key === key);
-const more = (title, body) => `<details class="ad-programme"><summary>${tr(title)}</summary><div class="ad-programme-inner">${body}</div></details>`;
+const more = (title, body) => `<details class="tp-programme"><summary>${tr(title)}</summary><div class="tp-programme-inner">${body}</div></details>`;
 const list = (rows) => `<ul class="ag-list">${rows.map((x) => `<li>${tr(x)}</li>`).join('')}</ul>`;
 
 const WHO = [
@@ -80,26 +80,26 @@ const stepHtml = ({ at, title, text, link }) => {
   const now = at ? phase(at) : '';
   const badge = { open: ['Қазір', 'Сейчас', 'Now'], over: ['Өтті', 'Прошло', 'Over'] }[now];
   const outside = link?.[0].startsWith('http');
-  return `<li class="${now}"><span class="ad-time">${at ? period(at) : tr(['Қазірден бастап', 'Уже сейчас', 'From now'])}${badge ? ` <em>${tr(badge)}</em>` : ''}</span><h3>${tr(title)}</h3><p>${tr(text)}</p>${link ? `<p><a href="${link[0]}"${outside ? ' target="_blank" rel="noopener noreferrer"' : ''}>${tr(link[1])} ${outside ? '↗' : '→'}</a></p>` : ''}</li>`;
+  return `<li class="${now}"><span class="tp-time">${at ? period(at) : tr(['Қазірден бастап', 'Уже сейчас', 'From now'])}${badge ? ` <em>${tr(badge)}</em>` : ''}</span><h3>${tr(title)}</h3><p>${tr(text)}</p>${link ? `<p><a href="${link[0]}"${outside ? ' target="_blank" rel="noopener noreferrer"' : ''}>${tr(link[1])} ${outside ? '↗' : '→'}</a></p>` : ''}</li>`;
 };
 
 export function showApplicant(root) {
-  root.innerHTML = `<div class="ad-wrap ag">${compareNav('#/applicant')}
-    <header class="surface pad ad-hero"><h1>${tr(['Талапкер', 'Абитуриент', 'Applicants'])}</h1>
+  root.innerHTML = `<div class="tp-wrap ag">${compareNav('#/applicant')}
+    <header class="surface pad tp-hero"><h1>${tr(['Талапкер', 'Абитуриент', 'Applicants'])}</h1>
       <p>${tr(['Мамандық таңдаудан студент болғанға дейін қай айда не істейсің, ретімен жаздық.', 'Что и когда делать, от выбора профессии до зачисления, по порядку.', 'What to do and when, from choosing a career to enrolment.'])}</p></header>
     ${todayBox()}
     <section class="surface pad"><h2>${tr(['Сен қай кезеңдесің?', 'На каком ты этапе?', 'Where are you now?'])}</h2>
-      <div class="ad-quick" id="ap-who">${WHO.map((x) => `<button type="button" class="btn ghost" data-who="${x.key}">${tr(x.name)}</button>`).join('')}</div>
+      <div class="tp-quick" id="ap-who">${WHO.map((x) => `<button type="button" class="btn ghost" data-who="${x.key}">${tr(x.name)}</button>`).join('')}</div>
       <div id="ap-tips" aria-live="polite"></div></section>
     <section class="surface pad"><h2>${tr(['2027 жылы түсетіндерге жол', 'Путь поступающих в 2027 году', 'The road for 2027 entrants'])}</h2>
-      <ol class="ad-timeline">${steps().map(stepHtml).join('')}</ol>${datesNote()}</section>
-    <div class="ad-columns">
+      <ol class="tp-timeline">${steps().map(stepHtml).join('')}</ol>${datesNote()}</section>
+    <div class="tp-columns">
       <section class="surface pad"><h2>${tr(['Құжаттарым дайын ба?', 'Все ли документы готовы?', 'Are my documents ready?'])}</h2>
         <p id="ap-count" role="status"></p>
-        <ul class="ad-checklist">${DOCS.map(([key, name]) => `<li><label><input type="checkbox" data-doc="${key}"> <span>${tr(name)}</span></label></li>`).join('')}</ul>
+        <ul class="tp-checklist">${DOCS.map(([key, name]) => `<li><label><input type="checkbox" data-doc="${key}"> <span>${tr(name)}</span></label></li>`).join('')}</ul>
         <p class="ag-note">${tr(['Белгілерің осы құрылғыда сақталады. Толық тізімді өз университетіңнен сұра.', 'Отметки хранятся на этом устройстве. Полный список уточни в своём вузе.', 'Your ticks are saved on this device. Ask your university for the full list.'])}</p></section>
       <section class="surface pad"><h2>${tr(['Үш балды шатастырма', 'Не путай три балла', 'Three different scores'])}</h2>
-        <dl class="ad-terms"><dt>${tr(['Шекті балл', 'Пороговый балл', 'Threshold'])}</dt><dd>${tr(['Бұдан төмен болса, құжатыңды алмайды. Көп университетте 50, ұлттық университеттерде 65.', 'Ниже него документы не примут. В большинстве вузов 50, в национальных 65.', 'Below it you cannot apply: 50 at most universities, 65 at national ones.'])}</dd>
+        <dl class="tp-terms"><dt>${tr(['Шекті балл', 'Пороговый балл', 'Threshold'])}</dt><dd>${tr(['Бұдан төмен болса, құжатыңды алмайды. Көп университетте 50, ұлттық университеттерде 65.', 'Ниже него документы не примут. В большинстве вузов 50, в национальных 65.', 'Below it you cannot apply: 50 at most universities, 65 at national ones.'])}</dd>
           <dt>${tr(['Грантқа өткен балл', 'Проходной балл на грант', 'Grant score'])}</dt><dd>${tr(['Осы мамандыққа грантпен түскендердің ең төменгі балы. Жыл сайын өзгереді, алдын ала ешкім білмейді.', 'Самый низкий балл среди получивших грант на эту специальность. Каждый год он новый, заранее его никто не знает.', 'The lowest score that won a grant in this field. It changes every year and nobody knows it in advance.'])}</dd>
           <dt>${tr(['Университеттің өз балы', 'Балл самого вуза', 'The university’s own score'])}</dt><dd>${tr(['Кей университет ақылы оқуға да, грантқа да шекті балдан жоғары талап қояды.', 'Некоторые вузы требуют больше порогового балла и на грант, и на платное.', 'Some universities ask for more than the threshold, for grants and paid places alike.'])}</dd></dl>
         <p><a class="btn ghost" href="#/grants">${tr(['Балымды тексеру', 'Проверить мой балл', 'Check my score'])}</a></p></section></div>
@@ -128,7 +128,7 @@ export function showApplicant(root) {
   const choose = (key) => {
     const who = WHO.find((x) => x.key === key);
     if (!who) return;
-    for (const b of root.querySelectorAll('[data-who]')) { b.classList.toggle('ad-active', b.dataset.who === key); b.setAttribute('aria-pressed', b.dataset.who === key); }
+    for (const b of root.querySelectorAll('[data-who]')) { b.classList.toggle('tp-active', b.dataset.who === key); b.setAttribute('aria-pressed', b.dataset.who === key); }
     tips.innerHTML = list(who.tips);
     store.set('bagyt-applicant-who', key);
   };

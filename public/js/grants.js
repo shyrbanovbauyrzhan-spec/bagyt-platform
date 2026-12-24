@@ -1,11 +1,11 @@
 // Grants and the ҰБТ explained for students, parents and teachers. Open to everyone, no promo code.
 import { tr } from './i18n.js?v=82';
-import { compareNav } from './university-directory.js?v=82';
+import { compareNav } from './university-directory.js?v=83';
 import { tests, period, phase, todayBox, datesNote, sourceList, REGISTER, APPLY } from './admission-dates.js?v=82';
 
 const out = (url, text) => `<a href="${url}" target="_blank" rel="noopener noreferrer">${tr(text)} ↗</a>`;
 const list = (rows) => `<ul class="ag-list">${rows.map((x) => `<li>${tr(x)}</li>`).join('')}</ul>`;
-const more = (title, body) => `<details class="ad-programme"><summary>${tr(title)}</summary><div class="ad-programme-inner">${body}</div></details>`;
+const more = (title, body) => `<details class="tp-programme"><summary>${tr(title)}</summary><div class="tp-programme-inner">${body}</div></details>`;
 
 const PARTS = [
   ['ag-grant', ['Грант деген не', 'Что такое грант', 'What a grant is']],
@@ -54,10 +54,10 @@ const testCard = (x) => {
 };
 
 export function showGrants(root) {
-  root.innerHTML = `<div class="ad-wrap ag">${compareNav('#/grants')}
-    <header class="surface pad ad-hero"><h1>${tr(['Грант және ҰБТ', 'Грант и ЕНТ', 'Grants and the UNT'])}</h1>
+  root.innerHTML = `<div class="tp-wrap ag">${compareNav('#/grants')}
+    <header class="surface pad tp-hero"><h1>${tr(['Грант және ҰБТ', 'Грант и ЕНТ', 'Grants and the UNT'])}</h1>
       <p>${tr(['Грант дегеніміз не, оған қанша балл керек, ҰБТ қашан және қайда өтеді. Бәрін жай тілмен түсіндірдік.', 'Что такое грант, сколько баллов нужно, когда и где сдают ЕНТ. Объясняем простыми словами.', 'What a grant is, what score you need, when and where the UNT takes place, in plain words.'])}</p>
-      <div class="ad-quick">${PARTS.map(([id, name]) => `<button type="button" class="btn ghost" data-go="${id}">${tr(name)}</button>`).join('')}</div></header>
+      <div class="tp-quick">${PARTS.map(([id, name]) => `<button type="button" class="btn ghost" data-go="${id}">${tr(name)}</button>`).join('')}</div></header>
     ${todayBox()}
 
     <section class="surface pad" id="ag-grant"><h2>${tr(['Грант деген не?', 'Что такое грант?', 'What is a grant?'])}</h2>
@@ -132,7 +132,7 @@ export function showGrants(root) {
 
     <section class="surface pad ag-end"><h2>${tr(['Енді не істеймін?', 'Что делать дальше?', 'What next?'])}</h2>
       <p>${tr(['Қай айда не істеу керегін «Талапкер» бөлімінде ретімен жаздық.', 'Что и в каком месяце делать, по порядку расписано в разделе «Абитуриент».', 'The Applicants section lists what to do month by month.'])}</p>
-      <p class="ad-quick"><a class="btn" href="#/applicant">${tr(['Қадамдарды көру', 'Посмотреть шаги', 'See the steps'])}</a><a class="btn ghost" href="#/universities">${tr(['Университет таңдау', 'Выбрать университет', 'Choose a university'])}</a></p></section>
+      <p class="tp-quick"><a class="btn" href="#/applicant">${tr(['Қадамдарды көру', 'Посмотреть шаги', 'See the steps'])}</a><a class="btn ghost" href="#/universities">${tr(['Университет таңдау', 'Выбрать университет', 'Choose a university'])}</a></p></section>
     ${sourceList(['untRules', 'grantRules', 'admissionRules', 'medicine', 'january', 'admission2026', 'grants2026', 'winners2026', 'counts2026', 'choices', 'quotas', 'stipend', 'work', 'workAviation', 'fee', 'feeFree', 'main2026', 'attempts2026'])}</div>`;
 
   for (const button of root.querySelectorAll('[data-go]')) {

@@ -4,9 +4,9 @@ import { bindGallery } from './role-gallery.js?v=77';
 import { profileSections } from './profile-page.js?v=77';
 import {fees,arts} from './fees43.js?v=75'
 import { universityInfo, cityRu } from './university-info.js';
-import { universityCard, cardStyle } from './university-cards.js';
+import { universityCard, cardStyle } from './university-cards.js?v=83';
 import { occupationWage, wageSource } from './wages.js';
-import {admissions, admissionSources} from './admit60.js?v=75'
+import {admissions, admissionSources} from './admit60.js?v=83'
 import {matchUni} from './focus43.js?v=45'
 import {added,pairs,institutes} from './more.js?v=41';
 import {extended,hfPair,fallbackNames} from './extended.js?v=40';

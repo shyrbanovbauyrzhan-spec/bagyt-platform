@@ -18,12 +18,12 @@ export function grantTrend(scores) {
   if (!types.length) return '';
   const name = tr(['Қазақстан бойынша грантқа өткен ең төменгі балл', 'Минимальный балл на грант по Казахстану', 'Lowest grant score nationwide']);
   const order = [...new Set(types.flatMap(type => Object.keys(scores[type])))].sort();
-  return `<figure class="ad-grant-chart"><figcaption><strong>${name}</strong>
+  return `<figure class="tp-grant-chart"><figcaption><strong>${name}</strong>
     <small>${tr(['Шкала — 140 балл. Әр жыл — өз конкурсының нәтижесі.', 'Шкала — 140 баллов. Каждый год отражает свой конкурс.', 'Scale: 140 points. Each year reflects its own competition.'])}</small></figcaption>
-    <div class="ad-grant-legend">${types.map(type=>`<span class="${type==='RURAL'?'rural':'general'}">${tr(grantLabels[type])}</span>`).join('')}</div>
-    ${order.map(year=>`<div class="ad-chart-year"><strong>${esc(year)}</strong><div>${types.map(type=>{
+    <div class="tp-grant-legend">${types.map(type=>`<span class="${type==='RURAL'?'rural':'general'}">${tr(grantLabels[type])}</span>`).join('')}</div>
+    ${order.map(year=>`<div class="tp-chart-year"><strong>${esc(year)}</strong><div>${types.map(type=>{
       const score=scores[type][year];
-      return `<div class="ad-chart-row"><span class="ad-chart-label">${tr(grantLabels[type])}</span><div class="ad-track"><i class="${type==='RURAL'?'rural':'general'}" style="--fill:${isScore(score)?score / 140 * 100:0}%"></i></div><b>${number(score)}</b></div>`;
+      return `<div class="tp-chart-row"><span class="tp-chart-label">${tr(grantLabels[type])}</span><div class="tp-track"><i class="${type==='RURAL'?'rural':'general'}" style="--fill:${isScore(score)?score / 140 * 100:0}%"></i></div><b>${number(score)}</b></div>`;
     }).join('')}</div></div>`).join('')}</figure>`;
 }
 
@@ -36,7 +36,7 @@ export function quotaTable(rows, maxima = {}, {school = true} = {}) {
     ['Жалпы конкурс мин.','Мин. общего конкурса','General min.'],
     ['Осы квотадағы грант саны','Гранты по квоте','Grants in this quota'],
   ];
-  return `<div class="sp-score-scroll ad-grant-table" tabindex="0" role="region" aria-label="${tr(['Квота нәтижелері','Результаты квоты','Quota results'])}">
+  return `<div class="sp-score-scroll tp-grant-table" tabindex="0" role="region" aria-label="${tr(['Квота нәтижелері','Результаты квоты','Quota results'])}">
     <table class="qt43"><thead><tr>${heads.map(h=>`<th scope="col">${tr(h)}</th>`).join('')}</tr></thead>
     <tbody>${rows.map(([year,id,name,min,general,count])=>`<tr><th scope="row">${esc(year)}</th>
       ${school?`<td><a href="#/universities/${encodeURIComponent(id)}">${esc(name)}</a></td>`:''}
@@ -48,10 +48,10 @@ export function grantCountChart(counts) {
   const years = Object.entries(counts || {}).filter(([, count]) => Number.isInteger(count) && count > 0).sort();
   if (!years.length) return '';
   const max = Math.max(...years.map(([, count]) => count));
-  return `<figure class="ad-grant-chart ad-count-chart"><figcaption>
+  return `<figure class="tp-grant-chart tp-count-chart"><figcaption>
     <strong>${tr(['Жалпы конкурс бойынша грант саны', 'Число грантов по общему конкурсу', 'Grants in the general competition'])}</strong>
     <small>${tr(['Осы топ бойынша дерек бар жылдар.', 'Годы, за которые есть данные по этой группе.', 'Years with data for this programme group.'])}</small>
-  </figcaption>${years.map(([year, count]) => `<div class="ad-count-row">
-    <strong>${esc(year)}</strong><div class="ad-track"><i style="--fill:${count / max * 100}%"></i></div><b>${number(count)}</b>
+  </figcaption>${years.map(([year, count]) => `<div class="tp-count-row">
+    <strong>${esc(year)}</strong><div class="tp-track"><i style="--fill:${count / max * 100}%"></i></div><b>${number(count)}</b>
   </div>`).join('')}</figure>`;
 }
