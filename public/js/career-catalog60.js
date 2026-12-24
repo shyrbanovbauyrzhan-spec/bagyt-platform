@@ -1,4 +1,4 @@
-import { compareNav } from './university-directory.js?v=64';
+import { compareNav } from './university-directory.js?v=75';
 import { additionalInterestProfiles } from './spec/interest-profiles.js';
 import { cards } from './spec/cards.js?v=75';
 import { pageSession } from './startup.js?v=46';
@@ -139,6 +139,11 @@ export function suggestedCareers(result, subjectChoice, limit = 12, skillResult 
     });
 }
 
+let careerIndex = null;
+/** Role titles and grant scores for the list; without them the list still works by name and code. */
+const loadIndex = () => careerIndex ? Promise.resolve(careerIndex) : fetch(new URL('./spec/career-index.json?v=75', import.meta.url))
+  .then(response => response.ok ? response.json() : null).then(data => (careerIndex = data)).catch(() => null);
+
 export function careerCatalog(root, interestResult, resultMode, selection, group) {
   if(selection==='chemistry-physics')selection='biology-chemistry'
   const filter = selection === 'services' || Object.prototype.hasOwnProperty.call(subjectPairs, selection) || Object.prototype.hasOwnProperty.call(subjectNames, selection) ? selection : '';
@@ -157,10 +162,13 @@ export function careerCatalog(root, interestResult, resultMode, selection, group
   const queryMode = resultMode && interestMatch;
   const sectors = Object.keys(catalogFields).map(key => [key, groups.filter(g => g[1] === key).length]).filter(([, count]) => count);
   const plain = !filter && !queryMode;
-  const job = code => cards[code]?.[lang === 'ru' ? 1 : 0] || '';
-  const card = ([code, sector, interests, title]) => {
+  const rolesOf = code => careerIndex?.[code]?.[lang === 'kk' ? 'kk' : 'ru'] || [];
+  // A search by job, such as "дәрігер", shows the jobs that matched; otherwise the card names the best known one.
+  const job = (code, term) => (term && rolesOf(code).filter(role => role.toLocaleLowerCase(lang).includes(term)).slice(0, 2).join(', ')) || cards[code]?.[lang === 'ru' ? 1 : 0] || '';
+  const score = code => { const known = careerIndex?.[code]?.score; return known ? `<small>${tr(['Грант балы', 'Балл на грант', 'Grant score'])}: ${known[0]} (${known[1]})</small>` : ''; };
+  const card = ([code, sector, interests, title], term = '') => {
     const reason = queryMode && interests.length === 2 ? [...interests].map(key => escape(tr(interestNames[key]))).join(' · ') : '';
-    return `<li><a href="#/specialties/${code}" style="--c:${sectorColors[sector] || '#ffe0a0'}"><img src="img/jobs/${code}.webp" width="320" height="256" alt="" loading="lazy" decoding="async"><i>${code}</i><b>${escape(tr(title))}</b>${lang === 'en' ? '' : `<small>${escape(job(code))}</small>`}${reason ? `<small>${reason}</small>` : ''}</a></li>`;
+    return `<li><a href="#/specialties/${code}" style="--c:${sectorColors[sector] || '#ffe0a0'}"><img src="img/jobs/${code}.webp" width="320" height="256" alt="" loading="lazy" decoding="async"><i>${code}</i><b>${escape(tr(title))}</b>${lang === 'en' ? '' : `<small>${escape(job(code, term))}</small>`}${score(code)}${reason ? `<small>${reason}</small>` : ''}</a></li>`;
   };
   root.innerHTML = `
     ${compareNav('#/specialties')}
@@ -202,13 +210,13 @@ export function careerCatalog(root, interestResult, resultMode, selection, group
     const term = query.value.trim().toLocaleLowerCase(lang).replace(/^в(?=\d)/, 'b');
     const fields = groups.filter(([code, sector, , title]) =>
       (!field || sector === field) &&
-      (!term || [code, ...title, ...(cards[code] || []), ...(catalogFields[sector]||[])].some(value => value.toLocaleLowerCase(lang).includes(term))));
+      (!term || [code, ...title, ...(cards[code] || []), ...(catalogFields[sector]||[]), ...rolesOf(code)].some(value => value.toLocaleLowerCase(lang).includes(term))));
     counter.textContent = term || field ? tr([`${fields.length} мамандық табылды`, `Найдено: ${fields.length}`, `${fields.length} found`]) : '';
     fields.sort((a, b) => {
       const difference = queryMode ? (interestMatch(b[2]) ?? -1) - (interestMatch(a[2]) ?? -1) : 0;
       return difference || a[0].localeCompare(b[0], 'en', { numeric: true });
     });
-    grid.innerHTML = fields.map(card).join('') || `<li>${tr(['Ештеңе табылмады. Басқа сөзбен іздеп көр.','Ничего не найдено. Попробуй другое слово.','No matches. Try another word.'])}</li>`;
+    grid.innerHTML = fields.map(item => card(item, term)).join('') || `<li>${tr(['Ештеңе табылмады. Басқа сөзбен іздеп көр.','Ничего не найдено. Попробуй другое слово.','No matches. Try another word.'])}</li>`;
   }
   query.oninput=draw
   query.onkeydown = (event) => { if (event.key === 'Enter') { query.blur(); jump(); } };
@@ -232,4 +240,5 @@ export function careerCatalog(root, interestResult, resultMode, selection, group
     another();
   }
   draw()
+  if (!careerIndex) loadIndex().then(data => { if (data && grid.isConnected) draw(); });
 }

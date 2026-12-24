@@ -21,12 +21,6 @@ export const universityProfiles = {
       "Казахский национальный педагогический университет имени Абая",
       "Abai Kazakh National Pedagogical University"
     ],
-    "address": [
-      "Алматы, Достық даңғылы, 13",
-      "Алматы, проспект Достык, 13",
-      "13 Dostyk Avenue, Almaty"
-    ],
-    "phone": "+7 727 390 60 04",
     "contact": "https://abaiuniversity.edu.kz/kz/2569/page",
     "programs": "https://abaiuniversity.edu.kz/programs",
     "study": [
@@ -69,8 +63,6 @@ export const universityProfiles = {
   },
   '027': {
     title: ['Әл-Фараби атындағы Қазақ ұлттық университеті','Казахский национальный университет имени аль-Фараби','Al-Farabi Kazakh National University'],
-    address: ['Алматы, әл-Фараби даңғылы, 71','Алматы, проспект аль-Фараби, 71','71 Al-Farabi Avenue, Almaty'],
-    phone: '+7 727 377 33 30', email: 'welcome@kaznu.kz',
     contact: 'https://welcome.kaznu.kz/kz/19389/page',
     programs: 'https://welcome.kaznu.kz/kz/',
     intake: { year: '2026–2027', total: 6236, source: 'https://www.farabi.university/news/106498?lang=kz' },
@@ -96,8 +88,6 @@ export const universityProfiles = {
     paid: { year: '2026–2027', source: 'https://astanait.edu.kz/kz/how-to-apply', groups: {
       B042: 70, B044: 70, B049: 75, B057: 70, B058: 70, B059: 70, B062: 70, B063: 70,
     } },
-    address: ['Астана, Мәңгілік Ел даңғылы, 55/1, EXPO, C1 блогы','Астана, проспект Мәңгілік Ел, 55/1, EXPO, блок C1','55/1 Mangilik El Avenue, EXPO Block C1, Astana'],
-    phone: '+7 7172 64 57 10', email: 'admission@astanait.edu.kz',
     contact: 'https://astanait.edu.kz/kz/contacts',
     programs: 'https://astanait.edu.kz/kz/bachelor',
     study: [
@@ -110,8 +100,6 @@ export const universityProfiles = {
   },
   '013': {
     intakeHistory: [{ year: '2025–2026', total: 7000, approximate: true, scope: 'all', source: 'https://enu.kz/kz/news/7662' }],
-    address: ['Астана, Сәтбаев көшесі, 2','Астана, улица Сатпаева, 2','2 Satpayev Street, Astana'],
-    phone: '+7 7172 70 94 50',
     contact: 'https://enu.kz/kz/page/applicants/contacts-of-the-admission-committee',
     programs: 'https://enu.enu.kz/ru/page/applicants/bachelor',
     study: [
@@ -123,8 +111,6 @@ export const universityProfiles = {
     noteSource: 'https://enu.enu.kz/ru/page/applicants/bachelor',
   },
   '024': {
-    address: ['Алматы, Абай даңғылы, 8','Алматы, проспект Абая, 8','8 Abay Avenue, Almaty'],
-    phone: '+7 747 264 08 54', email: 'info@kaznaru.edu.kz',
     contact: 'https://kaznaru.edu.kz/ru/contacts',
     programs: 'https://www.kaznaru.edu.kz/ru/op',
     study: [
@@ -134,12 +120,6 @@ export const universityProfiles = {
     ],
   },
   "026": {
-    "address": [
-      "Алматы, Бөгенбай батыр көшесі, 151",
-      "Алматы, улица Богенбай батыра, 151",
-      "151 Bogenbay Batyr Street, Almaty"
-    ],
-    "phone": "+7 727 338 70 27",
     "contact": "https://kaznmu.edu.kz/Түсушілерге/бакалавриат/",
     "programs": "https://do.kaznmu.edu.kz/bilim-beru-ba-darlamalary/kk-bakalavriat/",
     "study": [
@@ -195,8 +175,6 @@ export const universityProfiles = {
     }
   },
   '029': {
-    address: ['Алматы, Сәтбаев көшесі, 22А','Алматы, улица Сатпаева, 22А','22A Satpayev Street, Almaty'],
-    phone: '+7 700 219 47 29',
     contact: 'https://satbayev.university/kk/contacts',
     programs: 'https://satbayev.university/kk/undergraduate',
     study: [
@@ -209,8 +187,6 @@ export const universityProfiles = {
   },
   '045': {
     intakeHistory: [{ year: '2026–2027', total: 5876, scope: 'all', source: 'https://auezov.edu.kz/news/15176' }],
-    address: ['Шымкент, Тәуке хан даңғылы, 5','Шымкент, проспект Тауке хана, 5','5 Tauke Khan Avenue, Shymkent'],
-    phone: '+7 7252 21 01 41',
     contact: 'https://auezov.edu.kz/kaz/contacts.html',
     programs: 'https://auezov.edu.kz/kaz/study-bachelor.html',
     study: [
@@ -221,8 +197,6 @@ export const universityProfiles = {
     studySource: 'https://auezov.edu.kz/kaz/contacts.html',
   },
   '421': {
-    address: ['Алматы, Төле би көшесі, 59','Алматы, улица Толе би, 59','59 Tole Bi Street, Almaty'],
-    phone: '+7 727 357 42 42', email: 'admission@kbtu.kz',
     contact: 'https://kbtu.edu.kz/kz/khbtu-khabyldau-komyssyiasy',
     programs: 'https://kbtu.edu.kz/ru/priemnaya-komissiya-bakalavriat',
     study: [
@@ -234,8 +208,6 @@ export const universityProfiles = {
     noteSource: 'https://kbtu.edu.kz/kz/khbtu-khabyldau-komyssyiasy',
   },
   '001': {
-    address: ['Астана, Абай көшесі, 47','Астана, улица Абая, 47','47 Abay Street, Astana'],
-    phone: '+7 7172 53 95 12',
     contact: 'https://amu.edu.kz/ru/infocenter/news/15237/',
     programs: 'https://amu.edu.kz/postupayushchim/abiturientam/statistika-priema-dokumentov-na-konkurs-po-platnomu-obucheniyu-na-2025-2026-uchebnyy-god/',
     study: [
@@ -246,7 +218,6 @@ export const universityProfiles = {
     paid: { year: '2026–2027', groups: { B084: 70, B085: 70, BM086: 90, BM087: 100, BM088: 70, BM089: 70 } },
   },
   '021': {
-    address: ['Алматы, Жандосов көшесі, 55','Алматы, улица Жандосова, 55','55 Zhandosov Street, Almaty'],
     contact: 'https://narxoz.edu.kz/Contacts',
     programs: 'https://narxoz.edu.kz/education/bachelor',
     study: [
@@ -256,8 +227,6 @@ export const universityProfiles = {
     ],
   },
   '036': {
-    address: ['Қостанай, Тәуелсіздік көшесі, 118','Костанай, улица Тауелсиздик, 118','118 Tauelsizdik Street, Kostanay'],
-    phone: '+7 7142 54 28 49',
     contact: 'https://www.ksu.edu.kz/kz/enrollee/',
     programs: 'https://www.ksu.edu.kz/kz/enrollee/profilnye-predmety-ent/',
     study: [
@@ -267,7 +236,6 @@ export const universityProfiles = {
     paid: { year: '2026–2027', source: 'https://ksu.edu.kz/kz/rectors-blog/rules/ped-test/?p=10', groups: { B049: 75 } },
   },
   '037': {
-    address: ['Түркістан, Бекзат Саттарханов даңғылы, 29','Туркестан, проспект Бекзата Саттарханова, 29','29 Bekzat Sattarkhanov Avenue, Turkistan'],
     contact: 'https://talapker.ayu.edu.kz/?lang=kk',
     programs: 'https://talapker.ayu.edu.kz/?lang=kk',
     study: [
@@ -278,8 +246,6 @@ export const universityProfiles = {
     intakeHistory: [{ year: '2025–2026', total: 2500, approximate: true, scope: 'firstYear', source: 'https://ayu.edu.kz/ru/haberler/764' }],
   },
   '302': {
-    address: ['Қаскелең, Абылай хан көшесі, 1/1','Каскелен, улица Абылай хана, 1/1','1/1 Abylai Khan Street, Kaskelen'],
-    phone: '+7 727 307 95 65', email: 'info@sdu.edu.kz',
     contact: 'https://sdu.edu.kz/en/contact-us-4/',
     programs: 'https://sdu.edu.kz/akparattyk-zhueler/',
     study: [
@@ -292,8 +258,6 @@ export const universityProfiles = {
     } },
   },
   '034': {
-    address: ['Қызылорда, Назарбаев даңғылы, 15, №5 оқу ғимараты','Кызылорда, проспект Назарбаева, 15, учебный корпус №5','Building 5, 15 Nazarbayev Avenue, Kyzylorda'],
-    phone: '+7 7242 71 07 45',
     contact: 'https://korkyt.edu.kz/article/2704',
     programs: 'https://korkyt.edu.kz/departments/8',
     study: [
@@ -305,7 +269,6 @@ export const universityProfiles = {
     intakeHistory: [{ year: '2025–2026', total: 4252, scope: 'all', source: 'https://korkyt.edu.kz/ru/article/2053' }],
   },
   "002": {
-    "phone": "+7 7172 31 75 56",
     "contact": "https://kazatu.edu.kz/ru/pages/abiturientu/kontaktnye-dannye",
     "programs": "https://kazatu.edu.kz/ru/edu-program/agronomia",
     "study": [
@@ -379,7 +342,6 @@ export const universityProfiles = {
     }
   },
   '005': {
-    email: 'admissions@zhubanov.edu.kz',
     contact: 'https://zhubanov.edu.kz/kk/campus_hw/category/21/',
     programs: 'https://zhubanov.edu.kz/kk/campus_hw/category/11/',
     study: [
@@ -429,8 +391,6 @@ export const universityProfiles = {
     ],
   },
   '031': {
-    address: ['Қарағанды, Университет көшесі, 28','Караганда, улица Университетская, 28','28 Universitetskaya Street, Karaganda'],
-    phone: '+7 7212 35 64 05',
     contact: 'https://buketov.edu.kz/kz/page/contacts',
     programs: 'https://talapker.buketov.edu.kz/',
     study: [
@@ -513,12 +473,6 @@ export const universityProfiles = {
     ],
   },
   "190": {
-    "address": [
-      "Алматы, Манас көшесі, 34/1",
-      "Алматы, улица Манаса, 34/1",
-      "34/1 Manas Street, Almaty"
-    ],
-    "phone": "+7 727 320 00 00",
     "contact": "https://iitu.edu.kz/ru/contacts/",
     "programs": "https://iitu.edu.kz/kk/applicants/bachelor/",
     "study": [
@@ -641,7 +595,6 @@ export const universityProfiles = {
         "B089": 70
       }
     },
-    phone: '+7 7162 72 11 12',
     contact: 'https://shokan.edu.kz/ru/contacts/',
     programs: 'https://shokan.edu.kz/kk/undergraduate/',
     study: [
@@ -774,7 +727,6 @@ export const universityProfiles = {
         "The catalogue lists preschool pedagogy, teacher education and law separately."
       ]
     ],
-    "phone": "+7 7222 55 09 70"
   },
   "143": {
     "contact": "https://tashenev.edu.kz/kz/kabyldau",
@@ -1006,7 +958,6 @@ export const universityProfiles = {
         "Data Science and school informatics teacher training are taught as separate programmes."
       ]
     ],
-    "email": "info@aiu.edu.kz"
   },
   "196": {
     "contact": "https://www.zhanibekov.edu.kz/programs/bachelor/",

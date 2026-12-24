@@ -960,14 +960,14 @@ async function showResult(def, sess, known) {
 views.specialties = async (mode, next, detail) => {
   const hash = location.hash;
   if (/^BM?\d{3}$/.test(mode || '')) {
-    const { specGroups, specPage } = await import('./spec/view.js?v=67');
+    const { specGroups, specPage } = await import('./spec/view.js?v=75');
     if (hash !== location.hash) return;
     if (specGroups().some(group => group.code === mode)) {
       const lang = getLang();
       const [profiles, response, maxima, counts] = await Promise.all([
-        lang === 'en' ? null : withDeadline(fetch(`./js/spec/profiles/${mode}.json?v=67`).then(response =>
+        lang === 'en' ? null : withDeadline(fetch(`./js/spec/profiles/${mode}.json?v=75`).then(response =>
           response.ok ? response.json() : null), 6000).catch(() => null),
-        withDeadline(fetch(`./js/spec/eduser/${mode}.json?v=67`).then(response =>
+        withDeadline(fetch(`./js/spec/eduser/${mode}.json?v=75`).then(response =>
           response.ok ? response.json() : null), 2500).catch(() => null),
         withDeadline(fetch('./js/spec/quota-maxima.json?v=61').then(response =>
           response.ok ? response.json() : {}), 2500).catch(() => ({})),
@@ -993,7 +993,7 @@ views.specialties = async (mode, next, detail) => {
 };
 views.universities = async (id, group) => {
   const hash = location.hash;
-  const { showUniversities } = await import('./university-directory.js?v=64');
+  const { showUniversities } = await import('./university-directory.js?v=75');
   if (hash === location.hash) await showUniversities(app(), id, group);
 };
 views.applicant = async () => {
@@ -1690,7 +1690,7 @@ startAuth();
 window.addEventListener('load', () => setTimeout(async () => {
   if (navigator.connection?.saveData) return;
   try {
-    await import('./university-directory.js?v=64');
+    await import('./university-directory.js?v=75');
     await import('./career-catalog60.js?v=75');
     if (state.me) await loadTestResources();
   } catch { /* Each section loads its own files when it is opened. */ }
