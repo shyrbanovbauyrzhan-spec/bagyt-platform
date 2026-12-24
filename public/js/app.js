@@ -1473,9 +1473,10 @@ async function askDeleteLink(place, link, done) {
   const { students, results } = data[0];
   const remove = (all) => () => sb.rpc('admin_delete_link', { p_slug: link.slug, p_students: all, p_expected: students });
   const name = esc(link.name);
-  if (!students) return askDelete(place, tr([`«${name}» сілтемесі жойылады. Онымен әлі ешкім кірген жоқ.`, `Ссылка «${name}» удалится. По ней ещё никто не заходил.`, `The link “${name}” will be deleted. Nobody has used it yet.`]),
+  const open = link.open ? ' ' + tr(['<b>Бұл сілтеме қазір ашық.</b> Оқушыларға жіберіп қойған болсаңыз, олар енді кіре алмайды.', '<b>Эта ссылка сейчас открыта.</b> Если вы её уже отправили, ученики не смогут по ней войти.', '<b>This link is open.</b> If you have already sent it, students will no longer be able to join.']) : '';
+  if (!students) return askDelete(place, tr([`«${name}» сілтемесі жойылады. Онымен әлі ешкім кірген жоқ.`, `Ссылка «${name}» удалится. По ней ещё никто не заходил.`, `The link “${name}” will be deleted. Nobody has used it yet.`]) + open,
     [{ label: tr(['Иә, жою', 'Да, удалить', 'Yes, delete']), run: remove(false) }], done);
-  askDelete(place, tr([`«${name}» сілтемесімен <b>${students} оқушы</b> кірді, <b>${results} нәтиже</b> бар. Не жоямыз?`, `По ссылке «${name}» зашло учеников: <b>${students}</b>, результатов: <b>${results}</b>. Что удалить?`, `<b>${students} students</b> joined by “${name}”, with <b>${results} results</b>. What should be deleted?`]), [
+  askDelete(place, tr([`«${name}» сілтемесімен <b>${students} оқушы</b> кірді, <b>${results} нәтиже</b> бар. Не жоямыз?`, `По ссылке «${name}» зашло учеников: <b>${students}</b>, результатов: <b>${results}</b>. Что удалить?`, `<b>${students} students</b> joined by “${name}”, with <b>${results} results</b>. What should be deleted?`]) + open, [
     { soft: true, label: tr(['Тек сілтемені жою, оқушылар мен нәтижелер қалсын', 'Только ссылку, ученики и результаты останутся', 'Only the link; keep students and results']), run: remove(false) },
     { word: String(students), label: tr(['Бәрін біржола жою, қайтару мүмкін емес', 'Удалить всё навсегда, вернуть нельзя', 'Delete everything for good']), run: remove(true) },
   ], done);
@@ -1529,7 +1530,8 @@ const linkAddress = (slug) => `${location.origin}${location.pathname}#/s/${slug}
 
 async function adminLinks() {
   const hash = location.hash;
-  const { data: links, error } = await sb.rpc('admin_links');
+  const [{ data: links, error }, { count: unused }] = await Promise.all([sb.rpc('admin_links'),
+    sb.from('promo_codes').select('code', { count: 'exact', head: true }).eq('owner_id', state.me.id).is('assigned_to', null).is('link', null).eq('sign_in', false)]);
   if (hash !== location.hash) return;
   if (error) throw error;
   const choices = [...MAIN_TESTS, ...TESTS.filter((test) => !MAIN_TESTS.includes(test))].filter((test) => !['anketa', 'qabilet'].includes(test.key));
@@ -1547,10 +1549,19 @@ async function adminLinks() {
     ${links.map((l, i) => `<section class="surface pad" data-link="${i}"><div class="row between"><h2>${esc(l.name)}</h2><span class="status ${l.open ? 'ok' : 'bad'}">${l.open ? tr(['Ашық', 'Открыта', 'Open']) : tr(['Жабық', 'Закрыта', 'Closed'])}</span> ${deleteButton('data-do="delete"')}</div>
       <div class="inline"><input readonly value="${esc(linkAddress(l.slug))}"><button class="btn primary" data-do="copy">${t('copy')}</button></div>
       <p><b>${l.used}</b> / ${l.max_codes} ${tr(['промокод алынды', 'промокодов выдано', 'codes given'])} · <b>${l.finished}</b> ${tr(['оқушы бәрін бітірді', 'прошли все тесты', 'finished everything'])}</p>
+      <p class="muted">${tr(['Жасалған күні', 'Создана', 'Created'])}: ${fmtDate(l.created_at)}</p>
       <p class="muted">${l.tests.map((key) => testName(TESTS.find((test) => test.key === key))).map(esc).join(' · ')}</p>
       <p class="row"><a class="btn small" href="#/admin/link/${l.slug}">${tr(['Оқушылар тізімі', 'Список учеников', 'Students'])}</a>
         <button class="btn small ghost" data-do="more">${tr(['Промокод қосу', 'Добавить промокоды', 'Add codes'])}</button>
-        <button class="btn small ghost" data-do="toggle">${l.open ? tr(['Жабу', 'Закрыть', 'Close']) : tr(['Қайта ашу', 'Открыть снова', 'Reopen'])}</button></p></section>`).join('')}`;
+        <button class="btn small ghost" data-do="toggle">${l.open ? tr(['Жабу', 'Закрыть', 'Close']) : tr(['Қайта ашу', 'Открыть снова', 'Reopen'])}</button></p></section>`).join('')}
+    ${unused ? `<section class="surface pad" id="unused"><div class="row between"><h2>${tr(['Қолданылмаған промокодтар', 'Неиспользованные промокоды', 'Unused codes'])} · ${unused}</h2>
+      <button type="button" class="btn small danger">${tr(['Бәрін жою', 'Удалить все', 'Delete all'])}</button></div>
+      <p class="muted">${tr(['Сілтемесіз жасалған, әлі ешкім қолданбаған өз промокодтарыңыз. Профориентологтарға берілгендері бұған кірмейді.', 'Ваши промокоды без ссылки, которыми ещё никто не пользовался. Промокоды профориентологов сюда не входят.', 'Your own codes made without a link that nobody has used. Codes given to counselors are not included.'])}</p></section>` : ''}`;
+  const unusedBox = $('#unused');
+  if (unusedBox) unusedBox.querySelector('.danger').onclick = () => askDelete(unusedBox,
+    tr([`<b>${unused} промокод</b> біржола жойылады. Біреуге беріп қойған болсаңыз, ол енді ашылмайды.`, `Промокодов удалится навсегда: <b>${unused}</b>. Если вы их кому-то отдали, они перестанут работать.`, `<b>${unused} codes</b> will be deleted for good. Any you have handed out will stop working.`]),
+    [{ label: tr(['Иә, жою', 'Да, удалить', 'Yes, delete']), run: () => sb.rpc('admin_delete_unused_codes', { p_expected: unused }) }],
+    () => { if (hash === location.hash) adminLinks().catch(fail); });
   $('#mk').onsubmit = async (e) => {
     e.preventDefault();
     const form = e.currentTarget, button = form.querySelector('button');

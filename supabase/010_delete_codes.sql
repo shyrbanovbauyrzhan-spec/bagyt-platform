@@ -83,7 +83,19 @@ begin
      limit case when p_slug is null then 30 end;
 end $$;
 
+-- Deletes the admin's own ordinary codes that nobody has used; codes held by counselors stay.
+-- p_expected is the number the admin was shown; if it has changed since, nothing is deleted.
+create or replace function public.admin_delete_unused_codes(p_expected int)
+returns void language plpgsql security definer set search_path = public, extensions as $$
+declare n int;
+begin
+  if not is_admin() then raise exception 'admin only'; end if;
+  delete from promo_codes where owner_id = auth.uid() and assigned_to is null and not sign_in and link is null;
+  get diagnostics n = row_count;
+  if n is distinct from p_expected then raise exception 'CHANGED'; end if;  -- undoes the delete
+end $$;
+
 revoke execute on function public.admin_delete_info(text, text), public.admin_delete_code(text, int),
-  public.admin_delete_link(text, boolean, int) from public, anon;
+  public.admin_delete_link(text, boolean, int), public.admin_delete_unused_codes(int) from public, anon;
 grant execute on function public.admin_delete_info(text, text), public.admin_delete_code(text, int),
-  public.admin_delete_link(text, boolean, int) to authenticated;
+  public.admin_delete_link(text, boolean, int), public.admin_delete_unused_codes(int) to authenticated;
