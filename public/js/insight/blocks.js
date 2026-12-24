@@ -30,12 +30,15 @@ const draw = {
   tiles: block => `${head(block)}<div class="rp-tiles n${block.columns || 2}">${block.items.map(item => `<div class="rp-tile${own(item)}${item.badge != null ? ' marked' : ''}"${color(item)}>${item.badge != null ? `<em>${esc(item.badge)}</em>` : ''}<div>${item.title ? `<b>${esc(item.title)}</b>` : ''}${item.text ? `<p>${esc(item.text)}</p>` : ''}</div></div>`).join('')}</div>`,
   two: block => `<div class="rp-two">${side(block.left, 'good')}${side(block.right, 'care')}</div>`,
   cards: block => `<div class="rp-cards">${block.items.map(item => `<button type="button" data-rp-jump="career-${item.number}">${photo(item, 'rp-photo')}<em>${item.number}</em><b>${esc(item.title)}</b><small>${esc(item.field)}</small></button>`).join('')}</div>`,
-  career: block => `<article class="rp-career" id="rp-career-${block.number}"><header>${photo(block, 'rp-photo')}<div><h3><em>${block.number}</em>${esc(block.title)}</h3><small>${esc(block.group)} · ${esc(block.code)}</small><h4>${esc(block.tasks.length || block.process ? block.labels.about : block.labels.does)}</h4>${paras(block.does)}</div></header>
+  // Twelve full pages would be endless on a phone, so each profession opens on a tap.
+  career: block => `<details class="rp-career" id="rp-career-${block.number}"><summary>${photo(block, 'rp-photo')}<h3><em>${block.number}</em>${esc(block.title)}</h3><small>${esc(block.group)} · ${esc(block.code)}</small></summary>
+    <h4>${esc(block.tasks.length || block.process ? block.labels.about : block.labels.does)}</h4>${paras(block.does)}
     ${block.process ? `<h4>${esc(block.labels.process)}</h4><p>${esc(block.process)}</p>` : ''}${block.tasks.length ? `<h4>${esc(block.labels.does)}</h4><ul class="rp-list">${block.tasks.map(task => `<li>${esc(task)}</li>`).join('')}</ul>` : ''}${block.roles.length ? `<h4>${esc(block.labels.roles)}</h4><div class="rp-tiles n2">${block.roles.map(role => `<div class="rp-tile"><div><b>${esc(role.title)}</b><p>${esc(role.task)}</p>${role.place ? `<p><strong>${esc(block.labels.place)}:</strong> ${esc(role.place)}</p>` : ''}</div></div>`).join('')}</div>` : ''}
     <div class="rp-two">${side({ heading: block.labels.why, items: block.why }, 'good')}${block.care.length ? side({ heading: block.labels.care, items: block.care }, 'care') : ''}</div>
+    ${block.subjects ? `<p><strong>${esc(block.labels.subjects)}:</strong> ${esc(block.subjects)}</p>` : ''}
     <div class="rp-grants"><h4>${esc(block.labels.grants)}</h4>${block.grants?.rows?.length ? table(block.labels.grantHead, block.grants.rows) : ''}${block.grants?.note ? `<small>${esc(block.grants.note)}</small>` : ''}</div>
-    <div class="rp-tiles n2">${[block.uni && [block.uni.heading, block.uni.text], block.subjects && [block.labels.subjects, block.subjects], [block.labels.trial, block.trial]].filter(Boolean).map(([title, text]) => `<div class="rp-tile"><div><b>${esc(title)}</b><p>${esc(text)}</p></div></div>`).join('')}</div>
-    <p><a class="link" href="#/specialties/${encodeURIComponent(block.code)}">${tr(['Мамандық бетін ашу', 'Открыть страницу профессии', 'Open the profession page'])} →</a></p></article>`,
+    <div class="rp-tiles n2">${[block.uni && [block.uni.heading, block.uni.text], [block.labels.trial, block.trial]].filter(Boolean).map(([title, text]) => `<div class="rp-tile"><div><b>${esc(title)}</b><p>${esc(text)}</p></div></div>`).join('')}</div>
+    <p><a class="link" href="#/specialties/${encodeURIComponent(block.code)}">${tr(['Мамандық бетін ашу', 'Открыть страницу профессии', 'Open the profession page'])} →</a></p></details>`,
 };
 
 export const sectionHtml = section => `<section class="rp" id="rp-${section.id}" style="--c:${section.color};--d:${section.dark};--s:${section.soft}">
@@ -50,5 +53,9 @@ export const reportHtml = report => {
 };
 
 export function bindReport(root) {
-  root.querySelectorAll('[data-rp-jump]').forEach(control => control.onclick = () => document.getElementById('rp-' + control.dataset.rpJump)?.scrollIntoView({ block: 'start' }));
+  root.querySelectorAll('[data-rp-jump]').forEach(control => control.onclick = () => {
+    const target = document.getElementById('rp-' + control.dataset.rpJump);
+    if (target?.tagName === 'DETAILS') target.open = true;
+    target?.scrollIntoView({ block: 'start' });
+  });
 }
