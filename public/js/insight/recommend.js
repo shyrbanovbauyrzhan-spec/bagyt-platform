@@ -31,9 +31,8 @@ function rateFamily(key, family, latest, model, answers) {
   const object = shiftOf(latest, 'klimov', [family.object]) * 0.6 + (chosenObject(latest) === family.object ? 10 : 0);
   const values = shiftOf(latest, 'values', family.values);
   const work = shiftOf(latest, 'work_prefs', family.work);
-  const score = options[0].score + 0.4 * minds + 0.25 * object + 0.12 * values + 0.12 * work
-    + (dream ? 12 : 0);
-  return { key, family, group: options[0], near: options.slice(1, 4), score, liked: options[0].liked, hard: options[0].hard, dream, minds, object, values, work };
+  const extra = 0.4 * minds + 0.25 * object + 0.12 * values + 0.12 * work + (dream ? 12 : 0), score = options[0].score + extra;
+  return { key, family, group: options[0], near: options.slice(1, 4), all: options.map(option => [option.code, option.score + extra]), score, liked: options[0].liked, hard: options[0].hard, dream, minds, object, values, work };
 }
 
 /** Careers for the report. An empty list means the answers give no reliable direction yet. */
@@ -62,5 +61,5 @@ export function recommend(latest) {
   }
   const careers = picked.sort((a, b) => b.score - a.score).map((item, index) =>
     ({ ...item, fieldName: FIELDS[item.family.field], tier: index < 4 ? 0 : index < 8 ? 1 : 2 }));
-  return { model, careers, reason: null, weak: spread < 12 };
+  return { model, careers, reason: null, weak: spread < 12, ranked, groups: new Map(ranked.flatMap(item => item.all).sort((a, b) => a[1] - b[1])) };
 }

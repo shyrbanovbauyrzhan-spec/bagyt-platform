@@ -5,6 +5,15 @@ import { EXTRA, AXIS_TEXT } from '../tests/types16more.js?v=39';
 import { PORTRAITS, DIRECTIONS_EN } from './portrait-texts.js?v=68';
 
 const cache = {};
+// The names by which the 16 types are known on the internet: Kazakh, Russian, English.
+const TYPE_NAMES = {
+  INTJ: ['Стратег', 'Стратег', 'Architect'], INTP: ['Логик', 'Логик', 'Logician'], ENTJ: ['Қолбасшы', 'Командир', 'Commander'], ENTP: ['Пікірсайысшы', 'Полемист', 'Debater'],
+  INFJ: ['Кеңесші', 'Активист', 'Advocate'], INFP: ['Дәнекер', 'Посредник', 'Mediator'], ENFJ: ['Тәлімгер', 'Тренер', 'Protagonist'], ENFP: ['Белсенді', 'Борец', 'Campaigner'],
+  ISTJ: ['Әкімгер', 'Администратор', 'Logistician'], ISFJ: ['Қорғаушы', 'Защитник', 'Defender'], ESTJ: ['Басқарушы', 'Менеджер', 'Executive'], ESFJ: ['Консул', 'Консул', 'Consul'],
+  ISTP: ['Виртуоз', 'Виртуоз', 'Virtuoso'], ISFP: ['Суретші', 'Артист', 'Adventurer'], ESTP: ['Кәсіпкер', 'Делец', 'Entrepreneur'], ESFP: ['Көңіл көтеруші', 'Развлекатель', 'Entertainer'],
+};
+/** names.types16: [known name, short description, English name]. */
+const withNames = (texts, index) => ({ ...texts, names: { ...texts.names, types16: Object.fromEntries(Object.entries(texts.names.types16).map(([code, [, tag]]) => [code, [TYPE_NAMES[code][index], tag, TYPE_NAMES[code][2]]])) } });
 const en = value => value?.en ?? '';
 const list = (values, count = 4) => (values || []).slice(0, count).map(en);
 
@@ -31,7 +40,7 @@ function english(resources) {
 /** Texts for reports, loaded once per language. */
 export function loadPlain(resources) {
   const lang = getLang();
-  return cache[lang] ||= (lang === 'en' ? Promise.resolve(english(resources))
+  return cache[lang] ||= (lang === 'en' ? Promise.resolve(withNames(english(resources), 2))
     : Promise.all(lang === 'ru' ? [import('./plain-ru.js?v=68'), import('./stories-ru.js?v=72')] : [import('./plain-kk.js?v=68'), import('./stories-kk.js?v=72')])
-      .then(([texts, stories]) => ({ ...texts.default, stories: stories.default }))).catch(error => { delete cache[lang]; throw error; });
+      .then(([texts, stories]) => ({ ...withNames(texts.default, lang === 'ru' ? 1 : 0), stories: stories.default }))).catch(error => { delete cache[lang]; throw error; });
 }

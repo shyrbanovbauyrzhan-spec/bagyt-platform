@@ -1,8 +1,7 @@
-// BAĞYT · draws a report (insight/report.js) as an illustrated A4 PDF. Text stays real text, so it can be searched and copied.
+// BAĞYT · draws a report (insight/report.js) as an A4 booklet: cover, contents, chapters, pages to write on. Text stays real text, so it can be searched and copied.
 import { tr } from './i18n.js?v=39';
 import { loadPdfWriter } from './report.js?v=65';
-import { storyImage } from './test-stories.js?v=39';
-import { cardCanvas } from './insight/share-card.js?v=72';
+import { emblem, emblemBody } from './emblems.js?v=77';
 
 const FONTS = [['NotoSans-Regular.ttf', 'normal'], ['NotoSans-Bold.ttf', 'bold']];
 let fonts;
@@ -17,7 +16,7 @@ function loadFonts() {
   })).catch(error => { fonts = null; throw error; });
 }
 
-const W = 210, LEFT = 16, WIDTH = 178, BOTTOM = 281, TOP = 22;
+const W = 210, H = 297, LEFT = 16, WIDTH = 178, BOTTOM = 281, TOP = 20, SIDE = 40;
 const INK = '#1d2f42', GREY = '#5d6f80', GOOD = '#1c8a5f', GOOD_SOFT = '#e6f5ee', CARE = '#c76a17', CARE_SOFT = '#fdf0e3', MARK = '#ffe794';
 const PT = 0.3528;
 
@@ -41,19 +40,20 @@ const figurePicture = (figure, background) => picture(figure.svg + background, a
   context.drawImage(image, 0, 0, canvas.width, canvas.height);
   return { data: canvas.toDataURL('image/jpeg', 0.93), ratio: figure.height / figure.width };
 });
-const scenePicture = (scene, background) => picture(scene + background, async () => {
-  const holder = document.createElement('div');
-  holder.innerHTML = storyImage(scene);
-  const node = holder.firstElementChild, drawn = node.tagName.toLowerCase() === 'svg';
-  if (drawn) { node.setAttribute('width', 800); node.setAttribute('height', 560); }
-  const image = await loadImage(drawn ? svgUrl(new XMLSerializer().serializeToString(node)) : node.src);
-  const [canvas, context] = canvasOf(560, 560, background), width = image.naturalWidth || 800, height = image.naturalHeight || 560;
-  clipRound(context, 560, 560, 42);
-  const fit = scene === 'qabilet-mark' ? Math.min(560 / width, 560 / height) : Math.max(560 / width, 560 / height);
-  if (scene === 'qabilet-mark') { context.fillStyle = '#ffffff'; context.fillRect(0, 0, 560, 560); }
-  context.drawImage(image, (560 - width * fit) / 2, (560 - height * fit) / 2, width * fit, height * fit);
-  return { data: canvas.toDataURL('image/jpeg', 0.9), ratio: 1 };
-});
+const emblemPicture = (topic, background) => figurePicture({ svg: emblem(topic.emblem, { code: topic.code }), width: 120, height: 120 }, background);
+const framedPicture = (topic, background) => figurePicture({ svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120"><rect width="120" height="120" rx="33" fill="#fff"/>${emblemBody(topic.emblem, topic.code)}</svg>`, width: 120, height: 120 }, background);
+/** The cover: the student's road, with an emblem for every test on the way to the top. */
+function coverArt(keys, code) {
+  const stops = [[52, 640], [168, 568], [300, 620], [420, 540], [330, 452], [196, 420]].slice(0, Math.max(keys.length, 2));
+  return { width: 630, height: 891, svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 630 891" width="630" height="891">
+    <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#10264f"/><stop offset=".62" stop-color="#28559b"/><stop offset="1" stop-color="#3f7fc4"/></linearGradient></defs>
+    <rect width="630" height="891" fill="url(#sky)"/>${Array.from({ length: 34 }, (_, i) => (i * 197) % 630 < 400 && (i * 83) % 330 > 60 && (i * 83) % 330 < 240 ? '' : `<circle cx="${(i * 197) % 630}" cy="${(i * 83) % 330}" r="${1 + (i % 3) * 0.7}" fill="#fff" opacity="${0.35 + (i % 4) * 0.15}"/>`).join('')}
+    <path d="M300 470 430 292l58 82 34-42 150 190v380H300Z" fill="#dfe9f7"/><path d="m430 292 33 47-20 18-18-14-26 16-8-13Z" fill="#fff"/><path d="M430 292 488 374l34-42 150 190v380H470Z" fill="#b9cfea" opacity=".7"/>
+    <path d="M430 294v-62" stroke="#f4c765" stroke-width="7" stroke-linecap="round"/><path d="M434 232h62l-15 19 15 19h-62Z" fill="#ff7d55"/>
+    <path d="M0 560C120 470 250 540 360 500s200-30 270 10v381H0Z" fill="#1f7a63"/><path d="M0 650c150-70 300 10 420-30s150-40 210-20v291H0Z" fill="#17614e"/>
+    <path d="M-20 720C80 690 90 600 180 604S300 690 380 640s90-90 20-128S300 440 372 390" fill="none" stroke="#f7e3b0" stroke-width="30" stroke-linecap="round"/><path d="M-20 720C80 690 90 600 180 604S300 690 380 640s90-90 20-128S300 440 372 390" fill="none" stroke="#d8a93d" stroke-width="3" stroke-dasharray="14 14" stroke-linecap="round"/>
+    ${keys.slice(0, 6).map((key, i) => `<svg x="${stops[i][0]}" y="${stops[i][1] - 40}" width="92" height="92" viewBox="0 0 120 120"><rect x="0" y="0" width="120" height="120" rx="33" fill="#fff"/>${emblemBody(key, code)}</svg>`).join('')}</svg>` };
+}
 const photoPicture = (photo, ratio, background = '#ffffff') => photo ? picture([photo.src, photo.tile, ratio, background].join(), async () => {
   const sheet = await loadImage(photo.src), size = sheet.naturalWidth / 4, height = size * ratio;
   const [canvas, context] = canvasOf(480, Math.round(480 * ratio), background);
@@ -126,54 +126,77 @@ export async function saveReportPdf(report, { student, date, filename, cover = t
   const nextPage = () => { if (pages++ || doc === draft) doc.addPage(); };
   const runningHead = () => {
     nextPage();
-    doc.setFillColor(topic.color); doc.rect(0, 0, W, 12, 'F');
-    font(9, '#ffffff', 'bold'); doc.text(topic.kicker, LEFT, 7.8);
-    const name = wrap(topic.title, 9, 90)[0]; font(9, '#ffffff'); doc.text(name, LEFT + WIDTH, 7.8, { align: 'right' });
+    font(9, topic.color, 'bold'); doc.text(topic.kicker, LEFT, 10.6);
+    font(9, GREY); doc.text(wrap(topic.title, 9, 90)[0], LEFT + WIDTH, 10.6, { align: 'right' });
+    doc.setDrawColor(mix(topic.color, 0.5)); doc.setLineWidth(0.4); doc.line(LEFT, 13.4, LEFT + WIDTH, 13.4);
     y = TOP;
   };
   const need = height => { if (y + height > BOTTOM) runningHead(); };
 
   async function coverPage() {
     nextPage();
-    const dark = '#12305a';
-    doc.setFillColor(dark); doc.rect(0, 0, W, 297, 'F');
-    doc.setFillColor('#1b4279'); doc.circle(182, 40, 62, 'F'); doc.setFillColor('#17396b'); doc.circle(20, 262, 74, 'F');
-    font(15, '#f4c765', 'bold'); doc.text('BAĞYT', LEFT, 24);
-    const hero = report.sections.find(section => /^[A-Z]/.test(section.scene)) || report.sections[0], image = await scenePicture(hero.scene, '#f4c765');
-    if (image) { box(LEFT - 2, 40, 76, 76, '#f4c765', 6.8); place(image, LEFT, 42, 72); }
-    const title = wrap(report.title, 34, 90, 'bold');
-    write(title, 100, 50, 34, '#ffffff', 'bold');
-    write(wrap(report.subtitle, 15, 90), 100, 54 + tall(title, 34), 15, '#cfe0f5');
-    doc.setFillColor('#f4c765'); doc.rect(100, 82, 22, 1.4, 'F');
-    write(wrap(student, 20, 90, 'bold'), 100, 88, 20, '#ffffff', 'bold');
-    write([date], 100, 101, 11, '#cfe0f5');
-    font(12, '#ffffff', 'bold'); doc.text(tr(['Ішінде не бар', 'Что внутри', 'What is inside']), LEFT, 134);
-    const items = report.sections, half = Math.ceil(items.length / 2), step = Math.min(17, 136 / half);
-    items.forEach((section, index) => {
-      const x = LEFT + (index >= half ? 91 : 0), top = 140 + (index % half) * step;
-      doc.setFillColor(mix(section.color, 1)); doc.roundedRect(x, top, 87, step - 2.6, 3, 3, 'F');
-      const lines = wrap(section.id === 'anketa' ? section.kicker : /^\d/.test(section.kicker) || /портрет|Portrait/i.test(section.kicker) ? section.title : section.kicker, 10.5, 70, 'bold').slice(0, 2);
-      badge(index + 1, x + 3, top + (step - 2.6 - 7) / 2, section.dark, 7);
-      write(lines, x + 13, top + (step - 2.6 - tall(lines, 10.5)) / 2, 10.5, '#ffffff', 'bold');
-      contents.push([x, top, 87, step - 2.6]);
-    });
+    const keys = report.sections.filter(section => !section.print && !['together', 'portrait', 'work', 'careers', 'next'].includes(section.id)).map(section => section.emblem);
+    const art = await figurePicture(coverArt(keys, report.sections.find(section => section.code)?.code), '#10264f');
+    if (art) doc.addImage(art.data, 'JPEG', 0, 0, W, H, undefined, 'FAST'); else { doc.setFillColor('#17396b'); doc.rect(0, 0, W, H, 'F'); }
+    font(14, '#f4c765', 'bold'); doc.text('BAĞYT', LEFT + 2, 24);
+    const title = wrap(report.title, 46, WIDTH, 'bold');
+    write(title, LEFT + 2, 32, 46, '#ffffff', 'bold');
+    write(wrap(report.subtitle, 15, 118), LEFT + 2, 36 + tall(title, 46), 15, '#dbe7f8');
+    box(LEFT, 243, WIDTH, 38, '#ffffff', 5);
+    write([tr(['Бұл кітапшаның иесі', 'Хозяин этой книжки', 'This booklet belongs to'])], LEFT + 8, 247, 10, GREY);
+    write(wrap(student, 24, 104, 'bold').slice(0, 1), LEFT + 8, 252, 24, '#17396b', 'bold');
+    write([date], LEFT + 8, 269, 10, GREY);
+    write([tr(['Лақап атым', 'Моё прозвище', 'My nickname'])], LEFT + 122, 247, 10, GREY);
+    doc.setDrawColor('#9fb3cc'); doc.setLineWidth(0.35); doc.line(LEFT + 122, 265, LEFT + WIDTH - 8, 265);
   }
-  const contents = [], starts = [];
+  const starts = [];
+  async function contentsPage() {
+    const accent = '#1f4e8c';
+    write([tr(['Ішінде не бар', 'Что внутри', 'What is inside'])], LEFT, 20, 24, '#12315c', 'bold');
+    let top = 38;
+    const step = Math.min(13.2, 168 / report.sections.length);
+    for (const [index, section] of report.sections.entries()) {
+      const image = await emblemPicture(section, '#ffffff'), size = Math.min(step - 2, 10.4), label = section.id === 'anketa' || !['together', 'portrait', 'work', 'careers', 'next', 'goals', 'tracker', 'notes'].includes(section.id) ? `${section.kicker}` : section.title;
+      if (image) place(image, LEFT, top, size);
+      const text = wrap(label, 12, 140, 'bold')[0], base = top + size / 2 + 1.5, page = String(starts[index]);
+      font(12, INK, 'bold'); doc.text(text, LEFT + 15, base);
+      const from = LEFT + 18 + doc.getTextWidth(text), to = LEFT + WIDTH - 5 - doc.getTextWidth(page);
+      doc.setDrawColor('#b8c6d6'); doc.setLineWidth(0.4); doc.setLineDashPattern([0.4, 1.6], 0); if (to > from) doc.line(from, base - 0.6, to, base - 0.6); doc.setLineDashPattern([], 0);
+      font(12, section.color, 'bold'); doc.text(page, LEFT + WIDTH, base, { align: 'right' });
+      doc.link(LEFT, top, WIDTH, size, { pageNumber: starts[index] });
+      top += step;
+    }
+    top += 6;
+    const steps = tr([['Алдымен өзің туралы бөлімдерді оқы. «Иә, бұл мен» деген жерді белгіле, келіспейтініңді де сызып қой.', 'Кәсіби портретің мен мамандықтарды профориентологпен не ата-анаңмен бірге қара.', 'Соңғы беттерге мақсатыңды жаз да, трекерді ай сайын толтыр.'],
+      ['Сначала прочитай о себе. Отметь места «да, это я» и вычеркни то, с чем не согласен.', 'Профессиональный портрет и профессии посмотри вместе с профориентологом или родителями.', 'На последних страницах запиши цель и каждый месяц заполняй трекер.'],
+      ['First read about yourself. Mark what sounds like you and cross out what does not.', 'Look at the professional portrait and the professions with your counsellor or parents.', 'Write your goal on the last pages and fill in the tracker every month.']]).map(text => wrap(text, 11, WIDTH - 24));
+    const height = 17 + steps.reduce((sum, lines) => sum + Math.max(tall(lines, 11), 7) + 2, 0);
+    box(LEFT, top, WIDTH, height, '#e7eef8', 5);
+    write([tr(['Осы кітапшаны қалай қолдану керек', 'Как пользоваться этой книжкой', 'How to use this booklet'])], LEFT + 8, top + 5, 13, '#12315c', 'bold');
+    let line = top + 14;
+    steps.forEach((lines, index) => { badge(index + 1, LEFT + 8, line, accent, 6.4); write(lines, LEFT + 18, line + 0.4, 11); line += Math.max(tall(lines, 11), 7) + 2; });
+  }
+  async function backCover() {
+    nextPage();
+    doc.setFillColor('#17396b'); doc.rect(0, 0, W, H, 'F');
+    const keys = [...new Set(report.sections.map(section => section.emblem))].slice(0, 8), size = 16, gap = 5, wide = keys.length * size + (keys.length - 1) * gap;
+    for (const [index, key] of keys.entries()) { const image = await emblemPicture(report.sections.find(section => section.emblem === key), '#17396b'); if (image) place(image, (W - wide) / 2 + index * (size + gap), 118, size); }
+    write(wrap(tr(['Жолды тест көрсетеді, ал онымен өзің жүресің.', 'Тест показывает дорогу, а идёшь по ней ты.', 'A test shows the way, but you are the one who walks it.']), 20, 140, 'bold'), W / 2, 145, 20, '#ffffff', 'bold', 'center');
+    font(12, '#f4c765', 'bold'); doc.text('BAĞYT', W / 2, 272, { align: 'center' });
+  }
 
+  /** A compact band with the emblem; the first words about the test itself take one small line under it. */
   async function sectionStart() {
     nextPage(); starts.push(pages);
-    const image = topic.scene ? await scenePicture(topic.scene, '#ffffff') : null, textWidth = image ? 122 : WIDTH;
-    const title = wrap(topic.title, 23, textWidth, 'bold').slice(0, 3), subtitle = wrap(topic.subtitle, 11.5, textWidth).slice(0, 3);
-    const height = Math.max(image ? 58 : 40, 27 + tall(title, 23) + tall(subtitle, 11.5));
-    doc.setFillColor(topic.color); doc.rect(0, 0, W, height, 'F');
-    doc.setFillColor(mix(topic.color, 0.86)); doc.circle(196, 6, 34, 'F'); doc.setFillColor(topic.dark); doc.rect(0, height, W, 1.6, 'F');
-    const chip = wrap(topic.kicker, 9.5, textWidth - 8, 'bold')[0];
-    font(9.5, '#ffffff', 'bold'); const chipWidth = doc.getTextWidth(chip) + 8;
-    box(LEFT, 9, chipWidth, 7, topic.dark, 3.5); font(9.5, '#ffffff', 'bold'); doc.text(chip, LEFT + 4, 13.7);
-    write(title, LEFT, 20, 23, '#ffffff', 'bold');
-    write(subtitle, LEFT, 21.5 + tall(title, 23), 11.5, '#ffffff');
-    if (image) { box(LEFT + WIDTH - 45, 7.5, 45, 45, '#ffffff', 5); place(image, LEFT + WIDTH - 43.5, 9, 42); }
-    y = height + 9;
+    const image = await framedPicture(topic, topic.color), textWidth = WIDTH - 32;
+    const title = wrap(topic.title, 19, textWidth, 'bold').slice(0, 2), subtitle = wrap(topic.subtitle, 10.8, textWidth).slice(0, 2);
+    const height = Math.max(33, 14 + tall(title, 19) + tall(subtitle, 10.8));
+    doc.setFillColor(topic.color); doc.rect(0, 0, W, height, 'F'); doc.setFillColor(topic.dark); doc.rect(0, height, W, 1.1, 'F');
+    if (image) place(image, LEFT, (height - 25) / 2, 25);
+    const x = LEFT + 31, top = (height - (6 + tall(title, 19) + tall(subtitle, 10.8))) / 2;
+    write([topic.kicker], x, top, 9.5, '#ffffff', 'bold'); write(title, x, top + 5, 19, '#ffffff', 'bold'); write(subtitle, x, top + 5.4 + tall(title, 19), 10.8, '#ffffff');
+    y = height + 6;
+    if (topic.about) { const lines = wrap(topic.about, 9.6, WIDTH); write(lines, LEFT, y, 9.6, GREY); y += tall(lines, 9.6) + 4; }
   }
 
   // ---------- blocks
@@ -190,14 +213,104 @@ export async function saveReportPdf(report, { student, date, filename, cover = t
   function writeParas(paras, x, top, size, gap = 1.8) { for (const lines of paras) { write(lines, x, top, size); top += tall(lines, size) + gap; } }
 
   const draw = {
+    /** Opening paragraphs on a soft field, then chapters with their titles in the side column. */
     portrait(block) {
-      const paras = paragraph(block.paras, 11.5, WIDTH - 16), head = wrap(block.heading, 14.5, WIDTH - 16, 'bold'), height = 13 + tall(head, 14.5) + parasTall(paras, 11.5, 2.4);
-      need(height);
-      box(LEFT, y, WIDTH, height, topic.soft, 4.5); doc.setFillColor(topic.color); doc.roundedRect(LEFT, y, 2.6, height, 1.3, 1.3, 'F');
-      write(head, LEFT + 9, y + 5, 14.5, topic.dark, 'bold');
-      writeParas(paras, LEFT + 9, y + 7.4 + tall(head, 14.5), 11.5, 2.4);
+      const paras = paragraph(block.paras, 11.2, WIDTH - 14), head = wrap(block.heading, 13.5, WIDTH - 14, 'bold'), parts = block.parts || [], lead = paras.length > 0;
+      const chapter = part => ({ title: wrap(part.title, 10.6, SIDE - 4, 'bold'), text: paragraph([part.text].flat(), 10.8, WIDTH - SIDE) });
+      const size = ({ title, text }) => Math.max(tall(title, 10.6), parasTall(text, 10.8, 1.2));
+      const cells = parts.map(chapter);
+      if (lead) {
+        const height = 8.6 + (block.heading ? tall(head, 13.5) + 1.6 : 0) + parasTall(paras, 11.2, 1.8);
+        need(height + (cells[0] ? Math.min(size(cells[0]), 24) : 0));
+        box(LEFT, y, WIDTH, height, topic.soft, 4); doc.setFillColor(topic.color); doc.roundedRect(LEFT, y, 2.2, height, 1.1, 1.1, 'F');
+        if (block.heading) write(head, LEFT + 7.5, y + 3.8, 13.5, topic.dark, 'bold');
+        writeParas(paras, LEFT + 7.5, y + 4 + (block.heading ? tall(head, 13.5) + 1.6 : 0), 11.2, 1.8);
+        y += height + (cells.length ? 4 : 0);
+      }
+      cells.forEach((cell, index) => {
+        const height = size(cell);
+        need(height + (index || lead ? 0 : headingHeight(block)));
+        if (!index && !lead) heading(block);
+        if (index && y > TOP) { doc.setDrawColor(mix(topic.color, 0.28)); doc.setLineWidth(0.25); doc.line(LEFT, y - 1.7, LEFT + WIDTH, y - 1.7); }
+        write(cell.title, LEFT, y, 10.6, parts[index].color || topic.color, 'bold'); writeParas(cell.text, LEFT + SIDE, y, 10.8, 1.2);
+        y += height + 3.4;
+      });
+      if (cells.length) y -= 3.4;
+    },
+    /** One ҰБТ direction: why it is close, which subjects it needs, which suggested professions belong to it. */
+    direction(block) {
+      const inner = WIDTH - 12, why = block.why.map(text => wrap(text, 10.4, inner - 6)), text = wrap(block.text, 10.8, inner), title = wrap(block.title, 13.5, inner - 14, 'bold');
+      const facts = [[block.labels.pairs, block.pairs], [block.labels.jobs, block.jobs]].filter(([, value]) => value).map(([label, value]) => [wrap(label, 10, 46, 'bold'), wrap(value, 10.4, inner - 50, 'bold')]);
+      const height = 9 + tall(title, 13.5) + tall(text, 10.8) + 2 + lineHeight(10.6) + why.reduce((sum, lines) => sum + tall(lines, 10.4) + 0.8, 0) + 1.4 + facts.reduce((sum, [a, b]) => sum + Math.max(tall(a, 10), tall(b, 10.4)) + 1, 0);
+      need(height); outline(LEFT, y, WIDTH, height, mix(block.color, 0.55), mix(block.color, 0.06), 4); doc.setFillColor(block.color); doc.roundedRect(LEFT, y, WIDTH, 1.8, 0.9, 0.9, 'F');
+      let top = y + 5;
+      badge(block.number, LEFT + 6, top - 0.6, block.color, 8.4); write(title, LEFT + 18, top, 13.5, INK, 'bold'); top += tall(title, 13.5) + 1.6;
+      write(text, LEFT + 6, top, 10.8); top += tall(text, 10.8) + 1.4;
+      write([block.labels.why], LEFT + 6, top, 10.6, block.color, 'bold'); top += lineHeight(10.6);
+      for (const lines of why) { tick(LEFT + 6, top + 0.1, true); write(lines, LEFT + 12, top, 10.4); top += tall(lines, 10.4) + 0.8; }
+      top += 0.8;
+      for (const [label, value] of facts) { write(label, LEFT + 6, top, 10, GREY, 'bold'); write(value, LEFT + 56, top, 10.4, INK, 'bold'); top += Math.max(tall(label, 10), tall(value, 10.4)) + 1; }
       y += height;
     },
+    /** Small bars in two columns. */
+    mini(block) {
+      const width = (WIDTH - 10) / 2, half = Math.ceil(block.rows.length / 2);
+      need(headingHeight(block) + half * 7.4); heading(block);
+      block.rows.forEach((row, index) => {
+        const x = LEFT + (index >= half ? width + 10 : 0), top = y + (index % half) * 7.4;
+        write([row.name], x, top, 9.8, INK); box(x + 40, top + 1.4, width - 50, 2.8, '#e9eef3', 1.4); box(x + 40, top + 1.4, Math.max((width - 50) * row.score / 100, 3), 2.8, topic.color, 1.4);
+        write([String(row.score)], x + width, top, 9.8, topic.dark, 'bold', 'right');
+      });
+      y += half * 7.4;
+    },
+    table(block) {
+      const columns = block.widths.map(part => part * WIDTH), size = block.form ? 8.8 : 10.4, cells = row => row.map((value, index) => wrap(value, size, columns[index] - 6, index ? 'normal' : 'bold'));
+      const head = block.head.map((value, index) => wrap(value, 9.2, columns[index] - 5, 'bold')), headTall = Math.max(...head.map(lines => tall(lines, 9.2))) + 4;
+      const rows = block.rows.map(cells), heights = rows.map(row => block.form || Math.max(...row.map(lines => tall(lines, size))) + 4), note = block.note ? wrap(block.note, 9.8, WIDTH) : [];
+      const total = headTall + heights.reduce((sum, value) => sum + value, 0);
+      need(headingHeight(block) + total + (note.length ? tall(note, 9.8) + 2 : 0)); heading(block);
+      box(LEFT, y, WIDTH, headTall, topic.color, 2.4); doc.setFillColor(topic.color); doc.rect(LEFT, y + headTall - 3, WIDTH, 3, 'F');
+      let x = LEFT; head.forEach((lines, index) => { write(lines, x + 3, y + (headTall - tall(lines, 9.2)) / 2, 9.2, '#ffffff', 'bold'); x += columns[index]; });
+      let top = y + headTall; doc.setDrawColor(mix(topic.color, 0.4)); doc.setLineWidth(0.3);
+      rows.forEach((row, at) => {
+        if (at % 2) { doc.setFillColor(mix(topic.color, 0.05)); doc.rect(LEFT, top, WIDTH, heights[at], 'F'); }
+        let left = LEFT;
+        row.forEach((lines, index) => {
+          if (block.rows[at][index] === '☐') { doc.setDrawColor(topic.color); doc.roundedRect(left + columns[index] / 2 - 2.6, top + heights[at] / 2 - 2.6, 5.2, 5.2, 1, 1, 'S'); doc.setDrawColor(mix(topic.color, 0.4)); }
+          else write(lines, left + 3, top + 2, size, INK, index ? 'normal' : 'bold');
+          left += columns[index]; if (index < row.length - 1) doc.line(left, top, left, top + heights[at]);
+        });
+        top += heights[at]; doc.line(LEFT, top, LEFT + WIDTH, top);
+      });
+      doc.line(LEFT, y + 3, LEFT, top); doc.line(LEFT + WIDTH, y + 3, LEFT + WIDTH, top);
+      y = top;
+      if (note.length) { write(note, LEFT, y + 2, 9.8, GREY); y += tall(note, 9.8) + 2; }
+    },
+    // ---------- pages to write on
+    form(block) {
+      let half = false;
+      for (const item of block.items) {
+        const width = item.half ? (WIDTH - 10) / 2 : WIDTH, x = LEFT + (item.half && half ? width + 10 : 0), label = wrap(item.label, 11.4, width, 'bold'), height = tall(label, 11.4) + item.lines * 9.4 + 2.4;
+        need(height); write(label, x, y, 11.4, topic.dark, 'bold');
+        doc.setDrawColor('#9fb0c0'); doc.setLineWidth(0.3);
+        for (let line = 1; line <= item.lines; line++) doc.line(x, y + tall(label, 11.4) + line * 9.4 - 1.6, x + width, y + tall(label, 11.4) + line * 9.4 - 1.6);
+        if (item.half && !half) half = true; else { half = false; y += height; }
+      }
+    },
+    habits(block) {
+      const label = 44, cell = (WIDTH - label) / 30, row = 9.6;
+      need(headingHeight(block) + 6 + block.rows.length * row); heading(block);
+      for (let day = 1; day <= 30; day++) { font(7, GREY); doc.text(String(day), LEFT + label + (day - 0.5) * cell, y + 2.6, { align: 'center' }); }
+      y += 4;
+      for (const text of block.rows) {
+        const lines = wrap(text, 9, label - 3).slice(0, 2); write(lines, LEFT, y + (row - tall(lines, 9)) / 2 - 0.4, 9);
+        doc.setDrawColor('#9fb0c0'); doc.setLineWidth(0.25); if (!text) doc.line(LEFT, y + row - 2, LEFT + label - 4, y + row - 2);
+        doc.setDrawColor(mix(topic.color, 0.7));
+        for (let day = 0; day < 30; day++) doc.roundedRect(LEFT + label + day * cell + 0.3, y + 2.4, cell - 0.6, cell - 0.6, 0.7, 0.7, 'S');
+        y += row;
+      }
+    },
+    lines() { doc.setDrawColor('#b9c6d2'); doc.setLineWidth(0.3); for (y += 5; y < BOTTOM; y += 10) doc.line(LEFT, y, LEFT + WIDTH, y); },
     text(block) {
       const paras = paragraph(block.paras || [block.text], 11, WIDTH);
       need(headingHeight(block) + tall(paras[0].slice(0, 3), 11)); heading(block);
@@ -225,7 +338,7 @@ export async function saveReportPdf(report, { student, date, filename, cover = t
       y += height;
     },
     tiles(block) {
-      const columns = block.columns || 2, gap = 4, width = (WIDTH - gap * (columns - 1)) / columns, titleSize = 11, textSize = columns > 2 ? 9.8 : 10.4;
+      const columns = block.columns || 2, gap = 4, width = (WIDTH - gap * (columns - 1)) / columns, titleSize = 11 - (block.small || 0) / 2, textSize = (columns > 2 ? 9.8 : 10.4) - (block.small || 0) * 0.8;
       const cells = block.items.map(item => {
         const marked = item.badge != null, inset = marked ? 15.5 : 5, inner = width - inset - 4;
         const title = item.title ? wrap(item.title, titleSize, inner, 'bold') : [], text = item.text ? wrap(item.text, textSize, inner) : [];
@@ -275,7 +388,7 @@ export async function saveReportPdf(report, { student, date, filename, cover = t
       if (block.note) { const lines = wrap(block.note, 9.8, WIDTH); need(tall(lines, 9.8)); write(lines, LEFT, y, 9.8, GREY); y += tall(lines, 9.8); } else y -= 2;
     },
     async figure(block) {
-      const image = await figurePicture(block.figure, '#ffffff'), wide = 96, step = block.rows.length > 6 ? 10.6 : 13, drawn = image ? wide * image.ratio : 0, note = block.note ? wrap(block.note, 9.8, WIDTH - 10) : [];
+      const image = await figurePicture(block.figure, '#ffffff'), wide = block.rows[0].word ? 100 : block.rows.length > 6 ? 92 : 84, step = block.rows.length > 6 ? 8.8 : 12, drawn = image ? wide * image.ratio : 0, note = block.note ? wrap(block.note, 9.8, WIDTH - 10) : [];
       const height = Math.max(drawn, block.rows.length * step) + (note.length ? tall(note, 9.8) + 7 : 0) + 6;
       need(height + headingHeight(block)); heading(block);
       outline(LEFT, y, WIDTH, height, mix(topic.color, 0.3), '#ffffff', 4.5);
@@ -283,23 +396,24 @@ export async function saveReportPdf(report, { student, date, filename, cover = t
       if (image) place(image, LEFT + 2, y + 3 + (inner - drawn) / 2, wide);
       const x = LEFT + wide + 6, width = WIDTH - wide - 12; let top = y + 3 + (inner - block.rows.length * step) / 2;
       for (const row of block.rows) {
-        write(wrap(row.name, 10.2, width - 8, 'bold').slice(0, 1), x, top + 1.4, 10.2, INK, 'bold'); write([String(row.score)], x + width, top + 1.4, 10.2, row.color || topic.color, 'bold', 'right');
-        box(x, top + 7.2, width, 3, '#e9eef3', 1.5); box(x, top + 7.2, Math.max(width * row.score / 100, 3.2), 3, row.color || topic.color, 1.5);
+        write(wrap(row.name, 9.8, width - 8, 'bold').slice(0, 1), x, top, 9.8, INK, 'bold'); write([row.word || String(row.score)], x + width, top, row.word ? 8.8 : 9.8, row.color || topic.color, 'bold', 'right');
+        box(x, top + 5.4, width, 2.2, '#e9eef3', 1.1); box(x, top + 5.4, Math.max(width * row.score / 100, 2.4), 2.2, row.color || topic.color, 1.1);
         top += step;
       }
       if (note.length) write(note, LEFT + 5, y + inner + 6, 9.8, GREY);
       y += height;
     },
     sliders(block) {
-      const note = block.note ? wrap(block.note, 9.8, WIDTH) : [];
-      need(headingHeight(block) + block.rows.length * 13 + tall(note, 9.8)); heading(block);
-      for (const row of block.rows) {
+      const note = block.note ? wrap(block.note, 9.8, WIDTH) : [], left = 100, width = WIDTH - left - 6, texts = block.rows.map(row => wrap(row.text || '', 10.4, width)), rows = texts.map(lines => Math.max(12.4, tall(lines, 10.4) + 2.4));
+      need(headingHeight(block) + rows.reduce((sum, value) => sum + value, 0) + tall(note, 9.8)); heading(block);
+      block.rows.forEach((row, index) => {
         const first = row.value <= 50;
-        write([row.left], LEFT, y, 10.8, first ? topic.dark : GREY, first ? 'bold' : 'normal'); write([row.right], LEFT + WIDTH, y, 10.8, first ? GREY : topic.dark, first ? 'normal' : 'bold', 'right');
-        box(LEFT, y + 7, WIDTH, 2.6, mix(topic.color, 0.2), 1.3); doc.setFillColor('#ffffff'); doc.rect(LEFT + WIDTH / 2 - 0.3, y + 7, 0.6, 2.6, 'F');
-        const x = LEFT + 3 + (WIDTH - 6) * row.value / 100; doc.setFillColor(topic.color); doc.circle(x, y + 8.3, 3, 'F'); doc.setFillColor('#ffffff'); doc.circle(x, y + 8.3, 1.1, 'F');
-        y += 13;
-      }
+        write([row.left], LEFT, y, 10.2, first ? topic.dark : GREY, first ? 'bold' : 'normal'); write([row.right], LEFT + left, y, 10.2, first ? GREY : topic.dark, first ? 'normal' : 'bold', 'right');
+        box(LEFT, y + 6.4, left, 2.4, mix(topic.color, 0.2), 1.2); doc.setFillColor('#ffffff'); doc.rect(LEFT + left / 2 - 0.3, y + 6.4, 0.6, 2.4, 'F');
+        const x = LEFT + 3 + (left - 6) * row.value / 100; doc.setFillColor(topic.color); doc.circle(x, y + 7.6, 2.6, 'F'); doc.setFillColor('#ffffff'); doc.circle(x, y + 7.6, 0.9, 'F');
+        write(texts[index], LEFT + left + 6, y + 0.8, 10.4);
+        y += rows[index];
+      });
       write(note, LEFT, y, 9.8, GREY); y += tall(note, 9.8);
     },
     list(block) {
@@ -329,58 +443,72 @@ export async function saveReportPdf(report, { student, date, filename, cover = t
       }
       y -= 4;
     },
-    async about(block) {
-      const image = await scenePicture(block.scene, '#ffffff'), side = 44, x = LEFT + side + 7, width = WIDTH - side - 7;
-      const items = block.items.map(item => ({ ...item, lines: wrap(item.text, 10.4, width) }));
-      const height = Math.max(side, items.reduce((sum, item) => sum + lineHeight(11) + tall(item.lines, 10.4) + 2, 0));
-      need(headingHeight(block) + height); heading(block);
-      if (image) place(image, LEFT, y, side);
-      let top = y;
-      for (const item of items) { write([item.title], x, top, 11, topic.color, 'bold'); write(item.lines, x, top + lineHeight(11), 10.4); top += lineHeight(11) + tall(item.lines, 10.4) + 2; }
-      y += height;
-    },
     career: careerBlock,
   };
 
-  /** One page per profession: long texts get tighter lines until the page is enough. */
+  /** One page per profession: long texts get tighter lines, then smaller letters, until the page is enough. */
   async function careerBlock(block) {
     if (y > TOP + 1) runningHead();
     const usual = leading, real = doc, top = y, page = pages;
-    for (const space of block.tasks.length ? [1.33, 1.26, 1.19] : [usual]) {
-      doc = draft; leading = space; await careerPage(block);
+    let chosen = [1.36, 0];
+    for (chosen of [[1.36, 0], [1.28, 0], [1.24, 0.5], [1.2, 0.9], [1.16, 1.2]]) {
+      doc = draft; leading = chosen[0]; await careerPage(block, chosen[1]);
       const used = pages - page; doc = real; pages = page; y = top;
       if (!used) break;
     }
-    await careerPage(block);
+    leading = chosen[0]; await careerPage(block, chosen[1]);
     leading = usual;
   }
-  async function careerPage(block) {
-    const image = await photoPicture(block.photo, 0.72), side = image ? (block.tasks.length ? 54 : 62) : 0, width = WIDTH - side - (side ? 6 : 0), x = LEFT + (side ? side + 6 : 0);
-    const title = wrap(block.title, 17, width - 13, 'bold'), group = wrap(`${block.group} · ${block.code}`, 9.4, width - 13), does = paragraph(block.does, 11, width);
-    const headTall = Math.max(tall(title, 17) + tall(group, 9.4), 11), textTall = headTall + 3 + lineHeight(11.5) + parasTall(does, 11), first = Math.max(side * 0.72, textTall);
-    need(first + 40);
+  async function careerPage(block, less) {
+    const size = 10.8 - less, image = await photoPicture(block.photo, 0.74), side = image ? 50 : 0, width = WIDTH - side - (side ? 6 : 0), x = LEFT + (side ? side + 6 : 0);
+    const title = wrap(block.title, 17, width - 13, 'bold'), group = wrap(`${block.field} · ${block.group} (${block.code})`, 9.2, width - 13), headTall = Math.max(tall(title, 17) + tall(group, 9.2), 11);
     if (image) place(image, LEFT, y, side);
     badge(block.number, x, y, topic.color, 10);
-    write(title, x + 13, y - 0.6, 17, topic.dark, 'bold'); write(group, x + 13, y + tall(title, 17) - 0.4, 9.4, GREY);
-    write([block.tasks.length ? block.labels.about : block.labels.does], x, y + headTall + 2.4, 11.5, topic.color, 'bold'); writeParas(does, x, y + headTall + 2.8 + lineHeight(11.5), 11);
-    y += first + 5;
-    if (block.tasks.length) {
-      heading({ heading: block.labels.does });
-      const half = (WIDTH - 6) / 2, cells = block.tasks.map(task => wrap(task, 10.4, half - 7));
-      for (let start = 0; start < cells.length; start += 2) {
-        const row = cells.slice(start, start + 2);
-        row.forEach((lines, index) => { tick(LEFT + index * (half + 6), y, true); write(lines, LEFT + 6 + index * (half + 6), y, 10.4); });
-        y += Math.max(...row.map(lines => tall(lines, 10.4))) + 1.2;
-      }
-      y += 3.5;
+    write(title, x + 13, y - 0.6, 17, topic.dark, 'bold'); write(group, x + 13, y + tall(title, 17) - 0.4, 9.2, GREY);
+    // The text runs beside the photo first and takes the full width under it.
+    const beside = side * 0.74, from = y + headTall + 1.6;
+    write([block.tasks.length || block.process ? block.labels.about : block.labels.does], x, from, 11.4, topic.color, 'bold');
+    let line = from + lineHeight(11.4);
+    const words = block.does.join(' ').split(' ');
+    while (words.length) {
+      const near = line < y + beside, room = near ? width : WIDTH, count = wrap(words.join(' '), size, room)[0].split(' ').length;
+      if (!near) line = Math.max(line, y + beside + 1.2);
+      write([words.splice(0, count).join(' ')], near ? x : LEFT, line, size); line += lineHeight(size);
     }
+    y = Math.max(line, y + beside) + 3;
+    if (block.process) { const lines = wrap(block.process, size, WIDTH); heading({ heading: block.labels.process }); write(lines, LEFT, y, size); y += tall(lines, size) + 3; }
+    if (block.tasks.length) { draw.list({ heading: block.labels.does, items: block.tasks }); y += 3; }
     if (block.roles.length) {
-      draw.tiles({ heading: block.labels.roles, columns: 2, items: block.roles.map(role => ({ title: role.title, text: [role.task, role.place && `${block.labels.place}: ${role.place}`].filter(Boolean).join('\n') })) });
-      y += 4;
+      draw.tiles({ heading: block.labels.roles, columns: 2, small: less, items: block.roles.map(role => ({ title: role.title, text: [role.task, role.place && `${block.labels.place}: ${role.place}`].filter(Boolean).join('\n') })) });
+      y += 3.4;
     }
-    draw.two2(block); y += 3.5;
-    const facts = [block.uni && { title: block.uni.heading, text: block.uni.text }, block.subjects && { title: block.labels.subjects, text: block.subjects }, { title: block.labels.trial, text: block.trial, tone: 'good' }].filter(Boolean);
-    draw.tiles({ columns: facts.length, items: facts });
+    draw.two2(block); y += 3.4;
+    // Subjects, grants and scores on the left; universities and a first try on the right.
+    const left = 98, right = WIDTH - left - 5, start = y, at = LEFT + left + 5, subjects = wrap(block.subjects, 10.4, left, 'bold');
+    const facts = [block.uni && { title: block.uni.heading, text: block.uni.text }, { title: block.labels.trial, text: block.trial, good: true }].filter(Boolean).map(item => ({ ...item, head: wrap(item.title, 10.6, right - 8, 'bold'), lines: wrap(item.text, 9.8, right - 8) }));
+    const note = block.grants?.note ? wrap(block.grants.note, 9, left) : [], rows = block.grants?.rows || [], cells = [0.16, 0.28, 0.28, 0.28].map(part => part * left), head = block.labels.grantHead.map((text, index) => wrap(text, 8.4, cells[index] - 3, 'bold')), headTall2 = Math.max(...head.map(lines => tall(lines, 8.4))) + 2.4;
+    const leftTall = (block.subjects ? lineHeight(10.4) + tall(subjects, 10.4) + 1.6 : 0) + lineHeight(10.6) + (rows.length ? headTall2 + rows.length * 6.4 + 1 : 0) + tall(note, 9);
+    const rightTall = facts.reduce((sum, item) => sum + 7 + tall(item.head, 10.6) + tall(item.lines, 9.8), 0) + 3 * (facts.length - 1);
+    need(Math.max(leftTall, rightTall));
+    let top = y;
+    if (block.subjects) { write([block.labels.subjects], LEFT, top, 10.6, topic.color, 'bold'); top += lineHeight(10.6); write(subjects, LEFT, top, 10.4, INK, 'bold'); top += tall(subjects, 10.4) + 1.4; }
+    write([block.labels.grants], LEFT, top, 10.6, topic.color, 'bold'); top += lineHeight(10.6) + 0.4;
+    if (rows.length) {
+      box(LEFT, top, left, headTall2, topic.color, 1.6); let cx = LEFT;
+      head.forEach((lines, index) => { write(lines, cx + 2, top + (headTall2 - tall(lines, 8.4)) / 2, 8.4, '#ffffff', 'bold'); cx += cells[index]; });
+      top += headTall2;
+      rows.forEach((row, index) => { if (index % 2 === 0) { doc.setFillColor(mix(topic.color, 0.08)); doc.rect(LEFT, top, left, 6.4, 'F'); } cx = LEFT; row.forEach((value, cell) => { write([String(value)], cx + 2, top + 0.8, 10.2, INK, cell === 2 ? 'bold' : 'normal'); cx += cells[cell]; }); top += 6.4; });
+      top += 1;
+    }
+    write(note, LEFT, top, 9, GREY);
+    let other = y;
+    const spare = Math.max(leftTall - rightTall, 0) / facts.length;
+    for (const item of facts) {
+      const height = 7 + tall(item.head, 10.6) + tall(item.lines, 9.8) + spare;
+      box(at, other, right, height, item.good ? GOOD_SOFT : mix(topic.color, 0.1), 3); write(item.head, at + 4, other + 2.8, 10.6, item.good ? GOOD : topic.dark, 'bold'); write(item.lines, at + 4, other + 3.4 + tall(item.head, 10.6), 9.8);
+      other += height + 3;
+    }
+    y += Math.max(leftTall, rightTall);
   }
   // Why it suits and what to think about: one box when there is nothing to warn about.
   draw.two2 = block => {
@@ -397,33 +525,48 @@ export async function saveReportPdf(report, { student, date, filename, cover = t
     await sectionStart();
     for (const block of topic.blocks) { await draw[block.kind](block); y += gap; }
   }
-  /** The free part of the last page of a test becomes a place for the student's own words. */
-  function talkLines({ heading: title, text }) {
-    const lines = wrap(text, 10.4, WIDTH);
-    if (BOTTOM - y < 50) return;
-    y += 2; heading({ heading: title }); write(lines, LEFT, y, 10.4, GREY); y += tall(lines, 10.4) + 9;
-    doc.setDrawColor(mix(topic.color, 0.45)); doc.setLineWidth(0.3);
-    for (let line = 0; line < 6 && y < BOTTOM - 4; line++, y += 10) doc.line(LEFT, y, LEFT + WIDTH, y);
+  /** The free part of the last page becomes a place for the student's and the counsellor's own words. */
+  function talkLines({ heading: title, questions }) {
+    const free = BOTTOM - y, count = Math.min(questions.length, Math.floor((free - 12) / 27));
+    if (count < 1) return;
+    y += 2; heading({ heading: title });
+    const share = (BOTTOM - y) / count;
+    for (const question of questions.slice(0, count)) {
+      const top = y, lines = wrap(question, 10.6, WIDTH, 'bold');
+      write(lines, LEFT, y, 10.6, INK, 'bold');
+      doc.setDrawColor(mix(topic.color, 0.45)); doc.setLineWidth(0.3);
+      for (let at = y + tall(lines, 10.6) + 8; at < top + share - 1; at += 9.4) doc.line(LEFT, at, LEFT + WIDTH, at);
+      y = top + share;
+    }
   }
 
-  if (cover) await coverPage();
-  const card = cover && report.card && await cardCanvas(report.card).catch(error => { console.warn(error); return null; });
-  if (card) { nextPage(); doc.addImage(card.toDataURL('image/jpeg', 0.9), 'JPEG', 29, 12, 152, 270.2, undefined, 'FAST'); }
-  for (const section of report.sections) {
+  const drawNow = async section => {
     topic = section;
     // Try the section on a draft first: tighter lines are used only when they save a page.
-    const count = async (gap, space) => { doc = draft; leading = space; const before = pages; await drawSection(gap); const used = pages - before; pages = before; starts.pop(); return used; };
-    const roomy = await count(7, 1.42), tight = roomy > 1 && await count(4.6, 1.34) < roomy;
-    doc = final; leading = tight ? 1.34 : 1.42;
-    await drawSection(tight ? 4.6 : 7);
+    const count = async (gap, space) => { doc = draft; leading = space; const before = pages; await drawSection(gap); const used = pages - before; pages = before; starts.pop(); return { used, end: y }; };
+    const roomy = await count(6, 1.4);
+    let choice = [6, 1.4];
+    if (!section.print) for (const option of [[4.4, 1.33], [3.6, 1.26]]) if (roomy.used > 1 && (await count(...option)).used < roomy.used) { choice = option; break; }
+    doc = final; leading = choice[1];
+    await drawSection(choice[0]);
     if (section.talk) talkLines(section.talk);
     await new Promise(resolve => setTimeout(resolve, 0));
+  };
+  const sections = report.sections.filter(section => cover || !section.print);
+  if (cover) { await coverPage(); nextPage(); }
+  for (const section of sections) await drawNow(section);
+  if (cover) {
+    // A booklet is printed on folded sheets, four pages each: more pages for notes fill the last sheet.
+    const notes = sections.at(-1);
+    while (notes?.id === 'notes' && (pages + 1) % 4) { topic = notes; leading = 1.4; runningHead(); draw.lines(); }
+    await backCover();
+    doc.setPage(2); leading = 1.4; await contentsPage();
   }
   const total = doc.getNumberOfPages();
-  contents.forEach(([x, top, width, height], index) => { doc.setPage(1); doc.link(x, top, width, height, { pageNumber: starts[index] }); });
-  for (let page = cover ? 2 : 1; page <= total; page++) {
+  for (let page = cover ? 2 : 1; page <= total - (cover ? 1 : 0); page++) {
     doc.setPage(page); font(8.5, GREY);
-    doc.text(`BAĞYT · ${student} · ${date}`, LEFT, 290.5); doc.text(`${page} / ${total}`, LEFT + WIDTH, 290.5, { align: 'right' });
+    const outer = cover && page % 2 === 0, name = `${student} · ${date}`;
+    doc.text(outer ? String(page) : name, LEFT, 290.5); doc.text(outer ? name : String(page), LEFT + WIDTH, 290.5, { align: 'right' });
   }
   doc.save(filename);
 }

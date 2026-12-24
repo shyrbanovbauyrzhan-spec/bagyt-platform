@@ -62,6 +62,20 @@ export function columns(rows) {
   return svg(460, 390, rows.map((row, i) => {
     const x = 20 + i * 84 + 15, filled = Math.max(height * row.score / 100, width), y = top + height - filled;
     return `<rect x="${x}" y="${top}" width="${width}" height="${height}" rx="27" fill="#edf2f6"/><rect x="${x}" y="${y}" width="${width}" height="${filled}" rx="27" fill="${row.color}"/>
-      <circle cx="${x + 27}" cy="${y + 27}" r="20" fill="#fff"/>${text(x + 27, y + 33, row.score, 16, row.color, 'font-weight="700"')}${text(x + 27, top + height + 26, row.name, 12.5, '#24364a', 'font-weight="700"')}`;
+      <circle cx="${x + 27}" cy="${y + 27}" r="20" fill="#fff"/>${text(x + 27, y + 33, row.score, 16, row.color, 'font-weight="700"')}${text(x + 27, top + height + 26, row.name, rows.some(item => item.name.length > 11) ? 10 : 12.5, '#24364a', 'font-weight="700"')}`;
   }).join(''));
+}
+
+/** Directions of the ҰБТ as a web: the further the shape reaches, the closer the direction. rows: [{ short, near, color, place }] in a fixed order. */
+export function directionWeb(rows) {
+  const cx = 290, cy = 200, R = 142, count = rows.length, reach = row => 0.24 + 0.76 * row.near;
+  const ring = part => rows.map((_, i) => at(cx, cy, R * part, i, count).join(',')).join(' ');
+  return svg(580, 400, `
+    ${[1, 0.75, 0.5, 0.25].map((part, i) => `<polygon points="${ring(part)}" fill="${i % 2 ? '#ffffff' : '#eef6f3'}" stroke="#c8ddd5"/>`).join('')}
+    ${rows.map((_, i) => { const [x, y] = at(cx, cy, R, i, count); return `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#c8ddd5"/>`; }).join('')}
+    <polygon points="${rows.map((row, i) => at(cx, cy, R * reach(row), i, count).join(',')).join(' ')}" fill="#0d7a5f" fill-opacity=".26" stroke="#0d7a5f" stroke-width="3" stroke-linejoin="round"/>
+    ${rows.map((row, i) => { const [x, y] = at(cx, cy, R * reach(row), i, count), top = row.place <= 3;
+      return `<circle cx="${x}" cy="${y}" r="${top ? 14 : 6}" fill="${row.color}" stroke="#fff" stroke-width="2.5"/>${top ? text(x, y + 6, row.place, 16, '#fff', 'font-weight="700"') : ''}`; }).join('')}
+    ${rows.map((row, i) => { const [x, y] = at(cx, cy, R + 22, i, count), side = Math.abs(x - cx) < 12 ? 'middle' : x > cx ? 'start' : 'end', words = row.short.split(' '), lines = row.short.length > 13 && words.length > 1 ? [words.slice(0, -1).join(' '), words.at(-1)] : [row.short];
+      return lines.map((line, k) => `<text x="${x}" y="${y + 5 + (k - (lines.length - 1) / 2) * 17}" font-size="17" text-anchor="${side}" fill="#24364a" font-weight="${row.place <= 3 ? 700 : 400}">${esc(line)}</text>`).join(''); }).join('')}`);
 }
