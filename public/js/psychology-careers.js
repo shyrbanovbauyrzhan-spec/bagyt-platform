@@ -1,4 +1,4 @@
-import { tr } from "./i18n.js?v=83";
+import { tr } from "./i18n.js?v=84";
 
 const psychology = {
   name: "Психология|Психология|Psychology",

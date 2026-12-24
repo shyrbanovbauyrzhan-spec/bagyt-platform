@@ -1,4 +1,4 @@
-import { getLang, tr } from './i18n.js?v=83';
+import { getLang, tr } from './i18n.js?v=84';
 import { universityProfiles } from './spec/university-profiles.js?v=75';
 import { universityInfo, cityRu } from './spec/university-info.js?v=85';
 import { universityFacts } from './spec/university-facts.js?v=85';

@@ -1,6 +1,6 @@
 // BAĞYT · the student's companion. The student picks a character; it grows with every finished test
 // and carries a flame that shows how many days the student came. Test results never depend on it.
-import { getLang } from './i18n.js?v=83';
+import { getLang } from './i18n.js?v=84';
 import { preferences, withDeadline } from './startup.js?v=46';
 import { itemSvg, petSvg, slotOf } from './pets.js?v=75';
 import { icon } from './art.js?v=39';

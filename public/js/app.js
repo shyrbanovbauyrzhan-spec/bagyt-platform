@@ -1,19 +1,19 @@
 import { preferences, pageSession, withDeadline, loadSupabase } from './startup.js?v=46';
 import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=39';
-import { t, tr, getLang, setLang, TESTS } from './i18n.js?v=83';
-import { MAIN_TESTS, testName, canOpenTest, visibleTests, testQuestionCount, testPath } from './test-plan.js?v=83';
+import { t, tr, getLang, setLang, TESTS } from './i18n.js?v=84';
+import { MAIN_TESTS, testName, canOpenTest, visibleTests, testQuestionCount, testPath } from './test-plan.js?v=84';
 import { isClean, NICK_RE } from './clean.js?v=39';
 import { fl } from './img.js?v=39';
 import { art } from './art.js?v=39';
 const TART = { anketa: ['map', 'ticket', '#5b8def', '#24499a'], types16: ['compass', 'shield', '#9b7ad8', '#3b2a6b'], gardner: ['globe', 'circle', '#6a5fd8', '#1b1f5c'], klimov: ['mountain', 'square', '#4caf7a', '#1f6f8b'], riasec: ['puzzle', 'hex', '#2fa7a0', '#175e6a'], egogram: ['mask', 'drop', '#e0607e', '#7a2a4b'], enneagram: ['star', 'star', '#3d4f9c', '#141b4d'], motivation: ['flame', 'drop', '#f08a3a', '#9a3a0c'], values: ['diamond', 'gem', '#3bb0c9', '#1d5f8a'], work_prefs: ['briefcase', 'square', '#7d8fa8', '#34465e'], qabilet: ['spark', 'circle', '#f4c765', '#b9841f'] };
 const tArt = (k, size) => { const a = TART[k] || ['star', 'circle', '#5b8def', '#24499a']; return art(a[0], { shape: a[1], c1: a[2], c2: a[3], size }); };
-import { CHARACTERS, THINGS, avatarHtml, gamesWon, hasThing, journey, lightFlame, loadOutfit, pickerHtml, setCharacter, visitToday, wearThing, winGame } from './avatar.js?v=83';
-import { careerNames, careerPicks, cleanGoal, goalBar, goalHtml, loadGoal, saveGoal } from './goal.js?v=83';
+import { CHARACTERS, THINGS, avatarHtml, gamesWon, hasThing, journey, lightFlame, loadOutfit, pickerHtml, setCharacter, visitToday, wearThing, winGame } from './avatar.js?v=84';
+import { careerNames, careerPicks, cleanGoal, goalBar, goalHtml, loadGoal, saveGoal } from './goal.js?v=84';
 import { coverOf, storyImage, workScene } from './test-stories.js?v=78';
 let testsReady;
 let testResources;
 async function loadTestResources() {
-  testsReady ??= import('./test-resources.js?v=83').catch(error => {
+  testsReady ??= import('./test-resources.js?v=84').catch(error => {
     testsReady = undefined;
     throw error;
   });
@@ -157,7 +157,7 @@ async function myAccess() {
 const views = {};
 
 async function showLanding() {
-  const { landing } = await import('./landing.js?v=83');
+  const { landing } = await import('./landing.js?v=84');
   if (!onHome() || state.me) return;
   document.body.classList.add('landing');
   landing(app(), { onLang: (code) => { setLang(code); route(); } });
@@ -185,7 +185,7 @@ async function studentRoad() {
 async function showStudentHome() {
   const { id, first_name: name } = state.me;
   const hash = location.hash;
-  const [road, { studentHome }] = await Promise.all([studentRoad(), import('./student-home.js?v=83')]);
+  const [road, { studentHome }] = await Promise.all([studentRoad(), import('./student-home.js?v=84')]);
   if (location.hash !== hash || state.me?.id !== id) return;
   studentHome(app(), { ...road, name, onLight: () => lightFlame(sb, id) });
 }
@@ -194,7 +194,7 @@ views.road = async (tab) => {
   if (!countsDays()) { location.hash = state.me ? '#/' : '#/auth'; return; }
   const { id } = state.me;
   const hash = location.hash;
-  const [road, { roadMap, bag }] = await Promise.all([studentRoad(), withDeadline(import('./road.js?v=83'), 20000)]);
+  const [road, { roadMap, bag }] = await Promise.all([studentRoad(), withDeadline(import('./road.js?v=84'), 20000)]);
   if (location.hash !== hash || state.me?.id !== id) return;
   if (tab === 'bag') return bag(app(), road, (slot, thing) => wearThing(sb, id, slot, thing));
   const onGoal = (goal, walk) => { saveGoal(sb, id, goal); if (walk && location.hash === hash) route(); };
@@ -212,7 +212,7 @@ views.road = async (tab) => {
 // Open to everyone, signed in or not.
 views.games = async (id) => {
   const hash = location.hash;
-  const [{ GAME_LIST, gameMenu, playGame }, { roadTabs }] = await withDeadline(Promise.all([import('./games.js?v=83'), import('./road.js?v=83')]), 20000);
+  const [{ GAME_LIST, gameMenu, playGame }, { roadTabs }] = await withDeadline(Promise.all([import('./games.js?v=84'), import('./road.js?v=84')]), 20000);
   if (location.hash !== hash) return;
   if (!countsDays()) loadOutfit(null);
   if (GAME_LIST.some((game) => game.id === id)) {
@@ -233,7 +233,7 @@ views.home = async () => {
     return showLanding();
   }
   if (countsDays()) return showStudentHome();
-  const { staffHome } = await import('./student-home.js?v=83');
+  const { staffHome } = await import('./student-home.js?v=84');
   if (onHome() && state.me) staffHome(app(), { name: state.me.first_name, role: state.me.role });
 };
 
@@ -967,7 +967,7 @@ function bindPdf(button, report, owner, options) {
     const label = button.textContent;
     button.textContent = tr(['PDF дайындалып жатыр…', 'PDF готовится…', 'Preparing PDF…']);
     try {
-      const { saveReportPdf } = await import('./report-pdf.js?v=83');
+      const { saveReportPdf } = await import('./report-pdf.js?v=84');
       const student = [owner.first_name || '—', owner.last_initial ? owner.last_initial + '.' : ''].filter(Boolean).join(' ');
       await saveReportPdf(report, { student, ...options });
     } catch (error) { fail(error); }
@@ -1192,7 +1192,7 @@ views.counselor = async (sub, id) => {
 
   if (tab === 'tasks') {
     const [{ taskListHtml, bindTaskList, taskFormHtml, bindTaskForm }, students, classes, { data: tasks, error }] = await Promise.all([
-      import('./tasks.js?v=83'),
+      import('./tasks.js?v=84'),
       allRows(() => sb.from('profiles').select('id,first_name,last_initial,class_group_id').eq('counselor_id', me.id).eq('counselor_confirmed', true).order('first_name').order('id')),
       sb.from('class_groups').select('id,name').eq('counselor_id', me.id).order('name'),
       sb.from('tasks').select('*').eq('made_by', me.id).neq('status', 'done').order('answered_at', { ascending: true, nullsFirst: false }).limit(500)]);
@@ -1284,7 +1284,7 @@ async function counselorStudent(id) {
     sb.from('tasks').select('*').eq('student_id', id).order('created_at', { ascending: false }),
     sb.from('student_goals').select('*').eq('student_id', id).maybeSingle(),
     careerNames().catch(() => (code) => code),
-    import('./tasks.js?v=83'),
+    import('./tasks.js?v=84'),
     loadTestResources()]);
   if (location.hash !== hash) return;
   if (!s) { app().innerHTML = `<p>${t('not_found')}</p>`; return; }
@@ -1625,7 +1625,7 @@ async function adminLinks() {
 async function adminLinkStudents(slug) {
   const hash = location.hash;
   const [students, { taskFormHtml, bindTaskForm }, { data: links }, { finishedAll }] = await Promise.all([
-    allRows(() => sb.rpc('admin_find_students', { p_query: '', p_slug: slug })), import('./tasks.js?v=83'), sb.rpc('admin_links'), import('./draw.js?v=83')]);
+    allRows(() => sb.rpc('admin_find_students', { p_query: '', p_slug: slug })), import('./tasks.js?v=84'), sb.rpc('admin_links'), import('./draw.js?v=84')]);
   if (hash !== location.hash) return;
   const link = links?.find((l) => l.slug === slug), finished = students.filter(finishedAll).length;
   app().innerHTML = `<p><a class="link" href="#/admin/links">← ${t('back')}</a></p>
@@ -1655,7 +1655,7 @@ async function adminLinkStudents(slug) {
 
 async function adminDraw(slug) {
   const hash = location.hash;
-  const [{ drawPage }, { data: links, error }] = await Promise.all([import('./draw.js?v=83'), sb.rpc('admin_links')]);
+  const [{ drawPage }, { data: links, error }] = await Promise.all([import('./draw.js?v=84'), sb.rpc('admin_links')]);
   if (hash !== location.hash) return;
   if (error) throw error;
   await drawPage(app(), { slug, name: links.find((l) => l.slug === slug)?.name || '', toast, here: () => hash === location.hash,
@@ -1798,7 +1798,7 @@ async function route() {
   if (hash !== location.hash) return;
   window.scrollTo(0, backTo);
   backTo = 0;
-  import('./companion.js?v=83').then(({ companion }) => { if (hash === location.hash) companion(name === 'home' ? '' : name); }).catch(() => {});
+  import('./companion.js?v=84').then(({ companion }) => { if (hash === location.hash) companion(name === 'home' ? '' : name); }).catch(() => {});
 }
 
 const googleLogo = '<svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
