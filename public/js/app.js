@@ -688,7 +688,7 @@ views.consultation = async (studentId) => {
       id === me.id ? { data: me } : sb.from('profiles').select('id,first_name,last_initial,counselor_id,counselor_confirmed').eq('id', id).maybeSingle(),
       sb.from('test_sessions').select('test_key,status,result,answers,completed_at').eq('user_id', id).eq('status', 'completed').order('completed_at', { ascending: false }),
       loadTestResources(),
-      import('./insight/report.js?v=72'), import('./insight/blocks.js?v=72'), import('./insight/share-card.js?v=72'),
+      import('./insight/report.js?v=75'), import('./insight/blocks.js?v=72'), import('./insight/share-card.js?v=72'),
       sb.from('promo_codes').select('allowed_tests').eq('assigned_to', id).eq('kind', 'tests'),
     ]), 20000);
   if (location.hash !== hash || state.me?.id !== me.id) return;
@@ -941,7 +941,7 @@ function bindRetake() {
 /** `known` is the road of tests when the caller has it already, which saves two requests. */
 async function showResult(def, sess, known) {
   const hash = location.hash, owner = state.me;
-  const [{ testReport }, { sectionHtml, bindReport }] = await withDeadline(Promise.all([import('./insight/report.js?v=72'), import('./insight/blocks.js?v=72')]), 20000);
+  const [{ testReport }, { sectionHtml, bindReport }] = await withDeadline(Promise.all([import('./insight/report.js?v=75'), import('./insight/blocks.js?v=72')]), 20000);
   const [report, path] = await Promise.all([testReport(def.key, sess, testResources, owner), known || loadPath(def.key)]);
   const step = path ? nextStep(path) : '';
   if (location.hash !== hash || state.me?.id !== owner.id) return;
@@ -1179,8 +1179,13 @@ views.counselor = async (sub, id) => {
       ${codes?.length ? `<table class="tbl"><thead><tr><th>Code</th><th></th><th></th><th></th><th></th></tr></thead><tbody>${codes.map((c) => {
         const s = statusOf(c), h = holders?.find((x) => x.id === c.assigned_to);
         return `<tr><td><code>${esc(c.code)}</code></td><td>${t('kind_' + c.kind)}</td><td><span class="status ${s === 'free' ? 'ok' : s === 'active' ? 'wait' : 'bad'}">${t(s === 'free' ? 'c_free' : s === 'active' ? 'c_active' : 'c_expired')}</span></td>
-        <td>${h ? displayName(h) : ''}</td><td>${c.expires_at ? fmtDate(c.expires_at) : ''}</td></tr>`; }).join('')}</tbody></table>` : `<p class="muted">${t('nothing_yet')}</p>`}
+        <td>${h ? displayName(h) : ''}</td><td>${c.expires_at ? fmtDate(c.expires_at) : ''}</td>${me.role === 'admin' ? `<td>${deleteButton(`data-del="${esc(c.code)}"`)}</td>` : ''}</tr>`; }).join('')}</tbody></table>` : `<p class="muted">${t('nothing_yet')}</p>`}
     </section>`;
+    app().querySelectorAll('[data-del]').forEach((button) => (button.onclick = () => {
+      app().querySelector('.ask-row')?.remove();
+      button.closest('tr').insertAdjacentHTML('afterend', '<tr class="ask-row"><td colspan="6"></td></tr>');
+      askDeleteCode(app().querySelector('.ask-row td'), button.dataset.del, '', () => { if (hash === location.hash) route(); });
+    }));
     $('#rq').onsubmit = async (e) => {
       e.preventDefault();
       const f = e.target;
@@ -1345,14 +1350,76 @@ const adminHead = (tab) => `<div class="page-head"><h1>${t('nav_admin')}</h1></d
     .map(([key, label]) => `<a href="#/admin${key && '/' + key}" class="${key === tab ? 'active' : ''}">${label}</a>`).join('')}</nav>`;
 
 // Search by name. Starts empty on purpose: the page may be on air.
-const studentRow = (s) => {
+// ---------- deleting codes for good
+const deleteButton = (data) => `<button type="button" class="btn small danger" ${data} aria-label="${tr(['Біржола жою', 'Удалить навсегда', 'Delete for good'])}" title="${tr(['Біржола жою', 'Удалить навсегда', 'Delete for good'])}">✕</button>`;
+
+// Shows what will be lost, inside the row itself. choices: [{ label, run, word }]; with a word, it has to be typed first.
+function askDelete(place, text, choices, done) {
+  app().querySelector('.delete-ask')?.remove();
+  const box = document.createElement('div');
+  box.className = 'delete-ask';
+  box.setAttribute('role', 'alertdialog');
+  box.innerHTML = `<p tabindex="-1">${text}</p>${choices.map((c, i) => `<div class="row">${c.word ? `<label>${tr([`Растау үшін ${c.word} деп жазыңыз`, `Для подтверждения введите ${c.word}`, `Type ${c.word} to confirm`])} <input data-word="${i}" inputmode="numeric" autocomplete="off" size="6"></label>` : ''}
+    <button type="button" class="btn small ${c.soft ? '' : 'danger'}" data-choice="${i}" ${c.word ? 'disabled' : ''}>${c.label}</button></div>`).join('')}
+    <button type="button" class="btn small ghost" data-cancel>${tr(['Жоймаймын', 'Не удалять', 'Keep it'])}</button>`;
+  place.append(box);
+  box.querySelector('p').focus();
+  box.querySelector('[data-cancel]').onclick = () => box.remove();
+  box.querySelectorAll('[data-word]').forEach((input) => (input.oninput = () => {
+    box.querySelector(`[data-choice="${input.dataset.word}"]`).disabled = input.value.trim() !== choices[input.dataset.word].word;
+  }));
+  box.querySelectorAll('[data-choice]').forEach((button) => (button.onclick = async () => {
+    const buttons = box.querySelectorAll('button');
+    buttons.forEach((b) => { b.disabled = true; });
+    const { error } = await choices[button.dataset.choice].run();
+    if (!error) { toast(tr(['Жойылды', 'Удалено', 'Deleted'])); return done(); }
+    if (/CHANGED/.test(error.message)) {
+      toast(tr(['Осы арада оқушы тест тапсырды не жаңа оқушы қосылды. Ештеңе жойылған жоқ, қайта басып көріңіз.', 'За это время появились новые результаты или ученики. Ничего не удалено, попробуйте ещё раз.', 'New results or students appeared meanwhile. Nothing was deleted, try again.']), true);
+      box.remove();
+    } else { fail(error); buttons.forEach((b) => { b.disabled = false; }); }
+  }));
+}
+
+async function askDeleteCode(place, code, name, done) {
+  const { data, error } = await sb.rpc('admin_delete_info', { p_code: code });
+  if (error) return fail(error);
+  if (!place.isConnected) return;
+  const { students, results, sign_in: own } = data[0];
+  const who = esc(name || code);
+  const text = own
+    ? tr([`<b>${who}</b> біржола жойылады: промокоды да, ${results ? `${results} тестінің нәтижесі де` : 'аккаунты да'}. Қайтару мүмкін емес, оқушы бұл кодпен енді кіре алмайды.`,
+      `<b>${who}</b> удалится навсегда: промокод и ${results ? `результаты (тестов: ${results})` : 'аккаунт'}. Вернуть нельзя, войти по этому коду ученик больше не сможет.`,
+      `<b>${who}</b> will be deleted for good: the code and ${results ? `${results} test result(s)` : 'the account'}. This cannot be undone and the student can no longer sign in with the code.`])
+    : students ? tr([`<b>${esc(code)}</b> жойылады. Оқушы бітірмеген тесттерін аша алмайды, ал аккаунты мен дайын нәтижелері сақталады.`,
+      `<b>${esc(code)}</b> удалится. Непройденные тесты закроются, аккаунт и готовые результаты ученика останутся.`,
+      `<b>${esc(code)}</b> will be deleted. Unfinished tests close; the student’s account and results stay.`])
+      : tr([`<b>${esc(code)}</b> жойылады. Оны әлі ешкім қолданған жоқ.`, `<b>${esc(code)}</b> удалится. Им ещё никто не пользовался.`, `<b>${esc(code)}</b> will be deleted. Nobody has used it yet.`]);
+  askDelete(place, text, [{ label: tr(['Иә, жою', 'Да, удалить', 'Yes, delete']), run: () => sb.rpc('admin_delete_code', { p_code: code, p_results: results }) }], done);
+}
+
+async function askDeleteLink(place, link, done) {
+  const { data, error } = await sb.rpc('admin_delete_info', { p_slug: link.slug });
+  if (error) return fail(error);
+  if (!place.isConnected) return;
+  const { students, results } = data[0];
+  const remove = (all) => () => sb.rpc('admin_delete_link', { p_slug: link.slug, p_students: all, p_expected: students });
+  const name = esc(link.name);
+  if (!students) return askDelete(place, tr([`«${name}» сілтемесі жойылады. Онымен әлі ешкім кірген жоқ.`, `Ссылка «${name}» удалится. По ней ещё никто не заходил.`, `The link “${name}” will be deleted. Nobody has used it yet.`]),
+    [{ label: tr(['Иә, жою', 'Да, удалить', 'Yes, delete']), run: remove(false) }], done);
+  askDelete(place, tr([`«${name}» сілтемесімен <b>${students} оқушы</b> кірді, <b>${results} нәтиже</b> бар. Не жоямыз?`, `По ссылке «${name}» зашло учеников: <b>${students}</b>, результатов: <b>${results}</b>. Что удалить?`, `<b>${students} students</b> joined by “${name}”, with <b>${results} results</b>. What should be deleted?`]), [
+    { soft: true, label: tr(['Тек сілтемені жою, оқушылар мен нәтижелер қалсын', 'Только ссылку, ученики и результаты останутся', 'Only the link; keep students and results']), run: remove(false) },
+    { word: String(students), label: tr(['Бәрін біржола жою, қайтару мүмкін емес', 'Удалить всё навсегда, вернуть нельзя', 'Delete everything for good']), run: remove(true) },
+  ], done);
+}
+
+const studentRow = (s, i) => {
   const keys = s.tests || MAIN_TESTS.map((test) => test.key);
   const count = keys.filter((key) => s.done.includes(key)).length;
   const where = [s.grade && s.grade + tr(['-сынып', ' класс', ' grade']), s.school, s.city, s.link_name].filter(Boolean).map(esc).join(' · ');
   return `<li class="wrap"><span><b>${esc([s.first_name, s.last_name].filter(Boolean).join(' '))}</b><br><span class="muted">${where}</span></span>
     <span class="status ${count === keys.length ? 'ok' : 'wait'}">${count}/${keys.length} ${tr(['тест бітті', 'тестов пройдено', 'tests done'])}</span>
     <span class="status ${s.live_ok ? 'ok' : 'bad'}">${s.live_ok ? tr(['Эфирге келіскен', 'Согласен на эфир', 'Agreed to go on air']) : tr(['Эфирге келіспеген', 'Нет согласия на эфир', 'No consent for air'])}</span>
-    <span><a class="btn small primary" href="#/consultation/${s.id}">${tr(['Нәтижесін ашу', 'Открыть результат', 'Open results'])}</a> <a class="btn small ghost" href="#/counselor/student/${s.id}">${tr(['Толығырақ', 'Подробнее', 'Details'])}</a></span></li>`;
+    <span><a class="btn small primary" href="#/consultation/${s.id}">${tr(['Нәтижесін ашу', 'Открыть результат', 'Open results'])}</a> <a class="btn small ghost" href="#/counselor/student/${s.id}">${tr(['Толығырақ', 'Подробнее', 'Details'])}</a>${typeof i === 'number' && s.code ? ' ' + deleteButton(`data-del="${i}"`) : ''}</span></li>`;
 };
 
 // Search by name. Starts empty on purpose: the page may be on air.
@@ -1371,7 +1438,7 @@ function adminFind() {
     if (mine !== turn || !box.isConnected) return;
     if (error) return fail(error);
     if (!data.length) { box.innerHTML = `<p class="muted">${tr(['Ондай оқушы табылмады. Атын не тегін ғана жазып көріңіз.', 'Такого ученика нет. Попробуйте только имя или только фамилию.', 'No such student. Try only the first or last name.'])}</p>`; return; }
-    box.innerHTML = `<ul class="list">${data.map(studentRow).join('')}</ul>
+    box.innerHTML = `<ul class="list">${data.map((s) => studentRow(s)).join('')}</ul>
       ${data.length === 30 ? `<p class="muted">${tr(['Алғашқы 30 оқушы көрсетілді. Тегін қосып жазыңыз.', 'Показаны первые 30. Уточните фамилию.', 'The first 30 are shown. Add the surname.'])}</p>` : ''}`;
   };
   form.q.oninput = () => { clearTimeout(timer); timer = setTimeout(search, 350); };
@@ -1408,7 +1475,7 @@ async function adminLinks() {
           <label class="check"><input type="checkbox" checked disabled> ${testName(MAIN_TESTS[0])} (${tr(['әрқашан бірінші', 'всегда первая', 'always first'])})</label>
           ${choices.map((x) => `<label class="check"><input type="checkbox" name="t" value="${x.key}" ${MAIN_TESTS.includes(x) ? 'checked' : ''}> ${testName(x)} · ${testQuestionCount(x)} ${t('questions')}</label>`).join('')}</fieldset>
         <button class="btn primary">${tr(['Сілтеме жасау', 'Создать ссылку', 'Create link'])}</button></form></section>
-    ${links.map((l, i) => `<section class="surface pad" data-link="${i}"><div class="row between"><h2>${esc(l.name)}</h2><span class="status ${l.open ? 'ok' : 'bad'}">${l.open ? tr(['Ашық', 'Открыта', 'Open']) : tr(['Жабық', 'Закрыта', 'Closed'])}</span></div>
+    ${links.map((l, i) => `<section class="surface pad" data-link="${i}"><div class="row between"><h2>${esc(l.name)}</h2><span class="status ${l.open ? 'ok' : 'bad'}">${l.open ? tr(['Ашық', 'Открыта', 'Open']) : tr(['Жабық', 'Закрыта', 'Closed'])}</span> ${deleteButton('data-do="delete"')}</div>
       <div class="inline"><input readonly value="${esc(linkAddress(l.slug))}"><button class="btn primary" data-do="copy">${t('copy')}</button></div>
       <p><b>${l.used}</b> / ${l.max_codes} ${tr(['промокод алынды', 'промокодов выдано', 'codes given'])} · <b>${l.finished}</b> ${tr(['оқушы бәрін бітірді', 'прошли все тесты', 'finished everything'])}</p>
       <p class="muted">${l.tests.map((key) => testName(TESTS.find((test) => test.key === key))).map(esc).join(' · ')}</p>
@@ -1432,6 +1499,7 @@ async function adminLinks() {
       try { await navigator.clipboard.writeText(linkAddress(l.slug)); toast(t('copied')); } catch { box.querySelector('input').select(); }
       return;
     }
+    if (button.dataset.do === 'delete') return askDeleteLink(box, l, () => { if (hash === location.hash) adminLinks().catch(fail); });
     if (button.dataset.do === 'more' && !button.dataset.asked) {
       button.dataset.asked = '1';
       button.insertAdjacentHTML('beforebegin', `<input type="number" min="${Math.max(1, l.used)}" max="20000" value="${l.max_codes}" aria-label="${tr(['Жалпы саны', 'Всего', 'Total'])}" style="width:7em">`);
@@ -1455,8 +1523,12 @@ async function adminLinkStudents(slug) {
   app().innerHTML = `<p><a class="link" href="#/admin/links">← ${t('back')}</a></p>
     <section class="surface pad"><div class="row between"><h2>${esc(students[0]?.link_name || '')} · ${students.length}</h2>
       ${students.length ? `<button class="btn small" id="csv">${tr(['Excel-ге жүктеу', 'Скачать для Excel', 'Download for Excel'])}</button>` : ''}</div>
-      ${students.length ? `<ul class="list">${students.map(studentRow).join('')}</ul>` : `<p class="muted">${t('nothing_yet')}</p>`}</section>
+      ${students.length ? `<ul class="list">${students.map((s, i) => studentRow(s, i)).join('')}</ul>` : `<p class="muted">${t('nothing_yet')}</p>`}</section>
     ${students.length ? `<section class="surface pad">${taskFormHtml(tr([`Осы ${students.length} оқушының бәріне тапсырма`, `Задание для всех (${students.length})`, `A task for all ${students.length} students`]))}</section>` : ''}`;
+  app().querySelectorAll('[data-del]').forEach((button) => (button.onclick = () => {
+    const s = students[button.dataset.del];
+    askDeleteCode(button.closest('li'), s.code, [s.first_name, s.last_name].filter(Boolean).join(' '), () => { if (hash === location.hash) adminLinkStudents(slug).catch(fail); });
+  }));
   if (students.length) bindTaskForm($('.tk-form'), { sb, toast, fail, students: () => students.map((s) => s.id) });
   if (students.length) $('#csv').onclick = async () => {
     let phones;
