@@ -1435,3 +1435,8 @@ svg.story-emblem *{animation:none}
 .list li:has(.delete-ask){flex-wrap:wrap}
 .delete-ask p{margin:0}
 .delete-ask .btn{white-space:normal;text-align:start}
+
+/* show or hide a password */
+.with-eye{position:relative;display:block}
+.with-eye input{width:100%;padding-inline-end:52px}
+.with-eye .eye{position:absolute;inset-block:0;inset-inline-end:2px;width:46px;display:grid;place-items:center;border:0;background:none;color:var(--muted);cursor:pointer}
