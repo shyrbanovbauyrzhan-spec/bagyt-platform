@@ -1,9 +1,9 @@
 // The double-degree page inside the universities section: what it is, how to get in, costs, student voices, all programmes we know of.
 // Programmes come from university-facts.js (`dual`); facts in the text come from the pages listed in SOURCES.
 import { getLang, tr } from './i18n.js?v=84';
-import { diplomas, icon, strip } from './visuals.js?v=85';
-import { universityFacts } from './spec/university-facts.js?v=85';
-import { universityInfo } from './spec/university-info.js?v=85';
+import { diplomas, icon, strip } from './visuals.js?v=86';
+import { universityFacts } from './spec/university-facts.js?v=86';
+import { universityInfo } from './spec/university-info.js?v=86';
 
 const e = (value) => String(value ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
 const list = (rows, tag = 'ul', cls = 'ag-list') => `<${tag} class="${cls}">${rows.map((x) => `<li>${tr(x)}</li>`).join('')}</${tag}>`;

@@ -1,8 +1,8 @@
 // Studying abroad: is it for me, which country, what to prepare and when, what it costs, how not to be cheated.
 // Every figure comes from the pages in SOURCES. Dates that repeat each year are marked as last seen; recheck them every autumn.
-import { tr } from './i18n.js?v=85';
-import { compareNav } from './university-directory.js?v=85';
-import { phase, sourceList } from './admission-dates.js?v=85';
+import { tr } from './i18n.js?v=84';
+import { compareNav } from './university-directory.js?v=86';
+import { phase, sourceList } from './admission-dates.js?v=86';
 
 /** Texts by the counsellor. To add one: { title: [kk, ru, en], text: [[kk, ru, en], …one entry per paragraph] }. The section shows once there is one. */
 const NOTES = [];

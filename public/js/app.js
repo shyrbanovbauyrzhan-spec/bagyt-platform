@@ -1,7 +1,7 @@
 import { preferences, pageSession, withDeadline, loadSupabase } from './startup.js?v=46';
 import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=39';
 import { t, tr, getLang, setLang, TESTS } from './i18n.js?v=84';
-import { MAIN_TESTS, testName, canOpenTest, isGuest, visibleTests, testQuestionCount, testPath } from './test-plan.js?v=85';
+import { MAIN_TESTS, testName, canOpenTest, isGuest, visibleTests, testQuestionCount, testPath } from './test-plan.js?v=87';
 import { isClean, NICK_RE } from './clean.js?v=39';
 import { fl } from './img.js?v=39';
 import { art } from './art.js?v=39';
@@ -187,7 +187,7 @@ async function studentRoad() {
 async function showStudentHome() {
   const { id, first_name: name } = state.me;
   const hash = location.hash;
-  const [road, { studentHome }] = await Promise.all([studentRoad(), import('./student-home.js?v=85')]);
+  const [road, { studentHome }] = await Promise.all([studentRoad(), import('./student-home.js?v=87')]);
   if (location.hash !== hash || state.me?.id !== id) return;
   studentHome(app(), { ...road, name, onLight: () => lightFlame(sb, id) });
 }
@@ -196,7 +196,7 @@ views.road = async (tab) => {
   if (!countsDays()) { location.hash = state.me ? '#/' : '#/auth'; return; }
   const { id } = state.me;
   const hash = location.hash;
-  const [road, { roadMap, bag }] = await Promise.all([studentRoad(), withDeadline(import('./road.js?v=85'), 20000)]);
+  const [road, { roadMap, bag }] = await Promise.all([studentRoad(), withDeadline(import('./road.js?v=87'), 20000)]);
   if (location.hash !== hash || state.me?.id !== id) return;
   if (tab === 'bag') return bag(app(), road, (slot, thing) => wearThing(sb, id, slot, thing));
   const onGoal = (goal, walk) => { saveGoal(sb, id, goal); if (walk && location.hash === hash) route(); };
@@ -214,7 +214,7 @@ views.road = async (tab) => {
 // Open to everyone, signed in or not.
 views.games = async (id) => {
   const hash = location.hash;
-  const [{ GAME_LIST, gameMenu, playGame }, { roadTabs }] = await withDeadline(Promise.all([import('./games.js?v=84'), import('./road.js?v=85')]), 20000);
+  const [{ GAME_LIST, gameMenu, playGame }, { roadTabs }] = await withDeadline(Promise.all([import('./games.js?v=84'), import('./road.js?v=87')]), 20000);
   if (location.hash !== hash) return;
   if (!countsDays()) loadOutfit(null);
   if (GAME_LIST.some((game) => game.id === id)) {
@@ -235,7 +235,7 @@ views.home = async () => {
     return showLanding();
   }
   if (countsDays()) return showStudentHome();
-  const { staffHome } = await import('./student-home.js?v=85');
+  const { staffHome } = await import('./student-home.js?v=87');
   if (onHome() && state.me) staffHome(app(), { name: state.me.first_name, role: state.me.role });
 };
 
@@ -415,7 +415,7 @@ views.q = async (code) => {
   if (!sb) return;
   const hash = location.hash, own = isStudentCode(code) ? cleanCode(code).replace(/^(.{4})/, '$1-') : String(code || '');
   if (signedInByCode() && state.session.user.email === cleanCode(own).toLowerCase() + CODE_MAIL) { location.hash = '#/tests'; return; }
-  const { personJoin } = await import('./qabilet-codes.js?v=85');
+  const { personJoin } = await import('./qabilet-codes.js?v=87');
   if (hash !== location.hash) return;
   await personJoin(app(), own, { sb, me: state.me, here: () => hash === location.hash, preferences, withDeadline, cleanPhone, enterByCode });
 };
@@ -752,7 +752,7 @@ views.consultation = async (studentId, draw) => {
       id === me.id ? { data: me } : sb.from('profiles').select('id,first_name,last_initial,counselor_id,counselor_confirmed').eq('id', id).maybeSingle(),
       sb.from('test_sessions').select('test_key,status,result,answers,completed_at').eq('user_id', id).eq('status', 'completed').order('completed_at', { ascending: false }),
       loadTestResources(),
-      import('./insight/report.js?v=85'), import('./insight/blocks.js?v=84'), import('./insight/share-card.js?v=84'),
+      import('./insight/report.js?v=87'), import('./insight/blocks.js?v=84'), import('./insight/share-card.js?v=84'),
       sb.from('promo_codes').select('allowed_tests').eq('assigned_to', id).eq('kind', 'tests'),
     ]), 20000);
   if (location.hash !== hash || state.me?.id !== me.id) return;
@@ -1008,7 +1008,7 @@ function bindRetake() {
 /** `known` is the road of tests when the caller has it already, which saves two requests. */
 async function showResult(def, sess, known) {
   const hash = location.hash, owner = state.me;
-  const [{ testReport }, { sectionHtml, bindReport }] = await withDeadline(Promise.all([import('./insight/report.js?v=85'), import('./insight/blocks.js?v=84')]), 20000);
+  const [{ testReport }, { sectionHtml, bindReport }] = await withDeadline(Promise.all([import('./insight/report.js?v=87'), import('./insight/blocks.js?v=84')]), 20000);
   const [report, path] = await Promise.all([testReport(def.key, sess, testResources, owner), known || loadPath(def.key)]);
   const alone = path?.length === 1 && def.key === 'qabilet';  // nothing follows a QABILET code
   const step = path && !alone ? nextStep(path) : '';
@@ -1028,7 +1028,7 @@ async function showResult(def, sess, known) {
 views.specialties = async (mode, next, detail) => {
   const hash = location.hash;
   if (/^BM?\d{3}$/.test(mode || '')) {
-    const { specGroups, specPage } = await import('./spec/view.js?v=85');
+    const { specGroups, specPage } = await import('./spec/view.js?v=86');
     if (hash !== location.hash) return;
     if (specGroups().some(group => group.code === mode)) {
       const lang = getLang();
@@ -1054,7 +1054,7 @@ views.specialties = async (mode, next, detail) => {
       return;
     }
   }
-  const { careerCatalog } = await import('./career-catalog60.js?v=85');
+  const { careerCatalog } = await import('./career-catalog60.js?v=86');
   const byInterest = mode === 'riasec';
   let result;
   if (byInterest && sb && state.me) {
@@ -1069,22 +1069,22 @@ views.specialties = async (mode, next, detail) => {
 };
 views.universities = async (id, group) => {
   const hash = location.hash;
-  const { showUniversities } = await import('./university-directory.js?v=85');
+  const { showUniversities } = await import('./university-directory.js?v=86');
   if (hash === location.hash) await showUniversities(app(), id, group);
 };
 views.abroad = async () => {
   const hash = location.hash;
-  const { showAbroad } = await import('./abroad.js?v=85');
+  const { showAbroad } = await import('./abroad.js?v=86');
   if (hash === location.hash) showAbroad(app());
 };
 views.applicant = async () => {
   const hash = location.hash;
-  const { showApplicant } = await import('./applicant.js?v=85');
+  const { showApplicant } = await import('./applicant.js?v=86');
   if (hash === location.hash) showApplicant(app());
 };
 views.grants = async () => {
   const hash = location.hash;
-  const { showGrants } = await import('./grants.js?v=85');
+  const { showGrants } = await import('./grants.js?v=86');
   if (hash === location.hash) showGrants(app());
 };
 
@@ -1689,7 +1689,7 @@ async function adminDraw(slug) {
 
 async function adminCodes(mode) {
   const hash = location.hash;
-  const { codesAdmin } = await import('./qabilet-codes.js?v=85');
+  const { codesAdmin } = await import('./qabilet-codes.js?v=87');
   if (hash !== location.hash) return;
   await codesAdmin(app(), mode, { sb, toast, fail, allRows, fmtDate, days: DAYS, head: adminHead(mode), refreshButton: refreshButton(), bindRefresh, deleteButton, askDeleteCode, here: () => hash === location.hash });
 }
@@ -1700,7 +1700,7 @@ async function adminQabiletResult(id) {
     sb.from('profiles').select('id,first_name,last_name,last_initial').eq('id', id).maybeSingle(),
     sb.from('test_sessions').select('*').eq('user_id', id).eq('test_key', 'qabilet').eq('status', 'completed').order('completed_at', { ascending: false }).limit(1),
     sb.from('student_contacts').select('phone').eq('user_id', id).maybeSingle(),
-    loadTestResources(), import('./insight/report.js?v=85'), import('./insight/blocks.js?v=84')]), 20000);
+    loadTestResources(), import('./insight/report.js?v=87'), import('./insight/blocks.js?v=84')]), 20000);
   if (hash !== location.hash) return;
   if (error) throw error;
   const sess = sessions[0];
@@ -1773,7 +1773,7 @@ views.admin = async (sub, id) => {
       <td><a class="btn small" href="#/admin/counselor/${c.id}">${t('open')}</a> <a class="btn small ghost" href="#/chat/${c.id}">${icon('chat', 16)}</a></td></tr>`).join('')}
   </tbody></table></section><div id="admin-pass-place" style="margin-block:16px"></div>`;
   adminPasswordForm($('#admin-pass-place'));
-  import('./qabilet-codes.js?v=85').then(({ codesEntry }) => { const place = $('#qabilet-entry'); if (place) return codesEntry(place, { sb, allRows }); }).catch(console.warn);
+  import('./qabilet-codes.js?v=87').then(({ codesEntry }) => { const place = $('#qabilet-entry'); if (place) return codesEntry(place, { sb, allRows }); }).catch(console.warn);
   app().querySelectorAll('[data-ap]').forEach((b) => (b.onclick = async () => {
     const r = reqs.find((x) => x.id === b.dataset.ap);
     const { error } = await sb.rpc('admin_issue_codes', { p_counselor: r.counselor_id, p_kind: r.kind, p_qty: r.quantity, p_request: r.id });
@@ -1963,8 +1963,8 @@ startAuth();
 window.addEventListener('load', () => setTimeout(async () => {
   if (navigator.connection?.saveData) return;
   try {
-    await import('./university-directory.js?v=85');
-    await import('./career-catalog60.js?v=85');
+    await import('./university-directory.js?v=86');
+    await import('./career-catalog60.js?v=86');
     if (state.me) await loadTestResources();
   } catch { /* Each section loads its own files when it is opened. */ }
 }, 2500));

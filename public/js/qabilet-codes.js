@@ -1,7 +1,7 @@
 // BAĞYT · promo codes for one adult: for the QABILET test alone (mode 'qabilet') or for tests the admin ticks (mode 'person').
 // The admin's pages and the page the person opens from the link (#/q/CODE). What app.js owns comes in as `site`.
 import { t, tr, getLang, TESTS } from './i18n.js?v=84';
-import { MAIN_TESTS, testName, testQuestionCount } from './test-plan.js?v=85';
+import { MAIN_TESTS, testName, testQuestionCount } from './test-plan.js?v=87';
 import { isClean } from './clean.js?v=39';
 
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
