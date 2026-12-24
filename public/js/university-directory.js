@@ -1,7 +1,7 @@
 import { getLang, tr } from './i18n.js?v=39';
 import { universityProfiles } from './spec/university-profiles.js?v=75';
 import { universityInfo, cityRu } from './spec/university-info.js';
-import { universityFacts } from './spec/university-facts.js?v=76';
+import { universityFacts } from './spec/university-facts.js?v=77';
 import { grantLabels, quotaTable } from './spec/grant-visuals.js';
 
 const e = value => String(value ?? '').replace(/[&<>"']/g, ch =>
@@ -206,7 +206,9 @@ function tuitionText(facts, records) {
   const money=(a,b,when)=>`<b>${b===0?label(`${fmt(a)} ₸-ден басталады`,`от ${fmt(a)} ₸`,`from ${fmt(a)} ₸`):a===b?`${fmt(a)} ₸`:`${fmt(a)} – ${fmt(b)} ₸`}</b> ${label('жылына','в год','a year')}${when?`, ${e(when)}`:''}`;
   if (low) return money(low,high,year);
   if (prices.length) { const all=prices.map(x=>x[0]), when=prices[0][1]; return money(Math.min(...all),Math.max(...all),`${when}–${when+1}`)+`<small>${label('Төмендегі әр топтың ішінде нақты бағасы жазылған.','Точная цена указана внутри каждой группы ниже.','The exact price is inside each group below.')}</small>`; }
-  const texts=[...new Set(records.map(([,item])=>item.price).filter(Boolean).map(([text])=>tr(text)))];
+  // The same price can be worded two ways in different groups, for example with and without the word "programmes".
+  const same=text=>text.replace(/\s*(бағдарламалары|программы|программ|programmes)/gi,'');
+  const texts=[...new Map(records.map(([,item])=>item.price).filter(Boolean).map(([text])=>[same(tr(text)),tr(text)])).values()];
   if (texts.length) return texts.slice(0,4).map(e).join('<br>');
   return facts.src?.tuition ? label('Бағасын университет өз сайтында жариялайды.','Цены опубликованы на сайте вуза.','Prices are on the university’s site.') : ask();
 }
