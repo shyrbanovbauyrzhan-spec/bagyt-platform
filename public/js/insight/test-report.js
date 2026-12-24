@@ -37,9 +37,11 @@ const dayPart = items => items?.length ? { title: t('day'), text: sentences(item
 const flatNote = () => ({ kind: 'note', heading: n('Жауаптарың бір-біріне өте жақын', 'Ответы очень близки друг к другу', 'Your answers are very close'),
   text: n('Барлық сұраққа шамамен бірдей жауап бергенсің, сондықтан бұл тест бір жағын анық бөліп көрсете алмады. Төмендегіні болжам деп оқы, ал негізгі қорытындыны басқа тесттермен бірге жаса.', 'Ты отвечал на все вопросы почти одинаково, поэтому тест не смог чётко выделить одну сторону. Читай описание ниже как предположение и смотри на остальные тесты.', 'You answered almost everything the same way, so this test could not single out one side. Read the text below as a guess and look at the other tests.') });
 
+// The database returns the keys in its own order, so equal scores follow the order of the names, as in the test itself.
 function rowsOf(pct, names, colorOf = () => null) {
+  const order = Object.keys(names);
   return Object.entries(pct || {}).filter(([key, score]) => names[key] && valid(score))
-    .map(([key, score]) => ({ key, score, name: names[key], color: colorOf(key) })).sort((a, b) => b.score - a.score);
+    .map(([key, score]) => ({ key, score, name: names[key], color: colorOf(key) })).sort((a, b) => b.score - a.score || order.indexOf(a.key) - order.indexOf(b.key));
 }
 
 function types16({ result, plain }) {

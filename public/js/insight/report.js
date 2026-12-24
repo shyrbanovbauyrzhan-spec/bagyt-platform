@@ -6,7 +6,7 @@ import { ABOUT } from '../tests/about-tests.js?v=68';
 import { specGroups, specUniversityNames } from '../spec/view.js?v=77';
 import careerVisuals from '../spec/career-visuals.js?v=58';
 import { say } from './test-sections.js?v=78';
-import { testSection } from './test-report.js?v=78';
+import { testSection } from './test-report.js?v=80';
 import { loadPlain } from './plain.js?v=78';
 import { directionWeb } from './figures.js?v=78';
 import { WHOLE, WHOLE_TITLES, WHOLE_PAIRS } from './whole-texts.js?v=78';
@@ -113,13 +113,16 @@ const VOWEL = 'аәоөұүыіеэяюуийрл';
 /** «мейірім мен сабыр», «есеп пен талдау»: the Kazakh "and" follows the last sound of the first word. */
 const withAnd = (first, second) => getLang() === 'ru' ? `${first} и ${second}` : getLang() === 'en' ? `${first} and ${second}`
   : `${first} ${VOWEL.includes(first.at(-1)) ? 'мен' : 'мнңзж'.includes(first.at(-1)) ? 'бен' : 'пен'} ${second}`;
-const joined = names => names.length < 2 ? names[0] || '' : names.length === 2 ? withAnd(...names) : `${names.slice(0, -2).join(', ')}, ${withAnd(...names.slice(-2))}`;
+// Phrases that already hold an "and" (есеп пен талдау) are joined with «және», not with one more «пен».
+const joined = names => getLang() === 'kk' && names.length > 1 && names.some(name => / [пбм]ен /.test(name)) ? `${names.slice(0, -1).join(', ')} және ${names.at(-1)}` : names.length < 2 ? names[0] || '' : names.length === 2 ? withAnd(...names) : `${names.slice(0, -2).join(', ')}, ${withAnd(...names.slice(-2))}`;
 
 function wholeSection({ latest, resources, plain, traits, tests, missing, directions, name }) {
   const texts = WHOLE[getLang()], find = id => traits.find(trait => trait.id === id), code = latest.get('types16')?.result?.code, type = plain.names.types16[code];
   const words = answer(latest, resources, 'three_words').map(lower), values = answer(latest, resources, 'top_values').map(lower), flow = answer(latest, resources, 'flow')[0];
-  const five = Object.entries(latest.get('personality')?.result?.pct || {}).filter(([key]) => plain.names.personality[key]).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([key]) => plain.names.personality[key].toLowerCase());
-  const interest = Object.entries(latest.get('riasec')?.result?.pct || {}).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([key]) => lower(plain.directions[key][0]));
+  // Equal scores follow the order of the names, as on the page of the test itself.
+  const topTwo = (test, names) => Object.keys(names).filter(key => Number.isFinite(latest.get(test)?.result?.pct?.[key])).sort((a, b) => latest.get(test).result.pct[b] - latest.get(test).result.pct[a]).slice(0, 2);
+  const five = topTwo('personality', plain.names.personality).map(key => plain.names.personality[key].toLowerCase());
+  const interest = topTwo('riasec', plain.names.riasec).map(key => lower(plain.directions[key][0]));
   const social = scale(latest, 'personality', 'extraversion'), differs = type && social != null && (code[0] === 'I' ? social >= 62 : social <= 42);
   const sorted = [...traits].sort((a, b) => b.score - a.score), best = sorted.slice(0, 2), low = sorted.filter(trait => !['energy', 'images', 'practice'].includes(trait.id)).at(-1);
   const opening = [
