@@ -2,7 +2,8 @@
 import { TESTS, getLang, tr } from './i18n.js?v=39';
 import { THINGS, charOf, flameNow, flameSize, gamesWon, hasThing, myPet, thingRule, wearNow } from './avatar.js?v=75';
 import { itemSvg, slotOf } from './pets.js?v=75';
-import { STOP_COLORS, readStops } from './stops.js?v=75';
+import { STOP_COLORS, readStops } from './stops.js?v=76';
+import { careerNames, likeChange, stepChange, stepFacts, stepNote } from './goal.js?v=76';
 import { scenery } from './road-scenes.js?v=75';
 import { testName } from './test-plan.js?v=72';
 import { preferences } from './startup.js?v=46';
@@ -10,8 +11,9 @@ import { preferences } from './startup.js?v=46';
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const tx = (o) => o[getLang()] ?? o.kk;
 const date = (value) => value ? new Date(value).toLocaleDateString(getLang() === 'en' ? 'en-GB' : 'ru-RU') : '';
+// On phones and tablets the card lies over the map, so long lists start folded.
+const narrow = () => matchMedia('(max-width:1000px)').matches;
 const shortName = (name) => name.replace(/ \(.*\)$/, '');
-const TASK = ['#ff9f7a', '#8fd0ff', '#8fdcae'];
 
 const glyph = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const BOOK = glyph('<path d="M4 5q5-2 8 1q3-3 8-1v14q-5-2-8 1q-3-3-8-1zM12 6v14"/>');
@@ -30,6 +32,15 @@ const PICTURES = {
   enneagram: '<path d="M12 3L14.5 9.200L21 9.700L16 14L17.6 20.500L12 17L6.4 20.500L8 14L3 9.700L9.5 9.200Z"/>',
 };
 const OTHER = '<path d="M5 20V9M12 20V4M19 20v-8"/>';
+const PLACES = {
+  tests: '<circle cx="12" cy="8" r="4.500"/><path d="M4 21C4 15.5 7 14 12 14S20 15.5 20 21"/>',
+  compare: '<path d="M12 4V20M7 20H17M4 8H20M4 8L1.5 14H6.500ZM20 8L17.5 14H22.500Z"/>',
+  choose: '<path d="M6 21V4M6 5Q11 2 14 5T20 5V14Q17 16 14 14T6 14"/>',
+  day: '<path d="M4.500 20.500L13.5 10.500M11 5.500L19 12.500L16 16L8.5 9ZM11 5.500L14 3L21 9.500L19 12.500"/>',
+  talk: '<path d="M4 5H20V16H11L6 20V16H4ZM8 10H16"/>',
+  unt: '<path d="M2 9L12 4L22 9L12 14ZM6 11.500V17Q12 21 18 17V11.500M22 9V15"/>',
+  uni: '<path d="M3 9L12 3L21 9ZM5 9V18M10 9V18M14 9V18M19 9V18M3 21H21"/>',
+};
 
 /** A smooth line through the points, as one curve per stop so that its length can be measured stop by stop. */
 function curves(points) {
@@ -44,19 +55,42 @@ export function roadTabs(tab) {
   return `<nav class="tabs rd-tabs">${[['', '#/road', ['Карта', 'Карта', 'Map']], ['bag', '#/road/bag', ['Сөмкем', 'Мой рюкзак', 'My bag']], ['games', '#/games', ['Ойындар', 'Игры', 'Games']]].map(([id, href, name]) => `<a href="${href}" class="${id === tab ? 'active' : ''}">${tr(name)}</a>`).join('')}</nav>`;
 }
 
-function listOf({ stops, known, allDone, facts }, tasks) {
-  const list = stops.map((s) => ({ ...s, type: 'test', label: s.name, color: STOP_COLORS[s.key] || '#83b9ff', state: s.done ? 'done' : s.ready || !known ? 'open' : 'shut' }));
-  list.push({ type: 'report', label: tr(['Кітабың', 'Твоя книга', 'Your book']), color: '#ffd98a', state: allDone && known ? 'done' : 'shut' });
-  if (tasks.length) tasks.forEach((task, i) => list.push({ type: 'task', task, label: tr([`${i + 1}-тапсырма`, `Задание ${i + 1}`, `Task ${i + 1}`]), color: TASK[i % 3], state: { open: 'open', sent: 'wait', done: 'done' }[task.status] }));
-  else list.push({ type: 'later', label: tr(['Маман тапсырмасы', 'Задание специалиста', 'A counsellor’s task']), color: TASK[0], state: 'shut' });
-  list.push({ type: 'star', label: tr(['Мамандығың', 'Твоя профессия', 'Your career']), color: '#ffe9a8', state: allDone && tasks.length && facts.tasks === tasks.length ? 'done' : 'shut' });
-  return list;
+const LOOK = {
+  tests: ['#f4c765', ['Тесттер', 'Тесты', 'Tests']], report: ['#ffd98a', ['Кітабың', 'Твоя книга', 'Your book']],
+  compare: ['#8fd0ff', ['Салыстыр', 'Сравни', 'Compare']], choose: ['#ff9f7a', ['Таңдауың', 'Твой выбор', 'Your choice']],
+  tasks: ['#f0a3c4', ['Маман тапсырмасы', 'Задания специалиста', 'Counsellor’s tasks']], later: ['#f0a3c4', ['Маман тапсырмасы', 'Задание специалиста', 'Counsellor’s task']],
+  star: ['#ffe9a8', ['Мақсатың', 'Твоя цель', 'Your goal']],
+};
+/** All stops in one list; each knows its stage. */
+const listOf = ({ stages }) => stages.flatMap((stage, n) => stage.stops.map((s) => s.type === 'step'
+  ? { ...s, stage: n, label: tr(s.step.name), color: s.step.color } : { ...s, stage: n, label: tr(LOOK[s.type][1]), color: LOOK[s.type][0] }));
+
+/** Places of the stops: every stage starts a new row, and the road turns at the end of each row. */
+function layout(stages, phone) {
+  const per = phone ? 2 : 3, W = phone ? 360 : 960, step = phone ? 232 : 270, head = phone ? 62 : 56;
+  const rows = [], points = [], signs = [];
+  let y = phone ? 246 : 262;
+  stages.forEach((stage, n) => {
+    for (let k = 0; k < stage.stops.length; k += per) {
+      if (rows.length) y += step + (k ? 0 : head);
+      const back = rows.length % 2, size = Math.min(per, stage.stops.length - k);
+      if (!k) signs.push({ n, right: !back, y: y - (phone ? 206 : 226) });
+      for (let i = 0; i < size; i++) {
+        const place = size === 1 ? 0 : i / (size - 1) * (per - 1), col = back ? per - 1 - place : place;
+        points.push([Math.round(W * (col + 0.5) / per + (phone ? (col ? 8 : -8) : 0)), y + (i % 2 ? 26 : 0)]);
+      }
+      rows.push(y + 13);
+    }
+  });
+  return { per, W, H: y + 188, rows, points, signs };
 }
 
-/** data: { userId, sessions, role, access, tasks }, onAnswer(taskId, text) resolves to true when the answer is stored. */
-export function roadMap(root, data, onAnswer) {
+/** data: { userId, sessions, role, access, tasks, goal }
+ *  onAnswer(taskId, text) resolves to true when the answer is stored; onGoal(goal) keeps the choice; picks() finds careers by the tests. */
+export function roadMap(root, data, { onAnswer, onGoal, picks }) {
   const journey = readStops(data);
-  const list = listOf(journey, data.tasks);
+  const { goal, stages } = journey;
+  const list = listOf(journey);
   // The character waits at the first stop with something to do; when nothing is left, at the last one reached.
   let here = list.findIndex((s) => s.state === 'open');
   if (here < 0) here = list.at(-1).state === 'done' ? list.length - 1 : Math.max(0, list.findLastIndex((s) => s.state === 'done' || s.state === 'wait'));
@@ -70,24 +104,19 @@ export function roadMap(root, data, onAnswer) {
 
   const draw = (walkFrom) => {
     const phone = map.clientWidth < 620;
-    const per = phone ? 2 : 3, W = phone ? 360 : 960, step = phone ? 232 : 270, top = phone ? 218 : 236;
-    const points = list.map((_, i) => {
-      const row = Math.floor(i / per), k = i % per, col = row % 2 ? per - 1 - k : k;
-      return [Math.round(W * (col + 0.5) / per + (phone ? (col ? 8 : -8) : 0)), top + row * step + (k % 2 ? 26 : 0)];
-    });
-    const H = points.at(-1)[1] + 162;
+    const { per, W, H, rows, points, signs } = layout(stages, phone);
     const start = [points[0][0] - (phone ? 90 : 150), points[0][1] + 20];
     const parts = curves([start, ...points]);
     const line = `M${start.join(' ')}${parts.join('')}`;
-    const rows = Array.from({ length: Math.ceil(list.length / per) }, (_, r) => top + r * step + 13);
-    const { ground, moving } = scenery({ W, H, rows, stops: points.slice(0, per).map(([x]) => x), end: points.at(-1), phone });
+    const { ground, moving } = scenery({ W, H, rows, stops: Array.from({ length: per }, (_, i) => W * (i + 0.5) / per), end: points.at(-1), phone });
     const road = (attrs) => `<path d="${line}" fill="none" stroke-linecap="round" ${attrs}/>`;
     const islands = points.map(([x, y], i) => `<ellipse cx="${x}" cy="${y + 22}" rx="56" ry="24" fill="#17182f"/><ellipse cx="${x}" cy="${y + 17}" rx="51" ry="20" fill="${list[i].state === 'shut' ? '#7f8cc0' : '#fff'}"/><ellipse cx="${x}" cy="${y + 15}" rx="43" ry="15" fill="${list[i].state === 'shut' ? '#97a4d2' : list[i].color}" opacity=".7"/>`).join('');
-    const picture = (s) => s.type === 'star' ? STAR : s.type === 'task' ? NOTE : s.type === 'report' ? BOOK : s.type === 'later' ? NOTE : glyph(PICTURES[s.key] || OTHER);
-    const gift = (s) => { const thing = s.type === 'test' && s.state !== 'done' && THINGS.find((item) => item.after.test === s.key); return thing ? `<em>${itemSvg(thing.id)}</em>` : ''; };
+    const picture = (s) => s.type === 'star' ? STAR : s.type === 'tasks' || s.type === 'later' ? NOTE : s.type === 'report' ? BOOK : glyph(PLACES[s.step?.key || s.type]);
+    const gift = (s) => { const thing = s.type === 'tests' && s.state === 'open' && journey.next && THINGS.find((item) => item.after.test === journey.next.key); return thing ? `<em>${itemSvg(thing.id)}</em>` : ''; };
     map.innerHTML = `<div class="rd-in"><svg class="rd-land" viewBox="0 0 ${W} ${H}" aria-hidden="true">${ground}</svg><div class="rd-sky">${moving}</div><svg class="rd-line" viewBox="0 0 ${W} ${H}" aria-hidden="true">
       ${road('stroke="#17182f" stroke-width="44"')}${road('stroke="#cfd9ff" stroke-width="34"')}${road('class="rd-gone" stroke="#ffc83d" stroke-width="34"')}${road('stroke="#fff" stroke-width="4" stroke-dasharray="14 18"')}${islands}<path class="rd-measure" d="M0 0" fill="none"/></svg>
-      <ol>${list.map((s, i) => `<li style="left:${points[i][0] / W * 100}%;top:${points[i][1] / H * 100}%"><button type="button" class="${s.state} ${s.type}${i === here ? ' here' : ''}" style="--c:${s.color}" data-i="${i}" aria-pressed="${i === chosen}"><i>${picture(s)}<u>${s.state === 'done' ? TICK : s.state === 'shut' ? LOCK : i + 1}</u></i>${s.state === 'done' ? FLAG : ''}${gift(s)}<b>${esc(shortName(s.label))}</b></button></li>`).join('')}</ol>
+      <ol>${list.map((s, i) => `<li style="left:${points[i][0] / W * 100}%;top:${points[i][1] / H * 100}%"><button type="button" class="${s.state} ${s.type}${i === here ? ' here' : ''}" style="--c:${s.color}" data-i="${i}" aria-pressed="${i === chosen}"><i>${picture(s)}<u>${s.state === 'done' ? TICK : s.state === 'shut' ? LOCK : i + 1}</u></i>${s.state === 'done' ? FLAG : ''}${gift(s)}<b>${esc(s.label)}${s.count ? ` ${s.count}` : ''}</b></button></li>`).join('')}</ol>
+      ${signs.map(({ n, right, y }) => `<p class="rd-sign ${stages[n].done ? 'done' : stages[n].now ? 'now' : ''} ${right ? 'right' : ''}" style="top:${y / H * 100}%"><i>${stages[n].done ? TICK : n + 1}</i><span><small>${tr([`${n + 1}-маршрут`, `Маршрут ${n + 1}`, `Route ${n + 1}`])}</small>${stages[n].name}</span></p>`).join('')}
       <div class="rd-pet"><div>${myPet(flameNow().mood, { size: flameSize(journey.facts.tests.length) })}</div></div></div>`;
     map.style.setProperty('--ratio', `${W} / ${H}`);
 
@@ -121,36 +150,102 @@ export function roadMap(root, data, onAnswer) {
     requestAnimationFrame(walk);
   };
 
-  const describe = (s) => {
-    const thing = s.type === 'test' && THINGS.find((item) => item.after.test === s.key);
-    const prize = thing ? `<p class="rd-prize">${itemSvg(thing.id)}<span><b>${tx(thing.name)}</b>${s.state === 'done' ? `<small>${tx(thing.skill)}</small>` : `<small>${tr(['Осы тесттен кейін аласың', 'Получишь после этого теста', 'Yours after this test'])}</small>`}</span></p>` : '';
-    const go = (href, text) => `<a class="sh-btn" href="${href}">${text}</a>`;
-    if (s.type === 'test') {
-      const text = s.state === 'done' ? tr(['Бұл аялдамадан өттің.', 'Эта остановка пройдена.', 'You have passed this stop.'])
-        : s.state === 'open' ? s.progress !== null ? tr([`${s.progress}% бітті. Тоқтаған жеріңнен жалғасады.`, `Готово ${s.progress}%. Продолжишь с того же места.`, `${s.progress}% done. You continue where you left off.`]) : `${s.n} ${tr(['сұрақ', 'вопросов', 'questions'])}`
-          : !s.open ? tr(['Промокодпен ашылады.', 'Откроется по промокоду.', 'Opens with a promo code.']) : tr(['Анкетаны толтырсаң, ашылады.', 'Откроется после анкеты.', 'Opens after the questionnaire.']);
-      return `<h2>${esc(s.label)}</h2><p>${text}</p>${prize}${s.state === 'done' ? go(`#/test/${s.key}`, tr(['Нәтижесін көру', 'Посмотреть результат', 'See the result'])) : s.state === 'open' ? go(`#/test/${s.key}`, s.progress !== null ? tr(['Жалғастыру', 'Продолжить', 'Continue']) : tr(['Бастау', 'Начать', 'Start'])) : !s.open ? go('#/cabinet', tr(['Промокодты енгізу', 'Ввести промокод', 'Enter a promo code'])) : ''}`;
-    }
-    if (s.type === 'report') return `<h2>${s.label}</h2><p>${s.state === 'done' ? tr(['Барлық тесттің қорытындысы, портретің және саған сай мамандықтар бір кітапта.', 'Итоги всех тестов, твой портрет и подходящие профессии в одной книге.', 'All your results, your portrait and careers that suit you in one book.']) : tr(['Тесттерді бітірсең, өзің туралы толық кітап шығады.', 'Закончишь тесты, и получишь полную книгу о себе.', 'Finish the tests and get a full book about yourself.'])}</p>${s.state === 'done' ? go('#/consultation', tr(['Кітабымды ашу', 'Открыть мою книгу', 'Open my book'])) : ''}`;
-    if (s.type === 'later') return `<h2>${s.label}</h2><p>${tr(['Профориентологың тапсырма берсе, осы жерге түседі. Мысалы, бір маманмен сөйлесіп көру.', 'Когда профориентолог даст задание, оно появится здесь. Например, поговорить с человеком из профессии.', 'When your counsellor gives you a task, it appears here. For example, to talk to someone who does the job.'])}</p>`;
-    if (s.type === 'star') return `<h2>${s.label}</h2><p>${s.state === 'done' ? tr(['Жолдың соңына жеттің! Енді «кім болам?» дегенге өз жауабың бар.', 'Ты в конце пути! Теперь у тебя есть свой ответ на вопрос «кем я буду?».', 'You reached the end! You now have your own answer to “who will I be?”.']) : tr(['Тесттер мен тапсырмалардан кейін мамандық таңдау әлдеқайда оңай болады.', 'После тестов и заданий выбрать профессию будет намного легче.', 'After the tests and tasks, choosing a career gets much easier.'])}</p>${go('#/specialties', tr(['Мамандықтарды қарау', 'Смотреть специальности', 'Browse careers']))}`;
-    const { task } = s;
-    return `<h2>${esc(task.title)}</h2>${task.body ? `<p class="rd-text">${esc(task.body)}</p>` : ''}${task.due_on && s.state !== 'done' ? `<p><b>${tr(['Мерзімі', 'Срок', 'Due'])}: ${date(task.due_on)}</b></p>` : ''}
+  const go = (href, text) => `<a class="sh-btn" href="${href}">${text}</a>`;
+  const career = (code) => `<a class="link" href="#/specialties/${code}" data-name="${code}">${code}</a>`;
+  const nameAll = async () => { const name = await careerNames(); card.querySelectorAll('[data-name]').forEach((el) => { el.textContent = name(el.dataset.name); }); };
+
+  const describe = {
+    tests() {
+      const { next, stops } = journey;
+      const thing = next && THINGS.find((item) => item.after.test === next.key);
+      const text = next ? next.progress !== null ? tr([`Қазір: ${next.name}. ${next.progress}% бітті.`, `Сейчас: ${next.name}. Готово ${next.progress}%.`, `Now: ${next.name}. ${next.progress}% done.`]) : tr([`Келесісі: ${next.name}, ${next.n} сұрақ.`, `Дальше: ${next.name}, вопросов: ${next.n}.`, `Next: ${next.name}, ${next.n} questions.`])
+        : journey.allDone ? tr(['Барлық тестті бітірдің.', 'Все тесты пройдены.', 'You finished all the tests.']) : journey.known ? tr(['Қалған тесттер промокодпен ашылады.', 'Остальные тесты откроются по промокоду.', 'The other tests open with a promo code.']) : '';
+      return `<p>${esc(text)}</p><details ${narrow() ? '' : 'open'}><summary class="rd-more">${tr(['Барлық тестті көру', 'Показать все тесты', 'Show all tests'])}</summary><ul class="rd-tests">${stops.map((s) => `<li class="${s.done ? 'done' : s === next ? 'now' : ''}" style="--c:${STOP_COLORS[s.key] || '#83b9ff'}">${s.done || s.ready ? `<a href="#/test/${s.key}">` : '<span>'}<i>${s.done ? TICK : glyph(PICTURES[s.key] || OTHER)}</i>${esc(shortName(s.name))}${s.done || s.ready ? '</a>' : '</span>'}</li>`).join('')}</ul></details>
+        ${thing ? `<p class="rd-prize">${itemSvg(thing.id)}<span><b>${tx(thing.name)}</b><small>${tr(['Келесі тесттен кейін аласың', 'Получишь после следующего теста', 'Yours after the next test'])}</small></span></p>` : ''}
+        ${next ? go(`#/test/${next.key}`, next.progress !== null ? tr(['Жалғастыру', 'Продолжить', 'Continue']) : tr(['Бастау', 'Начать', 'Start'])) : journey.allDone ? '' : journey.known ? go('#/cabinet', tr(['Промокодты енгізу', 'Ввести промокод', 'Enter a promo code'])) : go('#/tests', tr(['Тесттерге өту', 'Перейти к тестам', 'Go to the tests']))}`;
+    },
+    report: (s) => `<p>${s.state === 'done' ? tr(['Барлық тесттің қорытындысы, портретің және саған сай мамандықтар бір кітапта.', 'Итоги всех тестов, твой портрет и подходящие профессии в одной книге.', 'All your results, your portrait and careers that suit you in one book.']) : tr(['Тесттерді бітірсең, өзің туралы толық кітап шығады.', 'Закончишь тесты, и получишь полную книгу о себе.', 'Finish the tests and get a full book about yourself.'])}</p>${s.state === 'done' ? go('#/consultation', tr(['Кітабымды ашу', 'Открыть мою книгу', 'Open my book'])) : ''}`,
+    compare: (s) => s.state === 'shut' ? `<p>${tr(['Тесттерді бітірсең, осы жерден өзіңе сай мамандықтарды көресің.', 'Закончишь тесты, и здесь появятся подходящие тебе профессии.', 'Finish the tests and see the careers that suit you here.'])}</p>`
+      : `<p>${tr(['Ұнаған екі-үш мамандықты белгіле. Атауын бассаң, толық беті ашылады.', 'Отметь две-три профессии, которые понравились. Нажми на название, и откроется вся страница.', 'Mark two or three careers you like. Tap a name to open its page.'])}</p><details ${narrow() ? '' : 'open'}><summary class="sh-btn">${tr(['Мамандықтарды көру', 'Показать профессии', 'Show the careers'])}</summary><ul class="rd-picks" data-picks="like"><li>${tr(['Жүктеліп жатыр…', 'Загружаем…', 'Loading…'])}</li></ul></details><a class="link" href="#/specialties">${tr(['Барлық мамандықты қарау', 'Все специальности', 'All careers'])}</a>`,
+    choose: (s) => s.state === 'shut' ? `<p>${tr(['Алдымен өзіңді таны. Содан кейін мамандық таңдау жеңіл болады.', 'Сначала узнай себя. Потом выбрать профессию будет легче.', 'Get to know yourself first. Then choosing gets easier.'])}</p>`
+      : `${goal.code ? `<p>${tr(['Таңдағаның', 'Твой выбор', 'Your choice'])}: <b>${career(goal.code)}</b></p>` : `<p>${tr(['Біреуін таңда. Кейін ойың өзгерсе, ауыстыра аласың.', 'Выбери одну. Если передумаешь, выбор можно поменять.', 'Choose one. You can change it later.'])}</p>`}
+        <details ${goal.code || narrow() ? '' : 'open'}><summary class="${goal.code ? 'rd-more' : 'sh-btn'}">${goal.code ? tr(['Басқасын таңдау', 'Выбрать другую', 'Choose another']) : tr(['Тізімнен таңдау', 'Выбрать из списка', 'Choose from the list'])}</summary><ul class="rd-picks" data-picks="choose"><li>${tr(['Жүктеліп жатыр…', 'Загружаем…', 'Loading…'])}</li></ul><a class="link" href="#/specialties">${tr(['Тізімде жоқ па? Бәрінен ізде', 'Нет в списке? Ищи среди всех', 'Not on the list? Search them all'])}</a></details>`,
+    step(s) {
+      const { step } = s, note = stepNote(goal, step.key);
+      if (!goal.code) return `<p>${tr(['Мамандық таңдасаң, осы қадам ашылады.', 'Этот шаг откроется, когда выберешь профессию.', 'This step opens when you choose a career.'])}</p>`;
+      const page = `<a class="link" href="#/specialties/${goal.code}">${step.key === 'uni' ? tr(['Мамандық пен университеттер', 'Профессия и университеты', 'The career and its universities']) : tr(['Мамандық беті', 'Страница профессии', 'The career page'])}</a>`;
+      return `<p class="rd-for">${career(goal.code)}</p>${note === undefined ? '' : `<p class="rd-text mine">${note ? esc(note) : tr(['Орындадың.', 'Сделано.', 'Done.'])}</p>`}
+        <details ${note === undefined && !narrow() ? 'open' : ''}><summary class="${note === undefined ? 'sh-btn' : 'rd-more'}">${note === undefined ? tr(['Не істеу керек?', 'Что нужно сделать?', 'What to do?']) : tr(['Қайта қарау', 'Посмотреть снова', 'Look again'])}</summary>
+        <div class="rd-do">${step.text ? `<p>${tr(step.text)}</p>` : ''}<div data-facts="${step.key}"></div>${step.list ? `<ul>${step.list.map((q) => `<li>${tr(q)}</li>`).join('')}</ul>` : ''}
+        <p>${page}${step.key === 'unt' ? ` · <a class="link" href="#/grants">${tr(['Грант пен ҰБТ туралы', 'О гранте и ЕНТ', 'About grants and UNT'])}</a>` : ''}</p>
+        <form><label>${tr(step.ask)}<textarea name="a" rows="3" maxlength="1000">${esc(note || '')}</textarea></label><small>${tr(['Жазбай-ақ белгілей салуға болады. Жазғаныңды профориентологың көреді.', 'Можно отметить и без записи. Записи видит твой профориентолог.', 'You may tick it without writing. Your counsellor can read your notes.'])}</small>
+        <button class="sh-btn">${note === undefined ? tr(['Орындадым', 'Сделано', 'Done']) : tr(['Сақтау', 'Сохранить', 'Save'])}</button></form></div></details>`;
+    },
+    later: () => `<p>${tr(['Профориентологың тапсырма берсе, осы жерге түседі. Бермесе де, жолың жалғаса береді.', 'Когда профориентолог даст задание, оно появится здесь. Без него путь тоже продолжается.', 'When your counsellor gives you a task, it appears here. Your road goes on without it too.'])}</p>`,
+    tasks: () => [...data.tasks].sort((a, b) => ORDER[a.status] - ORDER[b.status]).map((task) => `<article class="rd-task" data-task="${esc(task.id)}"><h3>${esc(task.title)}</h3>${task.body ? `<p class="rd-text">${esc(task.body)}</p>` : ''}${task.due_on && task.status !== 'done' ? `<p><b>${tr(['Мерзімі', 'Срок', 'Due'])}: ${date(task.due_on)}</b></p>` : ''}
       ${task.note ? `<p class="rd-note"><b>${tr(['Маманның сөзі', 'Комментарий специалиста', 'Your counsellor says'])}:</b> ${esc(task.note)}</p>` : ''}
-      ${s.state === 'done' ? `<p class="rd-text mine">${esc(task.answer)}</p><p><b>${tr(['Қабылданды', 'Принято', 'Accepted'])}</b></p>` : `<details ${s.state === 'open' && matchMedia('(max-width:1000px)').matches ? '' : 'open'}><summary class="sh-btn">${tr(['Жауап жазу', 'Написать ответ', 'Write my answer'])}</summary><form><label>${tr(['Жауабың', 'Твой ответ', 'Your answer'])}<textarea name="a" rows="4" maxlength="3000" required>${esc(task.answer || '')}</textarea></label>
-        <button class="sh-btn">${s.state === 'wait' ? tr(['Жауабымды жаңарту', 'Обновить ответ', 'Update my answer']) : tr(['Жіберу', 'Отправить', 'Send'])}</button></form></details>${s.state === 'wait' ? `<p>${tr(['Жіберілді. Маман оқып, қабылдағанда кейіпкерің ары қарай жүреді.', 'Отправлено. Когда специалист примет ответ, герой пойдёт дальше.', 'Sent. When your counsellor accepts it, your hero walks on.'])}</p>` : ''}`}`;
+      ${task.status === 'done' ? `<p class="rd-text mine">${esc(task.answer)}</p><p><b>${tr(['Қабылданды', 'Принято', 'Accepted'])}</b></p>` : `<details ${task.status === 'open' && narrow() ? '' : 'open'}><summary class="sh-btn">${tr(['Жауап жазу', 'Написать ответ', 'Write my answer'])}</summary><form><label>${tr(['Жауабың', 'Твой ответ', 'Your answer'])}<textarea name="a" rows="4" maxlength="3000" required>${esc(task.answer || '')}</textarea></label>
+        <button class="sh-btn">${task.status === 'sent' ? tr(['Жауабымды жаңарту', 'Обновить ответ', 'Update my answer']) : tr(['Жіберу', 'Отправить', 'Send'])}</button></form></details>${task.status === 'sent' ? `<p>${tr(['Жіберілді. Маман оқып, қабылдағанда саналады.', 'Отправлено. Засчитается, когда специалист примет ответ.', 'Sent. It counts when your counsellor accepts it.'])}</p>` : ''}`}</article>`).join(''),
+    star: (s) => s.state === 'done' ? `<p>${tr(['Үш маршрутты да жүріп өттің! Енді «кім болам?» дегенге өз жауабың және жоспарың бар.', 'Все три маршрута пройдены! Теперь у тебя есть свой ответ на вопрос «кем я буду?» и план.', 'You walked all three routes! You now have your own answer to “who will I be?” and a plan.'])}</p><p class="rd-for">${career(goal.code)}</p>`
+      : `<p>${tr(['Үшінші маршруттың қадамдарын бітірсең, осы жерге жетесің.', 'Пройди шаги третьего маршрута, и окажешься здесь.', 'Finish the steps of the third route to get here.'])}</p>`,
+  };
+  const ORDER = { open: 0, sent: 1, done: 2 };
+
+  /** Fills in what has to be fetched first: names, careers from the tests, facts for a step. */
+  const complete = async (s) => {
+    const box = card.querySelector('[data-picks]'), facts = card.querySelector('[data-facts]');
+    if (facts) stepFacts(goal.code, facts.dataset.facts).then(({ task, example, score }) => {
+      facts.innerHTML = score ? `<p>${tr([`${score[1]} жылы осы топқа грант алғандардың ең төменгі балы: <b>${score[0]}</b>.`, `Минимальный балл на грант в этой группе в ${score[1]} году: <b>${score[0]}</b>.`, `Lowest grant score for this group in ${score[1]}: <b>${score[0]}</b>.`])}</p>`
+        : facts.dataset.facts === 'day' ? `<p>${task ? esc(task) : tr(['Мамандық бетінен «Бір күні қалай өтеді?» дегенді оқы. Сол жұмыстың кішкентай бір бөлігін өзің істеп көр.', 'Прочитай на странице профессии, как проходит рабочий день. Попробуй сделать маленькую часть этой работы.', 'Read about a working day on the career page. Then try a small part of that work yourself.'])}</p>${!task && example ? `<p class="rd-text mine">${esc(example)}</p>` : ''}` : '';
+    });
+    if (box) {
+      let codes = goal.liked, name;
+      try {
+        name = await careerNames();
+        if (box.dataset.picks === 'like' || !codes.length) codes = [...new Set([...codes, ...await picks()])];
+      } catch { /* The list of all professions is one tap away. */ }
+      if (!box.isConnected || list[chosen] !== s) return;
+      codes = codes.filter((code) => code !== goal.code || box.dataset.picks === 'like');
+      const like = box.dataset.picks === 'like';
+      const draw = () => { box.innerHTML = codes.length && name ? codes.map((code) => `<li>${career(code)}<button type="button" data-code="${code}" ${like ? `aria-pressed="${goal.liked.includes(code)}"` : ''}>${like ? tr(['Ұнайды', 'Нравится', 'I like it']) : tr(['Таңдаймын', 'Выбираю', 'Choose'])}</button></li>`).join('')
+        : `<li>${tr(['Мамандықтар бетін ашып, ұнағанын белгіле.', 'Открой страницу специальностей и отметь понравившиеся.', 'Open the careers page and mark the ones you like.'])}</li>`; nameAll().catch(() => {}); };
+      draw();
+      box.onclick = ({ target }) => {
+        const code = target.closest('[data-code]')?.dataset.code;
+        if (!code) return;
+        if (!like) return onGoal({ ...goal, code }, true);
+        const { liked } = likeChange(goal, code);
+        goal.liked = liked;
+        const ready = liked.length > 1;
+        onGoal({ ...goal }, false);
+        draw();
+        let next = card.querySelector('.rd-next');
+        if (ready && !next && !goal.code) {
+          next = document.createElement('button');
+          next.type = 'button'; next.className = 'sh-btn rd-next';
+          next.textContent = tr(['Енді біреуін таңдаймын', 'Теперь выберу одну', 'Now choose one']);
+          next.onclick = () => onGoal({ ...goal }, true);
+          box.before(next);
+        } else if (!ready) next?.remove();
+      };
+    }
+    if (card.querySelector('[data-name]')) nameAll().catch(() => {});
   };
   const open = (i) => {
     chosen = i;
+    const s = list[i];
     map.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.i) === i)));
-    card.innerHTML = describe(list[i]);
-    const form = card.querySelector('form');
-    if (form) form.onsubmit = async (event) => {
-      event.preventDefault();
-      const button = form.querySelector('button');
-      button.disabled = true;
-      if (!await onAnswer(list[i].task.id, form.a.value)) button.disabled = false;
-    };
+    card.innerHTML = `<h2>${esc(s.label)}</h2>${describe[s.type](s)}`;
+    complete(s);
+    card.querySelectorAll('form').forEach((form) => {
+      form.onsubmit = async (event) => {
+        event.preventDefault();
+        if (s.type === 'step') return onGoal(stepChange(goal, s.step.key, form.a.value), true);
+        const button = form.querySelector('button');
+        button.disabled = true;
+        if (!await onAnswer(form.closest('[data-task]').dataset.task, form.a.value)) button.disabled = false;
+      };
+    });
   };
   map.onclick = ({ target }) => { const b = target.closest('button'); if (b) open(Number(b.dataset.i)); };
   draw(from);
