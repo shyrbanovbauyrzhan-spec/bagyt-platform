@@ -1,5 +1,5 @@
 // BAĞYT · draws a report on the screen. report-pdf.js draws the same blocks in the PDF.
-import { tr } from '../i18n.js?v=39';
+import { tr } from '../i18n.js?v=79';
 import { emblem } from '../emblems.js?v=78';
 
 const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));

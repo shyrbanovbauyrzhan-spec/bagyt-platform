@@ -1,6 +1,6 @@
 // BAĞYT · the profession a student is choosing: what they liked, what they chose and what they did about it.
 // The device keeps everything at once; the account gets a copy in student_goals, which the counsellor can read.
-import { getLang, tr } from './i18n.js?v=39';
+import { getLang, tr } from './i18n.js?v=79';
 import { preferences, withDeadline } from './startup.js?v=46';
 
 export const LIKED_MAX = 6;

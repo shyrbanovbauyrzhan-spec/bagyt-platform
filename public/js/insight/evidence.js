@@ -1,7 +1,7 @@
 // BAĞYT · turns the results of all completed tests into comparable evidence.
 // Scores of different tests are never compared directly. Inside each test we look at how far a scale
 // is from the student's own average, so a student who rates everything high gains no extra points.
-import { TALENTS } from '../tests/qabilet.js?v=78';
+import { TALENTS } from '../tests/qabilet.js?v=79';
 
 export const DIMS = ['R', 'I', 'A', 'S', 'E', 'C'];
 const ok = value => Number.isFinite(value) && value >= 0 && value <= 100;

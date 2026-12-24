@@ -1,6 +1,6 @@
 // BAĞYT · the full report: questionnaire → every test → what the tests say together → five portraits → professions.
 // A report is plain data: sections with blocks. blocks.js draws them on the screen, report-pdf.js in the PDF.
-import { TESTS, getLang } from '../i18n.js?v=39';
+import { TESTS, getLang } from '../i18n.js?v=79';
 import { MAIN_TESTS, testName } from '../test-plan.js?v=72';
 import { ABOUT } from '../tests/about-tests.js?v=68';
 import { specGroups, specUniversityNames } from '../spec/view.js?v=77';

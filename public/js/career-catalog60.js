@@ -1,10 +1,10 @@
-import { compareNav } from './university-directory.js?v=77';
+import { compareNav } from './university-directory.js?v=79';
 import { additionalInterestProfiles } from './spec/interest-profiles.js';
 import { cards } from './spec/cards.js?v=75';
 import { pageSession } from './startup.js?v=46';
 import {added,pairs} from './spec/more.js?v=41';
 import {extended,hfPair} from './spec/extended.js?v=40';
-import { getLang, tr } from './i18n.js?v=39';
+import { getLang, tr } from './i18n.js?v=79';
 import { icon } from './art.js?v=39';
 import { grantResults2026, grantResultsSource, physicsMathFields, physicsMathGroups, powerCareer, subjectSource } from './physics-math.js?v=39';
 import { GROUPS as MI_GROUPS } from './spec/data.js?v=39';

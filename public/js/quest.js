@@ -1,5 +1,5 @@
 // BAĞYT · game-format questionnaire engine (levels → cards, XP, badges, autosave)
-import { getLang } from './i18n.js?v=39';
+import { getLang } from './i18n.js?v=79';
 import { fl } from './img.js?v=39';
 import { coverOf, storyImage, workScene } from './test-stories.js?v=78';
 import { icon } from './art.js?v=39';

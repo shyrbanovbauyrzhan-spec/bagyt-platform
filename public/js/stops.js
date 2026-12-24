@@ -1,5 +1,5 @@
 // BAĞYT · the student's road in three stages: know yourself (all tests), choose a profession, work on it.
-import { tr } from './i18n.js?v=39';
+import { tr } from './i18n.js?v=79';
 import { STEPS, cleanGoal, stepNote, stepsDone } from './goal.js?v=78';
 import { MAIN_TESTS, canOpenTest, testName, testQuestionCount, visibleTests } from './test-plan.js?v=72';
 

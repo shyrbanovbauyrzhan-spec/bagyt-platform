@@ -181,7 +181,7 @@ body.landing main{margin:0;padding:0;max-width:none}
 .ld-hero{position:relative;color:#fff;background:radial-gradient(circle at 7% 34%,#fff 0 1.5px,transparent 2px),radial-gradient(circle at 21% 12%,#fffa 0 1px,transparent 1.6px),radial-gradient(circle at 38% 26%,#fff 0 1.5px,transparent 2px),radial-gradient(circle at 52% 9%,#fff9 0 1px,transparent 1.6px),radial-gradient(circle at 47% 78%,#fffa 0 1.5px,transparent 2px),radial-gradient(circle at 93% 22%,#fff 0 1.5px,transparent 2px),radial-gradient(circle at 97% 66%,#fff9 0 1px,transparent 1.6px),radial-gradient(circle at 4% 82%,#fff9 0 1px,transparent 1.6px),linear-gradient(var(--night),var(--night-2))}
 .ld-head{display:flex;align-items:center;gap:28px;padding:18px 56px;font-weight:600;font-size:16px}
 .ld-head a{display:flex;align-items:center;min-height:44px;color:#fff;text-decoration:none}.ld-head a:hover{color:var(--sun)}
-.ld-brand{gap:10px;font-weight:900;font-size:22px}.ld-brand img{border-radius:11px}
+.ld-brand{gap:10px;font-weight:900;font-size:22px}.ld-brand img{border-radius:11px}.ld-brand span{line-height:1.05}.ld-brand small{display:block;margin-top:3px;font-size:13px;font-weight:600;color:#f4c765}
 .ld-head nav{display:flex;gap:28px;flex:1}
 .ld-lang{display:flex;background:#ffffff1a;border-radius:22px;padding:3px}
 .ld-lang button{min-width:48px;min-height:38px;border:0;border-radius:19px;background:none;color:#fff;font:inherit;font-size:15px;cursor:pointer}.ld-lang [aria-pressed=true]{background:#fff;color:var(--sun-ink)}

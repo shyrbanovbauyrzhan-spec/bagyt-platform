@@ -1,5 +1,5 @@
 // BAĞYT · three short games for a rest between tests. They never touch test results.
-import { tr } from './i18n.js?v=39';
+import { tr } from './i18n.js?v=79';
 import { CHARACTERS, myPet } from './avatar.js?v=75';
 import { petSvg } from './pets.js?v=75';
 
