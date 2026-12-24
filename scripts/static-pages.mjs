@@ -113,7 +113,7 @@ async function take({ hash, kind, paths, prefix, up, lang, intro }) {
   const name = page.querySelector('h1').textContent.trim();
   const text = (kind === 'career' ? page.querySelector('.sp-sec p') : page.querySelector('.tp-uni-hero ~ section p'))?.textContent.trim() || '';
   // Today's countdown is wrong tomorrow; the rest of the list needs scripts.
-  page.querySelectorAll('.ag-now, #un-score, .dd-find, #dd-count, .tp-filters, .tp-quick, .ag-calc, #univ-count, #univ-query, .sp-back, .tp-back, .sp-regs, .uc-tools, dialog, script, select, input, [data-step], [data-job], [data-close], [hidden]').forEach((el) => el.remove());
+  page.querySelectorAll('.ag-now, #ab-now, #un-score, .dd-find, #dd-count, .tp-filters, .tp-quick, .ag-calc, #univ-count, #univ-query, .sp-back, .tp-back, .sp-regs, .uc-tools, dialog, script, select, input, [data-step], [data-job], [data-close], [hidden]').forEach((el) => el.remove());
   page.querySelectorAll('[data-go]').forEach((link) => { if (link.matches('a')) { link.setAttribute('href', '#' + link.dataset.go); link.removeAttribute('data-go'); } });
   page.querySelectorAll('.pic42').forEach((button) => {
     const photo = document.createElement('div');
