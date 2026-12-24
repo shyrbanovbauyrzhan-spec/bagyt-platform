@@ -15,7 +15,7 @@
 .ad-univ-link:hover,.ad-univ-link:focus-visible{border-color:#4c83af;background:#eef6fd}
 .dark .ad-univ-link:hover,.dark .ad-univ-link:focus-visible{background:#20394f}
 .ad-univ-link small{display:block;color:var(--muted);margin-top:5px}
-.ad-univ-number{display:grid;place-items:center;min-width:34px;height:34px;border-radius:12px;background:#daeaf7;color:#194b71;font-weight:800;font-variant-numeric:tabular-nums}
+.ad-univ-number{display:grid;place-items:center;min-width:46px;height:34px;border-radius:12px;background:#daeaf7;color:#194b71;font-weight:800;font-variant-numeric:tabular-nums}
 .ad-back{width:max-content;max-width:100%}
 .ad-uni-hero{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:center}
 .ad-uni-hero:has(figure){grid-template-columns:minmax(0,6fr) minmax(0,4fr)}
@@ -128,6 +128,20 @@
 .un-near a{display:block;padding:12px 14px;border:1px solid var(--edge);border-radius:14px;color:inherit;text-decoration:none;line-height:1.4}
 .un-near a:hover{border-color:#4c83af}
 .un-grants small{display:block;font-size:.78rem;color:var(--muted)}
+/* Cities above the university list; on a phone they slide sideways so the list stays near */
+.ad-city h2{margin:0 0 12px;font-size:1.1rem}
+.ad-cities{display:flex;flex-wrap:wrap;gap:8px}
+.ad-cities .btn{padding:8px 13px;font-size:.9rem;min-height:40px}
+.ad-cities small{opacity:.7;margin-left:3px}
+.ad-cities .ad-active{background:#194b71;color:#fff;border-color:#194b71}
+@media(max-width:620px){
+ .ad-city{padding:14px 16px}
+ .ad-cities{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,auto);justify-content:start;overflow-x:auto;margin:0 -16px;padding:0 16px 6px}
+ .ad-cities .btn{white-space:nowrap}
+}
+.ad-more summary{cursor:pointer;font-weight:700}
+.ad-more .ad-filters{margin-top:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:620px){.ad-more .ad-filters{grid-template-columns:minmax(0,1fr)}}
 /* Double degrees */
 .un-dual{list-style:none;margin:14px 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px}
 .un-dual li{display:grid;gap:4px;align-content:start;padding:14px 16px;border:1px solid var(--edge);border-radius:16px;line-height:1.5;min-width:0;overflow-wrap:anywhere}
@@ -140,9 +154,8 @@
 @media(max-width:620px){
  nav.ad-quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
  nav.ad-quick .btn{padding:7px 6px;font-size:.85rem;justify-content:center;text-align:center}
- .ad-hero:has(+ .ad-filters){padding:16px 20px}
- .ad-hero:has(+ .ad-filters) h1{font-size:1.45rem;margin:0}
- .ad-hero:has(+ .ad-filters) p{font-size:.92rem;line-height:1.45;margin-top:6px}
- .ad-filters:has(#univ-query){grid-template-columns:repeat(2,minmax(0,1fr));padding:14px 16px}
- .ad-filters:has(#univ-query) label:first-child{grid-column:1/-1}
+ .ad-hero:has(+ .ad-city){padding:16px 20px}
+ .ad-hero:has(+ .ad-city) h1{font-size:1.45rem;margin:0}
+ .ad-hero:has(+ .ad-city) p{font-size:.92rem;line-height:1.45;margin-top:6px}
+ .ad-more{padding:12px 16px}
 }
