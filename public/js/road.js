@@ -2,10 +2,10 @@
 import { TESTS, getLang, tr } from './i18n.js?v=84';
 import { THINGS, charOf, flameNow, flameSize, gamesWon, hasThing, myPet, thingRule, wearNow } from './avatar.js?v=84';
 import { itemSvg, slotOf } from './pets.js?v=75';
-import { STOP_COLORS, readStops } from './stops.js?v=85';
+import { STOP_COLORS, readStops } from './stops.js?v=86';
 import { careerNames, likeChange, stepChange, stepFacts, stepNote } from './goal.js?v=84';
 import { scenery } from './road-scenes.js?v=75';
-import { testName } from './test-plan.js?v=85';
+import { testName } from './test-plan.js?v=86';
 import { preferences } from './startup.js?v=46';
 
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
