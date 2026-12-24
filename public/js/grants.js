@@ -1,5 +1,5 @@
 // Grants and the ҰБТ explained for students, parents and teachers. Open to everyone, no promo code.
-import { tr } from './i18n.js?v=83';
+import { tr } from './i18n.js?v=84';
 import { compareNav } from './university-directory.js?v=85';
 import { tests, period, phase, todayBox, datesNote, sourceList, REGISTER, APPLY } from './admission-dates.js?v=85';
 
