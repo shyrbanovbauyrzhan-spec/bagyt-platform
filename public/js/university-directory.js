@@ -46,39 +46,49 @@ function photo(id) {
   return `<figure class="ad-university-photo"><img src="${e(value.path)}" width="900" height="600" loading="lazy" decoding="async" alt="${label('Университет ғимараты','Здание университета','University building')}"><figcaption>${official(value.source,value.creator)} · ${official('https://creativecommons.org/licenses/by-sa/4.0/','CC BY-SA 4.0')} · ${label('Сурет кішірейтілген','Уменьшено и преобразовано в WebP','Resized and converted to WebP')}</figcaption></figure>`;
 }
 
-let onlyDual = false;
+let onlyDual = false, city = '';
 function catalog(root, index) {
-  const entries = Object.entries(index.universities).sort(([a,x],[b,y]) => universityName(a,x).localeCompare(universityName(b,y),getLang()));
-  const places = [...new Set(entries.map(([,u])=>humanPlace(u)).filter(Boolean))].sort((a,b)=>a.localeCompare(b,getLang()));
+  const entries = Object.entries(index.universities).sort(([a],[b]) => Number(a)-Number(b));
+  // Cities by the number of universities, so the ones most students look for come first.
+  const count = {};
+  for (const [,u] of entries) count[humanPlace(u)] = (count[humanPlace(u)]||0)+1;
+  const places = Object.keys(count).filter(Boolean).sort((a,b)=>count[b]-count[a]||a.localeCompare(b,getLang()));
+  if (!count[city]) city = '';
   const choices = [...new Set(entries.flatMap(([,u])=>u.groups))].sort();
   root.innerHTML = `<div class="ad-wrap">${compareNav('#/universities')}
     <header class="surface pad ad-hero"><h1>${label('Қазақстан университеттері','Университеты Казахстана','Universities in Kazakhstan')}</h1>
-      <p>${label('Қалаңды және не оқығың келетінін таңда. Университетті ашсаң, мамандықтарын, өту балын және оқу ақысын көресің.','Выбери город и направление. Сравни программы, условия поступления и стоимость в профилях вузов.','Choose a location and study field. Compare programmes, entry requirements and costs in each university profile.')}</p></header>
-    <section class="surface pad ad-filters">
+      <p>${label('Қаланы бас, сол қаладағы университеттер шығады. Сол жақтағы сан университеттің ресми коды.','Нажми на город и увидишь его вузы. Слева стоит официальный код вуза.','Tap a city to see its universities. The number on the left is the official university code.')}</p></header>
+    <section class="surface pad ad-city"><h2>${label('Қай қалада оқығың келеді?','В каком городе хочешь учиться?','Which city do you want to study in?')}</h2>
+      <div class="ad-cities">${['',...places].map(place=>`<button type="button" class="btn ghost" data-city="${e(place)}">${place?e(place):label('Барлық қала','Все города','All cities')} <small>${place?count[place]:entries.length}</small></button>`).join('')}</div></section>
+    <details class="surface pad ad-more" ${innerWidth>620||onlyDual?'open':''}><summary>${label('Аты, коды немесе мамандығы бойынша іздеу','Поиск по названию, коду или профессии','Search by name, code or field')}</summary><div class="ad-filters">
       <label>${label('Университеттің аты немесе коды','Название или код вуза','Name or university code')}<input type="search" id="univ-query" autocomplete="off"></label>
-      <label>${label('Қала немесе облыс','Город или регион','City or region')}<select id="univ-place"><option value="">${label('Барлығы','Все','All')}</option>${places.map(place=>`<option>${e(place)}</option>`).join('')}</select></label>
       <label>${label('Мамандық тобы','Группа программ','Programme group')}<select id="univ-group"><option value="">${label('Барлығы','Все','All')}</option>${choices.map(code=>`<option value="${e(code)}">${e(code)} · ${e(groupTitle(index.groups,code))}</option>`).join('')}</select></label>
       <label class="ad-check"><input type="checkbox" id="univ-dual" ${onlyDual?'checked':''}><span>${label('Тек қос дипломды бағдарламасы барлар','Только с программой двух дипломов','Only with a double-degree programme')}</span></label>
-    </section><p class="muted" id="univ-count" role="status"></p><ol class="ad-univ-list" id="univ-rows"></ol>
+    </div></details><p class="muted" id="univ-count" role="status"></p><ol class="ad-univ-list" id="univ-rows"></ol>
     <button type="button" class="btn ghost" id="univ-more">${label('Тағы көрсету','Показать ещё','Show more')}</button>
     <p class="muted">${label('Тізімде осы сайттағы мамандықтарды оқытатын университеттер ғана бар.','Охват — вузы, связанные с группами программ на этом сайте.','Coverage includes universities linked to programme groups on this site.')}</p>
     ${sourceNotes([[label('Университеттер тізімі: EdUser','Список вузов: EdUser','University list: EdUser'),'https://eduser.app/university/']])}</div>`;
-  const query=root.querySelector('#univ-query'), place=root.querySelector('#univ-place'), group=root.querySelector('#univ-group');
+  const query=root.querySelector('#univ-query'), group=root.querySelector('#univ-group');
   const rows=root.querySelector('#univ-rows'), more=root.querySelector('#univ-more'), dual=root.querySelector('#univ-dual');
   let batch = 24;
   function refresh() {
     const q=query.value.trim().toLocaleLowerCase(getLang());
     const items=entries.filter(([id,u]) => (!dual.checked||universityFacts[id]?.dual)
-      && (!place.value||humanPlace(u)===place.value)
+      && (!city||humanPlace(u)===city)
       && (!group.value||u.groups.includes(group.value))
       && [universityName(id,u),u.name,id,humanPlace(u)].some(value=>value.toLocaleLowerCase(getLang()).includes(q)));
-    root.querySelector('#univ-count').textContent=label(`${items.length} университет табылды`,`Найдено вузов — ${items.length}`,`Universities found — ${items.length}`);
-    rows.innerHTML=items.slice(0,batch).map(([id,u],i)=>`<li><a class="surface ad-univ-link" href="${href(id)}${group.value?'/' + encodeURIComponent(group.value):''}"><span class="ad-univ-number">${i+1}</span><div><strong>${e(universityName(id,u))}</strong><small>${e(humanPlace(u))} · ${e(id)} · ${u.groups.length} ${label('мамандық тобы','групп программ','programme groups')}${universityFacts[id]?.dual?` · ${label('қос диплом','двойной диплом','double degree')}`:''}</small></div><span aria-hidden="true">→</span></a></li>`).join('');
+    for (const button of root.querySelectorAll('[data-city]')) {
+      button.classList.toggle('ad-active',button.dataset.city===city);
+      button.setAttribute('aria-pressed',button.dataset.city===city);
+    }
+    root.querySelector('#univ-count').textContent=(city?city+': ':'')+label(`${items.length} университет, коды бойынша реттелген`,`вузов: ${items.length}, по порядку кодов`,`${items.length} universities, ordered by code`);
+    rows.innerHTML=items.slice(0,batch).map(([id,u])=>`<li><a class="surface ad-univ-link" href="${href(id)}${group.value?'/' + encodeURIComponent(group.value):''}"><span class="ad-univ-number" title="${label('Университет коды','Код вуза','University code')}">${e(id)}</span><div><strong>${e(universityName(id,u))}</strong><small>${e(humanPlace(u))} · ${u.groups.length} ${label('мамандық тобы','групп программ','programme groups')}${universityFacts[id]?.dual?` · ${label('қос диплом','двойной диплом','double degree')}`:''}</small></div><span aria-hidden="true">→</span></a></li>`).join('');
     more.hidden=items.length<=batch;
   }
   query.addEventListener('input',()=>{batch=24;refresh();});
   dual.addEventListener('change',()=>{onlyDual=dual.checked;});
-  for (const input of [place,group,dual]) input.addEventListener('change',()=>{batch=24;refresh();});
+  for (const button of root.querySelectorAll('[data-city]')) button.onclick=()=>{city=button.dataset.city;batch=24;refresh();};
+  for (const input of [group,dual]) input.addEventListener('change',()=>{batch=24;refresh();});
   more.onclick=()=>{batch+=24;refresh();}; refresh();
 }
 
