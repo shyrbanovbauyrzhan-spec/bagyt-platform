@@ -159,7 +159,11 @@ a.test-card{text-decoration:none;color:inherit}
 .q-level{display:inline-block;font-size:12.5px;font-weight:700;color:#1d65ae;background:#e4edfa;padding:5px 12px;border-radius:20px;margin-bottom:10px}
 .dark .q-level{background:#24406a;color:#cfe0ff}
 .q-card h2{font-size:clamp(18px,2.2vw,24px);line-height:1.3;margin:4px 0 18px}
-.q-note{color:var(--muted);font-size:13px;margin:-8px 0 12px}
+.q-note{color:var(--muted);font-size:15px;line-height:1.4;margin:-4px 0 14px}.q-note b{white-space:nowrap}
+/* Long lists of answers: the button to go on stays in sight. */
+.q-card:is([data-type=multi],[data-type=rank])+.q-nav{position:sticky;bottom:12px;z-index:2;padding:8px;border-radius:18px;background:#0f2656;box-shadow:0 4px 18px #0b174066}
+@media(max-width:900px){.q-card:is([data-type=multi],[data-type=rank])+.q-nav{bottom:68px}}
+.q-lead{margin:0 0 4px;color:var(--muted);font-size:15px;font-weight:600}
 .q-opts{display:grid;gap:10px}
 .q-opts.chips{display:flex;flex-wrap:wrap;gap:8px}
 .q-opt{position:relative;text-align:left;padding:14px 16px;border-radius:16px;border:2px solid var(--edge);background:#fff;font-weight:600;cursor:pointer;transition:all .15s;color:var(--ink)}
@@ -1345,7 +1349,7 @@ svg.result-thumb{width:62px;height:62px;aspect-ratio:1;border-radius:14px}
 .q-rating.row.plain{grid-template-columns:repeat(var(--rating-count),minmax(0,1fr))}
 .q-rating.row.plain button{place-content:center;text-align:center}
 @media(max-width:620px){
- .quest .q-card:has(.row,.q-numeric){padding-inline:8px}.quest .q-card:has(.row,.q-numeric) h2{padding-inline:6px}
+ .quest .q-card:has(.row,.q-numeric){padding-inline:8px}.quest .q-card:has(.row,.q-numeric) :is(h2,.q-note,.q-lead){padding-inline:6px}
  .quest .q-rating.row{grid-template-columns:repeat(var(--rating-count),minmax(0,1fr));gap:4px}
  .quest .q-rating.row button{display:flex;flex-direction:column;justify-content:flex-start;align-items:center;gap:8px;min-height:124px;padding:10px 1px 8px;text-align:center;font-size:clamp(10.5px,3.3vw,13.5px);line-height:1.22;font-weight:600;overflow-wrap:normal;hyphens:manual;letter-spacing:-.01em}
  .quest .q-rating.row.plain button{justify-content:center;min-height:64px}

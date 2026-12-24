@@ -17,13 +17,24 @@ const UI = {
   back: { kk: 'Артқа', ru: 'Назад', en: 'Back' },
   cont: { kk: 'Жалғастыру', ru: 'Продолжить', en: 'Continue' },
   rest: { kk: 'Кішкене демал', ru: 'Немного отдохни', en: 'Take a short break' },
-  restNote: { kk: 'Көзіңді жұмып, терең дем ал, су іш. Дайын болсаң, жалғастыр.', ru: 'Закрой глаза, вдохни поглубже, выпей воды. Когда будешь готов, продолжай.', en: 'Close your eyes, breathe, have some water. Continue when you are ready.' },
+  restNote: { kk: 'Көзіңді жұмып, терең дем ал, су іш. Дайын болсаң, жалғастыр.', ru: 'Закрой глаза, вдохни поглубже, выпей воды. Когда отдохнёшь, продолжай.', en: 'Close your eyes, breathe, have some water. Continue when you are ready.' },
+  // What to do on this card, in plain words. A question can bring its own note.
+  one: { kk: 'Бір жауапты бас.', ru: 'Нажми один ответ.', en: 'Tap one answer.' },
+  write: { kk: 'Осы жолға өз сөзіңмен қысқа жаз. Жазып болған соң «Әрі қарай» түймесін бас.', ru: 'Напиши здесь коротко своими словами, потом нажми «Дальше».', en: 'Write a few words of your own here, then press “Next”.' },
+  like: { kk: 'Осыны істеген саған ұнай ма?', ru: 'Тебе понравилось бы это делать?', en: 'Would you like doing this?' },
+  same: { kk: 'Бұл саған ұқсай ма?', ru: 'Это похоже на тебя?', en: 'Does this sound like you?' },
   required: { kk: 'Алдымен жауап таңда', ru: 'Сначала выбери ответ', en: 'Choose an answer first' },
-  resume: { kk: 'Тоқтаған жеріңнен жалғасады', ru: 'Продолжишь с того места, где остановился', en: 'You’ll continue where you left off' },
+  resume: { kk: 'Тоқтаған жеріңнен жалғасады', ru: 'Продолжишь с того же места', en: 'You’ll continue where you left off' },
   questions: { kk: 'сұрақ', ru: 'вопросов', en: 'questions' },
   minutes: { kk: 'минут', ru: 'минут', en: 'minutes' },
   honest: { kk: 'дұрыс не бұрыс жауап жоқ', ru: 'нет правильных и неправильных ответов', en: 'no right or wrong answers' },
-  how: { kk: 'Көп ойланба, бірден ойыңа келгенін бас. Жауапты басқанда келесі сұрақ өзі ашылады. Қателессең, «Артқа» түймесімен қайтып, өзгерте аласың.', ru: 'Не думай долго, нажимай то, что пришло первым. После ответа следующий вопрос откроется сам. Ошибся — вернись кнопкой «Назад» и поменяй.', en: 'Do not think too long, tap what comes first. The next question opens by itself. To change an answer, go back.' },
+  // The first lines of a test: what appears on the screen and what to do with it.
+  whatToDo: {
+    anketa: { kk: 'Өзің туралы қысқа сұрақтарға жауап бересің. Әр сұрақтың астында не істеу керегі жазылған.', ru: 'Ответишь на короткие вопросы о себе. Под каждым вопросом написано, что делать.', en: 'You answer short questions about yourself. Each one says what to do.' },
+    riasec: { kk: 'Экранға бір-бірден түрлі істер шығады. Әрқайсысын істеген саған ұнай ма, соны бас. Бұрын істеп көрмесең де, ұнайтын-ұнамайтынын ойлап жауап бер.', ru: 'На экране по одному появляются разные дела. Нажимай, понравилось бы тебе это делать. Пробовать раньше не обязательно, просто представь.', en: 'Different activities appear one by one. Tap how much you would like doing each. You need not have tried it, just imagine.' },
+    same: { kk: 'Экранға бір-бірден қысқа сөйлемдер шығады. Әрқайсысын оқып, саған қаншалықты ұқсайтынын бас.', ru: 'На экране по одному появляются короткие фразы. Прочитай каждую и нажми, насколько она похожа на тебя.', en: 'Short sentences appear one by one. Read each and tap how much it sounds like you.' },
+  },
+  how: { kk: 'Көп ойланба, бірден ойыңа келгенін бас. Жауапты басқанда келесі сұрақ өзі ашылады. Қателессең, «Артқа» түймесімен қайтып, өзгерте аласың.', ru: 'Не думай долго, нажимай то, что пришло первым. После ответа следующий вопрос откроется сам. Нажалось не то — вернись кнопкой «Назад» и поменяй.', en: 'Do not think too long, tap what comes first. The next question opens by itself. To change an answer, go back.' },
   about: { kk: 'Бұл қандай тест?', ru: 'Что это за тест?', en: 'What is this test?' },
   what: { kk: 'Қайдан шыққан', ru: 'Откуда он', en: 'Where it comes from' },
   finds: { kk: 'Нені көрсетеді', ru: 'Что показывает', en: 'What it shows' },
@@ -42,6 +53,10 @@ const VOWEL = 'аәеёиіоөуұүыэюя', SOUND = 'бвгғдйжзкқл�
 const SYLLABLE = new RegExp(`([${VOWEL}][${SOUND}]{0,2})(?=[${SOUND}][${VOWEL}])`, 'gi');
 const hyphenate = (text) => text.replace('Sometimes', 'Some\u00adtimes').replace(/[а-яёәғқңөұүһі]{7,}/gi, (word) =>
   word.replace(SYLLABLE, (part, _, at) => (at + part.length < 3 || at + part.length > word.length - 3 ? part : `${part}\u00ad`)));
+
+/** Items answered from "not me at all" to "exactly me". */
+const options5 = (q) => q.options?.length === 5 && q.options[4].label?.kk === 'Дәл мен';
+const scaleNote = (q) => { const [low, high] = q.labels.map((x) => tx(x).toLowerCase()); return tx({ kk: `${q.min} мен ${q.max} аралығынан бір санды бас: ${q.min} — ${low}, ${q.max} — ${high}.`, ru: `Нажми одно число от ${q.min} до ${q.max}: ${q.min} — ${low}, ${q.max} — ${high}.`, en: `Tap one number from ${q.min} to ${q.max}: ${q.min} is “${low}”, ${q.max} is “${high}”.` }); };
 
 /** Breaks: none up to 50 questions, one after question 25 up to 75, two evenly spaced in longer tests. */
 const breaksFor = (total) => (total <= 50 ? [] : total <= 75 ? [25] : [Math.round(total / 3), Math.round((total * 2) / 3)]);
@@ -86,11 +101,12 @@ export function runQuest(root, def, { answers = {}, onSave, onFinish }) {
   function intro() {
     clearTimeout(tmr);
     screen = intro;
+    const task = UI.whatToDo[def.key] || (options5(flat[0]) ? UI.whatToDo.same : null);
     const minutes = def.key === 'anketa' ? 8 : Math.max(3, Math.round(total * (def.timer ? 10 : 9) / 60));
     root.innerHTML = `<section class="quest" ${theme}><div class="q-intro">
         ${storyImage(cover, 'q-story-cover')}
         <div><h1>${tx(def.title)}</h1><p class="q-facts"><span>${total} ${tx(UI.questions)}</span><span>≈ ${minutes} ${tx(UI.minutes)}</span><span>${tx(UI.honest)}</span></p>
-          <p>${def.key === 'qabilet' ? tx(def.intro) : tx(UI.how)}</p>
+          ${def.key === 'qabilet' ? `<p>${tx(def.intro)}</p>` : `${task ? `<p>${tx(task)}</p>` : ''}<p>${tx(UI.how)}</p>`}
           ${started ? `<p>${tx(UI.resume)}</p>` : ''}
           <button class="gold-action" id="qs">${started ? tx(UI.cont) : tx(UI.start)} →</button>
         </div>
@@ -139,9 +155,9 @@ export function runQuest(root, def, { answers = {}, onSave, onFinish }) {
     if (q.type === 'multi' || q.type === 'rank') {
       const sel = Array.isArray(val) ? val : [];
       const note = q.type === 'rank'
-        ? { kk: `Ең маңызды ${q.max}-ін рет бойынша таңда`, ru: `Выбери ${q.max} самых важных по порядку`, en: `Pick the top ${q.max} in order` }
-        : { kk: `${q.max}-ке дейін таңда`, ru: `Выбери до ${q.max}`, en: `Pick up to ${q.max}` };
-      body = `<p class="q-note">${tx(note)} · ${sel.length}/${q.max}</p>
+        ? { kk: `Ең маңызды ${q.max} жауапты бас: алдымен ең маңыздысын, сосын қалғанын. Соңында «Әрі қарай» түймесін бас.`, ru: `Нажми ${q.max} самых важных ответа: сначала самый важный, потом остальные. Затем нажми «Дальше».`, en: `Tap the ${q.max} most important answers, the most important first. Then press “Next”.` }
+        : { kk: `Өзіңе келетін жауаптарды бас, ең көбі ${q.max}. Сосын «Әрі қарай» түймесін бас.`, ru: `Нажми подходящие ответы, не больше ${q.max}. Затем нажми «Дальше».`, en: `Tap the answers that fit you, ${q.max} at most. Then press “Next”.` };
+      body = `<p class="q-note">${tx(note)} <b>${tx({ kk: 'Таңдағаның', ru: 'Выбрано', en: 'Chosen' })}: ${sel.length}/${q.max}</b></p>
         <div class="q-opts chips">${q.options.map((o) => `<button class="q-opt ${sel.includes(o.v) ? 'on' : ''}" data-v="${esc(o.v)}">${sel.includes(o.v) && q.type === 'rank' ? `<b class="rank">${sel.indexOf(o.v) + 1}</b>` : ''}${esc(tx(o.label))}</button>`).join('')}</div>`;
     }
     if (q.type === 'scale') {
@@ -155,10 +171,14 @@ export function runQuest(root, def, { answers = {}, onSave, onFinish }) {
       <div class="q-rating q-p5-options" style="--rating-count:5">${[-2, -1, 0, 1, 2].map((value, n) => `<button type="button" data-v="${value}" aria-pressed="${val === value}"><b>${value < 0 ? 'A' : value > 0 ? 'B' : '—'}</b><span>${tx(P5[n])}</span></button>`).join('')}</div>`;
     if (q.type === 'text') body = `<textarea id="qt" maxlength="${q.max}" rows="3" placeholder="${esc(tx(q.hint))}">${esc(typeof val === 'string' ? val : '')}</textarea><small class="q-count"><span id="qn">${(typeof val === 'string' ? val : '').length}</span>/${q.max}</small>`;
 
+    // Interests are deeds and character items are sentences: a short question above them says what is asked.
+    const lead = def.key === 'riasec' ? UI.like : options5(q) ? UI.same : null;
+    const note = q.note || (q.type === 'text' ? UI.write : q.type === 'scale' ? scaleNote(q) : ['single', 'pics', 'emoji'].includes(q.type) && !lead ? UI.one : null);
+    if (note && !['multi', 'rank'].includes(q.type)) body = `<p class="q-note">${esc(tx(note))}</p>${body}`;
     const answered = q.id in answers, word = moveFocus && cheerFor();
     root.innerHTML = `<section class="quest" ${theme}>${hud(word)}
       ${def.timer ? `<div class="q-timer"><i style="animation-duration:${def.timer}s"></i></div>` : ''}<div class="q-card" data-type="${q.type}">
-        ${q.art ? `<div class="q-scene">${q.art}</div>` : ''}<h2 tabindex="-1">${esc(tx(q.text))}</h2>${body}
+        ${q.art ? `<div class="q-scene">${q.art}</div>` : ''}${lead ? `<p class="q-lead">${tx(lead)}</p>` : ''}<h2 tabindex="-1">${esc(tx(q.text))}</h2>${body}
       </div>
       <div class="q-nav">
         <button class="btn ghost" id="qb" ${i === 0 ? 'disabled' : ''}>← ${tx(UI.back)}</button>

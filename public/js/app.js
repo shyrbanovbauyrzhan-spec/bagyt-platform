@@ -13,7 +13,7 @@ import { coverOf, storyImage, workScene } from './test-stories.js?v=78';
 let testsReady;
 let testResources;
 async function loadTestResources() {
-  testsReady ??= import('./test-resources.js?v=78').catch(error => {
+  testsReady ??= import('./test-resources.js?v=80').catch(error => {
     testsReady = undefined;
     throw error;
   });
@@ -335,13 +335,13 @@ views.s = async (slug) => {
       <a class="btn primary" href="#/tests">${tr(['Тестімді жалғастыру', 'Продолжить мои тесты', 'Continue my tests'])}</a>
       ${signedInByCode() ? `<p class="muted">${tr(['Басқа оқушы болсаң, төмендегіні толтыр.', 'Если ты другой ученик, заполни форму ниже.', 'If you are another student, fill in the form below.'])}</p>` : ''}</section>` : ''}
     <section class="surface pad"><h1>${t('ob_title')}</h1>
-      <p class="muted">${tr(['Пошта да, құпиясөз де керек емес. Осыны толтырсаң, тесттер бірден ашылады.', 'Почта и пароль не нужны. Заполни это, и тесты сразу откроются.', 'No email or password needed. Fill this in and the tests open.'])}</p>
+      <p class="muted">${tr(['Пошта да, құпиясөз де керек емес. Төмендегі жолдарды толтырып, «Тестке кіру» түймесін бас. Тесттер бірден ашылады.', 'Почта и пароль не нужны. Заполни строки ниже и нажми «Перейти к тестам», тесты сразу откроются.', 'No email or password needed. Fill this in and the tests open.'])}</p>
       <form id="claim" class="form">
-        <label>${t('first_name')}<input name="first" required maxlength="40" autocomplete="given-name"></label>
-        <label>${tr(['Тегі', 'Фамилия', 'Surname'])}<input name="last" required maxlength="60" autocomplete="family-name"></label>
-        <label>${t('school')}<input name="school" required maxlength="120"></label>
+        <label>${tr(['Атың', 'Имя', 'First name'])}<input name="first" required maxlength="40" autocomplete="given-name"></label>
+        <label>${tr(['Тегің', 'Фамилия', 'Surname'])}<input name="last" required maxlength="60" autocomplete="family-name"></label>
+        <label>${tr(['Мектебің (атын не нөмірін жаз)', 'Школа (название или номер)', 'School (name or number)'])}<input name="school" required maxlength="120"></label>
         <label>${tr(['Телефон нөмірің (міндетті емес)', 'Номер телефона (необязательно)', 'Phone number (optional)'])}<input name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="+7 7__ ___ __ __"><small class="muted">${tr(['Нөміріңді тек консультация өткізетін маман көреді.', 'Номер увидит только специалист, который проводит консультацию.', 'Only the specialist who gives the consultation sees it.'])}</small></label>
-        <fieldset class="roles g2"><legend>${t('gender')}</legend>${['m', 'f'].map((g) => `<label class="role-card small"><input type="radio" name="gender" value="${g}" required><span class="rc-ic">${icon('user', 32)}</span><b>${t('gender_' + g)}</b></label>`).join('')}</fieldset>
+        <fieldset class="roles g2"><legend>${tr(['Ұлсың ба, қызсың ба?', 'Мальчик или девочка?', 'Boy or girl?'])}</legend>${['m', 'f'].map((g) => `<label class="role-card small"><input type="radio" name="gender" value="${g}" required><span class="rc-ic">${icon('user', 32)}</span><b>${t('gender_' + g)}</b></label>`).join('')}</fieldset>
         <label class="check"><input type="checkbox" name="ok" required> <span>${t('consent')}</span></label>
         <label class="check"><input type="checkbox" name="live"> <span>${tr(['Нәтижемді тікелей эфирде талдауға өзім де, ата-анам да келісеміз. (Міндетті емес, белгілемесең де тест ашылады.)', 'Я и мои родители согласны на разбор моего результата в прямом эфире. (Необязательно, тесты откроются и без этого.)', 'My parents and I agree to my result being discussed live on air. (Optional, the tests open either way.)'])}</span></label>
         <button class="btn primary">${tr(['Тестке кіру', 'Перейти к тестам', 'Go to the tests'])}</button>
