@@ -392,20 +392,32 @@ views.auth = async (givenCode) => {
   bindCodeForm($('#code-form'), $('#code-note'));
 };
 
+// A password field with an eye button that shows or hides what is typed.
+const eyeIcon = (open) => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>${open ? '' : '<path d="M4 20 20 4"/>'}</svg>`;
+const eyeLabel = (shown) => (shown ? tr(['Құпия сөзді жасыру', 'Скрыть пароль', 'Hide the password']) : tr(['Құпия сөзді көрсету', 'Показать пароль', 'Show the password']));
+const passwordInput = (attributes) => `<span class="with-eye"><input type="password" required maxlength="72" autocapitalize="none" spellcheck="false" ${attributes}><button type="button" class="eye" aria-label="${eyeLabel(false)}">${eyeIcon(false)}</button></span>`;
+const bindEyes = (form) => form.querySelectorAll('.eye').forEach((button) => (button.onclick = () => {
+  const input = button.previousElementSibling, shown = input.type === 'password';
+  input.type = shown ? 'text' : 'password';
+  button.innerHTML = eyeIcon(shown);
+  button.setAttribute('aria-label', eyeLabel(shown));
+}));
+
 // ---------- admin sign-in by password alone. The server checks it (supabase/011_admin_password.sql) and answers
 // with a one-time token, which is exchanged here for a normal session.
 function adminSignIn() {
   if (!sb) return;
   app().innerHTML = `<section class="surface pad narrow auth"><h1>${tr(['Әкімші', 'Администратор', 'Admin'])}</h1>
     <form id="admin-in" class="form"><input type="text" name="username" value="admin" autocomplete="username" hidden>
-      <label>${t('password')}<input type="password" name="password" required maxlength="72" autocomplete="current-password" autofocus></label>
-      <button class="btn primary">${t('sign_in')}</button><p class="muted" id="admin-note" role="status"></p></form>
+      <label>${t('password')}${passwordInput('name="password" autocomplete="current-password" autofocus')}</label>
+      <button type="submit" class="btn primary">${t('sign_in')}</button><p class="muted" id="admin-note" role="status"></p></form>
     <p><a class="muted" href="#/staff">${tr(['Google арқылы кіру', 'Войти через Google', 'Sign in with Google'])}</a></p></section>`;
   const note = $('#admin-note');
+  bindEyes($('#admin-in'));
   $('#admin-in').onsubmit = async (e) => {
     e.preventDefault();
     const form = e.currentTarget;
-    const button = form.querySelector('button');
+    const button = form.querySelector('[type=submit]');
     if (button.disabled) return;
     button.disabled = true;
     note.textContent = tr(['Тексеріп жатырмыз…', 'Проверяем…', 'Checking…']);
@@ -438,16 +450,18 @@ async function adminPasswordForm(place) {
     <p class="muted">${setAt ? tr([`Құпия сөз қойылған: ${fmtDate(setAt)}. Жаңасын жазсаңыз, ескісі жарамай қалады, басқа құрылғылардан шығып кетесіз.`, `Пароль задан: ${fmtDate(setAt)}. Новый пароль отменит старый и завершит вход на других устройствах.`, `Password set: ${fmtDate(setAt)}. A new one replaces it and signs you out on other devices.`])
       : tr(['Құпия сөз қойсаңыз, Google-сыз, тек сол сөзбен кіресіз.', 'Задайте пароль, чтобы входить только с ним, без Google.', 'Set a password to sign in with it alone, without Google.'])}</p>
     <form id="admin-pass" class="form"><input type="text" name="username" value="admin" autocomplete="username" hidden>
-      <label>${tr(['Жаңа құпия сөз', 'Новый пароль', 'New password'])}<input type="password" name="one" required minlength="8" maxlength="72" autocomplete="new-password"></label>
-      <label>${tr(['Тағы бір рет жазыңыз', 'Повторите пароль', 'Repeat the password'])}<input type="password" name="two" required maxlength="72" autocomplete="new-password"></label>
+      <label>${tr(['Жаңа құпия сөз', 'Новый пароль', 'New password'])}${passwordInput('name="one" minlength="8" autocomplete="new-password"')}</label>
+      <label>${tr(['Тағы бір рет жазыңыз', 'Повторите пароль', 'Repeat the password'])}${passwordInput('name="two" autocomplete="new-password"')}</label>
       <p class="muted">${tr(['Кемінде 8 таңба. Бір-біріне қатысы жоқ 3–4 сөзді қатар жазған сенімді. Атыңызды, туған жылыңызды қоспаңыз.', 'Не меньше 8 символов. Надёжнее всего 3–4 не связанных слова подряд, без имени и года рождения.', 'At least 8 characters. Three or four unrelated words are safest; leave out your name and birth year.'])}</p>
-      <button class="btn primary">${t('save')}</button><p class="muted" id="admin-pass-note" role="status"></p></form></section>`;
+      <button type="submit" class="btn primary">${t('save')}</button><p class="muted" id="admin-pass-note" role="status"></p></form></section>`;
+  if (!setAt) app().querySelector('.tabs').after(place);
+  bindEyes($('#admin-pass'));
   $('#admin-pass').onsubmit = async (e) => {
     e.preventDefault();
     const form = e.currentTarget;
     const note = $('#admin-pass-note');
     if (form.one.value !== form.two.value) { note.textContent = tr(['Екі құпия сөз бірдей емес.', 'Пароли не совпадают.', 'The two passwords differ.']); return; }
-    const button = form.querySelector('button');
+    const button = form.querySelector('[type=submit]');
     button.disabled = true;
     const { error: failed } = await sb.rpc('admin_set_password', { p_password: form.one.value });
     button.disabled = false;
@@ -1578,7 +1592,7 @@ views.admin = async (sub, id) => {
       <td>${(codes || []).filter((x) => x.owner_id === c.id && !x.assigned_to).length}</td>
       <td>${c.role === 'admin' ? '★' : `<input type="checkbox" data-ed="${c.id}" ${c.is_editor ? 'checked' : ''}>`}</td>
       <td><a class="btn small" href="#/admin/counselor/${c.id}">${t('open')}</a> <a class="btn small ghost" href="#/chat/${c.id}">${icon('chat', 16)}</a></td></tr>`).join('')}
-  </tbody></table></section><div id="admin-pass-place"></div>`;
+  </tbody></table></section><div id="admin-pass-place" style="margin-block:16px"></div>`;
   adminPasswordForm($('#admin-pass-place'));
   app().querySelectorAll('[data-ap]').forEach((b) => (b.onclick = async () => {
     const r = reqs.find((x) => x.id === b.dataset.ap);
