@@ -57,7 +57,8 @@ function catalog(root, index) {
       <label>${label('Мамандық тобы','Группа программ','Programme group')}<select id="univ-group"><option value="">${label('Барлығы','Все','All')}</option>${choices.map(code=>`<option value="${e(code)}">${e(code)} · ${e(groupTitle(index.groups,code))}</option>`).join('')}</select></label>
     </section><p class="muted" id="univ-count" role="status"></p><ol class="ad-univ-list" id="univ-rows"></ol>
     <button type="button" class="btn ghost" id="univ-more">${label('Тағы көрсету','Показать ещё','Show more')}</button>
-    <p class="muted">${label('Тізімде BAĞYT-тағы мамандықтарды оқытатын университеттер ғана бар.','Охват — вузы, связанные с группами программ в BAĞYT.','Coverage includes universities linked to programme groups in BAĞYT.')} ${official('https://eduser.app/university/','EdUser')}</p></div>`;
+    <p class="muted">${label('Тізімде BAĞYT-тағы мамандықтарды оқытатын университеттер ғана бар.','Охват — вузы, связанные с группами программ в BAĞYT.','Coverage includes universities linked to programme groups in BAĞYT.')}</p>
+    ${sourceNotes([[label('Университеттер тізімі: EdUser','Список вузов: EdUser','University list: EdUser'),'https://eduser.app/university/']])}</div>`;
   const query=root.querySelector('#univ-query'), place=root.querySelector('#univ-place'), group=root.querySelector('#univ-group');
   const rows=root.querySelector('#univ-rows'), more=root.querySelector('#univ-more');
   let batch = 24;
@@ -75,6 +76,12 @@ function catalog(root, index) {
   more.onclick=()=>{batch+=24;refresh();}; refresh();
 }
 
+/** Small source list at the end of a page; repeated links and rows without an address are left out. */
+function sourceNotes(rows) {
+  const links = new Map(rows.filter(([, url]) => url).map(([title, url]) => [title + url, official(url, title)]));
+  return `<details class="sp-sources"><summary>${label('Дереккөздер','Источники','Sources')}</summary><ul>${[...links.values()].filter(Boolean).map(link=>`<li>${link}</li>`).join('')}</ul></details>`;
+}
+
 function intakes(profile) {
   return [profile.intake, ...(profile.intakeHistory || [])].filter(Boolean);
 }
@@ -85,7 +92,7 @@ function intakeCards(profile) {
     firstYear: label('Бірінші курсқа түскендер','Приняты на первый курс','First-year intake'),
     all: label('Университетке түскендердің жалпы саны','Зачислено по университету','University-wide intake'),
   };
-  return intakes(profile).map(row => `<div><strong>${row.approximate ? '≈ ' : ''}${fmt(row.total)}</strong><small>${e(row.title ? tr(row.title) : labels[row.scope || 'undergraduate'])} · ${e(row.year)} ${official(row.source,label('Қайдан алынды','Официальный источник','Official source'))}</small></div>`).join('');
+  return intakes(profile).map(row => `<div><strong>${row.approximate ? '≈ ' : ''}${fmt(row.total)}</strong><small>${e(row.title ? tr(row.title) : labels[row.scope || 'undergraduate'])} · ${e(row.year)}</small></div>`).join('');
 }
 
 function paidThreshold(profile, group) {
@@ -96,7 +103,7 @@ function paidThreshold(profile, group) {
   const score = typeof value === 'number' ? value : value.score;
   const scope = value.title ? ` · ${e(tr(value.title))}` : '';
   const cycle = rules.year || label('қай жылғы екені жазылмаған','год в источнике не указан','source does not state a year');
-  return `<p>${heading}${scope} · <b>${fmt(score)}</b> · ${e(cycle)} · ${official(value.source || rules.source || profile.programs,label('Университет сайты','Данные вуза','University source'))}</p>`;
+  return `<p>${heading}${scope} · <b>${fmt(score)}</b> · ${e(cycle)}</p>`;
 }
 
 function university(root, index, id, data, selected, maxima) {
@@ -114,8 +121,8 @@ function university(root, index, id, data, selected, maxima) {
     </div></div>${photo(id)}</header>
     <div class="ad-columns">
     <section class="surface pad"><h2>${label('Мұнда не оқытады','Учебные направления','Study areas')}</h2>
-      ${editorial.study ? `<ul>${editorial.study.map(item=>`<li>${e(tr(item))}</li>`).join('')}</ul><p>${official(editorial.studySource || editorial.programs,label('Университет сайты','Данные вуза','University source'))}</p>` : `<p>${label('Төмендегі топтың бірін бассаң, осы университетте не оқуға болатынын көресің.','Открой группу ниже, чтобы посмотреть программы этого вуза.','Open a group below to see study options at this university.')}</p>`}
-      ${editorial.note?`<p>${e(tr(editorial.note))} ${official(editorial.noteSource,label('Қабылдау ережесі','Правила приёма','Admission rules'))}</p>`:''}
+      ${editorial.study ? `<ul>${editorial.study.map(item=>`<li>${e(tr(item))}</li>`).join('')}</ul>` : `<p>${label('Төмендегі топтың бірін бассаң, осы университетте не оқуға болатынын көресің.','Открой группу ниже, чтобы посмотреть программы этого вуза.','Open a group below to see study options at this university.')}</p>`}
+      ${editorial.note?`<p>${e(tr(editorial.note))}</p>`:''}
       ${!intakes(editorial).some(row => row.year === '2025–2026' && row.scope !== 'programme')?`<p class="muted">${label('2025–2026 оқу жылында қанша адам түскенін әлі нақтылап жатырмыз.','Число зачисленных в 2025–2026 учебном году пока не подтверждено.','The 2025–2026 intake has not yet been confirmed.')}</p>`:''}
     </section><section class="surface pad"><h2>${label('Қабылдау комиссиясы','Приёмная комиссия','Admissions office')}</h2>
       ${address?`<p>${e(address)}</p>`:`<p>${e(humanPlace(uni))}</p>`}
@@ -131,12 +138,20 @@ function university(root, index, id, data, selected, maxima) {
         <div class="ad-programme-inner">
         ${item.programmes.length?`<ul>${item.programmes.map(([code,title,titleKk])=>`<li><b>${e(code)}</b> · ${e(getLang()==='kk'&&titleKk||title)}</li>`).join('')}</ul>`:''}
         ${paidThreshold(editorial,key)}
-        <p>${label('Құжат тапсыруға керек балл (EdUser)','Порог вуза по EdUser','University threshold in EdUser')} · <b>${fmt(item.threshold)}</b></p>
-        <p>${e(tuitionNote)} · ${item.tuition?`${fmt(item.tuition[0])} ₸ · ${item.tuition[1]}–${item.tuition[1]+1} · ${official(item.tuition[2],label('Бағасы қайдан алынды','Источник цены','Fee source'))}`:'—'}</p>
+        <p>${label('Құжат тапсыруға керек балл','Балл для подачи документов','Score needed to apply')} · <b>${fmt(item.threshold)}</b></p>
+        <p>${e(tuitionNote)} · ${item.tuition?`${fmt(item.tuition[0])} ₸ · ${item.tuition[1]}–${item.tuition[1]+1}`:'—'}</p>
         ${item.quotas.length?Object.entries(grantLabels).filter(([kind])=>item.quotas.some(row=>row[0]===kind)).map(([kind,title])=>`<h3>${e(tr(title))}</h3>${quotaTable(item.quotas.filter(row=>row[0]===kind).map(([,year,min,gen,count])=>[year,id,uni.name,min,gen,count]),maxima[key]?.[kind],{school:false})}`).join(''):`<p class="muted">${label('Бұл топ бойынша осы университетте грант алғандар туралы дерек жоқ.','Отдельные результаты для этой пары вуз–группа отсутствуют.','Specific competition results are unavailable for this university and group.')}</p>`}
-        <p><a href="#/specialties/${encodeURIComponent(key)}">${label('Мамандық туралы толық оқу','Профессия и общие результаты','Career and general outcomes')} →</a> · ${official('https://eduser.app/specialities/'+item.sourceId,'EdUser')}</p>
+        <p><a href="#/specialties/${encodeURIComponent(key)}">${label('Мамандық туралы толық оқу','Профессия и общие результаты','Career and general outcomes')} →</a></p>
         </div></details>`).join('')}
-    </section></div>`;
+    </section>
+    ${sourceNotes([
+      ...intakes(editorial).map(row=>[`${label('Түскендер саны','Число зачисленных','Intake')}, ${row.year}`,row.source]),
+      [label('Оқу бағыттары','Учебные направления','Study areas'),editorial.study&&(editorial.studySource||editorial.programs)],
+      [label('Қабылдау ережесі','Правила приёма','Admission rules'),editorial.note&&editorial.noteSource],
+      ...Object.entries(editorial.paid?.groups||{}).map(([,value])=>[label('Ақылыға түсу балы','Порог для платного обучения','Paid admission threshold'),value.source||editorial.paid.source||editorial.programs]),
+      ...records.filter(([,item])=>item.tuition).map(([,item])=>[label('Оқу ақысы','Стоимость обучения','Tuition'),item.tuition[2]]),
+      [label('Балл, грант және квота: EdUser','Баллы, гранты и квоты: EdUser','Scores, grants and quotas: EdUser'),'https://eduser.app/university/'],
+    ])}</div>`;
 }
 export async function showUniversities(root, id, selected) {
   const page=location.hash;

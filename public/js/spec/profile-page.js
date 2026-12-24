@@ -39,11 +39,13 @@ export function profileSections(profile, T, w, esc, groupName) {
     `<figure>${photo(role, index)}<figcaption>${esc(role.title)}</figcaption></figure>`).join('')}</div>${controls}</div>
     <dialog class="zoom42"><div class="bar42"><b></b><button data-close aria-label="${w('close')}">×</button></div><div class="pic42"></div>${controls}</dialog>`;
 
-  const about = `<section class="sp-sec text42" id="s0"><h2>${w('what')}</h2>${profile.about.map(para).join('')}</section>`;
+  const about = `<section class="sp-sec text42" id="s0"><h2>${w('what')}</h2>${profile.about.map(para).join('')}
+    ${profile.need ? `${heading(['Бұл маман не үшін керек?', 'Зачем нужен этот специалист?'])}${para(profile.need)}` : ''}</section>`;
 
   const panel = (kind, title, items) => `<div class="sp-panel ${kind}"><h3>${title}</h3>${list(items)}</div>`;
   const box = (title, text) => text ? `<div class="case43"><b>${T(title)}</b>${para(text)}</div>` : '';
   const work = `<section class="sp-sec text42" id="s2"><h2>${w('does')}</h2>
+    ${profile.process ? `${heading(['Жұмысы қалай жүреді?', 'Как идёт работа?'])}${para(profile.process)}` : ''}
     ${box(['Бір күні қалай өтеді?', 'Как проходит рабочий день?'], profile.walk)}
     <div class="sp-two2">${panel('ok', T(['Күнделікті жұмысы', 'Повседневная работа']), profile.does)}${panel('no', T(['Алдын ала біліп қой', 'Знай заранее']), profile.note)}</div>
     ${box(['Жұмыстан бір мысал', 'Пример из работы'], profile.example)}${box(['Өзің байқап көр', 'Попробуй сам'], profile.exercise)}</section>`;
@@ -54,8 +56,7 @@ export function profileSections(profile, T, w, esc, groupName) {
     <div class="jobs42">${leading.map(role => { const index = pictured.indexOf(role); return `<article${index < 0 ? '' : ` id="job42-${index}"`}>${index < 0 ? '' : photo(role, index)}<h3>${esc(role.title)}</h3>${details(role)}${role.more ? `<small>${training}</small>` : ''}</article>`; }).join('')}</div>
     ${others.length ? `${heading(['Тағы кім бола аласың?', 'Кем ещё можно стать?'])}<div class="more43">${others.map(role => `<article><h4>${esc(role.title)}</h4>${details(role)}</article>`).join('')}</div>` : ''}
     ${heading(['Алғашқы жұмысты қайдан бастайсың?', 'С чего начать после учёбы?'])}${para(profile.start)}
-    ${profile.employers ? `${heading(['Қандай жерлер жұмысқа алады?', 'Кто берёт на работу?'])}<ul class="topics43">${profile.employers.map(place => `<li>${esc(place)}</li>`).join('')}</ul>` : ''}
-    ${profile.rules ? `<p class="sp-note"><a href="${esc(profile.rules[1])}" target="_blank" rel="noopener">${esc(profile.rules[0])} ↗</a></p>` : ''}</section>`;
+    ${profile.employers ? `${heading(['Қандай жерлер жұмысқа алады?', 'Кто берёт на работу?'])}<ul class="topics43">${profile.employers.map(place => `<li>${esc(place)}</li>`).join('')}</ul>` : ''}</section>`;
 
   const skills = `<section class="sp-sec text42" id="s3"><h2>${w('study')}</h2>
     <ul class="topics43">${profile.study.map(topic => `<li>${esc(topic)}</li>`).join('')}</ul>
@@ -67,5 +68,5 @@ export function profileSections(profile, T, w, esc, groupName) {
   const compare = profile.compare?.length ? `<section class="sp-sec" id="s8"><h2>${T(['Ұқсас мамандықтардан айырмасы', 'Чем отличается от похожих специальностей'])}</h2>
     <ul class="diff43-list">${profile.compare.map(([code, text]) => `<li><a href="#/specialties/${esc(code)}">${esc(code)} · ${esc(groupName(code))}</a><p>${esc(text)}</p></li>`).join('')}</ul></section>` : '';
 
-  return { gallery, about, work, roles, skills, compare, references: profile.sources || [], tagline: profile.roles.slice(0, 3).map(role => role.title).join(' · ') };
+  return { gallery, about, work, roles, skills, compare, references: [...(profile.sources || []), ...(profile.rules ? [profile.rules] : [])], tagline: profile.roles.slice(0, 3).map(role => role.title).join(' · ') };
 }
