@@ -14,6 +14,7 @@ import { UNT_FIELDS, untDirections, pairsOf } from './unt-fields.js?v=81';
 import { PORTRAITS } from './portrait-texts.js?v=81';
 import { scale, list } from './evidence.js?v=81';
 import { recommend } from './recommend.js?v=81';
+import { typeReasons } from './type-fit.js?v=82';
 
 const L = (kk, ru, en) => [kk, ru, en];
 const n = (...parts) => say(parts);
@@ -188,11 +189,13 @@ function reasonsFor(row, { latest, ranked, model, plain }) {
   const own = inside.filter(item => row.field.codes.includes(item.group.code));
   const liked = [...new Set(own.flatMap(item => item.liked))], hard = [...new Set(own.slice(0, 1).flatMap(item => item.hard))];
   const dims = [...new Set(own.slice(0, 2).flatMap(item => item.group.profile))].filter(key => model.pct[key] >= 52);
+  const character = own.length ? typeReasons(latest, own[0].key).near : [];
   const traits = row.field.qualities.filter(key => scale(latest, 'personality', key) >= 62).map(key => plain.names.personality[key].toLowerCase());
   return [
     own.some(item => item.dream) && n('Анкетада осы саланың мамандығын өзің атадың.', 'В анкете ты называешь профессию из этой сферы.', 'You named a job from this field in the questionnaire.'),
     liked.length > 0 && n(`Ұнайтын не оңай пәнің осында керек: ${names(liked)}.`, `Здесь нужны предметы, которые тебе нравятся или легко даются: ${names(liked)}.`, `It uses subjects you like: ${names(liked)}.`),
     dims.length > 0 && n(`Күнделікті ісі саған қызық: ${dims.map(key => plain.directions[key][1]).join('; ')}.`, `Ежедневные дела здесь тебе интересны: ${dims.map(key => plain.directions[key][1]).join('; ')}.`, `The daily work interests you: ${dims.map(key => plain.directions[key][1]).join('; ')}.`),
+    character.length > 0 && n(`Мінезіңе сай: мұнда ${character.map(say).join('; ')}.`, `Подходит твоему характеру: здесь ${character.map(say).join('; ')}.`, `It suits your character: here ${character.map(say).join('; ')}.`),
     traits.length > 0 && n(`Мұнда күнде керек қасиет сенде бар: ${joined(traits)}.`, `У тебя есть то, что здесь нужно каждый день: ${joined(traits)}.`, `You have what it needs daily: ${joined(traits)}.`),
     hard.length > 0 && n(`Ескеретін жері: ${names(hard)} саған қиын, ал бұл жақта ол керек болады.`, `Но учти: ${names(hard)} даётся тебе трудно, а здесь это понадобится.`, `Mind that ${names(hard)} is hard for you but needed here.`),
   ].filter(Boolean);
@@ -205,6 +208,7 @@ function workSections(context) {
   const inField = row => careers.filter(career => row.field.codes.includes(career.group.code)).map(career => details[career.group.code].title);
   const strong = [...traits].filter(item => item.level === 'high').sort((a, b) => b.score - a.score).slice(0, 3).map(item => item.name.toLowerCase());
   const tests = [...new Set([...model.sources, ...(latest.has('anketa') ? ['anketa'] : [])])];
+  const equal = ['riasec', 'types16'].every(test => latest.get(test)?.result?.pct);
   const mine = latest.get('anketa')?.answers?.unt_pair, subjects = answer(latest, resources, 'unt_pair')[0];
   const paras = [n(`${name ? name + ', барлық' : 'Барлық'} жауабыңды қосқанда, саған ең жақыны мына екі бағыт болып шықты: ${lower(title(top[0]))}, одан кейін ${lower(title(top[1]))}. ==Ұнайтын пәндерің де, мінезің де, қызығушылығың да осы екеуіне келеді.==`, `${name ? name + ', если' : 'Если'} сложить все ответы, впереди два направления: ${lower(title(top[0]))}, а следом ${lower(title(top[1]))}. ==В них сходятся любимые предметы, характер и интересы.==`, `All your answers together put two directions first: ${lower(title(top[0]))} and ${lower(title(top[1]))}.`)];
   if (strong.length) paras.push(n(`Жұмыста саған көмектесетін қасиеттерің: ${joined(strong)}. Мұны бірнеше тест көрсетті. Осы қасиеттер күнде керек болатын жерде тез өсесің, ал керек болмаса, жұмыс жақсы болса да, тез жалығасың.`, `На работу ты придёшь с такими качествами: ${joined(strong)}. Это показали несколько тестов. Там, где они нужны каждый день, ты будешь расти быстро, а там, где не нужны, заскучаешь даже на хорошем месте.`, `You bring ${joined(strong)} to work, as several tests show.`));
@@ -225,7 +229,7 @@ function workSections(context) {
     { kind: 'portrait', heading: n('Сен қандай маман бола аласың', 'Каким специалистом ты можешь стать', 'What kind of professional you can be'), paras },
     { kind: 'figure', heading: n('ҰБТ-дағы мамандық бағыттарының қайсысы саған жақын', 'Какое направление профессий ЕНТ тебе ближе', 'Which UNT direction is closest'), figure: directionWeb(order.map(key => directions.find(row => row.key === key)).map(row => ({ short: say(row.field.short), near: row.near, color: row.field.color, place: place.get(row.key) }))),
       rows: directions.map((row, index) => ({ name: `${index + 1}. ${say(row.field.short)}`, score: Math.round(18 + 82 * row.near), word: say(LEVELS[row.level]), color: row.field.color })),
-      note: n(`Мұны бір тесттен емес, бәрінен бірге шығардық: ${tests.map(nameOf).join(', ')}. Сызық ұзын болса, сол бағыт саған басқаларынан жақын. Бұл түсу мүмкіндігі емес, тек сенің жауаптарыңның реті.`, `Мы считали не по одному тесту, а по всем сразу: ${tests.map(nameOf).join(', ')}. Чем длиннее линия, тем ближе направление по сравнению с остальными. Это не шанс поступить, а порядок по твоим ответам.`, `This comes from all your answers together: ${tests.map(nameOf).join(', ')}. A longer line means closer than your other directions. It is not a chance of admission.`) },
+      note: n(`Мұны бір тесттен емес, бәрінен бірге шығардық: ${tests.map(nameOf).join(', ')}.${equal ? ' Ішінде ең көп әсер еткені RIASEC пен 16 тұлға типі, екеуінің үлесі тең.' : ''} Сызық ұзын болса, сол бағыт саған басқаларынан жақын. Бұл түсу мүмкіндігі емес, тек сенің жауаптарыңның реті.`, `Мы считали не по одному тесту, а по всем сразу: ${tests.map(nameOf).join(', ')}.${equal ? ' Больше всего влияют RIASEC и 16 типов личности, их доли равны.' : ''} Чем длиннее линия, тем ближе направление по сравнению с остальными. Это не шанс поступить, а порядок по твоим ответам.`, `This comes from all your answers together: ${tests.map(nameOf).join(', ')}.${equal ? ' RIASEC and the 16 types count most, in equal shares.' : ''} A longer line means closer than your other directions. It is not a chance of admission.`) },
     conditions.length > 0 && { kind: 'tiles', heading: n('Саған қандай жұмыс күні жайлы', 'Какой рабочий день тебе подойдёт', 'The working day that suits you'), columns: 2, items: conditions },
     ...top.map((row, index) => ({ kind: 'direction', number: index + 1, color: row.field.color, title: title(row), text: `${say(row.field.what)} ${say(row.field.suits)}`, labels: { why: n('Неге саған жақын', 'Почему тебе близко', 'Why it is close to you'), pairs: n('ҰБТ-да таңдайтын пәндер', 'Предметы ЕНТ', 'UNT subjects'), jobs: n('Саған ұсынатын мамандықтар', 'Что мы предлагаем отсюда', 'What we suggest here') },
       why: reasonsFor(row, context).slice(0, 4), pairs: pairsOf(row.key).slice(0, 4).map(item => say(item.title)).join('; '), jobs: inField(row).join(', ') })),
@@ -295,16 +299,18 @@ function careerItem(career, index, { latest, model, resources, plain, details })
   const pct = (test, key) => scale(latest, test, key);
   // Only scales above the student's own average count as a reason.
   const above = (test, keys) => { const all = Object.values(latest.get(test)?.result?.pct || {}).filter(Number.isFinite); return [...new Set(keys)].filter(key => pct(test, key) > mean(all)); };
-  const minds = above('gardner', family.minds);
+  const minds = above('gardner', family.minds), character = typeReasons(latest, career.key);
   const strong = [...group.profile].filter(dim => model.pct[dim] >= 52), weak = [...group.profile].filter(dim => model.pct[dim] < 45);
   const why = [
     career.dream && n('Бұл саланы анкетада өзің атадың.', 'Эту сферу ты называешь в анкете.', 'You named this field in the questionnaire.'),
     strong.length && n(`Күнделікті ісі саған қызық: ${strong.map(dim => plain.directions[dim][1]).join('; ')}.`, `Ежедневные дела тебе интересны: ${strong.map(dim => plain.directions[dim][1]).join('; ')}.`, `It has plenty of what interests you: ${strong.map(dim => plain.directions[dim][1]).join('; ')}.`),
     minds.length && n(`Керек қабілетің бар: ${minds.map(key => plain.names.gardner[key].toLowerCase()).join(', ')}.`, `У тебя есть нужные способности: ${minds.map(key => plain.names.gardner[key].toLowerCase()).join(', ')}.`, `You have the abilities it needs: ${minds.map(key => plain.names.gardner[key].toLowerCase()).join(', ')}.`),
+    character.near.length > 0 && n(`Мінезіңе сай: мұнда ${character.near.map(say).join('; ')}.`, `Подходит твоему характеру: здесь ${character.near.map(say).join('; ')}.`, `It suits your character: here ${character.near.map(say).join('; ')}.`),
     career.liked.length && n(`Ұнайтын не оңай пәнің керек болады: ${names(career.liked)}.`, `Пригодится любимый или лёгкий предмет: ${names(career.liked)}.`, `It uses a subject you like or find easy: ${names(career.liked)}.`),
   ].filter(Boolean);
   const care = [
     weak.length && n(`Мына бөлігі саған онша қызық болмауы мүмкін: ${weak.map(dim => plain.directions[dim][1]).join('; ')}.`, `Часть работы тебе не очень интересна: ${weak.map(dim => plain.directions[dim][1]).join('; ')}.`, `Part of the work interests you less: ${weak.map(dim => plain.directions[dim][1]).join('; ')}.`),
+    character.far.length > 0 && n(`Мінезіңе қиындау болуы мүмкін: мұнда ${character.far.map(say).join('; ')}.`, `Для твоего характера это может быть непросто: здесь ${character.far.map(say).join('; ')}.`, `This may be harder for your character: here ${character.far.map(say).join('; ')}.`),
     career.hard.length && n(`Анкетада қиын деген пәнің керек болады: ${names(career.hard)}.`, `Нужен предмет, который даётся тебе трудно: ${names(career.hard)}.`, `It needs a subject you find hard: ${names(career.hard)}.`),
     group.subjectMatch === false && n(`Анкетадағы ҰБТ пәндерің бұған сай емес. Керегі: ${group.pairTitles.map(say).join(' немесе ')}.`, `Выбранные предметы ЕНТ не подходят. Нужны: ${group.pairTitles.map(say).join(' или ')}.`, `Your UNT subjects do not fit. Needed: ${group.pairTitles.map(say).join(' or ')}.`),
   ].filter(Boolean);
@@ -318,10 +324,10 @@ function careerSection(result, context) {
   const base = { id: 'careers', kicker: n('Мамандықтар', 'Профессии', 'Professions'), ...COLORS.careers, emblem: 'jobs' };
   if (!careers.length) return { ...base, title: n('Тізім әлі дайын емес', 'Список пока не готов', 'No list yet'), subtitle: '', blocks: [{ kind: 'note', heading: n('Не жетіспейді', 'Чего не хватает', 'What is missing'), text: reason === 'flat'
     ? n('Жауаптарың барлық бағытта бірдей шықты, сондықтан сенімді тізім жасай алмадық. Профориентологпен бірге қай іс ұнайтынын талқыла.', 'Ответы по всем направлениям одинаковы, поэтому надёжного списка не получилось. Обсуди с профориентологом, какие дела тебе нравятся.', 'Your answers are the same for all directions, so a reliable list is not possible. Discuss with your counsellor what you enjoy.')
-    : n('Мамандықтар шығуы үшін RIASEC тестін немесе басқа екі тестті аяқта.', 'Чтобы появились профессии, закончи тест RIASEC или два других.', 'To see professions, finish the RIASEC test or two others.') }] };
+    : n('Мамандықтар шығуы үшін RIASEC тестін немесе «16 тұлға типі» тестін аяқта.', 'Чтобы появились профессии, закончи тест RIASEC или «16 типов личности».', 'To see professions, finish the RIASEC test or the 16 personality types test.') }] };
   const items = careers.map((career, index) => careerItem(career, index, context));
   const fields = new Set(items.map(item => item.field)).size;
-  return { ...base, title: n(`Саған лайық ${items.length} мамандық`, `Профессии для тебя: ${items.length}`, `${items.length} professions for you`), subtitle: n(`${fields} түрлі саладан алдық. Тест нәтижеңе, ұнайтын пәніңе және арманыңа қарадық. Ең жақыны бірінші тұр.`, `Из разных сфер: ${fields}. Смотрели на тесты, любимые предметы и мечты. Самая близкая стоит первой.`, `From ${fields} fields, based on your tests, favourite subjects and dreams. The closest comes first.`), blocks: [
+  return { ...base, title: n(`Саған лайық ${items.length} мамандық`, `Профессии для тебя: ${items.length}`, `${items.length} professions for you`), subtitle: n(`${fields} түрлі саладан алдық. Қызығушылығыңа, мінезіңе, ұнайтын пәніңе және арманыңа қарадық. Ең жақыны бірінші тұр.`, `Из разных сфер: ${fields}. Смотрели на интересы, характер, любимые предметы и мечты. Самая близкая стоит первой.`, `From ${fields} fields, based on your interests, character, favourite subjects and dreams. The closest comes first.`), blocks: [
     { kind: 'cards', items },
     weak && { kind: 'note', heading: n('Бұл танысу тізімі', 'Это список для знакомства', 'This is a list to explore'), text: n('Жауаптарың бір-біріне жақын шықты, сондықтан бір бағыт анық бөлінбеді. Тізімнен өзіңе қызық көрінгенін таңдап, жақынырақ таныс.', 'Ответы близки друг к другу, и одно направление не выделилось. Выбери из списка то, что интересно, и познакомься поближе.', 'Your answers are close, so no single direction stands out. Pick what looks interesting and learn more.') },
     ...items,
