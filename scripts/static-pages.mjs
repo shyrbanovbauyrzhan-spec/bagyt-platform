@@ -11,7 +11,9 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node
 import { dirname, extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const SITE = 'https://bagyt-kasibi-bagdar.pages.dev';
+// Empty until the address really exists: an address nobody owns would break link previews and mislead search engines.
+// Once the site opens there, write it here, for example 'https://bagyt-kasibi-bagdar.pages.dev', and run the script again.
+const SITE = '';
 const NAME = 'Бағыт – кәсіби бағдар';
 const PUB = fileURLToPath(new URL('../public/', import.meta.url));
 const { chromium } = createRequire(import.meta.url)(join(execSync('npm root -g').toString().trim(), 'playwright'));
@@ -153,21 +155,21 @@ function wrap({ path, kind, id, hash }, lang, { name, text, html }) {
 <meta name="theme-color" content="#081231">
 <title>${esc(title)} | ${NAME}</title>
 <meta name="description" content="${esc(about)}">
-<link rel="canonical" href="${address(lang)}">
+${SITE ? `<link rel="canonical" href="${address(lang)}">
 <link rel="alternate" hreflang="kk" href="${address('kk')}">
 <link rel="alternate" hreflang="ru" href="${address('ru')}">
-<meta property="og:site_name" content="${NAME}">
+<meta property="og:url" content="${address(lang)}">
+<meta property="og:image" content="${SITE}/img/share.jpg">
+` : ''}<meta property="og:site_name" content="${NAME}">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="${w.locale}">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(about)}">
-<meta property="og:url" content="${address(lang)}">
-<meta property="og:image" content="${SITE}/img/share.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="${up}logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="${up}img/icon-180.png">
 ${[...css, 'css/pages.css'].map((file) => `<link rel="stylesheet" href="${up}${file}">`).join('\n')}
-${json({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: crumbs.map(([label, item], i) => ({ '@type': 'ListItem', position: i + 1, name: label, item })) })}
+${!SITE ? '' : json({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: crumbs.map(([label, item], i) => ({ '@type': 'ListItem', position: i + 1, name: label, item })) })}
 </head>
 <body class="plain">
 <header class="pl-head"><a class="pl-brand" href="${up}"><img src="${up}logo.svg" alt="" width="40" height="40"><span><b>Бағыт</b> <small>кәсіби бағдар</small></span></a>
@@ -208,9 +210,9 @@ for (const lang of ['kk', 'ru']) {
 if (!only.length) {
   write('css/pages.css', `/* Written by scripts/static-pages.mjs: styles of the plain pages for search engines. */\n${readFileSync(new URL('static-pages.css', import.meta.url), 'utf8')}\n${[...styles].sort().join('\n')}\n`);
   const urls = [`<url><loc>${SITE}/</loc></url>`, ...['kk', 'ru'].flatMap((lang) => PAGES.map(({ path }) => `<url><loc>${SITE}/${WORDS[lang].prefix}${path}</loc>${['kk', 'ru'].map((code) => `<xhtml:link rel="alternate" hreflang="${code}" href="${SITE}/${WORDS[code].prefix}${path}"/>`).join('')}</url>`))];
-  write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join('\n')}\n</urlset>\n`);
-  write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
-  const head = `<!-- address:start (scripts/static-pages.mjs) -->
+  if (SITE) write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join('\n')}\n</urlset>\n`);
+  write('robots.txt', `User-agent: *\nAllow: /\n${SITE ? `\nSitemap: ${SITE}/sitemap.xml\n` : ''}`);
+  const head = !SITE ? '<!-- address:start (scripts/static-pages.mjs) -->\n<!-- address:end -->' : `<!-- address:start (scripts/static-pages.mjs) -->
 <link rel="canonical" href="${SITE}/">
 <meta property="og:url" content="${SITE}/">
 <meta property="og:image" content="${SITE}/img/share.jpg">
