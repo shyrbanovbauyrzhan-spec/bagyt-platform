@@ -14,7 +14,7 @@ export const ABOUT = {
     color: '#6d4bc3', dark: '#3f2a80', soft: '#f0ebfb',
     what: L('Интернетте MBTI деп аталатын тестке ұқсас. Негізі психолог Карл Юнгтің ойынан шыққан, кейін оны Изабель Майерс пен Кэтрин Бриггс дамытқан. Мұндағы сұрақтарды өзіміз жаздық.', 'Похож на тест, который в интернете называют MBTI. Он вырос из идей психолога Карла Юнга, их развили Изабель Майерс и Кэтрин Бриггс. Вопросы здесь написаны нами.', 'Similar to the test known online as MBTI. It grew from the ideas of psychologist Carl Jung, developed by Isabel Myers and Katharine Briggs. The questions here are our own.'),
     finds: L('Адамдармен жүргенді ме, жалғыз отырғанды ма ұнататыныңды, неге сенетініңді, қалай шешетініңді, жоспарды жақсы көретін-көрмейтініңді білесің.', 'Откуда берёшь силы, чему доверяешь, как принимаешь решения и любишь ли планы.', 'Where you get your energy, what you trust, how you decide and whether you like plans.'),
-    helps: L('Қандай ортада оқу мен жұмыс жеңіл болатынын, адамдар сені неге кейде түсінбейтінін көресің.', 'Увидишь, в какой обстановке тебе легче учиться и работать и почему люди иногда тебя не понимают.', 'You see where study and work feel easier and why people sometimes misread you.'),
+    helps: L('Қандай ортада оқу мен жұмыс жеңіл болатынын, адамдар сені неге кейде түсінбейтінін көресің. Мамандықтар тізіміне RIASEC-пен тең әсер етеді.', 'Увидишь, в какой обстановке тебе легче учиться и работать и почему люди иногда тебя не понимают. На список профессий влияет наравне с RIASEC.', 'You see where study and work feel easier and why people sometimes misread you. It shapes your list of careers as much as RIASEC.'),
     limit: L('Адам 16 қорапқа сыймайды, ғалымдар бұл үлгіні сол үшін сынайды. Нәтижені өзіңмен салыстырып оқы.', 'Человек не помещается в 16 коробочек, за это модель критикуют учёные. Читай результат и сверяй с собой.', 'People do not fit into 16 boxes, and scientists criticise the model for that. Compare the result with yourself.'),
   },
   gardner: {
@@ -28,7 +28,7 @@ export const ABOUT = {
     color: '#0f8a7e', dark: '#07544d', soft: '#e3f5f3',
     what: L('Америкалық психолог Джон Холландтың тесті. Мамандық таңдауда әлемде ең көп қолданылатын үлгінің бірі.', 'Модель американского психолога Джона Холланда. Одна из самых известных в мире для выбора профессии.', 'The model of American psychologist John Holland, one of the best known in the world for choosing a career.'),
     finds: L('Саған қай іс қызық: қолмен жасау, зерттеу, шығармашылық, адамға көмек, басқару немесе реттеу.', 'Какое дело тебе интересно: мастерить, исследовать, творить, помогать, руководить или наводить порядок.', 'Which activity interests you: making, researching, creating, helping, leading or organising.'),
-    helps: L('Мамандықтар тізімі ең алдымен осы тестке қарап жасалады.', 'Список профессий строится в первую очередь по этому тесту.', 'Your list of careers is built from this test first.'),
+    helps: L('Мамандықтар тізіміне ең көп әсер ететін екі тесттің бірі. Екіншісі «16 тұлға типі».', 'Один из двух тестов, которые сильнее всего влияют на список профессий. Второй — «16 типов личности».', 'One of the two tests that shape your list of careers most. The other is the 16 personality types.'),
     limit: L('Тест қызығуды көрсетеді, қолыңнан келетінін емес. Ұнаған істі алдымен байқап көр.', 'Тест показывает интерес, а не умение. Сначала попробуй то, что понравилось.', 'It shows interest, not skill. Try what you liked first.'),
   },
   enneagram: {

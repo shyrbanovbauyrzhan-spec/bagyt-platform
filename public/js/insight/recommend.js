@@ -1,38 +1,69 @@
-// BAĞYT · 10–15 professions from different fields, ranked by all completed tests.
+// BAĞYT · 10–15 professions from different fields, ranked by all completed tests with fixed shares.
 import { careerGroups } from '../career-catalog.js?v=81';
 import { FAMILIES, FIELDS } from './families.js?v=65';
+import { typeFit } from './type-fit.js?v=82';
 import { directions, shiftOf, chosenObject, list } from './evidence.js?v=81';
 
 export const TARGET = 12;
 const LIMIT = 14;
+// Share of every source in the ranking, set by the owner of the platform: RIASEC and the 16 types weigh the same.
+// These four add up to 100. An additional test joins with its own share, and without a test the rest keep their proportions.
+export const SHARES = { riasec: 38, types16: 38, anketa: 17, work_prefs: 7,
+  abilities: 12, klimov: 12, gardner: 12, qabilet: 8, personality: 6, values: 5, motivation: 4, psychotype: 4, enneagram: 3, egogram: 3 };
+// Sources are measured in different units, so each is divided by its own spread over all programmes.
+// A source that barely tells programmes apart is divided by at least this much and stays quiet.
+const QUIET = { types16: 0.2, anketa: 4 };
+const QUIET_TEST = 5;
 const catalog = careerGroups();
 // Families that mix several school subjects: what this exact programme needs.
 const OWN_SUBJECTS = { B009: ['math'], B010: ['physics'], B012: ['chem'], B013: ['bio'], B014: ['geo'], B015: ['hist'], B008: ['law'], B120: ['physics'],
   B016: ['kaz'], B017: ['rus'], B018: ['eng'], B050: ['bio'], B053: ['chem'], B054: ['physics'], B055: ['math'] };
 const needs = (family, code) => OWN_SUBJECTS[code] || family.subjects;
 
-function rateFamily(key, family, latest, model, answers) {
-  const subjects = { liked: [...new Set([...list(answers.fav_subjects), ...list(answers.easy_subjects)])], hard: list(answers.hard_subjects) };
-  const likedOf = code => needs(family, code).filter(subject => subjects.liked.includes(subject));
-  const hardOf = code => needs(family, code).filter(subject => subjects.hard.includes(subject) && !subjects.liked.includes(subject));
-  const dream = family.dream.test(String(answers.dream_jobs || ''));
-  const options = family.codes.map((code, order) => ({ ...catalog.get(code), order })).filter(group => group.code && group.profile?.length === 2)
-    .map(group => {
-      const interest = (2 * model.pct[group.profile[0]] + model.pct[group.profile[1]]) / 3;
-      const subjectMatch = answers.unt_pair && answers.unt_pair !== 'unknown' && group.known(answers.unt_pair)
-        ? group.accepts(answers.unt_pair) : null;
-      const named = group.title.some(title => String(answers.dream_jobs || '').toLowerCase().includes(title.toLowerCase()));
-      const liked = likedOf(group.code), hard = hardOf(group.code);
-      const subjectScore = Math.min(12, liked.length * 6) - Math.min(12, hard.length * 6);
-      return { ...group, liked, hard, interest, subjectMatch, score: interest + subjectScore + (subjectMatch ? 5 : 0) + (named ? 4 : 0) - group.order * 1.2 };
-    }).sort((a, b) => b.score - a.score);
-  if (!options.length) return null;
-  const minds = shiftOf(latest, 'gardner', family.minds);
-  const object = shiftOf(latest, 'klimov', [family.object]) * 0.6 + (chosenObject(latest) === family.object ? 10 : 0);
-  const values = shiftOf(latest, 'values', family.values);
-  const work = shiftOf(latest, 'work_prefs', family.work);
-  const extra = 0.4 * minds + 0.25 * object + 0.12 * values + 0.12 * work + (dream ? 12 : 0), score = options[0].score + extra;
-  return { key, family, group: options[0], near: options.slice(1, 4), all: options.map(option => [option.code, option.score + extra]), score, liked: options[0].liked, hard: options[0].hard, dream, minds, object, values, work };
+/** What each source says about each programme, before the shares are applied. */
+function rateOptions(latest, model, answers, types) {
+  const liking = [...new Set([...list(answers.fav_subjects), ...list(answers.easy_subjects)])], hardOnes = list(answers.hard_subjects);
+  const wish = String(answers.dream_jobs || ''), shifts = {};
+  for (const [dim, rows] of Object.entries(model.support)) for (const { test, shift } of rows) (shifts[test] ||= {})[dim] = shift;
+  const extra = family => ({ gardner: shiftOf(latest, 'gardner', family.minds), klimov: shiftOf(latest, 'klimov', [family.object]),
+    values: shiftOf(latest, 'values', family.values), work_prefs: shiftOf(latest, 'work_prefs', family.work) });
+  return Object.entries(FAMILIES).flatMap(([key, family]) => {
+    const dream = family.dream.test(wish), own = extra(family);
+    return family.codes.map((code, order) => ({ ...catalog.get(code), order })).filter(group => group.code && group.profile?.length === 2).map(group => {
+      const liked = needs(family, group.code).filter(subject => liking.includes(subject));
+      const hard = needs(family, group.code).filter(subject => hardOnes.includes(subject) && !liking.includes(subject));
+      const subjectMatch = answers.unt_pair && answers.unt_pair !== 'unknown' && group.known(answers.unt_pair) ? group.accepts(answers.unt_pair) : null;
+      const named = group.title.some(title => wish.toLowerCase().includes(title.toLowerCase()));
+      const interest = test => (2 * (shifts[test][group.profile[0]] || 0) + (shifts[test][group.profile[1]] || 0)) / 3;
+      const parts = {};
+      for (const test of Object.keys(shifts)) if (test !== 'types16') parts[test] = interest(test) + (own[test] || 0);
+      if (types) parts.types16 = types[key];
+      if (latest.has('anketa')) parts.anketa = 0.3 * (parts.anketa || 0) + Math.min(12, liked.length * 6) - Math.min(12, hard.length * 6)
+        + (subjectMatch ? 5 : 0) + (named ? 4 : 0) + (dream ? 12 : 0) + (chosenObject(latest) === family.object ? 4 : 0);
+      return { key, family, group: { ...group, liked, hard, subjectMatch }, dream, parts };
+    });
+  });
+}
+
+/** Families from the closest to the farthest. */
+function rank(options) {
+  const sources = [...new Set(options.flatMap(option => Object.keys(option.parts)))].filter(test => SHARES[test]);
+  const total = sources.reduce((sum, test) => sum + SHARES[test], 0);
+  const scales = sources.map(test => {
+    const values = options.map(option => option.parts[test]), average = values.reduce((sum, value) => sum + value, 0) / values.length;
+    const spread = Math.sqrt(values.reduce((sum, value) => sum + (value - average) ** 2, 0) / values.length);
+    return { test, average, size: Math.max(spread, QUIET[test] || QUIET_TEST), share: SHARES[test] / total };
+  });
+  const families = new Map();
+  for (const option of options) {
+    option.score = 10 * scales.reduce((sum, { test, average, size, share }) => sum + share * (option.parts[test] - average) / size, 0) - option.group.order * 0.6;
+    families.set(option.key, [...(families.get(option.key) || []), option]);
+  }
+  return [...families.values()].map(rows => {
+    const [best, ...near] = rows.sort((a, b) => b.score - a.score);
+    return { key: best.key, family: best.family, group: best.group, near: near.slice(0, 3).map(row => row.group), all: rows.map(row => [row.group.code, row.score]),
+      score: best.score, liked: best.group.liked, hard: best.group.hard, dream: best.dream };
+  }).sort((a, b) => b.score - a.score || a.key.localeCompare(b.key));
 }
 
 /** Careers for the report. An empty list means the answers give no reliable direction yet. */
@@ -41,11 +72,11 @@ export function recommend(latest) {
   const answers = latest.get('anketa')?.answers || {};
   const measured = model.sources.filter(test => test !== 'anketa');
   const spread = model.pct[model.top[0]] - model.pct[model.top[5]];
-  const enough = measured.includes('riasec') || measured.length >= 2;
-  const answered = latest.get('riasec')?.result?.pct || measured.length;
+  const types = typeFit(latest);
+  const enough = Boolean(types) || measured.includes('riasec') || measured.length >= 2;
+  const answered = types || latest.get('riasec')?.result?.pct || measured.length;
   if (!enough || spread < 4) return { model, careers: [], reason: answered ? 'flat' : 'few' };
-  const ranked = Object.entries(FAMILIES).map(([key, family]) => rateFamily(key, family, latest, model, answers))
-    .filter(Boolean).sort((a, b) => b.score - a.score || a.key.localeCompare(b.key));
+  const ranked = rank(rateOptions(latest, model, answers, types));
   const used = {};
   const picked = [];
   const take = item => { picked.push(item); used[item.family.field] = (used[item.family.field] || 0) + 1; };
