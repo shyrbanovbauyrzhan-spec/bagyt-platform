@@ -433,7 +433,10 @@ export async function saveReportPdf(report, { student, date, filename, cover = t
       y -= 2;
     },
     async cards(block) {
-      const width = 56, gap = 5, photo = 28, height = 52;
+      // The overview stays on one page: a fifth row, or the note that follows, makes the cards lower.
+      const rows = Math.ceil(block.items.length / 3), next = topic.blocks[topic.blocks.indexOf(block) + 1];
+      const after = next?.kind === 'note' ? tall(wrap(next.text, 10.6, WIDTH - 12), 10.6) + 24 : 0;
+      const width = 56, gap = 5, height = Math.min(52, (BOTTOM - y - after) / rows - 1), photo = Math.min(28, height - 22);
       for (let start = 0; start < block.items.length; start += 3) {
         need(height);
         for (const [index, item] of block.items.slice(start, start + 3).entries()) {
