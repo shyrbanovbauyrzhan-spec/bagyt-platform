@@ -67,11 +67,12 @@ export function storyImage(scene, className = '') {
   if (!S[scene] && /^[A-Z]/.test(scene || '')) return `<img class="story-image ${className}" src="media/test-stories/${scene}.webp" alt="" width="350" height="350" decoding="async">`;
   const s = S[scene] || S.map, id = 'em' + (++uid);
   const [c1, c2, acc, glyph, kind] = s;
+  // A drawn emblem is always shown whole: on a wide, low card only its background is stretched.
   const picture = drawn[scene] && emblemBody(drawn[scene]);
-  return `<svg class="story-image story-emblem ${className}" viewBox="0 0 200 140" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  return `<svg class="story-image story-emblem ${className}" viewBox="0 0 200 140" preserveAspectRatio="xMidYMid ${picture ? 'meet' : 'slice'}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient>
     <radialGradient id="${id}m" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="${acc}" stop-opacity="0"/></radialGradient></defs>
-    <rect width="200" height="140" fill="url(#${id})"/>${picture ? `<rect x="40" y="10" width="120" height="120" rx="33" fill="#fff"/><g transform="translate(43 13) scale(.95)">${picture}</g>` : `${deco(kind, acc)}
+    <rect ${picture ? 'x="-900" width="2000"' : 'width="200"'} height="140" fill="url(#${id})"/>${picture ? `<rect x="40" y="10" width="120" height="120" rx="33" fill="#fff"/><g transform="translate(43 13) scale(.95)">${picture}</g>` : `${deco(kind, acc)}
     <g class="em-bob" style="transform-origin:100px 70px"><circle cx="100" cy="70" r="34" fill="${acc}"/><circle cx="100" cy="70" r="34" fill="url(#${id}m)"/>
       <path transform="translate(80 50) scale(1.667)" d="${GLYPH_PATH[glyph] || GLYPH_PATH.star}" fill="none" stroke="${c1}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g>`}</svg>`;
 }
