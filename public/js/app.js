@@ -76,8 +76,9 @@ function renderShell() {
   $('#nav').innerHTML = navItems().map(([h, ic, label]) =>
     `<a href="${h}" class="${active(h) ? 'active' : ''}" data-tip="${label}">${icon(ic)}<span>${label}</span></a>`).join('');
   // A student with a counsellor needs the chat at hand; the others need their account.
-  const onPhone = !countsDays() ? ['home', 'brain', 'chat', 'case'] : ['home', 'map', 'brain', 'case', state.me.counselor_id ? 'chat' : 'user'];
-  $('#mobile-nav').innerHTML = navItems().filter((x) => onPhone.includes(x[1]))
+  const onPhone = !countsDays() ? ['#/', '#/tests', '#/specialties', '#/universities', '#/chat']
+    : ['#/', '#/road', '#/tests', '#/specialties', state.me.counselor_id ? '#/chat' : '#/cabinet'];
+  $('#mobile-nav').innerHTML = navItems().filter(([h]) => onPhone.includes(h))
     .map(([h, ic, label]) => `<a href="${h}" class="${active(h) ? 'active' : ''}">${icon(ic, 20)}<span>${label}</span></a>`).join('');
   $('#brand-sub').textContent = t('brand_sub');
   $('#search').placeholder = t('search_ph');
@@ -1710,15 +1711,17 @@ async function route() {
   state.quest?.dispose();
   state.quest = null;
   const [, name = '', a, b, c] = (location.hash || '#/').split('/');
-  if (state.me && needsOnboarding() && name !== 'onboarding' && name !== 'join' && name !== 'reset') { location.hash = '#/onboarding'; return; }
-  if (state.me && state.needsCharacter && !needsOnboarding() && name !== 'avatar' && name !== 'join' && name !== 'reset') {
+  const isEducation = ['specialties', 'universities', 'applicant', 'grants'].includes(name);
+  // The catalogue is open to everyone, also to an account that has not finished signing up.
+  const openAnyway = isEducation || name === 'join' || name === 'reset';
+  if (needsOnboarding() && name !== 'onboarding' && !openAnyway) { location.hash = '#/onboarding'; return; }
+  if (state.me && state.needsCharacter && !needsOnboarding() && name !== 'avatar' && !openAnyway) {
     location.hash = '#/avatar'; return;
   }
   renderShell();
   document.body.classList.toggle('landing', !!document.querySelector('#app > .ld') && !state.me && onHome());
   const view = views[name || 'home'] || views.home;
   const hash = location.hash;
-  const isEducation = ['specialties','universities','applicant','grants'].includes(name);
   const isPublic = isEducation || ['', 'home', 'games'].includes(name);
   if (!isPublic && authStatus !== 'ready') {
     const pending = authStatus === 'loading';

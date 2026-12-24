@@ -119,3 +119,13 @@
 .dark .ag-limits .ok em{color:#8fe3cb}
 .dark .ag-bad{color:#ffab98}
 @media(max-width:560px){.ag-limits li{grid-template-columns:38px minmax(0,1fr)}.ag-limits em{grid-column:2;text-align:left}.ag-scroll table{font-size:.86rem}}
+/* On a phone the first universities must be visible without scrolling. */
+@media(max-width:620px){
+ nav.ad-quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ nav.ad-quick .btn{padding:7px 6px;font-size:.85rem;justify-content:center;text-align:center}
+ .ad-hero:has(+ .ad-filters){padding:16px 20px}
+ .ad-hero:has(+ .ad-filters) h1{font-size:1.45rem;margin:0}
+ .ad-hero:has(+ .ad-filters) p{font-size:.92rem;line-height:1.45;margin-top:6px}
+ .ad-filters:has(#univ-query){grid-template-columns:repeat(2,minmax(0,1fr));padding:14px 16px}
+ .ad-filters:has(#univ-query) label:first-child{grid-column:1/-1}
+}
