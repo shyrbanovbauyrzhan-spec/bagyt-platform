@@ -11,9 +11,8 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node
 import { dirname, extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-// Empty until the address really exists: an address nobody owns would break link previews and mislead search engines.
-// Once the site opens there, write it here, for example 'https://bagyt-kasibi-bagdar.pages.dev', and run the script again.
-const SITE = '';
+// The site's own address. Empty leaves every address out of the pages.
+const SITE = 'https://bagyt-kasibi-bagdar.pages.dev';
 const NAME = 'Бағыт – кәсіби бағдар';
 const PUB = fileURLToPath(new URL('../public/', import.meta.url));
 const { chromium } = createRequire(import.meta.url)(join(execSync('npm root -g').toString().trim(), 'playwright'));
