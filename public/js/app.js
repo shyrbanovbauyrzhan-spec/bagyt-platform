@@ -13,7 +13,7 @@ import { coverOf, storyImage, workScene } from './test-stories.js?v=78';
 let testsReady;
 let testResources;
 async function loadTestResources() {
-  testsReady ??= import('./test-resources.js?v=81').catch(error => {
+  testsReady ??= import('./test-resources.js?v=82').catch(error => {
     testsReady = undefined;
     throw error;
   });
@@ -1736,6 +1736,7 @@ views.admin = async (sub, id) => {
 };
 
 // ---------------------------------------------------------------- router
+let backTo = 0;
 async function route() {
   clearInterval(state.chatTimer);
   state.quest?.dispose();
@@ -1795,7 +1796,8 @@ async function route() {
     }
   } finally { clearTimeout(loading); }
   if (hash !== location.hash) return;
-  window.scrollTo(0, 0);
+  window.scrollTo(0, backTo);
+  backTo = 0;
   import('./companion.js?v=81').then(({ companion }) => { if (hash === location.hash) companion(name === 'home' ? '' : name); }).catch(() => {});
 }
 
@@ -1832,7 +1834,18 @@ $('#search').onkeydown = (e) => {
 };
 document.body.classList.toggle('dark', !!preferences.getItem('bagyt-dark'));
 setLang(getLang());
-window.addEventListener('hashchange', () => { $('#side').classList.remove('open'); document.body.classList.remove('side-open'); route(); });
+// Going back returns to the place in the list where the person left it; a new page opens at its top.
+history.scrollRestoration = 'manual';
+let pageNumber = history.state?.page ?? 0, lastPage = pageNumber;
+const leftAt = new Map();
+const stampPage = () => {
+  leftAt.set(pageNumber, window.scrollY);
+  if (history.state?.page != null) pageNumber = history.state.page;
+  else { pageNumber = ++lastPage; history.replaceState({ page: pageNumber }, ''); leftAt.delete(pageNumber); }
+  backTo = leftAt.get(pageNumber) ?? 0;
+};
+history.replaceState({ page: pageNumber }, '');
+window.addEventListener('hashchange', () => { stampPage(); $('#side').classList.remove('open'); document.body.classList.remove('side-open'); route(); });
 
 window.BAGYT_APP_READY = true;
 route();

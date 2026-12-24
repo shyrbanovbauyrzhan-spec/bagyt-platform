@@ -446,3 +446,24 @@ body.landing main{margin:0;padding:0;max-width:none}
   #career-groups{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#career-groups a{padding:0 11px 13px;border-radius:20px}#career-groups img{width:calc(100% + 22px);margin:0 -11px 7px}#career-groups b{font-size:15px}#career-groups small{font-size:13px}#career-groups i{left:8px;top:8px;font-size:12px;padding:2px 8px}
   .cc-pairs{border-radius:26px}.pairs45,.cc-fields{gap:7px}.pairs45 a,.cc-fields button{min-height:42px;padding:6px 14px;font-size:14.5px}
 }
+
+/* Phones: no zoom on a double tap, no reload when the page is pulled down, soft page changes */
+html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior-y:contain}
+body{overscroll-behavior-y:contain}
+:is(a,button,summary,label,input,select,textarea){touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+html:has(.quest){touch-action:pan-x pan-y}
+.quest button{touch-action:pan-x pan-y;-webkit-user-select:none;user-select:none}
+#app>*{animation:page-in .18s ease-out}
+#app>:is(.quest,.ld){animation:none}
+@keyframes page-in{from{opacity:0}}
+@media(pointer:coarse){
+  /* Safari on the iPhone zooms in on any field with letters smaller than 16px and stays zoomed. */
+  :is(input,select,textarea):not(.code-input,.ag-calc input,.cc-search input){font-size:16px!important}
+  :is(button,.btn,.gold-action,.ld-btn,.bento-link,.ad-univ-link):active{opacity:.75}
+}
+@media(hover:none){
+  .q-opt:hover,.pair-card:hover{transform:none}
+  .q-opt:not(.on):hover,.pair-card:not(.on):hover{border-color:var(--edge);box-shadow:none}
+  .pair-card:hover .pc-img,.ld-options button:hover img{transform:none}
+}
+@media(prefers-reduced-motion:reduce){#app>*{animation:none}}

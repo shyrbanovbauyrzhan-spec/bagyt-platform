@@ -131,7 +131,9 @@ export function runQuest(root, def, { answers = {}, onSave, onFinish }) {
     await onFinish?.(answers, xpOf());
   }
 
-  let tmr = null;
+  let tmr = null, shownAt = 0;
+  // The second tap of a double tap lands on the next question; nobody can answer that fast on purpose.
+  const strayTap = () => performance.now() - shownAt < 220;
   const P5 = [{ kk: 'Толық осы', ru: 'Полностью это', en: 'Strongly this' }, { kk: 'Көбіне осы', ru: 'Скорее это', en: 'Somewhat this' }, { kk: 'Екеуі тең', ru: 'Поровну', en: 'Neutral' }, { kk: 'Көбіне осы', ru: 'Скорее это', en: 'Somewhat this' }, { kk: 'Толық осы', ru: 'Полностью это', en: 'Strongly this' }];
   function card(moveFocus = false) {
     clearTimeout(tmr);
@@ -201,7 +203,7 @@ export function runQuest(root, def, { answers = {}, onSave, onFinish }) {
     }));
     root.querySelectorAll('.q-opts:not(.chips) .q-opt, .q-rating button, .q-numeric button, .pair-card').forEach(button => {
       button.onclick = event => {
-        if (event.detail > 1) return;
+        if (event.detail > 1 || strayTap()) return;
         const raw = button.dataset.v;
         const option = q.options?.find(o => String(o.v) === raw);
         if (picked) return;
@@ -219,6 +221,7 @@ export function runQuest(root, def, { answers = {}, onSave, onFinish }) {
     $('#qb', root).onclick = () => { if (i > 0) { i--; card(true); } };
     const next = $('#qn2', root);
     if (next) next.onclick = () => {
+      if (strayTap()) return;
       const empty = cur == null || cur === '' || (Array.isArray(cur) && !cur.length);
       if (empty && q.type !== 'text') { toastMsg(tx(UI.required)); return; }
       commit(empty ? null : (typeof cur === 'string' ? cur.trim() : cur));
@@ -228,8 +231,8 @@ export function runQuest(root, def, { answers = {}, onSave, onFinish }) {
       heading.focus({ preventScroll: true });
       const position = heading.getBoundingClientRect();
       if (position.top < 72 || position.bottom > window.innerHeight - 64) {
-        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        heading.scrollIntoView({ block: 'center', behavior: reduceMotion ? 'auto' : 'smooth' });
+        // The new question appears in place, without the page sliding under the finger.
+        heading.scrollIntoView({ block: 'center', behavior: 'instant' });
       }
     }
   }
@@ -240,6 +243,7 @@ export function runQuest(root, def, { answers = {}, onSave, onFinish }) {
     answers[q.id] = v;
     delete draft[q.id];
     i++;
+    shownAt = performance.now();
     onSave?.(answers, Math.round((i / total) * 100));
     if (breakAt.includes(i)) rest(true);
     else card(true);
@@ -250,6 +254,26 @@ export function runQuest(root, def, { answers = {}, onSave, onFinish }) {
     document.body.appendChild(el); setTimeout(() => el.remove(), 2500);
   }
 
+  // Inside a test, pulling the page down must not reload it and two fingers must not resize it.
+  let startY = 0;
+  const onTouchStart = (event) => { startY = event.touches[0].clientY; };
+  const onTouchMove = (event) => {
+    if (!event.cancelable || event.target.closest?.('textarea, aside, dialog')) return;
+    if (event.touches.length > 1 || (window.scrollY <= 0 && event.touches[0].clientY > startY)) event.preventDefault();
+  };
+  const onGesture = (event) => event.preventDefault();
+  document.addEventListener('touchstart', onTouchStart, { passive: true });
+  document.addEventListener('touchmove', onTouchMove, { passive: false });
+  document.addEventListener('gesturestart', onGesture);
+
   intro();
-  return { rerender: () => screen(), dispose: () => clearTimeout(tmr) };
+  return {
+    rerender: () => screen(),
+    dispose: () => {
+      clearTimeout(tmr);
+      document.removeEventListener('touchstart', onTouchStart);
+      document.removeEventListener('touchmove', onTouchMove);
+      document.removeEventListener('gesturestart', onGesture);
+    },
+  };
 }
