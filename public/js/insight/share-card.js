@@ -1,5 +1,5 @@
 // Бағыт · the result on one tall picture (1080 × 1920) that a student can post. The same picture is a page of the PDF.
-import { tr } from '../i18n.js?v=83';
+import { tr } from '../i18n.js?v=84';
 import { emblem } from '../emblems.js?v=78';
 
 const WIDTH = 1080, HEIGHT = 1920, GOLD = '#f4c765', SIDE = 90;

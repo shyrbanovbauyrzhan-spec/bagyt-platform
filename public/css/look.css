@@ -459,7 +459,7 @@ html:has(.quest){touch-action:pan-x pan-y}
 @media(pointer:coarse){
   /* Safari on the iPhone zooms in on any field with letters smaller than 16px and stays zoomed. */
   :is(input,select,textarea):not(.code-input,.ag-calc input,.cc-search input){font-size:16px!important}
-  :is(button,.btn,.gold-action,.ld-btn,.bento-link,.ad-univ-link):active{opacity:.75}
+  :is(button,.btn,.gold-action,.ld-btn,.bento-link,.tp-univ-link):active{opacity:.75}
 }
 @media(hover:none){
   .q-opt:hover,.pair-card:hover{transform:none}

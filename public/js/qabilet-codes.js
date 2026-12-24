@@ -1,6 +1,6 @@
 // BAĞYT · promo codes for the QABILET test alone: the page where the admin gives them out,
 // and the page an adult opens from the link (#/q/CODE). What app.js owns comes in as `site`.
-import { t, tr, getLang } from './i18n.js?v=83';
+import { t, tr, getLang } from './i18n.js?v=84';
 import { isClean } from './clean.js?v=39';
 
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

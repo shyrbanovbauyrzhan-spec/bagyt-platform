@@ -1,15 +1,15 @@
 import { coverOf, storyImage } from '../test-stories.js?v=78';
 // Бағыт · QABILET — 34-talent strengths test (paired statements, 20-second timer, Gallup-style report).
 // Talent names follow the widely used 34-theme vocabulary; all descriptions and items are Бағыт's own.
-import { getLang, t } from '../i18n.js?v=83';
+import { getLang, t } from '../i18n.js?v=84';
 import { art, icon } from '../art.js?v=39';
-import { L, fillT } from '../profile.js?v=83';
-import { EXE } from './qab_exe.js?v=83';
-import { INF } from './qab_inf.js?v=83';
-import { REL } from './qab_rel.js?v=83';
+import { L, fillT } from '../profile.js?v=84';
+import { EXE } from './qab_exe.js?v=84';
+import { INF } from './qab_inf.js?v=84';
+import { REL } from './qab_rel.js?v=84';
 import { audienceItem } from './qab-audience.js?v=39';
-import { STR } from './qab_str.js?v=83';
-import { MORE } from './qab_more.js?v=83';
+import { STR } from './qab_str.js?v=84';
+import { MORE } from './qab_more.js?v=84';
 import { CAREERS, DEMAND } from './qab_careers.js?v=39';
 
 const tx = (o) => (o && typeof o === 'object' && 'kk' in o ? o[getLang()] ?? o.kk : o ?? '');

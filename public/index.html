@@ -25,21 +25,21 @@
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="img/icon-180.png">
 <link rel="stylesheet" href="css/design.css?v=39">
-<link rel="stylesheet" href="css/app.css?v=81">
+<link rel="stylesheet" href="css/app.css?v=85">
 <link rel="stylesheet" href="css/admissions.css?v=84">
-<link rel="stylesheet" href="css/look.css?v=82">
+<link rel="stylesheet" href="css/look.css?v=84">
 <!-- preload:start (scripts/preload.mjs) -->
-<link rel="modulepreload" href="js/app.js?v=84">
+<link rel="modulepreload" href="js/app.js?v=85">
 <link rel="modulepreload" href="js/startup.js?v=46">
 <link rel="modulepreload" href="js/config.js?v=39">
-<link rel="modulepreload" href="js/i18n.js?v=83">
-<link rel="modulepreload" href="js/test-plan.js?v=83">
+<link rel="modulepreload" href="js/i18n.js?v=84">
+<link rel="modulepreload" href="js/test-plan.js?v=85">
 <link rel="modulepreload" href="js/clean.js?v=39">
 <link rel="modulepreload" href="js/img.js?v=39">
 <link rel="modulepreload" href="js/art.js?v=39">
-<link rel="modulepreload" href="js/avatar.js?v=83">
+<link rel="modulepreload" href="js/avatar.js?v=84">
 <link rel="modulepreload" href="js/pets.js?v=75">
-<link rel="modulepreload" href="js/goal.js?v=83">
+<link rel="modulepreload" href="js/goal.js?v=84">
 <link rel="modulepreload" href="js/test-stories.js?v=78">
 <link rel="modulepreload" href="js/emblems.js?v=78">
 <!-- preload:end -->
@@ -52,7 +52,7 @@ try {
     document.head.append(link);
   } else if (/^#?\/?$/.test(location.hash)) {
     const link = document.createElement('link');
-    link.rel = 'modulepreload'; link.href = 'js/landing.js?v=83';
+    link.rel = 'modulepreload'; link.href = 'js/landing.js?v=84';
     document.head.append(link);
   }
 } catch { /* Storage is blocked: the app loads the library itself. */ }
@@ -94,7 +94,7 @@ addEventListener('load', () => setTimeout(() => {
 </main>
 <nav id="mobile-nav"></nav>
 <script>
-window.BAGYT_V = '84';
+window.BAGYT_V = '85';
 function startupFailed() {
   if (window.BAGYT_APP_READY) return;
   const message = document.querySelector('#startup-message');
@@ -104,6 +104,6 @@ function startupFailed() {
 }
 setTimeout(startupFailed, 12000);
 </script>
-<script type="module" src="js/app.js?v=84" onerror="startupFailed()"></script>
+<script type="module" src="js/app.js?v=85" onerror="startupFailed()"></script>
 </body>
 </html>
