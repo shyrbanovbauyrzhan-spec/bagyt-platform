@@ -1,7 +1,7 @@
 // The 2027 admission calendar: one list of dates for the grants page and the applicant page.
 // Windows of the test: points 74 and 74-1 of the ҰБТ rules (adilet V1700015173). The January window is also announced officially.
 // Grant applications: point 6 of the grant rules (V2300033345). Admission and enrolment: points 16, 18 and 33 of the admission rules (V1800017650).
-import { getLang, tr } from './i18n.js?v=82';
+import { getLang, tr } from './i18n.js?v=83';
 
 export const SOURCES = {
   untRules: ['https://old.adilet.zan.kz/rus/docs/V1700015173', ['ҰБТ өткізу ережесі', 'Правила проведения ЕНТ', 'UNT rules']],

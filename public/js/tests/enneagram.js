@@ -1,7 +1,7 @@
 // BAĞYT · «Тоғыз жол» — Enneagram-based test. Own items (7 per type, 63 total), own wording.
 // Theme: a night journey across the steppe sky; each stage is a constellation.
 import { art } from '../art.js?v=39';
-import { L, fillT, lower, stages } from '../profile.js?v=82';
+import { L, fillT, lower, stages } from '../profile.js?v=83';
 
 const SH = 'star';
 // answers = how brightly the star shines for you
