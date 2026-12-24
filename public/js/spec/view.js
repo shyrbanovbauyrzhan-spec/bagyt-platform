@@ -6,11 +6,11 @@ import {fees,arts} from './fees43.js?v=75'
 import { universityInfo, cityRu } from './university-info.js?v=84';
 import { universityCard, cardStyle } from './university-cards.js?v=84';
 import { occupationWage, wageSource } from './wages.js';
-import {admissions, admissionSources} from './admit60.js?v=75'
+import {admissions, admissionSources} from './admit60.js?v=84'
 import {matchUni} from './focus43.js?v=45'
 import {added,pairs,institutes} from './more.js?v=41';
 import {extended,hfPair,fallbackNames} from './extended.js?v=40';
-import { getLang } from '../i18n.js?v=83';
+import { getLang } from '../i18n.js?v=84';
 import { art, icon } from '../art.js?v=39';
 import { GROUPS as G1, PAIRS, UNIS as U1, SALARY as S1, SRC } from './data.js?v=39';
 import { GROUPS2, SALARY2, UNIS2, PHOTOS } from './data2.js?v=39';
