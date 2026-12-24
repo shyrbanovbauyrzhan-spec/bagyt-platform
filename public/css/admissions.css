@@ -128,6 +128,14 @@
 .un-near a{display:block;padding:12px 14px;border:1px solid var(--edge);border-radius:14px;color:inherit;text-decoration:none;line-height:1.4}
 .un-near a:hover{border-color:#4c83af}
 .un-grants small{display:block;font-size:.78rem;color:var(--muted)}
+/* Double degrees */
+.un-dual{list-style:none;margin:14px 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px}
+.un-dual li{display:grid;gap:4px;align-content:start;padding:14px 16px;border:1px solid var(--edge);border-radius:16px;line-height:1.5;min-width:0;overflow-wrap:anywhere}
+.un-dual span{font-size:.93rem}
+.ad-filters .ad-check{grid-column:1/-1;display:flex;align-items:center;gap:10px}
+.ad-filters .ad-check input{width:22px;height:22px;min-width:22px;margin:0}
+.ad-terms{margin:14px 0 0;display:grid;gap:4px;max-width:70ch}
+.ad-terms dt{font-weight:750}.ad-terms dd{margin:0 0 12px;line-height:1.6}
 /* On a phone the first universities must be visible without scrolling. */
 @media(max-width:620px){
  nav.ad-quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}

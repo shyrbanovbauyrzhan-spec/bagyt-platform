@@ -21,6 +21,7 @@ export const SOURCES = {
   fee: ['https://tengrinews.kz/newseducation/ent-2027-registratsiya-skolko-stoit-kakie-ballyi-nujnyi-615662/', ['Tengrinews: ҰБТ-2027 бағасы мен тіркелу', 'Tengrinews: ЕНТ-2027, цена и регистрация', 'Tengrinews: UNT 2027 fee and registration']],
   feeFree: ['https://el.kz/2027-zhyly-ubt-qay-kunderi-otedi_400056014/', ['El.kz: ҰБТ-2027 күндері', 'El.kz: даты ЕНТ-2027', 'El.kz: UNT 2027 dates']],
   main2026: ['https://dknews.kz/kz/kazak-tilindegi-makalalar/392623-kazakstanda-negizgi-ubt-2026-bastaldy-neni-bilu-kerek', ['DKNews: негізгі ҰБТ-2026', 'DKNews: основное ЕНТ-2026', 'DKNews: main UNT 2026']],
+  loan: ['https://stan.kz/qazaqstanda-bilim-alu-usin-kimder-nesie-rasimdei-alady-441632', ['Stan.kz: оқу несиесін кім ала алады', 'Stan.kz: кто может взять кредит на учёбу', 'Stan.kz: who can get a student loan']],
   attempts2026: ['https://ru.elordainfo.kz/obrazovaniye/stali-izvestny-daty-osnovnogo-ent-2026', ['Elorda Info: негізгі ҰБТ-ның екі мүмкіндігі', 'Elorda Info: две попытки основного ЕНТ', 'Elorda Info: two attempts at the main UNT']],
 };
 export const REGISTER = 'https://app.testcenter.kz/';

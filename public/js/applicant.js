@@ -76,6 +76,53 @@ const DOCS = [
   ['quota', ['Квотаң болса, оны растайтын құжат', 'Документ для квоты, если она есть', 'Proof of your quota, if you have one']],
 ];
 
+// Profile subject pairs of the ҰБТ and what they lead to; the full list of professions for a pair is in the catalogue.
+const PAIRS = [
+  [['Математика + физика', 'Математика + физика', 'Maths + physics'], ['инженер, құрылысшы, энергетик, мұнайшы, ұшқыш, физика не математика мұғалімі', 'инженер, строитель, энергетик, нефтяник, пилот, учитель физики или математики', 'engineer, builder, power engineer, oil specialist, pilot, physics or maths teacher']],
+  [['Математика + информатика', 'Математика + информатика', 'Maths + informatics'], ['бағдарламашы, киберқауіпсіздік маманы, деректер талдаушысы, информатика мұғалімі', 'программист, специалист по кибербезопасности, аналитик данных, учитель информатики', 'programmer, cybersecurity specialist, data analyst, informatics teacher']],
+  [['Математика + география', 'Математика + география', 'Maths + geography'], ['экономист, қаржыгер, есепші, менеджер, маркетолог, жер кадастры маманы', 'экономист, финансист, бухгалтер, менеджер, маркетолог, кадастровый инженер', 'economist, financier, accountant, manager, marketer, land surveyor']],
+  [['Биология + химия', 'Биология + химия', 'Biology + chemistry'], ['дәрігер, стоматолог, фармацевт, мейіргер, мал дәрігері, тағам технологы', 'врач, стоматолог, фармацевт, медсестра, ветеринар, технолог пищевого производства', 'doctor, dentist, pharmacist, nurse, vet, food technologist']],
+  [['Биология + география', 'Биология + география', 'Biology + geography'], ['психолог, бастауыш сынып мұғалімі, тәрбиеші, дефектолог, эколог, әлеуметтік қызметкер', 'психолог, учитель начальных классов, воспитатель, дефектолог, эколог, социальный работник', 'psychologist, primary teacher, nursery teacher, special needs teacher, ecologist, social worker']],
+  [['Дүниежүзі тарихы + шет тілі', 'Всемирная история + иностранный язык', 'World history + foreign language'], ['аудармашы, шет тілі мұғалімі, дипломат, саясаттанушы, шығыстанушы', 'переводчик, учитель иностранного языка, дипломат, политолог, востоковед', 'translator, language teacher, diplomat, political scientist, orientalist']],
+  [['Дүниежүзі тарихы + құқық негіздері', 'Всемирная история + основы права', 'World history + law'], ['заңгер, адвокат, прокурор, полиция қызметкері', 'юрист, адвокат, прокурор, сотрудник полиции', 'lawyer, barrister, prosecutor, police officer']],
+  [['Дүниежүзі тарихы + география', 'Всемирная история + география', 'World history + geography'], ['тарихшы, археолог, философ, тарих немесе география мұғалімі', 'историк, археолог, философ, учитель истории или географии', 'historian, archaeologist, philosopher, history or geography teacher']],
+  [['География + шет тілі', 'География + иностранный язык', 'Geography + foreign language'], ['туризм маманы, қонақүй менеджері, халықаралық экономист', 'специалист по туризму, менеджер отеля, экономист-международник', 'tourism specialist, hotel manager, international economist']],
+  [['Қазақ тілі + қазақ әдебиеті немесе орыс тілі + орыс әдебиеті', 'Казахский язык и литература или русский язык и литература', 'Kazakh or Russian language + literature'], ['тіл мұғалімі, филолог, редактор, кітапханашы', 'учитель языка, филолог, редактор, библиотекарь', 'language teacher, philologist, editor, librarian']],
+  [['Екі пәннің орнына шығармашылық емтихан', 'Творческий экзамен вместо двух предметов', 'Creative exam instead of two subjects'], ['сәулетші, дизайнер, журналист, әртіс, музыкант, бапкер, дене шынықтыру мұғалімі', 'архитектор, дизайнер, журналист, актёр, музыкант, тренер, учитель физкультуры', 'architect, designer, journalist, actor, musician, coach, PE teacher']],
+];
+
+const PLAN = [
+  [['Қазір, желтоқсан мен қаңтар', 'Сейчас, декабрь и январь', 'Now, December and January'], ['Екі бейіндік пәнді бекіт. Уақыт қойып, бір толық байқау тестін шеш те, бес пәннің балын бөлек жазып ал. Ең төмен екі пән осы қыстың басты жұмысы болады.', 'Закрепи два профильных предмета. Реши один полный пробный тест на время и запиши баллы по каждому из пяти предметов. Два самых слабых станут главной работой этой зимы.', 'Fix your two profile subjects. Take one full timed practice test and note the score for each of the five subjects. The two weakest are this winter’s main work.']],
+  [['Ақпан мен наурыз', 'Февраль и март', 'February and March'], ['Күніне бір жарым сағат жеткілікті: алдымен тақырыпты оқы, сосын сол тақырыптан 15–20 сұрақ шеш. Қателескен сұрақтарыңды бөлек дәптерге жаз. Наурыздағы ҰБТ-ны тапсырып көрсең, қобалжу азаяды.', 'Полутора часов в день достаточно: сначала прочитай тему, потом реши по ней 15–20 вопросов. Ошибки выписывай в отдельную тетрадь. Попробуй мартовское ЕНТ, потом будешь меньше волноваться.', 'An hour and a half a day is enough: read a topic, then solve 15–20 questions on it. Keep a notebook of mistakes. Trying the March UNT makes you less nervous later.']],
+  [['Сәуір', 'Апрель', 'April'], ['10–25 сәуірде негізгі ҰБТ-ға тіркел. Аптасына бір рет толық тест шеш. Қателер дәптерін қайта қара, көбіне бір тақырып қайталана береді.', '10–25 апреля зарегистрируйся на основное ЕНТ. Раз в неделю решай полный тест. Перечитай тетрадь с ошибками: обычно повторяется одна и та же тема.', 'Register for the main UNT on 10–25 April. Take a full test once a week. Reread your mistakes: the same topic usually comes back.']],
+  [['Мамыр мен маусым', 'Май и июнь', 'May and June'], ['Жаңа тақырып бастама, білетініңді бекіт. Екі тапсыруды араларына екі-үш апта қалатындай жоспарла, сонда бірінші тестте әлсіз шыққан пәнді жөндеп үлгересің. Тест алдындағы түні ұйықта.', 'Не начинай новые темы, закрепляй то, что знаешь. Между двумя попытками оставь две-три недели, чтобы подтянуть предмет, который подвёл в первый раз. Ночью перед тестом спи.', 'Do not start new topics; reinforce what you know. Leave two or three weeks between the two attempts to fix the weak subject. Sleep the night before.']],
+];
+
+const FALLBACK = [
+  [['Шекті балға жетпедім', 'Не хватило порогового балла', 'I missed the threshold'], ['25 шілде мен 5 тамыз аралығында тамыздағы ҰБТ-ға тіркеліп, қайта тапсыр. Ол балмен ақылы бөлімге түсуге болады.', 'С 25 июля по 5 августа запишись на августовское ЕНТ и пересдай. С этим баллом можно поступить на платное.', 'Register for the August UNT between 25 July and 5 August and retake it. That score works for paid study.']],
+  [['Балым бар, бірақ грант тимеді', 'Балл есть, но гранта нет', 'I have the score but no grant'], ['Университеттің өз грантын және облыс әкімдігінің грантын (5–10 тамыз) қара. Ақылы түссең де, жақсы оқысаң, босаған мемлекеттік грантқа ауыса аласың.', 'Узнай о гранте самого вуза и о гранте акимата (5–10 августа). Можно пойти и на платное: если хорошо учиться, есть шанс перейти на освободившийся грант.', 'Look at the university’s own grants and local government grants (5–10 August). You can also start as a paid student and move to a freed grant with good marks.']],
+  [['Ақылы оқуға ақша жетпейді', 'Нет денег на платное', 'I cannot afford paid study'], ['Университеттен бөліп төлеу мен жеңілдік туралы сұра. Банктер мемлекет кепілдік беретін оқу несиесін береді. 18-ге толмағандар ата-анасының жазбаша келісімімен өтініш береді, банк отбасының табысын тексереді, қайтаруға тура келетінін ұмытпа.', 'Спроси в вузе о рассрочке и скидках. Банки выдают кредит на учёбу с гарантией государства. До 18 лет нужно письменное согласие родителей, банк проверит доходы семьи, и деньги придётся вернуть.', 'Ask the university about instalments and discounts. Banks give student loans guaranteed by the state. Under 18 you need written parental consent, the bank checks income, and you must repay it.']],
+  [['Университетке асықпаймын', 'Пока не хочу в университет', 'I am not in a hurry'], ['11-сыныптан кейін колледжге барып, қолыңа мамандық алуға болады. Кейін сол мамандық бойынша университеттің қысқартылған бағдарламасына екі пәнмен түсесің. Келер жылы ҰБТ-ны қайта тапсыруға да құқығың бар.', 'После 11 класса можно пойти в колледж и получить профессию. Потом по этой же специальности поступают в вуз на сокращённую программу, сдав два предмета. А ЕНТ можно сдать снова на следующий год.', 'After Year 11 you can learn a trade at college, then enter a shortened university programme in the same field with two subjects. You can also retake the UNT next year.']],
+];
+
+const FIRST_MONTH = [
+  ['Жатақханаға өтінішті құжат тапсырған күні бер. Көп жерде орын бірінші аптада бітеді.', 'Заявление на общежитие подай в день сдачи документов. Во многих вузах места заканчиваются в первую неделю.', 'Apply for a dormitory place the day you submit documents. Many universities run out in the first week.'],
+  ['Университет порталының логині мен құпиясөзін ал. Сабақ кестесі, баға және төлем сол жерде тұрады.', 'Получи логин и пароль от портала вуза. Там расписание, оценки и оплата.', 'Get your login for the university portal: timetable, marks and payments are there.'],
+  ['Эдвайзеріңмен таныс. Ол пән таңдауға көмектесетін адам, сұрақ туса, алдымен соған бар.', 'Познакомься с эдвайзером. Он помогает выбирать предметы, с вопросами сначала иди к нему.', 'Meet your adviser, who helps you choose courses; go there first with questions.'],
+  ['Грантпен оқысаң, стипендия түсетін карта ашып, деректемесін деканатқа апар.', 'Если ты на гранте, открой карту для стипендии и отнеси реквизиты в деканат.', 'If you have a grant, open a card for the stipend and give its details to the dean’s office.'],
+  ['Бірінші сессияға дейін бірде-бір аралық бақылауды жіберме. Грант үлгерімге байланысты сақталады.', 'До первой сессии не пропускай ни одного рубежного контроля. От успеваемости зависит и грант.', 'Do not miss any midterm before the first exams. Your grant depends on your marks.'],
+];
+const pairs = (rows) => `<dl class="ad-terms">${rows.map(([name, text]) => `<dt>${tr(name)}</dt><dd>${tr(text)}</dd>`).join('')}</dl>`;
+
+const PARTS = [
+  ['ap-road', ['Айлар бойынша', 'По месяцам', 'By month']],
+  ['ap-pairs', ['Пән таңдау', 'Выбор предметов', 'Subjects']],
+  ['ap-plan', ['Дайындық', 'Подготовка', 'Preparing']],
+  ['ap-choices', ['Төрт таңдау', 'Четыре варианта', 'Four choices']],
+  ['ap-money', ['Ақша', 'Деньги', 'Money']],
+  ['ap-else', ['Балым жетпесе', 'Если не хватило', 'If you miss out']],
+];
+
 const stepHtml = ({ at, title, text, link }) => {
   const now = at ? phase(at) : '';
   const badge = { open: ['Қазір', 'Сейчас', 'Now'], over: ['Өтті', 'Прошло', 'Over'] }[now];
@@ -85,13 +132,14 @@ const stepHtml = ({ at, title, text, link }) => {
 
 export function showApplicant(root) {
   root.innerHTML = `<div class="ad-wrap ag">${compareNav('#/applicant')}
-    <header class="surface pad ad-hero"><h1>${tr(['Талапкер', 'Абитуриент', 'Applicants'])}</h1>
-      <p>${tr(['Мамандық таңдаудан студент болғанға дейін қай айда не істейсің, ретімен жаздық.', 'Что и когда делать, от выбора профессии до зачисления, по порядку.', 'What to do and when, from choosing a career to enrolment.'])}</p></header>
+    <header class="surface pad ad-hero"><h1>${tr(['Түлек пен талапкерге', 'Выпускнику и абитуриенту', 'School leavers and applicants'])}</h1>
+      <p>${tr(['Мектепті бітіріп, студент болғанға дейін не істеу керек? Пән таңдаудан бастап алғашқы студенттік айға дейін ретімен жаздық.', 'Что делать от окончания школы до студенческого билета? Рассказываем по порядку: от выбора предметов до первого месяца учёбы.', 'What to do between school and university, in order: from choosing subjects to the first month of study.'])}</p>
+      <div class="ad-quick">${PARTS.map(([id, name]) => `<button type="button" class="btn ghost" data-go="${id}">${tr(name)}</button>`).join('')}</div></header>
     ${todayBox()}
     <section class="surface pad"><h2>${tr(['Сен қай кезеңдесің?', 'На каком ты этапе?', 'Where are you now?'])}</h2>
       <div class="ad-quick" id="ap-who">${WHO.map((x) => `<button type="button" class="btn ghost" data-who="${x.key}">${tr(x.name)}</button>`).join('')}</div>
       <div id="ap-tips" aria-live="polite"></div></section>
-    <section class="surface pad"><h2>${tr(['2027 жылы түсетіндерге жол', 'Путь поступающих в 2027 году', 'The road for 2027 entrants'])}</h2>
+    <section class="surface pad" id="ap-road"><h2>${tr(['2027 жылы түсетіндерге жол', 'Путь поступающих в 2027 году', 'The road for 2027 entrants'])}</h2>
       <ol class="ad-timeline">${steps().map(stepHtml).join('')}</ol>${datesNote()}</section>
     <div class="ad-columns">
       <section class="surface pad"><h2>${tr(['Құжаттарым дайын ба?', 'Все ли документы готовы?', 'Are my documents ready?'])}</h2>
@@ -103,6 +151,35 @@ export function showApplicant(root) {
           <dt>${tr(['Грантқа өткен балл', 'Проходной балл на грант', 'Grant score'])}</dt><dd>${tr(['Осы мамандыққа грантпен түскендердің ең төменгі балы. Жыл сайын өзгереді, алдын ала ешкім білмейді.', 'Самый низкий балл среди получивших грант на эту специальность. Каждый год он новый, заранее его никто не знает.', 'The lowest score that won a grant in this field. It changes every year and nobody knows it in advance.'])}</dd>
           <dt>${tr(['Университеттің өз балы', 'Балл самого вуза', 'The university’s own score'])}</dt><dd>${tr(['Кей университет ақылы оқуға да, грантқа да шекті балдан жоғары талап қояды.', 'Некоторые вузы требуют больше порогового балла и на грант, и на платное.', 'Some universities ask for more than the threshold, for grants and paid places alike.'])}</dd></dl>
         <p><a class="btn ghost" href="#/grants">${tr(['Балымды тексеру', 'Проверить мой балл', 'Check my score'])}</a></p></section></div>
+    <section class="surface pad" id="ap-pairs"><h2>${tr(['Қай екі пән қайда апарады?', 'Куда ведут два предмета?', 'Where do two subjects lead?'])}</h2>
+      <p>${tr(['Міндетті үш пән бәріне бірдей. Мамандығыңды өзің таңдайтын екі пән шешеді, сондықтан алдымен мамандықты, сосын пәнді таңда. Екеуі де ұнаса, жақсы. Бірі қиын болса, дайындыққа уақыт қалдыр.', 'Три обязательных предмета у всех одинаковые. Профессию определяют два, которые выбираешь сам, поэтому сначала выбери профессию, потом предметы. Если один из них даётся трудно, оставь время на подготовку.', 'The three compulsory subjects are the same for all. The two you choose decide your field, so choose the career first and the subjects second. If one is hard, leave time to prepare.'])}</p>
+      ${pairs(PAIRS)}
+      <p class="ag-note">${tr(['Кей мамандыққа екі түрлі жұп жарайды, ережесі жыл сайын аздап өзгереді. Тіркелер алдында өз мамандығыңның бетінен тексер.', 'На некоторые специальности подходят две разные пары, и правила немного меняются. Перед регистрацией проверь страницу своей профессии.', 'Some fields accept two different pairs, and rules change slightly. Check your profession’s page before registering.'])}</p>
+      <p><a class="btn ghost" href="#/specialties">${tr(['Мамандықтарды пән бойынша қарау', 'Профессии по предметам', 'Professions by subject'])}</a></p></section>
+    <section class="surface pad" id="ap-plan"><h2>${tr(['ҰБТ-ға қалай дайындаламын?', 'Как готовиться к ЕНТ?', 'How do I prepare for the UNT?'])}</h2>
+      <p>${tr(['11-сынып оқушысына арналған жоспар. Бұл біздің кеңесіміз, өз кестеңе қарай өзгерте бер.', 'План для 11 класса. Это наш совет, подстрой его под своё расписание.', 'A plan for Year 11. This is our advice; fit it to your own timetable.'])}</p>
+      ${pairs(PLAN)}</section>
+    <section class="surface pad" id="ap-choices"><h2>${tr(['Төрт таңдауды қалай толтырамын?', 'Как заполнить четыре варианта?', 'How do I fill in four choices?'])}</h2>
+      <p>${tr(['Грант өтінішінде төрт орын бар, бәрінің бейіндік пәндері бірдей болуы керек. Біз былай толтыруға кеңес береміз:', 'В заявлении на грант четыре места, профильные предметы у всех вариантов должны совпадать. Мы советуем заполнять так:', 'A grant application has four places, all with the same profile subjects. We suggest this:'])}</p>
+      <ol class="ag-steps">${[
+        ['Арманың. Балың былтырғы ең төменгі балдан сәл төмен болса да, бірінші орынға осыны жаз.', 'Мечта. Ставь первой, даже если твой балл чуть ниже прошлогоднего минимума.', 'Your dream. Put it first even if your score is slightly below last year’s minimum.'],
+        ['Дәл сол мамандық, басқа университет. Балың былтырғы ең төменгі балға тең не одан сәл жоғары болсын.', 'Та же специальность в другом вузе, где твой балл равен прошлогоднему минимуму или чуть выше.', 'The same field at another university where you meet last year’s minimum.'],
+        ['Жақын мамандық. Мысалы, IT-ге жетпесең, байланыс немесе автоматтандыру.', 'Близкая специальность. Например, связь или автоматизация, если не хватает на IT.', 'A related field, for example communications or automation if IT is out of reach.'],
+        ['Сенімді орын. Былтырғы балдан кемінде 10 балл артық болатын, бірақ шынымен оқығың келетін жер.', 'Надёжный вариант: у тебя хотя бы на 10 баллов больше прошлогоднего минимума, и ты правда готов там учиться.', 'A safe choice where you have at least 10 points to spare and would really be happy to study.'],
+      ].map((x) => `<li>${tr(x)}</li>`).join('')}</ol>
+      <p>${tr(['Оқығың келмейтін мамандықты бос орын толтыру үшін жазба. Грант тисе, кейін сол салада үш жыл жұмыс істеуің керек болады.', 'Не вписывай специальность, на которой не хочешь учиться, только ради заполнения. Если грант достанется, потом его придётся отработать, обычно три года.', 'Do not add a field you dislike just to fill the space. If you win the grant, you will have to work it off, usually for three years.'])}</p>
+      <p><a class="btn ghost" href="#/universities">${tr(['Университеттердің 2026 жылғы балдары', 'Баллы вузов за 2026 год', 'University scores for 2026'])}</a></p></section>
+    <section class="surface pad" id="ap-money"><h2>${tr(['Оқуға қанша ақша керек?', 'Сколько денег нужно на учёбу?', 'What does studying cost?'])}</h2>
+      <p>${tr(['Грант алсаң, оқу тегін. Жатақхана, тамақ пен жол өз қалтаңнан шығады, стипендия соның бір бөлігін жабады.', 'С грантом учёба бесплатная. Общежитие, еду и дорогу оплачиваешь сам, часть расходов покроет стипендия.', 'With a grant tuition is free. You pay for the dormitory, food and travel; the stipend covers part of it.'])}</p>
+      <ul class="ag-list">${[
+        ['Ақылы оқу. Біз жинаған бағаларда ең арзаны жылына 450 000 ₸ шамасы, өңірдегі университеттердің көбінде 600 000 – 900 000 ₸, Алматы мен Астанадағы жекеменшік университеттерде 3 миллионнан асады.', 'Платная учёба. Среди собранных нами цен самые низкие около 450 000 ₸ в год, во многих региональных вузах 600 000 – 900 000 ₸, в некоторых частных вузах Алматы и Астаны больше 3 миллионов.', 'Paid study. In the prices we collected, the lowest is about 450,000 ₸ a year, many regional universities ask 600,000 – 900,000 ₸, and some private ones in Almaty and Astana over 3 million.'],
+        ['Жатақхана. Мемлекеттік университеттерде айына шамамен 13 500 – 35 000 ₸, жекеменшіктерде 30 000 – 70 000 ₸. Орын бәріне жете бермейді.', 'Общежитие. В государственных вузах примерно 13 500 – 35 000 ₸ в месяц, в частных 30 000 – 70 000 ₸. Мест хватает не всем.', 'Dormitory. Roughly 13,500 – 35,000 ₸ a month at state universities and 30,000 – 70,000 ₸ at private ones. There are not enough places for everyone.'],
+        ['Ақыны көп университет бөліп төлеуге рұқсат береді. Келісімшартқа қол қоймас бұрын бағаның келесі курста өсетін-өспейтінін сұра.', 'Многие вузы разрешают платить частями. Перед подписанием договора спроси, вырастет ли цена на следующих курсах.', 'Many universities allow instalments. Before signing, ask whether the price rises in later years.'],
+      ].map((x) => `<li>${tr(x)}</li>`).join('')}</ul></section>
+    <section class="surface pad" id="ap-else"><h2>${tr(['Балым жетпесе не істеймін?', 'Что делать, если не хватило баллов?', 'What if my score is not enough?'])}</h2>
+      <p>${tr(['Бір тест өміріңді шешпейді. Қай жағдайда тұрсаң да, келесі қадам бар.', 'Один тест не решает всю жизнь. В любой ситуации есть следующий шаг.', 'One test does not decide your life. There is a next step in every case.'])}</p>
+      ${pairs(FALLBACK)}</section>
+    <section class="surface pad"><h2>${tr(['Студент болдың. Бірінші айда не істейсің?', 'Ты студент. Что сделать в первый месяц?', 'You are a student. What to do in the first month?'])}</h2>${list(FIRST_MONTH)}</section>
     <section class="surface pad"><h2>${tr(['Жиі сұрайды', 'Частые вопросы', 'Common questions'])}</h2>
       ${more(['Университетке барғанда не сұраймын?', 'Что спросить в университете?', 'What should I ask a university?'], list([
         ['Менің мамандығыма биыл қандай балл керек? Қосымша емтихан бар ма, қай күні?', 'Какой балл нужен на мою специальность в этом году? Есть ли дополнительный экзамен и когда?', 'What score does my field need this year? Is there an extra exam, and when?'],
@@ -122,7 +199,8 @@ export function showApplicant(root) {
         ['Квотаға құқығы бар-жоғын ерте анықтап, анықтамаларды жинауға көмектесіңіз.', 'Заранее выясните, есть ли право на квоту, и помогите собрать справки.', 'Find out early whether a quota applies and help collect the papers.'],
         ['Оқушы 16-ға толмаса, тестке жеке куәліктің орнына не апару керегін тестілеу орталығынан алдын ала сұраңыз.', 'Если ученику нет 16 лет, заранее узнайте в центре тестирования, какие документы взять на тест.', 'If the student is under 16, ask the testing centre in advance which documents to bring.'],
       ]))}</section>
-    ${sourceList(['untRules', 'grantRules', 'admissionRules', 'january', 'admission2026', 'grants2026', 'winners2026', 'choices', 'fee', 'attempts2026'])}</div>`;
+    ${sourceList(['untRules', 'grantRules', 'admissionRules', 'january', 'admission2026', 'grants2026', 'winners2026', 'choices', 'fee', 'attempts2026', 'loan'])}</div>`;
+  for (const b of root.querySelectorAll('[data-go]')) b.onclick = () => root.querySelector('#' + b.dataset.go).scrollIntoView({ behavior: 'smooth' });
 
   const tips = root.querySelector('#ap-tips');
   const choose = (key) => {
