@@ -1,7 +1,7 @@
 // BAĞYT · 10–15 professions from different fields, ranked by all completed tests.
 import { careerGroups } from '../career-catalog.js?v=65';
 import { FAMILIES, FIELDS } from './families.js?v=65';
-import { directions, shiftOf, chosenObject, list } from './evidence.js?v=65';
+import { directions, shiftOf, chosenObject, list } from './evidence.js?v=78';
 
 export const TARGET = 12;
 const LIMIT = 14;

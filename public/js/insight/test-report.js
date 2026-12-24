@@ -1,9 +1,9 @@
 // BAĞYT · the result of one test as a list of blocks: figure, psychological portrait, strengths and a short summary.
 import { ABOUT } from '../tests/about-tests.js?v=68';
-import { hasEmblem } from '../emblems.js?v=77';
-import { say, testBlocks } from './test-sections.js?v=68';
+import { hasEmblem } from '../emblems.js?v=78';
+import { say, testBlocks } from './test-sections.js?v=78';
 import { PERSONALITY_LEVELS } from './portrait-texts.js?v=68';
-import { hexagon, ninePoints, wheel, columns, RIASEC_COLORS } from './figures.js?v=77';
+import { hexagon, ninePoints, wheel, columns, RIASEC_COLORS } from './figures.js?v=78';
 
 const n = (...parts) => say(parts);
 const valid = value => Number.isFinite(value) && value >= 0 && value <= 100;

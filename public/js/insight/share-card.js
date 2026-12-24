@@ -1,24 +1,23 @@
 // BAĞYT · the result on one tall picture (1080 × 1920) that a student can post. The same picture is a page of the PDF.
 import { tr } from '../i18n.js?v=39';
-import { storyImage } from '../test-stories.js?v=39';
+import { emblem } from '../emblems.js?v=78';
 
 const WIDTH = 1080, HEIGHT = 1920, GOLD = '#f4c765', SIDE = 90;
 const loadImage = src => new Promise((resolve, reject) => { const image = new Image(); image.onload = () => resolve(image); image.onerror = () => reject(new Error('image')); image.src = src; });
 
-async function scenePicture(scene) {
+const emblemPicture = card => {
   const holder = document.createElement('div');
-  holder.innerHTML = storyImage(scene);
+  holder.innerHTML = emblem(card.emblem, { code: card.code });
   const node = holder.firstElementChild;
-  if (node.tagName.toLowerCase() !== 'svg') return loadImage(node.src);
-  node.setAttribute('width', 800); node.setAttribute('height', 560);
+  node.setAttribute('width', 560); node.setAttribute('height', 560);
   return loadImage('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(node)));
-}
+};
 
-/** card: { name, title, tagline, scene, groups: [{ heading, items, color }] } */
+/** card: { name, title, tagline, emblem, code, groups: [{ heading, items, color }] } */
 export async function cardCanvas(card) {
   const family = getComputedStyle(document.body).fontFamily || 'sans-serif';
   await Promise.all(['400', '700'].map(weight => document.fonts.load(`${weight} 40px ${family}`, 'Қәғ'))).catch(() => {});
-  const picture = await scenePicture(card.scene).catch(() => null);
+  const picture = await emblemPicture(card).catch(() => null);
   const canvas = Object.assign(document.createElement('canvas'), { width: WIDTH, height: HEIGHT }), paint = canvas.getContext('2d');
   const font = (size, weight = 700) => { paint.font = `${weight} ${size}px ${family}`; };
   /** Makes the letters smaller until the text fits into the width. */
@@ -38,9 +37,8 @@ export async function cardCanvas(card) {
   const size = 560, left = (WIDTH - size) / 2, top = 256;
   paint.fillStyle = GOLD; paint.beginPath(); paint.roundRect(left - 12, top - 12, size + 24, size + 24, 72); paint.fill();
   if (picture) {
-    const width = picture.naturalWidth || 800, height = picture.naturalHeight || 560, scale = Math.max(size / width, size / height);
     paint.save(); paint.beginPath(); paint.roundRect(left, top, size, size, 60); paint.clip();
-    paint.drawImage(picture, left + (size - width * scale) / 2, top + (size - height * scale) / 2, width * scale, height * scale); paint.restore();
+    paint.drawImage(picture, left, top, size, size); paint.restore();
   }
   line(card.title, WIDTH / 2, 935, 92, '#ffffff');
   line(card.tagline, WIDTH / 2, 997, 42, '#dbe5ff', 400);

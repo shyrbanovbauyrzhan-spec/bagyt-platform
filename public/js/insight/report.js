@@ -3,17 +3,17 @@
 import { TESTS, getLang } from '../i18n.js?v=39';
 import { MAIN_TESTS, testName } from '../test-plan.js?v=72';
 import { ABOUT } from '../tests/about-tests.js?v=68';
-import { specGroups, specUniversityNames } from '../spec/view.js?v=75';
+import { specGroups, specUniversityNames } from '../spec/view.js?v=77';
 import careerVisuals from '../spec/career-visuals.js?v=58';
-import { say } from './test-sections.js?v=68';
-import { testSection } from './test-report.js?v=77';
-import { loadPlain } from './plain.js?v=77';
-import { directionWeb } from './figures.js?v=77';
-import { WHOLE, WHOLE_TITLES, WHOLE_PAIRS } from './whole-texts.js?v=77';
-import { UNT_FIELDS, untDirections, pairsOf } from './unt-fields.js?v=77';
+import { say } from './test-sections.js?v=78';
+import { testSection } from './test-report.js?v=78';
+import { loadPlain } from './plain.js?v=78';
+import { directionWeb } from './figures.js?v=78';
+import { WHOLE, WHOLE_TITLES, WHOLE_PAIRS } from './whole-texts.js?v=78';
+import { UNT_FIELDS, untDirections, pairsOf } from './unt-fields.js?v=78';
 import { PORTRAITS } from './portrait-texts.js?v=68';
-import { scale, list } from './evidence.js?v=65';
-import { recommend } from './recommend.js?v=77';
+import { scale, list } from './evidence.js?v=78';
+import { recommend } from './recommend.js?v=78';
 
 const L = (kk, ru, en) => [kk, ru, en];
 const n = (...parts) => say(parts);
@@ -274,7 +274,7 @@ async function careerDetails(careers) {
   const old = lang === 'kk' && careers.length ? (await import('../spec/graduate-careers.js?v=56')).default : {};
   return Object.fromEntries(await Promise.all(careers.map(async ({ group }) => {
     const code = group.code, catalogue = groups.get(code);
-    const [profile, evidence] = await Promise.all([lang === 'en' ? null : readJson(`./js/spec/profiles/${code}.json?v=75`), readJson(`./js/spec/eduser/${code}.json?v=75`)]);
+    const [profile, evidence] = await Promise.all([lang === 'en' ? null : readJson(`./js/spec/profiles/${code}.json?v=77`), readJson(`./js/spec/eduser/${code}.json?v=75`)]);
     const page = profile?.[lang], roles = page?.roles || old[code]?.roles?.map(role => ({ title: role.title, task: role.task, place: role.workplace }))
       || (catalogue?.roles || []).map(role => ({ title: say(role[1]), task: say(role[2]), place: say(role[3]) }));
     const does = page ? [page.about[0], page.explain || page.about[1]].filter(Boolean) : [old[code]?.task || roles[0]?.task].filter(Boolean);

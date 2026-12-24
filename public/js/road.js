@@ -2,8 +2,8 @@
 import { TESTS, getLang, tr } from './i18n.js?v=39';
 import { THINGS, charOf, flameNow, flameSize, gamesWon, hasThing, myPet, thingRule, wearNow } from './avatar.js?v=75';
 import { itemSvg, slotOf } from './pets.js?v=75';
-import { STOP_COLORS, readStops } from './stops.js?v=76';
-import { careerNames, likeChange, stepChange, stepFacts, stepNote } from './goal.js?v=76';
+import { STOP_COLORS, readStops } from './stops.js?v=78';
+import { careerNames, likeChange, stepChange, stepFacts, stepNote } from './goal.js?v=78';
 import { scenery } from './road-scenes.js?v=75';
 import { testName } from './test-plan.js?v=72';
 import { preferences } from './startup.js?v=46';

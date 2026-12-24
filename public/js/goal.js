@@ -84,7 +84,7 @@ export async function careerNames() {
 }
 /** Up to six careers the finished tests point to; [] when the answers give no clear direction. */
 export async function careerPicks(sb, userId) {
-  const [{ recommend }, { data, error }] = await withDeadline(Promise.all([import('./insight/recommend.js?v=65'),
+  const [{ recommend }, { data, error }] = await withDeadline(Promise.all([import('./insight/recommend.js?v=78'),
     sb.from('test_sessions').select('test_key,status,answers,result,completed_at').eq('user_id', userId).eq('status', 'completed').order('completed_at', { ascending: false })]), 20000);
   if (error) throw error;
   const latest = new Map();
@@ -96,7 +96,7 @@ const file = (path) => { if (!files.has(path)) files.set(path, withDeadline(fetc
 /** What the pages of the profession say that a step needs: a small task to try, or last year's lowest grant score. */
 export async function stepFacts(code, step) {
   if (step === 'day') {
-    const profile = getLang() === 'en' ? null : (await file(`./js/spec/profiles/${code}.json?v=75`))?.[getLang()];
+    const profile = getLang() === 'en' ? null : (await file(`./js/spec/profiles/${code}.json?v=77`))?.[getLang()];
     return { task: profile?.exercise || '', example: profile?.example || '' };
   }
   if (step === 'unt') return { score: (await file('./js/spec/career-index.json?v=75'))?.[code]?.score || null };

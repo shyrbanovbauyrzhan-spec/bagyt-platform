@@ -1,6 +1,7 @@
 // BAĞYT · animated emblems for every test (own SVG drawings, no generated pictures).
 // storyImage(scene, cls) keeps its old name so every screen that used covers now gets the emblem.
 import { GLYPH_PATH } from './art.js?v=39';
+import { emblemBody } from './emblems.js?v=78';
 
 const covers = {
   anketa: 'journal', types16: 'compass', gardner: 'planet', klimov: 'map',
@@ -8,6 +9,8 @@ const covers = {
   motivation: 'lantern', values: 'crystals', work_prefs: 'workshop',
   abilities: 'watering', psychotype: 'people', personality: 'traits', qabilet: 'qabilet-mark',
 };
+// The main tests have their own drawn emblem, the same as in the report.
+const drawn = { journal: 'anketa', compass: 'types16', planet: 'gardner', city: 'riasec', constellation: 'enneagram', traits: 'personality' };
 const workScenes = { N: 'nature', T: 'robot', H: 'people2', S: 'symbols', A: 'studio' };
 export const coverOf = (key) => covers[key] || 'map';
 export const workScene = (type) => workScenes[type];
@@ -64,10 +67,11 @@ export function storyImage(scene, className = '') {
   if (!S[scene] && /^[A-Z]/.test(scene || '')) return `<img class="story-image ${className}" src="media/test-stories/${scene}.webp" alt="" width="350" height="350" decoding="async">`;
   const s = S[scene] || S.map, id = 'em' + (++uid);
   const [c1, c2, acc, glyph, kind] = s;
+  const picture = drawn[scene] && emblemBody(drawn[scene]);
   return `<svg class="story-image story-emblem ${className}" viewBox="0 0 200 140" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient>
     <radialGradient id="${id}m" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="${acc}" stop-opacity="0"/></radialGradient></defs>
-    <rect width="200" height="140" fill="url(#${id})"/>${deco(kind, acc)}
+    <rect width="200" height="140" fill="url(#${id})"/>${picture ? `<rect x="40" y="10" width="120" height="120" rx="33" fill="#fff"/><g transform="translate(43 13) scale(.95)">${picture}</g>` : `${deco(kind, acc)}
     <g class="em-bob" style="transform-origin:100px 70px"><circle cx="100" cy="70" r="34" fill="${acc}"/><circle cx="100" cy="70" r="34" fill="url(#${id}m)"/>
-      <path transform="translate(80 50) scale(1.667)" d="${GLYPH_PATH[glyph] || GLYPH_PATH.star}" fill="none" stroke="${c1}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g></svg>`;
+      <path transform="translate(80 50) scale(1.667)" d="${GLYPH_PATH[glyph] || GLYPH_PATH.star}" fill="none" stroke="${c1}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g>`}</svg>`;
 }

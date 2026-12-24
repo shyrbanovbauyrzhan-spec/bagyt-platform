@@ -1,4 +1,4 @@
-import {galleryStyle} from './role-gallery.js'
+import {galleryStyle} from './role-gallery.js?v=77'
 import rolePaths from './role-paths54.js?v=55';
 import careerPaths, { additionalPaths } from './career-paths.js'
 import cases from './cases43.js'

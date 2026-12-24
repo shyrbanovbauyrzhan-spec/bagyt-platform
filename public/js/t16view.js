@@ -1,5 +1,5 @@
 // BAĞYT · «16 тұлға типі» result screen and designed PDF.
-import { storyImage } from './test-stories.js?v=39';
+import { storyImage } from './test-stories.js?v=78';
 import { getLang, t } from './i18n.js?v=39';
 import { art, icon } from './art.js?v=39';
 import { PORTRAITS, AXES } from './tests/types16.js?v=68';

@@ -1,6 +1,6 @@
 // BAĞYT · shared result screen + designed PDF for "profile" tests (RIASEC, Egogram, Enneagram,
 // Motivation, Values, Work preferences). Each test supplies its types, texts and a hero style.
-import { coverOf, storyImage } from './test-stories.js?v=39';
+import { coverOf, storyImage } from './test-stories.js?v=78';
 import { getLang, t } from './i18n.js?v=39';
 import { art, icon } from './art.js?v=39';
 
