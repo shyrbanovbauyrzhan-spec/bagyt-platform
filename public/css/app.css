@@ -1106,7 +1106,7 @@ svg.result-thumb{width:62px;height:62px;aspect-ratio:1;border-radius:14px}
 .sp-progs li{font-size:.88rem;padding:7px 10px;border-radius:10px;background:var(--card,#fff)}
 .dark .sp-progs li{background:#16223a}
 .sp-progs code{font-size:.76rem;color:var(--c2);margin-right:4px}.dark .sp-progs code{color:#bcd3ff}
-.sp-sources{margin:16px 0 30px;font-size:.82rem;opacity:.8}.sp-sources summary{cursor:pointer;font-weight:600}.sp-sources a{color:inherit}
+.sp-sources{margin:24px 0 30px;font-size:.75rem;color:var(--muted,#56698a)}.sp-sources summary{cursor:pointer;font-weight:500;padding:6px 0}.sp-sources a{color:inherit}
 .sp-sources ul{margin:8px 0 0;padding-left:18px;line-height:1.6}
 @media (prefers-reduced-motion:reduce){.sp-hero-art,.sp-bar i,.sp-ybar i,.sp-udetail{animation:none}}
 /* ===== v35: specialty page refinements ===== */

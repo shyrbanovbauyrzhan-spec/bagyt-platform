@@ -6,7 +6,7 @@ import {fees,arts} from './fees43.js?v=75'
 import { universityInfo, cityRu } from './university-info.js';
 import { universityCard, cardStyle } from './university-cards.js';
 import { occupationWage, wageSource } from './wages.js';
-import {admissions, eduserLink} from './admit60.js?v=67'
+import {admissions, admissionSources} from './admit60.js?v=75'
 import {matchUni} from './focus43.js?v=45'
 import {added,pairs,institutes} from './more.js?v=41';
 import {extended,hfPair,fallbackNames} from './extended.js?v=40';
@@ -67,7 +67,7 @@ const W = {
 const w = (k) => T(W[k]);
 const srcLink = (k) => { const s = SRC[k]; return s ? (s[1] ? `<a href="${s[1]}" target="_blank" rel="noopener">${esc(s[0])}</a>` : esc(s[0])) : ''; };
 
-const programExamples=g=>`<h3 class="sp-h3">${T(['Оқу бағдарламаларының мысалдары','Примеры образовательных программ','Programme examples'])}</h3><div class="sp-dirs">${g.examples.map(x=>`<div class="sp-dir" style="overflow-wrap:anywhere"><code>${esc(x.slice(0,7))}</code><span>${esc(x.slice(8))}</span></div>`).join('')}</div><p class="sp-note"><a href="${g.source}" target="_blank" rel="noopener">${new URL(g.source).hostname} ↗</a></p>`;
+const programExamples=g=>`<h3 class="sp-h3">${T(['Оқу бағдарламаларының мысалдары','Примеры образовательных программ','Programme examples'])}</h3><div class="sp-dirs">${g.examples.map(x=>`<div class="sp-dir" style="overflow-wrap:anywhere"><code>${esc(x.slice(0,7))}</code><span>${esc(x.slice(8))}</span></div>`).join('')}</div>`;
 
 export async function specPage(app, code, evidence = null, profile = null, maxima = {}, counts = {}) {
   const g = GROUPS.find((x) => x.code === code);
@@ -100,6 +100,7 @@ export async function specPage(app, code, evidence = null, profile = null, maxim
 .sp-page .sp-facts dd small{display:block;margin-top:3px;font-size:.8rem;font-weight:500;color:#56698a}
 .dark .sp-page .sp-facts div{background:#16223a;border-color:#2f4468}.dark .sp-page .sp-facts dd{color:#e6eefc}.dark .sp-page .sp-facts :is(dt,small){color:#a9bbd8}
 .sp-page .sp-hero2::before{right:0;transform:translateX(26%)}
+@media(max-width:1000px){.sp-page .sp-facts{grid-template-columns:1fr 1fr}}
 @media(max-width:620px){
 .sp-page .sp-facts{grid-template-columns:1fr 1fr;gap:8px}.sp-page .sp-facts div{padding:12px}.sp-page .sp-facts dd{font-size:1rem}
 body main:has(.sp-page){margin-left:0!important;width:100%;box-sizing:border-box}
@@ -110,12 +111,11 @@ body main:has(.sp-page){margin-left:0!important;width:100%;box-sizing:border-box
   const nav = `<nav class="sp-nav">${[0, 2, 1, 3, 5, 4, 7].map(i => `<a href="#" data-go="s${i}">${esc(T(W.nav[i]))}</a>`).join('')}</nav>`;
 
   const subjectLabel = g.path ? g.paths.map(path => T(pairs[path])).join(' / ') : T(g.pair === 'HF' ? hfPair : PAIRS[g.pair]);
-  const sourceList = references.map(([label, href]) => `<li><a href="${esc(href)}" target="_blank" rel="noopener">${esc(label)}</a></li>`);
   let eduNote = '';
   if (g.salaryKind === 'edu') { used.add(SALARY.eduNote[1]); eduNote = `<p class="sp-note2">${icon('bulb', 16)} ${esc(T(SALARY.eduNote[0]))}</p>`; }
   const salary = `<section class="sp-sec" id="s4"><h2>${icon('coin', 22)} ${w('salary')}</h2><p class="sp-lead">${g.source ? T(['Саланың орташа айлығы. Жаңа маманның бастапқы жалақысы бөлек болуы мүмкін.','Средняя по отрасли. Стартовый оклад может отличаться.','Industry averages. Starting pay can differ.']) : w('salLead')}</p>
-    <div class="sp-ladder">${ladder.map((s) => { used.add(s[2]); return `<div class="sp-step"><div class="sp-step-h"><span>${esc(T(s[0]))}</span><b>${num(s[1])} ${w('perMonth')}</b></div>
-      <div class="sp-bar"><i style="width:${Math.max(8, Math.round((s[1] / top) * 100))}%"></i></div><small>${esc(T(s[3]))} · ${srcLink(s[2])}</small></div>`; }).join('')}</div>
+    <div class="sp-ladder">${ladder.map(s => `<div class="sp-step"><div class="sp-step-h"><span>${esc(T(s[0]))}</span><b>${num(s[1])} ${w('perMonth')}</b></div>
+      <div class="sp-bar"><i style="width:${Math.max(8, Math.round((s[1] / top) * 100))}%"></i></div><small>${esc(T(s[3]))} · ${srcLink(s[2])}</small></div>`).join('')}</div>
     ${eduNote}
     <p class="sp-note">${T(['Бос орын іздегенде жоғарыдағы лауазым атауымен қарап, қала, ауысым, тәжірибе және жұмыс беруші ұсынған айлықты салыстыр.', 'Ищи по названиям должностей выше и сравнивай город, график, опыт и зарплату, указанную работодателем.', 'Search for the roles above and compare location, schedules, experience requirements, and advertised pay.'])} <a href="${L === 0 ? 'https://enbek.kz/kk' : 'https://enbek.kz/ru/search/vacancy'}" target="_blank" rel="noopener">Enbek.kz</a></p>
     <div class="sp-demand ${g.demand}"><div><small>${g.source?T(['Нені ескеру керек?','Что учитывать?','What to consider']):w('demand')}</small><b>${g.source?'':T(W.dem[g.demand])}</b></div><p>${esc(T(g.demandText))}</p></div></section>`;
@@ -125,7 +125,7 @@ body main:has(.sp-page){margin-left:0!important;width:100%;box-sizing:border-box
   const feeLink=(t,c)=>{
     const year=t[3]||2026
     const term=(['523','182'].includes(c)?' · 4 '+T(['жыл','года','years']):'')
-    return '<a href="'+esc(t[1])+'" rel="noopener" target="_blank">'+num(t[2][g.code])+' ₸ ↗</a><small>'+year+'–'+(year+1)+' · '+T(['1-курс, бір жылға','1 курс, за год','Year 1, annual'])+term+'</small>'
+    return num(t[2][g.code])+' ₸<small>'+year+'–'+(year+1)+' · '+T(['1-курс, бір жылға','1 курс, за год','Year 1, annual'])+term+'</small>'
   }
   const P = g.programList || PROGRAMS[g.code];
   const verifiedUniversities = evidence?.universities || {};
@@ -158,10 +158,9 @@ body main:has(.sp-page){margin-left:0!important;width:100%;box-sizing:border-box
   const feeOf = id => fees[id]?.[2][g.code] || Infinity;
   const describe = id => {
     const row = verifiedUniversities[id], more = P?.M[id], text = g.tuition?.[id];
-    if (!fees[id]?.[2][g.code] && text) used.add(text[1]);
     return {
       id, name: universityName(id), place: cityOf(id) || regOf(id), threshold: row?.[5], grants: grantsOf[id], programmes: programmesOf(id),
-      price: Number.isFinite(feeOf(id)) ? feeLink(fees[id], id) : text ? `${esc(T(text[0]))}<small>2026–2027 · ${srcLink(text[1])}</small>` : '',
+      price: Number.isFinite(feeOf(id)) ? feeLink(fees[id], id) : text ? `${esc(T(text[0]))}<small>2026–2027</small>` : '',
       dorm: row?.[3] ?? more?.[1], military: row?.[4] ?? more?.[2],
       site: row?.[2] || (more?.[3] ? 'https://' + more[3] : ''),
       profile: row ? `#/universities/${encodeURIComponent(id)}/${encodeURIComponent(g.code)}` : '',
@@ -183,15 +182,12 @@ body main:has(.sp-page){margin-left:0!important;width:100%;box-sizing:border-box
   const regionCount = {};
   for (const id of unis) regionCount[regOf(id)] = (regionCount[regOf(id)] || 0) + 1;
   const regs = Object.keys(regionCount).sort((a, b) => regionCount[b] - regionCount[a]);
-  const uniSources = [Object.keys(grantsOf).length ? srcLink('grants') : '',
-    sourceUniversities.length ? `<a href="${eduserLink(evidence)}" target="_blank" rel="noopener">EdUser</a>` : ''].filter(Boolean);
   const unisHtml = g.path && !unis.length ? `<section class="sp-sec" id="s7"><h2>${w('unis')}</h2>${programExamples(g)}</section>` : `${cardStyle}<section class="sp-sec" id="s7"><h2>${icon('house', 22)} ${T(['Қай университетте оқуға болады?', 'В каких вузах можно учиться?', 'Where can you study this?'])}</h2>
     <p class="sp-lead">${T([`Бұл мамандықты ${unis.length} оқу орны оқытады. Қалаңды таңда, балын, бағасын және бағдарламаларын салыстыр.`, `Учебных заведений с этой специальностью: ${unis.length}. Выбери город и сравни баллы, цены и программы.`, `Institutions offering this field: ${unis.length}. Pick a city and compare scores, prices and programmes.`])}</p>
     ${regs.length > 1 ? `<div class="sp-regs"><span class="sp-reglbl">${icon('map', 15)} ${w('region')}:</span><button class="sp-reg on" data-r="">${w('allReg')}</button>${regs.map(r => `<button class="sp-reg" data-r="${esc(r)}">${esc(r)} <small>${regionCount[r]}</small></button>`).join('')}</div>` : ''}
     ${Object.keys(orders).length > 1 && unis.length > 2 ? `<label class="uc-tools">${T(['Реті', 'Порядок', 'Order'])} <select id="uniOrder">${Object.entries(orders).map(([key, [title]]) => `<option value="${key}">${esc(T(title))}</option>`).join('')}</select></label>` : ''}
     <div class="uc-list" id="spUnis">${uniCards()}</div>
-    ${unis.length > FIRST ? `<button class="sp-more" id="spMore">${moreLabel()}</button>` : ''}
-    ${uniSources.length ? `<p class="sp-note">${T(['Қайдан алынды', 'Источники', 'Sources'])}: ${uniSources.join(' · ')}. ${T(['Телефон мен мекенжай — университеттердің өз сайтынан, 2026 жылғы желтоқсан.', 'Телефоны и адреса взяты с сайтов вузов в декабре 2026 года.', 'Phones and addresses come from the universities’ own websites, December 2026.'])}</p>` : ''}</section>`;
+    ${unis.length > FIRST ? `<button class="sp-more" id="spMore">${moreLabel()}</button>` : ''}</section>`;
 
   const grantScore = Object.entries(evidence?.scores?.GENERAL || {}).filter(([, score]) => score > 0).sort(([a], [b]) => b - a)[0];
   // Some ladders start with beginners' pay, which is not an average
@@ -203,7 +199,17 @@ body main:has(.sp-page){margin-left:0!important;width:100%;box-sizing:border-box
     [['Қайда оқытады', 'Где учат', 'Where it is taught'], unis.length ? T([`${unis.length} оқу орны`, `Учебных заведений: ${unis.length}`, `${unis.length} institutions`]) : '', regs.length > 1 ? T([`${regs.length} өңірде`, `регионов: ${regs.length}`, `${regs.length} regions`]) : ''],
   ].filter(([, value]) => value).map(([name, value, detail]) => `<div><dt>${T(name)}</dt><dd>${value}${detail ? `<small>${detail}</small>` : ''}</dd></div>`).join('');
 
-  const sources = `<details class="sp-sources"><summary>${w('sources')}</summary><ul>${sourceList.join('')}${[...used].filter((k) => SRC[k]).map((k) => `<li>${srcLink(k)}</li>`).join('')}</ul></details>`;
+  // Every source sits here, at the end of the page. Only pay keeps its links beside the numbers.
+  if (Object.keys(grantsOf).length) used.add('grants');
+  const feeSources = unis.flatMap(id => {
+    if (Number.isFinite(feeOf(id))) return [[universityName(id), fees[id][1]]];
+    const key = g.tuition?.[id]?.[1];
+    return SRC[key]?.[1] ? [[universityName(id), SRC[key][1]]] : [];
+  }).map(([name, href]) => [`${T(['Оқу ақысы', 'Стоимость', 'Tuition'])}: ${name}`, href]);
+  const sourceLinks = [...references, ...admissionSources(evidence, T, subjectLabel),
+    ...(g.path && !unis.length ? [[new URL(g.source).hostname, g.source]] : []), ...feeSources];
+  const sources = `<details class="sp-sources"><summary>${w('sources')}</summary><ul>${sourceLinks.map(([label, href]) => `<li><a href="${esc(href)}" target="_blank" rel="noopener">${esc(label)}</a></li>`).join('')}${[...used].filter(key => SRC[key]).map(key => `<li>${srcLink(key)}</li>`).join('')}
+    ${unis.length ? `<li>${T(['Телефон мен мекенжай: университеттердің өз сайты, 2026 жылғы желтоқсан', 'Телефоны и адреса: сайты вузов, декабрь 2026 года', 'Phones and addresses: the universities’ own websites, December 2026'])}</li>` : ''}</ul></details>`;
 
   app.innerHTML = `<div class="sp-page" style="--c1:${c1};--c2:${c2}"><a class="sp-back" href="#/specialties/${pageSession.getItem('bagytPair') === 'services' ? 'services' : g.paths?.find(x=>x===pageSession.getItem('bagytPair')) || g.path || ({ HF:'history-foreign', MI: 'math-informatics', MF: 'physics-math', BG: 'biology-geography' })[g.pair] || ''}">${w('back')}</a>
     ${hero}<dl class="sp-facts">${facts}</dl>${nav}${about}${work}${roles}${skills}${compare}${grants}${salary}${unisHtml}${sources}</div>`;

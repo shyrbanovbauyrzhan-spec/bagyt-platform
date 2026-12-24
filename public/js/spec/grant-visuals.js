@@ -50,7 +50,7 @@ export function grantCountChart(counts) {
   const max = Math.max(...years.map(([, count]) => count));
   return `<figure class="ad-grant-chart ad-count-chart"><figcaption>
     <strong>${tr(['Жалпы конкурс бойынша грант саны', 'Число грантов по общему конкурсу', 'Grants in the general competition'])}</strong>
-    <small>${tr(['Осы бағдарлама тобы бойынша EdUser жариялаған жылдар.', 'Годы с данными EdUser по этой группе программ.', 'Years with published EdUser data for this programme group.'])}</small>
+    <small>${tr(['Осы топ бойынша дерек бар жылдар.', 'Годы, за которые есть данные по этой группе.', 'Years with data for this programme group.'])}</small>
   </figcaption>${years.map(([year, count]) => `<div class="ad-count-row">
     <strong>${esc(year)}</strong><div class="ad-track"><i style="--fill:${count / max * 100}%"></i></div><b>${number(count)}</b>
   </div>`).join('')}</figure>`;
