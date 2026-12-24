@@ -84,7 +84,7 @@ export async function careerNames() {
 }
 /** Up to six careers the finished tests point to; [] when the answers give no clear direction. */
 export async function careerPicks(sb, userId) {
-  const [{ recommend }, { data, error }] = await withDeadline(Promise.all([import('./insight/recommend.js?v=81'),
+  const [{ recommend }, { data, error }] = await withDeadline(Promise.all([import('./insight/recommend.js?v=82'),
     sb.from('test_sessions').select('test_key,status,answers,result,completed_at').eq('user_id', userId).eq('status', 'completed').order('completed_at', { ascending: false })]), 20000);
   if (error) throw error;
   const latest = new Map();

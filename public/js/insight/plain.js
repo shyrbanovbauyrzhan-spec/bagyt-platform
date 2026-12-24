@@ -41,6 +41,6 @@ function english(resources) {
 export function loadPlain(resources) {
   const lang = getLang();
   return cache[lang] ||= (lang === 'en' ? Promise.resolve(withNames(english(resources), 2))
-    : Promise.all(lang === 'ru' ? [import('./plain-ru.js?v=68'), import('./stories-ru.js?v=72')] : [import('./plain-kk.js?v=81'), import('./stories-kk.js?v=81')])
+    : Promise.all(lang === 'ru' ? [import('./plain-ru.js?v=68'), import('./stories-ru.js?v=72')] : [import('./plain-kk.js?v=82'), import('./stories-kk.js?v=81')])
       .then(([texts, stories]) => ({ ...withNames(texts.default, lang === 'ru' ? 1 : 0), stories: stories.default }))).catch(error => { delete cache[lang]; throw error; });
 }

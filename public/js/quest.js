@@ -6,7 +6,7 @@ import { icon } from './art.js?v=39';
 import { myPet } from './avatar.js?v=81';
 import { act } from './pets.js?v=75';
 import { face } from './faces.js?v=75';
-import { ABOUT } from './tests/about-tests.js?v=81';
+import { ABOUT } from './tests/about-tests.js?v=82';
 
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
