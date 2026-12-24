@@ -7,12 +7,12 @@ import { fl } from './img.js?v=39';
 import { art } from './art.js?v=39';
 const TART = { anketa: ['map', 'ticket', '#5b8def', '#24499a'], types16: ['compass', 'shield', '#9b7ad8', '#3b2a6b'], gardner: ['globe', 'circle', '#6a5fd8', '#1b1f5c'], klimov: ['mountain', 'square', '#4caf7a', '#1f6f8b'], riasec: ['puzzle', 'hex', '#2fa7a0', '#175e6a'], egogram: ['mask', 'drop', '#e0607e', '#7a2a4b'], enneagram: ['star', 'star', '#3d4f9c', '#141b4d'], motivation: ['flame', 'drop', '#f08a3a', '#9a3a0c'], values: ['diamond', 'gem', '#3bb0c9', '#1d5f8a'], work_prefs: ['briefcase', 'square', '#7d8fa8', '#34465e'], qabilet: ['spark', 'circle', '#f4c765', '#b9841f'] };
 const tArt = (k, size) => { const a = TART[k] || ['star', 'circle', '#5b8def', '#24499a']; return art(a[0], { shape: a[1], c1: a[2], c2: a[3], size }); };
-import { CHARACTERS, avatarHtml, journey, lightFlame, pickerHtml, setCharacter, visitToday } from './avatar.js?v=70';
+import { CHARACTERS, THINGS, avatarHtml, gamesWon, hasThing, journey, lightFlame, loadOutfit, pickerHtml, setCharacter, visitToday, wearThing, winGame } from './avatar.js?v=75';
 import { coverOf, storyImage, workScene } from './test-stories.js?v=39';
 let testsReady;
 let testResources;
 async function loadTestResources() {
-  testsReady ??= import('./test-resources.js?v=74').catch(error => {
+  testsReady ??= import('./test-resources.js?v=75').catch(error => {
     testsReady = undefined;
     throw error;
   });
@@ -33,6 +33,8 @@ const state = { session: null, me: null, chatTimer: null, quest: null };
 // ---------------------------------------------------------------- icons
 const I = {
   home: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  map: '<path d="M5 19c7 0 3-7 8-7s5-7 6-7"/><circle cx="5" cy="19" r="2"/><path d="M19 2v3"/><circle cx="19" cy="5" r="2"/>',
+  puzzle: '<rect x="2" y="7" width="20" height="11" rx="5.5"/><path d="M7 10.500v4M5 12.500h4M15.500 11.500h.01M18 14h.01"/>',
   brain: '<path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1V5a2 2 0 0 0-3-1zm6 0a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1"/>',
   case: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/>',
   uni: '<path d="M3 10l9-6 9 6M5 10v8m4-8v8m6-8v8m4-8v8M3 20h18"/>',
@@ -51,11 +53,13 @@ function navItems() {
   const r = state.me?.role;
   const items = [
     ['#/', 'home', t('nav_home')],
+    ...(countsDays() ? [['#/road', 'map', tr(['Жол картасы', 'Карта пути', 'Road map'])]] : []),
     ['#/tests', 'brain', t('nav_tests')],
     ['#/specialties', 'case', t('nav_specialties')],
     ['#/universities', 'uni', t('nav_universities')],
     ['#/applicant', 'uni', tr(['Талапкер', 'Абитуриент', 'Applicants'])],
     ['#/grants', 'chart', t('nav_grants')],
+    ['#/games', 'puzzle', tr(['Ойындар', 'Игры', 'Games'])],
   ];
   if (state.me) {
     items.push(['#/chat', 'chat', t('nav_chat')]);
@@ -71,7 +75,9 @@ function renderShell() {
   const active = (h) => (h === '#/' ? here === '#/' || here === '' : here.startsWith(h));
   $('#nav').innerHTML = navItems().map(([h, ic, label]) =>
     `<a href="${h}" class="${active(h) ? 'active' : ''}" data-tip="${label}">${icon(ic)}<span>${label}</span></a>`).join('');
-  $('#mobile-nav').innerHTML = navItems().filter((x) => ['home', 'brain', 'chat', 'user', 'case'].includes(x[1])).slice(0, 4)
+  // A student with a counsellor needs the chat at hand; the others need their account.
+  const onPhone = !countsDays() ? ['home', 'brain', 'chat', 'case'] : ['home', 'map', 'brain', 'case', state.me.counselor_id ? 'chat' : 'user'];
+  $('#mobile-nav').innerHTML = navItems().filter((x) => onPhone.includes(x[1]))
     .map(([h, ic, label]) => `<a href="${h}" class="${active(h) ? 'active' : ''}">${icon(ic, 20)}<span>${label}</span></a>`).join('');
   $('#brand-sub').textContent = t('brand_sub');
   $('#search').placeholder = t('search_ph');
@@ -94,7 +100,7 @@ const fail = (e) => { console.error(e); toast(t('error') + (e?.message ? ': ' + 
 // Students and adults have a companion with a flame; counsellors and admins do not.
 const countsDays = () => state.me?.consent_at && ['student', 'adult'].includes(state.me.role);
 const onHome = () => ['', '#/', '#/home'].includes(location.hash);
-const countToday = () => { if (countsDays()) visitToday(sb, state.me.id, () => { if (onHome()) route(); }); };
+const countToday = () => { if (countsDays()) visitToday(sb, state.me.id, () => { if (onHome() || location.hash === '#/road/bag') route(); }); };
 
 async function loadMe() {
   if (!sb || !state.session) { state.me = null; return; }
@@ -147,11 +153,72 @@ async function myAccess() {
 const views = {};
 
 async function showLanding() {
-  const { landing } = await import('./landing.js?v=70');
+  const { landing } = await import('./landing.js?v=75');
   if (!onHome() || state.me) return;
   document.body.classList.add('landing');
   landing(app(), { onLang: (code) => { setLang(code); route(); } });
 }
+
+// Tasks came with a later migration, and a list that did not load must not hide the tests: both count as "no tasks".
+const myTasks = async (id) => (await sb.from('tasks').select('*').eq('student_id', id).order('created_at').order('id')).data || [];
+
+/** What the home page, the road map and the bag know about the student. sessions is null when the account did not answer. */
+async function studentRoad() {
+  const { id, role } = state.me;
+  const road = { userId: id, role, sessions: null, access: [], tasks: [], xp: 0 };
+  try {
+    const [{ data, error }, { data: av }, access, tasks] = await withDeadline(Promise.all([
+      sb.from('test_sessions').select('test_key,status,progress').eq('user_id', id),
+      sb.from('avatars').select('xp').eq('user_id', id).maybeSingle(),
+      myAccess(), myTasks(id).catch(() => []),
+    ]), 5000);
+    if (!error) Object.assign(road, { sessions: data || [], access, tasks, xp: av?.xp || 0 });
+  } catch { /* The pages stay usable without progress. */ }
+  return road;
+}
+
+async function showStudentHome() {
+  const { id, first_name: name } = state.me;
+  const hash = location.hash;
+  const [road, { studentHome }] = await Promise.all([studentRoad(), import('./student-home.js?v=75')]);
+  if (location.hash !== hash || state.me?.id !== id) return;
+  studentHome(app(), { ...road, name, onLight: () => lightFlame(sb, id) });
+}
+
+views.road = async (tab) => {
+  if (!countsDays()) { location.hash = state.me ? '#/' : '#/auth'; return; }
+  const { id } = state.me;
+  const hash = location.hash;
+  const [road, { roadMap, bag }] = await Promise.all([studentRoad(), withDeadline(import('./road.js?v=75'), 20000)]);
+  if (location.hash !== hash || state.me?.id !== id) return;
+  if (tab === 'bag') return bag(app(), road, (slot, thing) => wearThing(sb, id, slot, thing));
+  roadMap(app(), road, async (task, answer) => {
+    try {
+      const { error } = await withDeadline(sb.rpc('answer_task', { p_task: task, p_answer: answer }), 15000);
+      if (error) throw error;
+      toast(tr(['Жауабың жіберілді', 'Ответ отправлен', 'Your answer is sent']));
+      if (location.hash === hash) route();
+      return true;
+    } catch (error) { fail(error); return false; }
+  });
+};
+
+// Open to everyone, signed in or not.
+views.games = async (id) => {
+  const hash = location.hash;
+  const [{ GAME_LIST, gameMenu, playGame }, { roadTabs }] = await withDeadline(Promise.all([import('./games.js?v=75'), import('./road.js?v=75')]), 20000);
+  if (location.hash !== hash) return;
+  if (!countsDays()) loadOutfit(null);
+  if (GAME_LIST.some((game) => game.id === id)) {
+    return playGame(app(), id, (won) => {
+      const facts = () => ({ games: gamesWon().length }), before = facts();
+      winGame(sb, countsDays() ? state.me.id : null, won);
+      return THINGS.find((thing) => thing.after.games && !hasThing(thing, before) && hasThing(thing, facts()));
+    });
+  }
+  app().innerHTML = `${countsDays() ? roadTabs('games') : ''}<div class="page-head"><h1>${tr(['Ойнап ал', 'Отдохни и поиграй', 'Take a break and play'])}</h1><p class="muted">${tr(['Ойындар тест нәтижесіне әсер етпейді.', 'Игры не влияют на результаты тестов.', 'Games do not affect your test results.'])}</p></div><div id="games"></div>`;
+  gameMenu($('#games'), gamesWon());
+};
 
 views.home = async () => {
   if (!state.me) {
@@ -159,7 +226,8 @@ views.home = async () => {
     if (authStatus === 'loading' && preferences.getItem(ME_KEY)) return;
     return showLanding();
   }
-  let done = [], avXp = 0, access = [], sessions = null;
+  if (countsDays()) return showStudentHome();
+  let done = [], avXp = 0, access = [];
   const userId = state.me?.id;
   const homeHash = location.hash;
   if (userId) {
@@ -170,19 +238,10 @@ views.home = async () => {
         myAccess(),
       ]), 5000);
       done = (data || []).filter((s) => s.status === 'completed').map((s) => s.test_key);
-      sessions = data || [];
       avXp = av?.xp || 0;
       access = codes;
     } catch { /* The home page remains usable without progress totals. */ }
     if (location.hash !== homeHash || state.me?.id !== userId) return;
-  }
-  if (countsDays()) {
-    const { studentHome } = await import('./student-home.js?v=73');
-    if (!onHome() || state.me?.id !== userId) return;
-    return studentHome(app(), {
-      name: state.me.first_name, sessions, xp: avXp, role: state.me.role, access,
-      onLight: () => lightFlame(sb, userId),
-    });
   }
   const shown = visibleTests(state.me.role, access).map(test => test.key);
   const pct = Math.round(shown.filter(key => done.includes(key)).length / shown.length * 100);
@@ -802,7 +861,7 @@ views.test = async (key) => {
       if (!current()) return;
       state.quest = null;
       showResult(def, fin, finished && access.length ? testPath(role, access, finished.map((row) => row.test_key)) : null);
-      journey(Math.max(0, (count || 1) - 1), count || 1, xp, tr([def.title.kk, def.title.ru, def.title.en]));
+      journey(Math.max(0, (count || 1) - 1), count || 1, xp, tr([def.title.kk, def.title.ru, def.title.en]), key);
     },
   }), saver);
 };
@@ -919,7 +978,7 @@ views.specialties = async (mode, next, detail) => {
       return;
     }
   }
-  const { careerCatalog } = await import('./career-catalog60.js?v=61');
+  const { careerCatalog } = await import('./career-catalog60.js?v=75');
   const byInterest = mode === 'riasec';
   let result;
   if (byInterest && sb && state.me) {
@@ -1012,7 +1071,7 @@ views.counselor = async (sub, id) => {
   if (sub === 'student') return counselorStudent(id);
   const hash = location.hash;
   const tab = sub || 'students';
-  const tabs = [['students', t('c_students')], ['codes', t('c_codes')], ['diary', t('c_diary')]];
+  const tabs = [['students', t('c_students')], ['codes', t('c_codes')], ['tasks', tr(['Тапсырмалар', 'Задания', 'Tasks'])], ['diary', t('c_diary')]];
   const head = `<div class="page-head"><h1>${t('nav_counselor')}</h1></div>
     <nav class="tabs">${tabs.map(([k, l]) => `<a href="#/counselor/${k}" class="${k === tab ? 'active' : ''}">${l}</a>`).join('')}</nav>`;
 
@@ -1077,6 +1136,28 @@ views.counselor = async (sub, id) => {
     };
   }
 
+  if (tab === 'tasks') {
+    const [{ taskListHtml, bindTaskList, taskFormHtml, bindTaskForm }, students, classes, { data: tasks, error }] = await Promise.all([
+      import('./tasks.js?v=75'),
+      allRows(() => sb.from('profiles').select('id,first_name,last_initial,class_group_id').eq('counselor_id', me.id).eq('counselor_confirmed', true).order('first_name').order('id')),
+      sb.from('class_groups').select('id,name').eq('counselor_id', me.id).order('name'),
+      sb.from('tasks').select('*').eq('made_by', me.id).neq('status', 'done').order('answered_at', { ascending: true, nullsFirst: false }).limit(500)]);
+    if (hash !== location.hash) return;
+    if (error) throw error;
+    const missing = [...new Set(tasks.map((task) => task.student_id))].filter((id) => !students.some((s) => s.id === id));
+    const { data: others } = missing.length ? await sb.from('profiles').select('id,first_name,last_initial').in('id', missing.slice(0, 200)) : { data: [] };
+    if (hash !== location.hash) return;
+    const names = Object.fromEntries([...students, ...(others || [])].map((s) => [s.id, displayName(s)]));
+    const sent = tasks.filter((task) => task.status === 'sent'), open = tasks.filter((task) => task.status === 'open');
+    const block = (title, list) => `<section class="surface pad"><h2>${title} · ${list.length}</h2>${list.length ? taskListHtml(list, names) : `<p class="muted">${t('nothing_yet')}</p>`}</section>`;
+    app().innerHTML = `${head}${block(tr(['Жауабы келгендер', 'Есть ответы', 'Answers to read']), sent)}
+      <section class="surface pad">${students.length ? `<label>${tr(['Кімге', 'Кому', 'For whom'])} <select id="who"><option value="">${tr(['Барлық оқушыма', 'Всем моим ученикам', 'All my students'])} · ${students.length}</option>${(classes.data || []).map((g) => `<option value="${g.id}">${esc(g.name)} · ${students.filter((s) => s.class_group_id === g.id).length}</option>`).join('')}</select></label>${taskFormHtml(tr(['Жаңа тапсырма', 'Новое задание', 'New task']))}` : `<p class="muted">${tr(['Алдымен оқушыларыңызды шақырыңыз.', 'Сначала пригласите учеников.', 'Invite your students first.'])}</p>`}</section>
+      ${block(tr(['Орындап жүргендер', 'В работе', 'In progress']), open)}`;
+    const after = () => { if (hash === location.hash) route(); };
+    bindTaskList(app(), { sb, fail, after });
+    if (students.length) bindTaskForm($('.tk-form'), { sb, toast, fail, after, students: () => students.filter((s) => !$('#who').value || s.class_group_id === $('#who').value).map((s) => s.id) });
+  }
+
   if (tab === 'codes') {
     const [allCodes, { data: reqs }] = await Promise.all([
       allRows(() => sb.from('promo_codes').select('*').eq('owner_id', me.id).order('created_at', { ascending: false }).order('code')),
@@ -1135,13 +1216,14 @@ views.counselor = async (sub, id) => {
 
 async function counselorStudent(id) {
   const hash = location.hash;
-  const [{ data: s }, { data: sess }, { data: codes }, { data: unt }, { data: contact }] = await Promise.all([
-
+  const [{ data: s }, { data: sess }, { data: codes }, { data: unt }, { data: contact }, { data: tasks }, taskForms] = await Promise.all([
     sb.from('profiles').select('*').eq('id', id).maybeSingle(),
     sb.from('test_sessions').select('*').eq('user_id', id).order('started_at'),
     sb.from('promo_codes').select('*').eq('assigned_to', id),
     sb.from('unt_scores').select('*').eq('student_id', id).order('created_at', { ascending: false }),
     state.me.role === 'admin' ? sb.from('student_contacts').select('phone').eq('user_id', id).maybeSingle() : { data: null },
+    sb.from('tasks').select('*').eq('student_id', id).order('created_at', { ascending: false }),
+    import('./tasks.js?v=75'),
     loadTestResources()]);
   if (location.hash !== hash) return;
   if (!s) { app().innerHTML = `<p>${t('not_found')}</p>`; return; }
@@ -1151,6 +1233,8 @@ async function counselorStudent(id) {
   <div class="page-head"><h1>${displayName(s)}</h1><span class="badge">${s.grade ? s.grade + ' · ' : ''}${esc(s.school || '')} · ${esc(s.city || '')}</span></div>
   <p class="row"><a class="btn ghost" href="#/consultation/${encodeURIComponent(s.id)}">${consultationLabel()}</a>
     ${contact ? `<a class="btn ghost" href="tel:${esc(contact.phone)}">${tr(['Телефоны', 'Телефон', 'Phone'])}: ${esc(contact.phone)}</a>` : ''}</p>
+  ${tasks ? `<div class="grid2"><section class="surface pad">${taskForms.taskFormHtml(tr(['Тапсырма беру', 'Дать задание', 'Give a task']))}</section>
+    <section class="surface pad"><h2>${tr(['Тапсырмалары', 'Задания', 'Tasks'])} · ${tasks.length}</h2>${tasks.length ? taskForms.taskListHtml(tasks) : `<p class="muted">${tr(['Берілген тапсырма оқушының жол картасында шығады.', 'Задание появится на карте пути ученика.', 'A task appears on the student’s road map.'])}</p>`}</section></div>` : ''}
   <div class="grid2">
     <section class="surface pad"><h2>${t('c_give_access')}</h2>
       ${live.length ? `<ul class="list">${live.map((c) => `<li class="wrap"><b>${t('kind_' + c.kind)}</b><span class="muted">${untilDate(c.expires_at)}</span>
@@ -1229,6 +1313,11 @@ async function counselorStudent(id) {
     } catch (error) { fail(error); }
     finally { submit.disabled = false; }
   };
+  if (tasks) {
+    const after = () => { if (hash === location.hash) route(); };
+    taskForms.bindTaskForm($('.tk-form'), { sb, toast, fail, after, students: () => [id] });
+    taskForms.bindTaskList(app(), { sb, fail, after });
+  }
   app().querySelectorAll('[data-rs]').forEach((b) => (b.onclick = async () => {
     const { error } = await sb.rpc('allow_restart', { p_session: b.dataset.rs }); error ? fail(error) : route();
   }));
@@ -1360,12 +1449,15 @@ async function adminLinks() {
 
 async function adminLinkStudents(slug) {
   const hash = location.hash;
-  const students = await allRows(() => sb.rpc('admin_find_students', { p_query: '', p_slug: slug }));
+  const [students, { taskFormHtml, bindTaskForm }] = await Promise.all([
+    allRows(() => sb.rpc('admin_find_students', { p_query: '', p_slug: slug })), import('./tasks.js?v=75')]);
   if (hash !== location.hash) return;
   app().innerHTML = `<p><a class="link" href="#/admin/links">← ${t('back')}</a></p>
     <section class="surface pad"><div class="row between"><h2>${esc(students[0]?.link_name || '')} · ${students.length}</h2>
       ${students.length ? `<button class="btn small" id="csv">${tr(['Excel-ге жүктеу', 'Скачать для Excel', 'Download for Excel'])}</button>` : ''}</div>
-      ${students.length ? `<ul class="list">${students.map(studentRow).join('')}</ul>` : `<p class="muted">${t('nothing_yet')}</p>`}</section>`;
+      ${students.length ? `<ul class="list">${students.map(studentRow).join('')}</ul>` : `<p class="muted">${t('nothing_yet')}</p>`}</section>
+    ${students.length ? `<section class="surface pad">${taskFormHtml(tr([`Осы ${students.length} оқушының бәріне тапсырма`, `Задание для всех (${students.length})`, `A task for all ${students.length} students`]))}</section>` : ''}`;
+  if (students.length) bindTaskForm($('.tk-form'), { sb, toast, fail, students: () => students.map((s) => s.id) });
   if (students.length) $('#csv').onclick = async () => {
     let phones;
     try { phones = new Map((await allRows(() => sb.from('student_contacts').select('user_id,phone').order('user_id'))).map((c) => [c.user_id, c.phone])); }
@@ -1461,7 +1553,7 @@ async function route() {
   const view = views[name || 'home'] || views.home;
   const hash = location.hash;
   const isEducation = ['specialties','universities','applicant'].includes(name);
-  const isPublic = isEducation || ['', 'home'].includes(name);
+  const isPublic = isEducation || ['', 'home', 'games'].includes(name);
   if (!isPublic && authStatus !== 'ready') {
     const pending = authStatus === 'loading';
     app().innerHTML = `<section class="surface pad"><p role="status">${pending
@@ -1588,7 +1680,7 @@ async function startAuth() {
     console.warn(error);
   }
   const name = (location.hash || '#/').split('/')[1];
-  if (['specialties','universities','applicant'].includes(name) && !state.me) return;
+  if (['specialties','universities','applicant','games'].includes(name) && !state.me) return;
   if (['', 'home'].includes(name) && !state.me && document.body.classList.contains('landing')) return;
   route();
 }
@@ -1599,7 +1691,7 @@ window.addEventListener('load', () => setTimeout(async () => {
   if (navigator.connection?.saveData) return;
   try {
     await import('./university-directory.js?v=64');
-    await import('./career-catalog60.js?v=61');
+    await import('./career-catalog60.js?v=75');
     if (state.me) await loadTestResources();
   } catch { /* Each section loads its own files when it is opened. */ }
 }, 2500));

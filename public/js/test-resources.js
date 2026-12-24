@@ -1,4 +1,4 @@
-import { runQuest } from './quest.js?v=74';
+import { runQuest } from './quest.js?v=75';
 import { ANKETA } from './tests/anketa.js?v=39';
 import { TYPES16, PORTRAITS, AXES } from './tests/types16.js?v=68';
 import { GARDNER, INTEL, LEVEL_TEXT, levelOf, DEEP, portrait } from './tests/gardner.js?v=68';

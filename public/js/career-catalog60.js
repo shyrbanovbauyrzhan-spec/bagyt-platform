@@ -1,5 +1,6 @@
 import { compareNav } from './university-directory.js?v=64';
 import { additionalInterestProfiles } from './spec/interest-profiles.js';
+import { cards } from './spec/cards.js?v=75';
 import { pageSession } from './startup.js?v=46';
 import {added,pairs} from './spec/more.js?v=41';
 import {extended,hfPair} from './spec/extended.js?v=40';
@@ -62,6 +63,11 @@ const catalogFields = {
   environment: ['Қоршаған орта','Окружающая среда','Environment'],
 };
 
+const sectorColors = {
+  health: '#ffc9b3', psychology: '#ffc9b3', education: '#ffe0a0', languages: '#ffe0a0', society: '#ffe0a0', economy: '#ffe0a0',
+  culture: '#ffc4db', media: '#ffc4db', travel: '#ffc4db', it: '#c6e2ff', energy: '#c6e2ff', transport: '#c6e2ff', construction: '#c6e2ff', production: '#c6e2ff',
+  science: '#d6cfff', safety: '#d6cfff', environment: '#c0ecdc', land: '#c0ecdc',
+};
 
 const interestNames = {
   R: ['Практикалық жұмыс', 'Практическая работа', 'Practical work'],
@@ -149,36 +155,31 @@ export function careerCatalog(root, interestResult, resultMode, selection, group
   const lang = getLang();
   const interestMatch = interestRanking(interestResult);
   const queryMode = resultMode && interestMatch;
+  const sectors = Object.keys(catalogFields).map(key => [key, groups.filter(g => g[1] === key).length]).filter(([, count]) => count);
+  const plain = !filter && !queryMode;
+  const job = code => cards[code]?.[lang === 'ru' ? 1 : 0] || '';
+  const card = ([code, sector, interests, title]) => {
+    const reason = queryMode && interests.length === 2 ? [...interests].map(key => escape(tr(interestNames[key]))).join(' · ') : '';
+    return `<li><a href="#/specialties/${code}" style="--c:${sectorColors[sector] || '#ffe0a0'}"><img src="img/jobs/${code}.webp" width="320" height="256" alt="" loading="lazy" decoding="async"><i>${code}</i><b>${escape(tr(title))}</b>${lang === 'en' ? '' : `<small>${escape(job(code))}</small>`}${reason ? `<small>${reason}</small>` : ''}</a></li>`;
+  };
   root.innerHTML = `
     ${compareNav('#/specialties')}
-    <div class="page-head"><h1>${tr(['Мамандықтар', 'Профессии', 'Careers'])}</h1></div>
-    <section class="surface pad combo-sec">
-      <h2>${tr(['ҰБТ-дағы бейіндік пәндерің қандай?','Какие у тебя профильные предметы ЕНТ?','Which UNT profile subjects do you take?'])}</h2>
-      <p class="muted">${tr(['Комбинацияны таңда — төменде сол пәндермен түсуге болатын мамандықтар шығады.','Выбери комбинацию — ниже появятся специальности, куда можно поступить с этими предметами.','Pick a combination to see the specialties it opens.'])}</p>
-
-<style>
-.pairs45,#career-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:12px}
-#career-groups{grid-template-columns:repeat(2,minmax(0,1fr))}
-#career-list{scroll-margin-top:86px;margin-top:20px}
-.pairs45 a,#career-groups a{display:flex;align-items:center;gap:14px;min-height:58px;padding:14px 17px;border:1px solid #dae5f5;background:#f7faff;border-radius:15px;color:#153769;text-decoration:none;font-size:16px;font-weight:600;line-height:1.45;overflow-wrap:anywhere;transition:background .15s,border-color .15s}
-#career-groups a{background:white;min-height:76px;min-width:0}
-#career-groups .career-label{min-width:0}
-#career-groups small{display:block;font-weight:500;margin-top:3px}
-#career-groups .career-number{font-variant-numeric:tabular-nums;color:#315c93}
-#career-groups .career-code{flex:none;font:700 15px system-ui;color:#184dab;background:#e9f1ff;padding:8px;border-radius:9px}
-.pairs45 a:hover,#career-groups a:hover{border-color:#6497ed;background:#eff6ff}
-.pairs45 a[aria-current]{color:white;background:#194c9f;border-color:#194c9f}
-@media(max-width:680px){#career-groups{grid-template-columns:1fr}.pairs45{grid-template-columns:1fr 1fr;gap:8px}.pairs45 a{padding:12px 10px;font-size:14px}#career-groups a{padding:12px;font-size:15px;gap:10px}.career-listhead{flex-direction:column;align-items:stretch}.career-search{min-width:0;width:100%}}
-@media(max-width:370px){.pairs45{grid-template-columns:1fr}}
-</style>
-<nav class="pairs45">${[['',['Барлық мамандықтар','Все специальности','All specialties']],...COMBOS].filter(([id])=>!id||subjectPairs[id]?.groups.length).concat([['services', serviceTitle]]).map(([id,t])=>`<a href="${linkTo(id)}" ${filter===id?'aria-current="page"':''}>${tr(t)}</a>`).join('')}</nav>
+    <section class="cc-top${plain ? '' : ' slim'}">
+      <div><h1>${tr(['Кім бар екен, қара', 'Посмотри, кем можно стать', 'See who you could be'])}</h1>
+        <p>${tr([`${groups.length} бағыт. Таныс атауды ізде немесе кездейсоқ біреуін аш.`, `Направлений: ${groups.length}. Найди знакомое или открой случайное.`, `${groups.length} fields. Search for one you know or open a random one.`])}</p>
+        <label class="cc-search"><input id="career-query" type="search" enterkeyhint="search" autocomplete="off" aria-label="${tr(['Мамандық атауы немесе коды','Название или код','Name or code'])}" placeholder="${tr(['Мысалы, дәрігер','Например, врач','For example, B086'])}"></label></div>
+      ${plain ? `<div class="cc-pick"><div></div><button type="button" class="sh-btn">${tr(['Тағы біреуін аш', 'Открыть ещё одну', 'Open another'])}</button></div>` : ''}
     </section>
-    <section class="surface pad" id="career-list">
-      <div class="career-listhead"><h2>${filter === 'services' ? tr(serviceTitle) : filter && subjectPairs[filter] ? tr(subjectPairs[filter].title) : tr(['Барлық мамандықтар','Все специальности','All specialties'])}</h2>
-        <label class="career-search"><input id="career-query" type="text" enterkeyhint="search" autocomplete="off" placeholder="${tr(['Мамандық атауы немесе коды','Название или код','Name or code'])}"></label></div>
+    <section class="surface pad cc-pairs">
+      <h2>${tr(['ҰБТ-дағы бейіндік пәндерің қандай?','Какие у тебя профильные предметы ЕНТ?','Which UNT profile subjects do you take?'])}</h2>
+      <nav class="pairs45">${[['',['Барлық мамандықтар','Все специальности','All specialties']],...COMBOS].filter(([id])=>!id||subjectPairs[id]?.groups.length).concat([['services', serviceTitle]]).map(([id,t])=>`<a href="${linkTo(id)}" ${filter===id?'aria-current="page"':''}>${tr(t)}</a>`).join('')}</nav>
+    </section>
+    <section id="career-list" class="cc-list">
+      <h2>${filter === 'services' ? tr(serviceTitle) : filter && subjectPairs[filter] ? tr(subjectPairs[filter].title) : tr(['Барлық мамандықтар','Все специальности','All specialties'])}</h2>
+      ${queryMode ? `<p>${tr(['Қызығушылығыңа жақын мамандықтар алдымен тұр.','Сначала идут направления, близкие к твоим интересам.','Fields close to your interests come first.'])}</p>` : ''}
+      ${sectors.length > 1 ? `<div class="cc-fields" role="group" aria-label="${tr(['Сала', 'Сфера', 'Field'])}">${[['', groups.length], ...sectors].map(([key, count]) => `<button type="button" data-field="${key}" aria-pressed="${!key}">${key ? tr(catalogFields[key]) : tr(['Барлығы', 'Все', 'All'])} <small>${count}</small></button>`).join('')}</div>` : ''}
       <p id="career-count" class="muted small" aria-live="polite"></p>
-      ${queryMode ? `<p class="muted">${tr(['Қызығушылығыңа жақын жұмыс бағыттары алдымен шығады. Нәтижені мамандықтарды зерттеу үшін қолдан.','Сначала идут направления, близкие к твоим интересам. Используй список для знакомства с профессиями.','Directions close to your interests appear first. Use the list to explore careers.'])}</p>` : ''}
-      <ol id="career-groups" class="career-groups" style="list-style:none;margin:0;padding:0"></ol>
+      <ol id="career-groups"></ol>
 </section>`;
  const jump=()=>root.querySelector('#career-list')?.scrollIntoView({block:'start',behavior:matchMedia('(pointer: coarse), (prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'})
  root.querySelectorAll('.pairs45 a').forEach(el=>el.onclick=e=>{
@@ -194,26 +195,41 @@ export function careerCatalog(root, interestResult, resultMode, selection, group
     query.value = searchFromHeader;
     requestAnimationFrame(jump);
   }
-  const field = { value: '' };
+  let field = '';
   const grid = root.querySelector('#career-groups');
   const counter = root.querySelector('#career-count');
   const draw = () => {
     const term = query.value.trim().toLocaleLowerCase(lang).replace(/^в(?=\d)/, 'b');
-    const fields = groups.filter(([code, sector, interests, title]) =>
-      (!field.value || sector === field.value) &&
-      (!term || [code, ...title, ...(catalogFields[sector]||[])].some(value => value.toLocaleLowerCase(lang).includes(term))));
-    counter.textContent = `${tr(['Бағыттар', 'Направления', 'Fields'])} · ${fields.length}/${groups.length}`;
-    const codeOrder = (a, b) => a[0].localeCompare(b[0], 'en', { numeric: true });
+    const fields = groups.filter(([code, sector, , title]) =>
+      (!field || sector === field) &&
+      (!term || [code, ...title, ...(cards[code] || []), ...(catalogFields[sector]||[])].some(value => value.toLocaleLowerCase(lang).includes(term))));
+    counter.textContent = term || field ? tr([`${fields.length} мамандық табылды`, `Найдено: ${fields.length}`, `${fields.length} found`]) : '';
     fields.sort((a, b) => {
       const difference = queryMode ? (interestMatch(b[2]) ?? -1) - (interestMatch(a[2]) ?? -1) : 0;
-      return difference || codeOrder(a, b);
+      return difference || a[0].localeCompare(b[0], 'en', { numeric: true });
     });
-    grid.innerHTML = fields.map(([code,,interests,title], index) => {
-      const reason = queryMode && interests.length === 2
-        ? `<small>${[...interests].map(key => escape(tr(interestNames[key]))).join(' · ')}</small>` : '';
-      return `<li><a href="#/specialties/${code}"><span class="career-number" aria-hidden="true">${index + 1}.</span><span class="career-code">${code}</span><span class="career-label"><b>${escape(tr(title))}</b>${reason}</span></a></li>`;
-    }).join('') || `<li>${tr(['Ештеңе табылмады','Ничего не найдено','No matches'])}</li>`;
+    grid.innerHTML = fields.map(card).join('') || `<li>${tr(['Ештеңе табылмады. Басқа сөзбен іздеп көр.','Ничего не найдено. Попробуй другое слово.','No matches. Try another word.'])}</li>`;
   }
   query.oninput=draw
+  query.onkeydown = (event) => { if (event.key === 'Enter') { query.blur(); jump(); } };
+  root.querySelector('.cc-fields')?.addEventListener('click', ({ target }) => {
+    const button = target.closest('button');
+    if (!button) return;
+    field = button.dataset.field;
+    root.querySelectorAll('.cc-fields button').forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+    draw();
+  });
+  const pick = root.querySelector('.cc-pick');
+  if (pick) {
+    let last;
+    const another = () => {
+      let next;
+      do next = groups[Math.floor(Math.random() * groups.length)]; while (next === last);
+      last = next;
+      pick.firstElementChild.innerHTML = `<ol>${card(next).replace('loading="lazy" ', '')}</ol>`;
+    };
+    pick.querySelector('button').onclick = another;
+    another();
+  }
   draw()
 }
