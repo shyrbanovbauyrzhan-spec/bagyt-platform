@@ -1,7 +1,7 @@
 import { preferences, pageSession, withDeadline, loadSupabase } from './startup.js?v=46';
 import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=39';
 import { t, tr, getLang, setLang, TESTS } from './i18n.js?v=84';
-import { MAIN_TESTS, testName, canOpenTest, onlyQabilet, visibleTests, testQuestionCount, testPath } from './test-plan.js?v=85';
+import { MAIN_TESTS, testName, canOpenTest, isGuest, visibleTests, testQuestionCount, testPath } from './test-plan.js?v=85';
 import { isClean, NICK_RE } from './clean.js?v=39';
 import { fl } from './img.js?v=39';
 import { art } from './art.js?v=39';
@@ -415,9 +415,9 @@ views.q = async (code) => {
   if (!sb) return;
   const hash = location.hash, own = isStudentCode(code) ? cleanCode(code).replace(/^(.{4})/, '$1-') : String(code || '');
   if (signedInByCode() && state.session.user.email === cleanCode(own).toLowerCase() + CODE_MAIL) { location.hash = '#/tests'; return; }
-  const { qabiletJoin } = await import('./qabilet-codes.js?v=85');
+  const { personJoin } = await import('./qabilet-codes.js?v=85');
   if (hash !== location.hash) return;
-  await qabiletJoin(app(), own, { sb, me: state.me, here: () => hash === location.hash, preferences, withDeadline, cleanPhone, enterByCode });
+  await personJoin(app(), own, { sb, me: state.me, here: () => hash === location.hash, preferences, withDeadline, cleanPhone, enterByCode });
 };
 
 views.auth = async (givenCode) => {
@@ -765,7 +765,7 @@ views.consultation = async (studentId, draw) => {
     given?.length && given.every((c) => c.allowed_tests) ? given.flatMap((c) => c.allowed_tests) : null);
   if (location.hash !== hash || state.me?.id !== me.id) return;
   // From the random draw the way back leads to the draw: the student's own page shows the phone number.
-  const back = id === me.id ? '#/tests' : me.role === 'admin' && draw ? '#/admin/draw/' + encodeURIComponent(draw) : '#/counselor/student/' + encodeURIComponent(id);
+  const back = id === me.id ? '#/tests' : me.role === 'admin' && draw ? (draw === 'person' ? '#/admin/person' : '#/admin/draw/' + encodeURIComponent(draw)) : '#/counselor/student/' + encodeURIComponent(id);
   const download = `<button type="button" class="btn primary consultation-pdf">${tr(['Толық есепті PDF жүктеп алу', 'Скачать полный отчёт в PDF', 'Download the full report PDF'])}</button>`;
   app().innerHTML = `<div class="consultation"><p><a class="link" href="${back}">← ${t('back')}</a></p>
     <div class="page-head"><h1>${report.title}</h1><span class="badge">${displayName(owner)}</span></div>
@@ -798,15 +798,15 @@ views.tests = async () => {
     return `<${tag2} ${href ? `href="${href}"` : ''} class="test-card ${cls} t-${x.key} ${href ? 'go' : ''}">${storyImage(coverOf(x.key), 'test-cover')}<h3>${testName(x)}</h3><p>${tr(x.lead)}</p><small>${testQuestionCount(x)} ${t('questions')}</small><em>${tag}</em></${tag2}>`;
   };
   const tests = visibleTests(role, access);
-  const ownCode = access.find((c) => c.sign_in)?.code, alone = onlyQabilet(role, access);
+  const ownCode = access.find((c) => c.sign_in)?.code, guest = isGuest(role, access), alone = guest && tests.length === 1 && tests[0].key === 'qabilet';
   const path = testPath(role, access, (sessions || []).filter((s) => s.status === 'completed').map((s) => s.test_key));
   const primary = tests.filter(test => MAIN_TESTS.includes(test));
   const extra = tests.filter(test => !MAIN_TESTS.includes(test));
   app().innerHTML = `<div class="page-head"><h1>${t('tests_title')}</h1></div>
-    ${ownCode ? `<section class="surface pad own-code"><p>${alone ? tr(['Сіздің промокодыңыз', 'Ваш промокод', 'Your code']) : tr(['Сенің промокодың', 'Твой промокод', 'Your code'])}: <b>${esc(ownCode)}</b> <button type="button" class="btn small" id="own-copy">${t('copy')}</button></p>
-      <p class="muted">${alone ? tr(['Жазып алыңыз не скриншот жасаңыз. Бет жабылып қалса не басқа телефоннан кірсеңіз, осы кодпен жалғастырасыз.', 'Запишите его или сделайте скриншот. С ним вы продолжите, если страница закроется или сменится телефон.', 'Write it down or take a screenshot. You can continue with it on any device.']) : tr(['Жазып ал не скриншот жаса. Бет жабылып қалса не басқа телефоннан кірсең, осы кодпен жалғастырасың. Ешкімге берме.', 'Запиши его или сделай скриншот. С ним продолжишь, если страница закроется или сменится телефон. Никому не давай.', 'Write it down or take a screenshot. You can continue with it on any device. Do not share it.'])}</p></section>` : ''}
-    ${role === 'student' ? nextStep(path) : ''}
-    <p class="muted">${alone ? tr(['Тестті ашу үшін төмендегі суретті басыңыз. Жауаптарыңыз сақталып отырады.', 'Нажмите на карточку ниже, чтобы открыть тест. Ответы сохраняются.', 'Press the card below to open the test. Your answers are saved.']) : tests.length === 1 ? tr([
+    ${ownCode ? `<section class="surface pad own-code"><p>${guest ? tr(['Сіздің промокодыңыз', 'Ваш промокод', 'Your code']) : tr(['Сенің промокодың', 'Твой промокод', 'Your code'])}: <b>${esc(ownCode)}</b> <button type="button" class="btn small" id="own-copy">${t('copy')}</button></p>
+      <p class="muted">${guest ? tr(['Жазып алыңыз не скриншот жасаңыз. Бет жабылып қалса не басқа телефоннан кірсеңіз, осы кодпен жалғастырасыз.', 'Запишите его или сделайте скриншот. С ним вы продолжите, если страница закроется или сменится телефон.', 'Write it down or take a screenshot. You can continue with it on any device.']) : tr(['Жазып ал не скриншот жаса. Бет жабылып қалса не басқа телефоннан кірсең, осы кодпен жалғастырасың. Ешкімге берме.', 'Запиши его или сделай скриншот. С ним продолжишь, если страница закроется или сменится телефон. Никому не давай.', 'Write it down or take a screenshot. You can continue with it on any device. Do not share it.'])}</p></section>` : ''}
+    ${role === 'student' || (guest && !alone) ? nextStep(path) : ''}
+    <p class="muted">${guest ? tr(['Тестті ашу үшін төмендегі суретті басыңыз. Жауаптарыңыз сақталып отырады.', 'Нажмите на карточку ниже, чтобы открыть тест. Ответы сохраняются.', 'Press the card below to open the test. Your answers are saved.']) : tests.length === 1 ? tr([
       'Әзірге анкетаны толтыра бер. Қалған тесттерді профориентологың ашады.',
       'Анкета доступна. Остальные тесты появятся после выдачи доступа.',
       'The questionnaire is available. Other tests appear when access is granted.'
@@ -950,15 +950,17 @@ const PDF_LABEL = ['PDF жүктеп алу', 'Скачать PDF', 'Download PD
 /** After a result: the road so far and one clear button to the next test, or to the combined analysis at the end. */
 function nextStep(path) {
   const next = path.find((stop) => !stop.done), left = path.filter((stop) => !stop.done).length;
-  const only = path.length === 1, first = next && !path.some((stop) => stop.done);
-  const [title, href, label] = first ? [tr([`Анкетадан баста`, `Начни с теста «${testName(next.test)}»`, `Start with: ${testName(next.test)}`]), `#/test/${next.test.key}`, tr(['Бастау', 'Начать', 'Start'])]
+  if (!next && path.length === 1 && path[0].test.key !== 'anketa') return '';
+  const you = state.me?.role === 'adult';  // a guest is addressed politely
+  const only = path.length === 1 && !you, first = next && !path.some((stop) => stop.done);
+  const [title, href, label] = first ? [tr([you ? `Алғашқы тест: ${testName(next.test)}` : `Анкетадан баста`, `${you ? 'Начните' : 'Начни'} с теста «${testName(next.test)}»`, `Start with: ${testName(next.test)}`]), `#/test/${next.test.key}`, tr(['Бастау', 'Начать', 'Start'])]
     : next ? [tr([`Келесі тест: ${testName(next.test)}`, `Следующий тест: ${testName(next.test)}`, `Next test: ${testName(next.test)}`]), `#/test/${next.test.key}`,
     tr(['Келесі тестке өту', 'Перейти к следующему тесту', 'Go to the next test'])]
     : only ? [tr(['Анкета дайын', 'Анкета готова', 'The questionnaire is done']), '#/cabinet', tr(['Промокодты енгізу', 'Ввести промокод', 'Enter a promo code'])]
-    : [tr(['Бәрін бітірдің! Ортақ талдауың дайын', 'Всё пройдено! Общий анализ готов', 'All done! Your combined analysis is ready']), '#/consultation', tr(['Ортақ талдауды ашу', 'Открыть общий анализ', 'Open the combined analysis'])];
+    : [tr([you ? 'Бәрін бітірдіңіз! Толық профиліңіз дайын' : 'Бәрін бітірдің! Ортақ талдауың дайын', 'Всё пройдено! Общий анализ готов', 'All done! Your combined analysis is ready']), '#/consultation', tr(['Ортақ талдауды ашу', 'Открыть общий анализ', 'Open the combined analysis'])];
   const lead = next ? tr([`${testQuestionCount(next.test)} сұрақ. Барлығы ${left} тест қалды, соңында ортақ талдау ашылады.`, `Вопросов: ${testQuestionCount(next.test)}. Осталось тестов: ${left}, в конце откроется общий анализ.`, `${testQuestionCount(next.test)} questions. Tests left: ${left}, then the combined analysis opens.`])
     : only ? tr(['Қалған тесттер промокодпен ашылады.', 'Остальные тесты откроются по промокоду.', 'The other tests open with a promo code.'])
-    : tr(['Онда сенің портретің, саған жақын бағыттар мен мамандықтар бар.', 'Там твой портрет, близкие направления и профессии.', 'It has your portrait, directions and careers.']);
+    : tr([you ? 'Онда портретіңіз, сізге жақын бағыттар мен мамандықтар бар.' : 'Онда сенің портретің, саған жақын бағыттар мен мамандықтар бар.', you ? 'Там ваш портрет, близкие направления и профессии.' : 'Там твой портрет, близкие направления и профессии.', 'It has your portrait, directions and careers.']);
   return `<section class="next-step"><ol>${path.map((stop, index) => `<li class="${stop.done ? 'done' : stop === next ? 'now' : ''}"><i>${stop.done ? '✓' : index + 1}</i><span>${testName(stop.test)}</span></li>`).join('')}</ol>
     <h2>${title}</h2><p>${lead}</p><a class="btn primary" href="${href}">${label} →</a></section>`;
 }
@@ -1426,7 +1428,7 @@ async function allRows(query) {
 }
 
 const adminHead = (tab) => `<div class="page-head"><h1>${t('nav_admin')}</h1></div>
-  <nav class="tabs">${[['', tr(['Жалпы', 'Общее', 'Overview'])], ['find', tr(['Оқушыны іздеу', 'Найти ученика', 'Find a student'])], ['links', tr(['Сілтеме мен промокод', 'Ссылки и промокоды', 'Links and codes'])], ['qabilet', tr(['QABILET промокодтары', 'Промокоды QABILET', 'QABILET codes'])]]
+  <nav class="tabs">${[['', tr(['Жалпы', 'Общее', 'Overview'])], ['find', tr(['Оқушыны іздеу', 'Найти ученика', 'Find a student'])], ['links', tr(['Сілтеме мен промокод', 'Ссылки и промокоды', 'Links and codes'])], ['qabilet', tr(['QABILET промокодтары', 'Промокоды QABILET', 'QABILET codes'])], ['person', tr(['Жеке промокод', 'Личный промокод', 'Personal codes'])]]
     .map(([key, label]) => `<a href="#/admin${key && '/' + key}" class="${key === tab ? 'active' : ''}">${label}</a>`).join('')}</nav>`;
 
 // Search by name. Starts empty on purpose: the page may be on air.
@@ -1685,11 +1687,11 @@ async function adminDraw(slug) {
     load: () => allRows(() => sb.rpc('admin_find_students', { p_query: '', p_slug: slug })) });
 }
 
-async function adminQabilet() {
+async function adminCodes(mode) {
   const hash = location.hash;
-  const { qabiletAdmin } = await import('./qabilet-codes.js?v=85');
+  const { codesAdmin } = await import('./qabilet-codes.js?v=85');
   if (hash !== location.hash) return;
-  await qabiletAdmin(app(), { sb, toast, fail, allRows, fmtDate, days: DAYS, head: adminHead('qabilet'), refreshButton: refreshButton(), bindRefresh, deleteButton, askDeleteCode, here: () => hash === location.hash });
+  await codesAdmin(app(), mode, { sb, toast, fail, allRows, fmtDate, days: DAYS, head: adminHead(mode), refreshButton: refreshButton(), bindRefresh, deleteButton, askDeleteCode, here: () => hash === location.hash });
 }
 
 async function adminQabiletResult(id) {
@@ -1724,7 +1726,8 @@ views.admin = async (sub, id) => {
   if (sub === 'links') return adminLinks();
   if (sub === 'link') return adminLinkStudents(id);
   if (sub === 'draw') return adminDraw(id);
-  if (sub === 'qabilet') return id ? adminQabiletResult(id) : adminQabilet();
+  if (sub === 'qabilet') return id ? adminQabiletResult(id) : adminCodes('qabilet');
+  if (sub === 'person') return adminCodes('person');
   // Supabase returns at most 1000 rows at a time, so long lists are read page by page.
   const [people, { data: reqs }, codes] = await Promise.all([
     allRows(() => sb.from('profiles').select('*').order('created_at', { ascending: false }).order('id')),
@@ -1770,7 +1773,7 @@ views.admin = async (sub, id) => {
       <td><a class="btn small" href="#/admin/counselor/${c.id}">${t('open')}</a> <a class="btn small ghost" href="#/chat/${c.id}">${icon('chat', 16)}</a></td></tr>`).join('')}
   </tbody></table></section><div id="admin-pass-place" style="margin-block:16px"></div>`;
   adminPasswordForm($('#admin-pass-place'));
-  import('./qabilet-codes.js?v=85').then(({ qabiletEntry }) => { const place = $('#qabilet-entry'); if (place) return qabiletEntry(place, { sb, allRows }); }).catch(console.warn);
+  import('./qabilet-codes.js?v=85').then(({ codesEntry }) => { const place = $('#qabilet-entry'); if (place) return codesEntry(place, { sb, allRows }); }).catch(console.warn);
   app().querySelectorAll('[data-ap]').forEach((b) => (b.onclick = async () => {
     const r = reqs.find((x) => x.id === b.dataset.ap);
     const { error } = await sb.rpc('admin_issue_codes', { p_counselor: r.counselor_id, p_kind: r.kind, p_qty: r.quantity, p_request: r.id });

@@ -11,12 +11,12 @@ export const testName = test => tr(test.key === 'types16'
 // Tests that public.has_test_access() opens with any test code. Keep in step with supabase/*.sql.
 const OPEN_WITH_ANY_CODE = ['anketa', 'riasec', 'personality', 'types16', 'gardner'];
 
-/** An adult who came by a QABILET code sees that test alone, without the students' questionnaire. */
-export const onlyQabilet = (role, codes) => role === 'adult' && codes.length > 0 && codes.every(code => code.kind === 'qabilet' && code.sign_in);
+/** An adult who came by a code of their own (#/q/CODE) sees only the tests of that code, without the students' order. */
+export const isGuest = (role, codes) => role === 'adult' && codes.some(code => code.sign_in);
 
 export function canOpenTest(role, codes, key) {
   if (role === 'admin') return true;
-  if (key === 'anketa') return !onlyQabilet(role, codes);
+  if (key === 'anketa') return !isGuest(role, codes) || codes.some(code => code.allowed_tests?.includes(key));
   // QABILET opens with a code of its own or with a group link that names it.
   if (key === 'qabilet' && codes.some(code => code.kind === 'tests' && code.expanded_test_scope === true && code.allowed_tests?.includes(key))) return true;
   const kind = key === 'qabilet' ? 'qabilet' : 'tests';
