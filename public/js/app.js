@@ -1034,7 +1034,7 @@ views.specialties = async (mode, next, detail) => {
       return;
     }
   }
-  const { careerCatalog } = await import('./career-catalog60.js?v=75');
+  const { careerCatalog } = await import('./career-catalog60.js?v=77');
   const byInterest = mode === 'riasec';
   let result;
   if (byInterest && sb && state.me) {
@@ -1049,17 +1049,17 @@ views.specialties = async (mode, next, detail) => {
 };
 views.universities = async (id, group) => {
   const hash = location.hash;
-  const { showUniversities } = await import('./university-directory.js?v=75');
+  const { showUniversities } = await import('./university-directory.js?v=77');
   if (hash === location.hash) await showUniversities(app(), id, group);
 };
 views.applicant = async () => {
   const hash = location.hash;
-  const { showApplicant } = await import('./applicant.js?v=76');
+  const { showApplicant } = await import('./applicant.js?v=77');
   if (hash === location.hash) showApplicant(app());
 };
 views.grants = async () => {
   const hash = location.hash;
-  const { showGrants } = await import('./grants.js?v=76');
+  const { showGrants } = await import('./grants.js?v=77');
   if (hash === location.hash) showGrants(app());
 };
 
@@ -1849,8 +1849,8 @@ startAuth();
 window.addEventListener('load', () => setTimeout(async () => {
   if (navigator.connection?.saveData) return;
   try {
-    await import('./university-directory.js?v=75');
-    await import('./career-catalog60.js?v=75');
+    await import('./university-directory.js?v=77');
+    await import('./career-catalog60.js?v=77');
     if (state.me) await loadTestResources();
   } catch { /* Each section loads its own files when it is opened. */ }
 }, 2500));
