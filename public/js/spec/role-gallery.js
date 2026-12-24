@@ -70,7 +70,7 @@ const photo=rail.children[pos].firstElementChild
  app.querySelectorAll('[data-zoom],[data-step],[data-close],[data-job]').forEach(b=>b.onclick=()=>{
  if(b.hasAttribute('data-zoom')){show(+b.dataset.zoom);if(typeof d.showModal==='function')d.showModal();else d.setAttribute('open','')}
  else if(b.dataset.step)show(pos+Number(b.dataset.step))
- else {if(typeof d.close==='function')d.close();else d.removeAttribute('open');if(b.hasAttribute('data-job'))app.querySelector('#job42-'+pos).scrollIntoView({block:'center'})}
+ else {if(typeof d.close==='function')d.close();else d.removeAttribute('open');if(b.hasAttribute('data-job')){const job=app.querySelector('#job42-'+pos);if(job.tagName==='DETAILS')job.open=true;job.scrollIntoView({block:job.open?'start':'center'})}}
  })
  d.onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight')show(pos+(e.key==='ArrowLeft'?-1:1))}
 }

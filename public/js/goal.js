@@ -96,7 +96,7 @@ const file = (path) => { if (!files.has(path)) files.set(path, withDeadline(fetc
 /** What the pages of the profession say that a step needs: a small task to try, or last year's lowest grant score. */
 export async function stepFacts(code, step) {
   if (step === 'day') {
-    const profile = getLang() === 'en' ? null : (await file(`./js/spec/profiles/${code}.json?v=75`))?.[getLang()];
+    const profile = getLang() === 'en' ? null : (await file(`./js/spec/profiles/${code}.json?v=77`))?.[getLang()];
     return { task: profile?.exercise || '', example: profile?.example || '' };
   }
   if (step === 'unt') return { score: (await file('./js/spec/career-index.json?v=75'))?.[code]?.score || null };

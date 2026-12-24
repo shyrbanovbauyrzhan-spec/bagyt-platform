@@ -8,7 +8,7 @@ import { art } from './art.js?v=39';
 const TART = { anketa: ['map', 'ticket', '#5b8def', '#24499a'], types16: ['compass', 'shield', '#9b7ad8', '#3b2a6b'], gardner: ['globe', 'circle', '#6a5fd8', '#1b1f5c'], klimov: ['mountain', 'square', '#4caf7a', '#1f6f8b'], riasec: ['puzzle', 'hex', '#2fa7a0', '#175e6a'], egogram: ['mask', 'drop', '#e0607e', '#7a2a4b'], enneagram: ['star', 'star', '#3d4f9c', '#141b4d'], motivation: ['flame', 'drop', '#f08a3a', '#9a3a0c'], values: ['diamond', 'gem', '#3bb0c9', '#1d5f8a'], work_prefs: ['briefcase', 'square', '#7d8fa8', '#34465e'], qabilet: ['spark', 'circle', '#f4c765', '#b9841f'] };
 const tArt = (k, size) => { const a = TART[k] || ['star', 'circle', '#5b8def', '#24499a']; return art(a[0], { shape: a[1], c1: a[2], c2: a[3], size }); };
 import { CHARACTERS, THINGS, avatarHtml, gamesWon, hasThing, journey, lightFlame, loadOutfit, pickerHtml, setCharacter, visitToday, wearThing, winGame } from './avatar.js?v=75';
-import { careerNames, careerPicks, cleanGoal, goalBar, goalHtml, loadGoal, saveGoal } from './goal.js?v=76';
+import { careerNames, careerPicks, cleanGoal, goalBar, goalHtml, loadGoal, saveGoal } from './goal.js?v=77';
 import { coverOf, storyImage, workScene } from './test-stories.js?v=39';
 let testsReady;
 let testResources;
@@ -185,7 +185,7 @@ async function studentRoad() {
 async function showStudentHome() {
   const { id, first_name: name } = state.me;
   const hash = location.hash;
-  const [road, { studentHome }] = await Promise.all([studentRoad(), import('./student-home.js?v=76')]);
+  const [road, { studentHome }] = await Promise.all([studentRoad(), import('./student-home.js?v=77')]);
   if (location.hash !== hash || state.me?.id !== id) return;
   studentHome(app(), { ...road, name, onLight: () => lightFlame(sb, id) });
 }
@@ -194,7 +194,7 @@ views.road = async (tab) => {
   if (!countsDays()) { location.hash = state.me ? '#/' : '#/auth'; return; }
   const { id } = state.me;
   const hash = location.hash;
-  const [road, { roadMap, bag }] = await Promise.all([studentRoad(), withDeadline(import('./road.js?v=76'), 20000)]);
+  const [road, { roadMap, bag }] = await Promise.all([studentRoad(), withDeadline(import('./road.js?v=77'), 20000)]);
   if (location.hash !== hash || state.me?.id !== id) return;
   if (tab === 'bag') return bag(app(), road, (slot, thing) => wearThing(sb, id, slot, thing));
   const onGoal = (goal, walk) => { saveGoal(sb, id, goal); if (walk && location.hash === hash) route(); };
@@ -212,7 +212,7 @@ views.road = async (tab) => {
 // Open to everyone, signed in or not.
 views.games = async (id) => {
   const hash = location.hash;
-  const [{ GAME_LIST, gameMenu, playGame }, { roadTabs }] = await withDeadline(Promise.all([import('./games.js?v=75'), import('./road.js?v=76')]), 20000);
+  const [{ GAME_LIST, gameMenu, playGame }, { roadTabs }] = await withDeadline(Promise.all([import('./games.js?v=75'), import('./road.js?v=77')]), 20000);
   if (location.hash !== hash) return;
   if (!countsDays()) loadOutfit(null);
   if (GAME_LIST.some((game) => game.id === id)) {
@@ -233,7 +233,7 @@ views.home = async () => {
     return showLanding();
   }
   if (countsDays()) return showStudentHome();
-  const { staffHome } = await import('./student-home.js?v=76');
+  const { staffHome } = await import('./student-home.js?v=77');
   if (onHome() && state.me) staffHome(app(), { name: state.me.first_name, role: state.me.role });
 };
 
@@ -735,7 +735,7 @@ views.consultation = async (studentId, draw) => {
       id === me.id ? { data: me } : sb.from('profiles').select('id,first_name,last_initial,counselor_id,counselor_confirmed').eq('id', id).maybeSingle(),
       sb.from('test_sessions').select('test_key,status,result,answers,completed_at').eq('user_id', id).eq('status', 'completed').order('completed_at', { ascending: false }),
       loadTestResources(),
-      import('./insight/report.js?v=75'), import('./insight/blocks.js?v=72'), import('./insight/share-card.js?v=72'),
+      import('./insight/report.js?v=77'), import('./insight/blocks.js?v=72'), import('./insight/share-card.js?v=72'),
       sb.from('promo_codes').select('allowed_tests').eq('assigned_to', id).eq('kind', 'tests'),
     ]), 20000);
   if (location.hash !== hash || state.me?.id !== me.id) return;
@@ -989,7 +989,7 @@ function bindRetake() {
 /** `known` is the road of tests when the caller has it already, which saves two requests. */
 async function showResult(def, sess, known) {
   const hash = location.hash, owner = state.me;
-  const [{ testReport }, { sectionHtml, bindReport }] = await withDeadline(Promise.all([import('./insight/report.js?v=75'), import('./insight/blocks.js?v=72')]), 20000);
+  const [{ testReport }, { sectionHtml, bindReport }] = await withDeadline(Promise.all([import('./insight/report.js?v=77'), import('./insight/blocks.js?v=72')]), 20000);
   const [report, path] = await Promise.all([testReport(def.key, sess, testResources, owner), known || loadPath(def.key)]);
   const step = path ? nextStep(path) : '';
   if (location.hash !== hash || state.me?.id !== owner.id) return;
@@ -1008,12 +1008,12 @@ async function showResult(def, sess, known) {
 views.specialties = async (mode, next, detail) => {
   const hash = location.hash;
   if (/^BM?\d{3}$/.test(mode || '')) {
-    const { specGroups, specPage } = await import('./spec/view.js?v=75');
+    const { specGroups, specPage } = await import('./spec/view.js?v=77');
     if (hash !== location.hash) return;
     if (specGroups().some(group => group.code === mode)) {
       const lang = getLang();
       const [profiles, response, maxima, counts] = await Promise.all([
-        lang === 'en' ? null : withDeadline(fetch(`./js/spec/profiles/${mode}.json?v=75`).then(response =>
+        lang === 'en' ? null : withDeadline(fetch(`./js/spec/profiles/${mode}.json?v=77`).then(response =>
           response.ok ? response.json() : null), 6000).catch(() => null),
         withDeadline(fetch(`./js/spec/eduser/${mode}.json?v=75`).then(response =>
           response.ok ? response.json() : null), 2500).catch(() => null),

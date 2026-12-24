@@ -1,7 +1,7 @@
 import { pageSession } from '../startup.js?v=46';
 import directory from './directory43.js'
-import { bindGallery } from './role-gallery.js';
-import { profileSections } from './profile-page.js?v=75';
+import { bindGallery } from './role-gallery.js?v=77';
+import { profileSections } from './profile-page.js?v=77';
 import {fees,arts} from './fees43.js?v=75'
 import { universityInfo, cityRu } from './university-info.js';
 import { universityCard, cardStyle } from './university-cards.js';
@@ -40,7 +40,7 @@ const REGIONS_RU = Object.fromEntries(Object.entries(REGIONS_KK).map(([ru, kk]) 
 
 const W = {
   back: ['← Мамандықтар', '← Специальности', '← Specialties'],
-  nav: [['Мамандық', 'Специальность', 'About'], ['Кім боласың', 'Кем станешь', 'Careers'], ['Не істейді', 'Что делает', 'Work'], ['Не үйренесің', 'Чему учат', 'What you study'], ['Айлық және жұмыс', 'Зарплата и вакансии', 'Pay and jobs'], ['Грант', 'Гранты', 'Grants'], ['Квоталар', 'Квоты', 'Quotas'], ['Университеттер', 'Вузы', 'Universities']],
+  nav: [['Мамандық', 'Специальность', 'About'], ['Кім боласың', 'Кем станешь', 'Careers'], ['Не істейді', 'Что делает', 'Work'], ['Не үйренесің', 'Чему учат', 'What you study'], ['Айлық және жұмыс', 'Зарплата и вакансии', 'Pay and jobs'], ['Грант', 'Гранты', 'Grants'], ['Квоталар', 'Квоты', 'Quotas'], ['Университеттер', 'Вузы', 'Universities'], [], ['Дағдылар', 'Навыки', 'Skills']],
   what: ['Бұл қандай мамандық?', 'Что это за специальность?', 'What is this specialty?'],
   study: ['Университетте не оқисың', 'Что изучают в вузе', 'What you study'],
   who: ['Кім болып жұмыс істей аласың?', 'Кем можно работать?', 'Who can you become?'],
@@ -83,7 +83,7 @@ export async function specPage(app, code, evidence = null, profile = null, maxim
   const route = location.hash;
   const { gallery, about, roles, work, skills, compare = '', references, tagline } = profile
     ? profileSections(profile, T, w, esc, code => T(GROUPS.find(group => group.code === code)?.name || code))
-    : (await import('./guide43.js?v=67')).guide(g, GROUPS, L, T, w, esc, null);
+    : (await import('./guide43.js?v=77')).guide(g, GROUPS, L, T, w, esc, null);
   if (route !== location.hash) return;
   const hero = `<style>
 .sp-page .sp-dirs{grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))}
@@ -108,7 +108,7 @@ body main:has(.sp-page){margin-left:0!important;width:100%;box-sizing:border-box
 }</style><section class="sp-hero2">
     <div class="sp-hero-txt"><span class="sp-chip">${g.code} · ${esc(T(g.path ? pairs[g.paths.find(x=>x===pageSession.getItem("bagytPair"))||g.path] : g.pair==='HF'?hfPair:PAIRS[g.pair]))}</span><h1>${esc(T(g.name))}</h1><p>${tagline ? esc(tagline) : g.code==='B056'?T(['Қозғалыс, күш және беріктік','Движение, силы и прочность','Motion, forces and strength']):g.path?esc(T(g.roles[0][1])):esc(T(g.tag))}</p></div>
     ${gallery}</section>`;
-  const nav = `<nav class="sp-nav">${[0, 2, 1, 3, 5, 4, 7].map(i => `<a href="#" data-go="s${i}">${esc(T(W.nav[i]))}</a>`).join('')}</nav>`;
+  const nav = `<nav class="sp-nav">${[0, 2, 1, ...(profile ? [9] : []), 3, 5, 4, 7].map(i => `<a href="#" data-go="s${i}">${esc(T(W.nav[i]))}</a>`).join('')}</nav>`;
 
   const subjectLabel = g.path ? g.paths.map(path => T(pairs[path])).join(' / ') : T(g.pair === 'HF' ? hfPair : PAIRS[g.pair]);
   let eduNote = '';
