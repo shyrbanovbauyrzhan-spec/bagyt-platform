@@ -1,4 +1,4 @@
-import { TESTS, tr } from './i18n.js?v=80';
+import { TESTS, tr } from './i18n.js?v=81';
 
 // The questionnaire comes first, then five required tests in the order in which students take them.
 export const MAIN_TESTS = ['anketa', 'riasec', 'personality', 'types16', 'gardner', 'enneagram']

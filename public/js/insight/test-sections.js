@@ -1,7 +1,7 @@
 // BAĞYT · the written result of the additional tests, built from the texts that already live in tests/*.js.
-import { getLang } from '../i18n.js?v=80';
-import { TALENTS, DOMAINS, careersFor } from '../tests/qabilet.js?v=80';
-import { notes } from '../consultation-notes.js?v=80';
+import { getLang } from '../i18n.js?v=81';
+import { TALENTS, DOMAINS, careersFor } from '../tests/qabilet.js?v=81';
+import { notes } from '../consultation-notes.js?v=81';
 
 const LANGS = ['kk', 'ru', 'en'];
 /** Text in the current language from [kk, ru, en] or {kk, ru, en}. */

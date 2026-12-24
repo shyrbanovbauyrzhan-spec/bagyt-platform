@@ -1,8 +1,8 @@
 // Бағыт · «16 тұлға типі» result screen and designed PDF.
 import { storyImage } from './test-stories.js?v=78';
-import { getLang, t } from './i18n.js?v=80';
+import { getLang, t } from './i18n.js?v=81';
 import { art, icon } from './art.js?v=39';
-import { PORTRAITS, AXES } from './tests/types16.js?v=80';
+import { PORTRAITS, AXES } from './tests/types16.js?v=81';
 import { EXTRA, GROUPS, groupOf, AXIS_TEXT, strengthWord } from './tests/types16more.js?v=39';
 
 const tx = (o) => (o && typeof o === 'object' && 'kk' in o ? o[getLang()] ?? o.kk : o ?? '');

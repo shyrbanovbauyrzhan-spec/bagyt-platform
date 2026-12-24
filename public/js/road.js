@@ -1,11 +1,11 @@
 // BAĞYT · the student's road map and the bag with things the character can wear.
-import { TESTS, getLang, tr } from './i18n.js?v=80';
-import { THINGS, charOf, flameNow, flameSize, gamesWon, hasThing, myPet, thingRule, wearNow } from './avatar.js?v=80';
+import { TESTS, getLang, tr } from './i18n.js?v=81';
+import { THINGS, charOf, flameNow, flameSize, gamesWon, hasThing, myPet, thingRule, wearNow } from './avatar.js?v=81';
 import { itemSvg, slotOf } from './pets.js?v=75';
-import { STOP_COLORS, readStops } from './stops.js?v=80';
-import { careerNames, likeChange, stepChange, stepFacts, stepNote } from './goal.js?v=80';
+import { STOP_COLORS, readStops } from './stops.js?v=81';
+import { careerNames, likeChange, stepChange, stepFacts, stepNote } from './goal.js?v=81';
 import { scenery } from './road-scenes.js?v=75';
-import { testName } from './test-plan.js?v=80';
+import { testName } from './test-plan.js?v=81';
 import { preferences } from './startup.js?v=46';
 
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

@@ -1,7 +1,7 @@
 // BAĞYT · the student's road in three stages: know yourself (all tests), choose a profession, work on it.
-import { tr } from './i18n.js?v=80';
-import { STEPS, cleanGoal, stepNote, stepsDone } from './goal.js?v=80';
-import { MAIN_TESTS, canOpenTest, testName, testQuestionCount, visibleTests } from './test-plan.js?v=80';
+import { tr } from './i18n.js?v=81';
+import { STEPS, cleanGoal, stepNote, stepsDone } from './goal.js?v=81';
+import { MAIN_TESTS, canOpenTest, testName, testQuestionCount, visibleTests } from './test-plan.js?v=81';
 
 export const STOP_COLORS = { anketa: '#f4c765', types16: '#a594ff', gardner: '#f49a45', riasec: '#35b597', enneagram: '#f0719d', personality: '#5fb0f5' };
 

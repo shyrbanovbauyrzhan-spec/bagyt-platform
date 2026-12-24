@@ -2,13 +2,13 @@ import { additionalInterestProfiles } from './spec/interest-profiles.js';
 import { pageSession } from './startup.js?v=46';
 import {added,pairs} from './spec/more.js?v=41';
 import {extended,hfPair} from './spec/extended.js?v=40';
-import { getLang, tr } from './i18n.js?v=80';
+import { getLang, tr } from './i18n.js?v=81';
 import { icon } from './art.js?v=39';
 import { grantResults2026, grantResultsSource, physicsMathFields, physicsMathGroups, powerCareer, subjectSource } from './physics-math.js?v=39';
 import { GROUPS as MI_GROUPS } from './spec/data.js?v=39';
 import { GROUPS2 } from './spec/data2.js?v=39';
 import { art } from './art.js?v=39';
-import { biologyGeographyGroups, psychologyCareerPage, psychologyProfiles } from './psychology-careers.js?v=80';
+import { biologyGeographyGroups, psychologyCareerPage, psychologyProfiles } from './psychology-careers.js?v=81';
 
 const MI_SECTOR = { B011: ['education', 'SI'], B057: ['it', 'IC'], B058: ['it', 'IC'], B157: ['science', 'IC'], B158: ['science', 'IC'] };
 const miGroups = MI_GROUPS.filter(g => g.pair === 'MI').map(g => [g.code, MI_SECTOR[g.code]?.[0] || 'it', MI_SECTOR[g.code]?.[1] || 'IC', g.name]);

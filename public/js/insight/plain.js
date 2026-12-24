@@ -1,8 +1,8 @@
 // BAĞYT · plain-language texts of the current language. Kazakh and Russian are written by hand;
 // English is put together from the texts of the tests themselves.
-import { getLang } from '../i18n.js?v=80';
+import { getLang } from '../i18n.js?v=81';
 import { EXTRA, AXIS_TEXT } from '../tests/types16more.js?v=39';
-import { PORTRAITS, DIRECTIONS_EN } from './portrait-texts.js?v=80';
+import { PORTRAITS, DIRECTIONS_EN } from './portrait-texts.js?v=81';
 
 const cache = {};
 // The names by which the 16 types are known on the internet: Kazakh, Russian, English.
@@ -41,6 +41,6 @@ function english(resources) {
 export function loadPlain(resources) {
   const lang = getLang();
   return cache[lang] ||= (lang === 'en' ? Promise.resolve(withNames(english(resources), 2))
-    : Promise.all(lang === 'ru' ? [import('./plain-ru.js?v=68'), import('./stories-ru.js?v=72')] : [import('./plain-kk.js?v=80'), import('./stories-kk.js?v=80')])
+    : Promise.all(lang === 'ru' ? [import('./plain-ru.js?v=68'), import('./stories-ru.js?v=72')] : [import('./plain-kk.js?v=81'), import('./stories-kk.js?v=81')])
       .then(([texts, stories]) => ({ ...withNames(texts.default, lang === 'ru' ? 1 : 0), stories: stories.default }))).catch(error => { delete cache[lang]; throw error; });
 }
