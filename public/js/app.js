@@ -761,7 +761,7 @@ views.cabinet = async () => {
 
 const consultationLabel = () => tr(['Толық кәсіби бағдар есебі', 'Полный отчёт по профориентации', 'Full career guidance report']);
 
-views.consultation = async (studentId) => {
+views.consultation = async (studentId, draw) => {
   if (!state.me) { location.hash = '#/auth'; return; }
   const me = state.me;
   const hash = location.hash;
@@ -784,7 +784,8 @@ views.consultation = async (studentId) => {
   const report = await fullReport(sessions || [], resources, owner,
     given?.length && given.every((c) => c.allowed_tests) ? given.flatMap((c) => c.allowed_tests) : null);
   if (location.hash !== hash || state.me?.id !== me.id) return;
-  const back = id === me.id ? '#/tests' : '#/counselor/student/' + encodeURIComponent(id);
+  // From the random draw the way back leads to the draw: the student's own page shows the phone number.
+  const back = id === me.id ? '#/tests' : me.role === 'admin' && draw ? '#/admin/draw/' + encodeURIComponent(draw) : '#/counselor/student/' + encodeURIComponent(id);
   const download = `<button type="button" class="btn primary consultation-pdf">${tr(['Толық есепті PDF жүктеп алу', 'Скачать полный отчёт в PDF', 'Download the full report PDF'])}</button>`;
   app().innerHTML = `<div class="consultation"><p><a class="link" href="${back}">← ${t('back')}</a></p>
     <div class="page-head"><h1>${report.title}</h1><span class="badge">${displayName(owner)}</span></div>
@@ -1610,12 +1611,15 @@ async function adminLinks() {
 
 async function adminLinkStudents(slug) {
   const hash = location.hash;
-  const [students, { taskFormHtml, bindTaskForm }] = await Promise.all([
-    allRows(() => sb.rpc('admin_find_students', { p_query: '', p_slug: slug })), import('./tasks.js?v=75')]);
+  const [students, { taskFormHtml, bindTaskForm }, { data: links }, { finishedAll }] = await Promise.all([
+    allRows(() => sb.rpc('admin_find_students', { p_query: '', p_slug: slug })), import('./tasks.js?v=75'), sb.rpc('admin_links'), import('./draw.js?v=76')]);
   if (hash !== location.hash) return;
+  const link = links?.find((l) => l.slug === slug), finished = students.filter(finishedAll).length;
   app().innerHTML = `<p><a class="link" href="#/admin/links">← ${t('back')}</a></p>
-    <section class="surface pad"><div class="row between"><h2>${esc(students[0]?.link_name || '')} · ${students.length}</h2>
+    <section class="surface pad"><div class="row between"><h2>${esc(link?.name || students[0]?.link_name || '')}</h2>
       ${students.length ? `<button class="btn small" id="csv">${tr(['Excel-ге жүктеу', 'Скачать для Excel', 'Download for Excel'])}</button>` : ''}</div>
+      <p>${tr(['Кірген оқушы', 'Вошли', 'Joined'])}: <b>${students.length}</b> · ${link ? `${tr(['Бос промокод', 'Свободных промокодов', 'Unused codes'])}: <b>${Math.max(0, link.max_codes - link.used)}</b> · ` : ''}${tr(['Барлық тестті бітірді', 'Прошли все тесты', 'Finished every test'])}: <b>${finished}</b></p>
+      <p><a class="btn primary" href="#/admin/draw/${esc(slug)}">${tr(['Рандомайзер', 'Рандомайзер', 'Random draw'])}</a> <span class="muted">${tr(['Тестті бітіргендердің арасынан кездейсоқ таңдайды', 'Случайный выбор среди прошедших все тесты', 'Picks at random among those who finished'])}</span></p>
       ${students.length ? `<ul class="list">${students.map((s, i) => studentRow(s, i)).join('')}</ul>` : `<p class="muted">${t('nothing_yet')}</p>`}</section>
     ${students.length ? `<section class="surface pad">${taskFormHtml(tr([`Осы ${students.length} оқушының бәріне тапсырма`, `Задание для всех (${students.length})`, `A task for all ${students.length} students`]))}</section>` : ''}`;
   app().querySelectorAll('[data-del]').forEach((button) => (button.onclick = () => {
@@ -1633,6 +1637,15 @@ async function adminLinkStudents(slug) {
   };
 }
 
+async function adminDraw(slug) {
+  const hash = location.hash;
+  const [{ drawPage }, { data: links, error }] = await Promise.all([import('./draw.js?v=76'), sb.rpc('admin_links')]);
+  if (hash !== location.hash) return;
+  if (error) throw error;
+  await drawPage(app(), { slug, name: links.find((l) => l.slug === slug)?.name || '', toast, here: () => hash === location.hash,
+    load: () => allRows(() => sb.rpc('admin_find_students', { p_query: '', p_slug: slug })) });
+}
+
 views.admin = async (sub, id) => {
   const me = state.me;
   if (!me) return adminSignIn();
@@ -1641,6 +1654,7 @@ views.admin = async (sub, id) => {
   if (sub === 'find') return adminFind();
   if (sub === 'links') return adminLinks();
   if (sub === 'link') return adminLinkStudents(id);
+  if (sub === 'draw') return adminDraw(id);
   // Supabase returns at most 1000 rows at a time, so long lists are read page by page.
   const [people, { data: reqs }, codes] = await Promise.all([
     allRows(() => sb.from('profiles').select('*').order('created_at', { ascending: false }).order('id')),
