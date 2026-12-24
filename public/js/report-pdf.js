@@ -344,6 +344,12 @@ export async function saveReportPdf(report, { student, date, filename, cover = t
         const title = item.title ? wrap(item.title, titleSize, inner, 'bold') : [], text = item.text ? wrap(item.text, textSize, inner) : [];
         return { item, marked, inset, title, text, height: Math.max(8 + tall(title, titleSize) + tall(text, textSize) + (title.length && text.length ? 0.8 : 0), marked ? 15 : 0) };
       });
+      // A short group stays on one page.
+      if (cells.length <= columns * 2) {
+        let total = headingHeight(block) - gap;
+        for (let start = 0; start < cells.length; start += columns) total += gap + Math.max(...cells.slice(start, start + columns).map(cell => cell.height));
+        need(total);
+      }
       for (let start = 0; start < cells.length; start += columns) {
         const row = cells.slice(start, start + columns), height = Math.max(...row.map(cell => cell.height));
         need(height + (start ? 0 : headingHeight(block)));
