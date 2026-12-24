@@ -1,8 +1,8 @@
 // BAĞYT · the character that goes with the visitor from page to page, at the bottom of the screen.
 // It has a seat of its own, in the bottom bar on phones and in the side bar elsewhere, so it never covers the page.
 // A tap makes it jump out, show an emotion and say something for a few seconds.
-import { tr } from './i18n.js?v=79';
-import { charOf, myPet, wearNow } from './avatar.js?v=75';
+import { tr } from './i18n.js?v=80';
+import { charOf, myPet, wearNow } from './avatar.js?v=80';
 import { act, flameSvg } from './pets.js?v=75';
 import { preferences } from './startup.js?v=46';
 

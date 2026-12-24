@@ -1,7 +1,7 @@
 // BAĞYT · the written result of the additional tests, built from the texts that already live in tests/*.js.
-import { getLang } from '../i18n.js?v=79';
-import { TALENTS, DOMAINS, careersFor } from '../tests/qabilet.js?v=79';
-import { notes } from '../consultation-notes.js?v=57';
+import { getLang } from '../i18n.js?v=80';
+import { TALENTS, DOMAINS, careersFor } from '../tests/qabilet.js?v=80';
+import { notes } from '../consultation-notes.js?v=80';
 
 const LANGS = ['kk', 'ru', 'en'];
 /** Text in the current language from [kk, ru, en] or {kk, ru, en}. */
@@ -15,14 +15,14 @@ const jobs = value => unique(say(value).split(', ').map(item => capital(item.tri
 
 const U = {
   summary: L('Қысқаша қорытынды', 'Главное', 'In short'),
-  scores: L('Барлық көрсеткішің', 'Все показатели', 'All your scores'),
+  scores: L('Барлық нәтижең', 'Все показатели', 'All your scores'),
   you: L('Сенде қалай көрінеді', 'Как это проявляется у тебя', 'How it shows in you'),
   strengths: L('Күшті жақтарың', 'Сильные стороны', 'Strengths'),
-  grow: L('Неге көңіл бөлесің', 'Над чем поработать', 'What to work on'),
-  jobs: L('Осы қырың керек кәсіптер', 'Где это нужно', 'Careers that use it'),
-  middle: L('Ортаңғы көрсеткіштерің', 'Средние показатели', 'Your middle scores'),
-  lowest: L('Ең төмен көрсеткішің', 'Самый низкий показатель', 'Your lowest score'),
-  together: L('Нәтижені бірге оқысақ', 'Если прочитать результат целиком', 'Reading the result as a whole'),
+  grow: L('Неге көңіл бөлу керек', 'Над чем поработать', 'What to work on'),
+  jobs: L('Бұл қай мамандықта керек', 'Где это нужно', 'Careers that use it'),
+  middle: L('Орташа шыққаны', 'Средние показатели', 'Your middle scores'),
+  lowest: L('Ең төмен шыққаны', 'Самый низкий показатель', 'Your lowest score'),
+  together: L('Қысқасы', 'Если прочитать результат целиком', 'Reading the result as a whole'),
   ask: L('Өзіңе қоятын сұрақ', 'Вопрос себе', 'A question for yourself'),
 };
 
@@ -33,13 +33,13 @@ function shape(rows) {
   const average = rows.reduce((sum, row) => sum + row.score, 0) / rows.length;
   const spread = first.score - last.score;
   const n = (...parts) => say(L(...parts));
-  if (spread < 8) return n('Барлық шкалаң бір деңгейде. Бұл тест әзірге бір бағытты бөліп көрсете алмайды, сондықтан қорытындыны басқа тесттерден ізде.', 'Все шкалы на одном уровне. Этот тест пока не выделяет одно направление, поэтому вывод ищи в других тестах.', 'All your scales are level. This test does not single out one direction yet, so look to your other tests.');
+  if (spread < 8) return n('Барлығы бірдей шықты. Бұл тесттен саған не жақын екені әзірге көрінбейді, сондықтан басқа тесттердің қорытындысын оқы.', 'Все шкалы на одном уровне. Этот тест пока не выделяет одно направление, поэтому вывод ищи в других тестах.', 'All your scales are level. This test does not single out one direction yet, so look to your other tests.');
   const lead = first.score - second.score <= 6
-    ? n(`«${first.name}» (${first.score}) пен «${second.name}» (${second.score}) қатар тұр, сондықтан екеуін де негізгі деп оқы.`, `«${first.name}» (${first.score}) и «${second.name}» (${second.score}) стоят рядом, поэтому читай оба как главные.`, `“${first.name}” (${first.score}) and “${second.name}” (${second.score}) are side by side, so read both as main results.`)
-    : n(`«${first.name}» (${first.score}) анық алда, келесі көрсеткіштен айырмасы ${first.score - second.score} ұпай.`, `«${first.name}» (${first.score}) заметно впереди, отрыв от следующего показателя: ${first.score - second.score}.`, `“${first.name}” (${first.score}) is clearly ahead, ${first.score - second.score} points above the next score.`);
-  const range = n(`Ең жоғары мен ең төмен көрсеткіштің арасы ${spread} ұпай, өз орташаң ${Math.round(average)}.`, `Между самым высоким и самым низким показателем ${spread} баллов, твоё среднее ${Math.round(average)}.`, `Your highest and lowest scores are ${spread} points apart; your average is ${Math.round(average)}.`);
-  const tone = average >= 80 ? n('Сен сұрақтардың көбіне жоғары баға қойғансың. Сондықтан ұпайдың өзінен гөрі шкалалардың ретіне қара.', 'Ты почти везде ставил высокие оценки. Поэтому смотри на порядок шкал, а не на сами баллы.', 'You rated most items high, so look at the order of the scales more than the scores.')
-    : average <= 30 ? n('Сен өзіңді қатаң бағалағансың. Төмен ұпай қабілетің жоқ дегенді білдірмейді, шкалалардың ретіне қара.', 'Ты оценивал себя строго. Низкий балл не означает отсутствия способностей, смотри на порядок шкал.', 'You rated yourself strictly. Low scores do not mean a lack of ability; look at the order of the scales.') : '';
+    ? n(`«${first.name}» (${first.score}) пен «${second.name}» (${second.score}) қатар шықты, сондықтан екеуін де оқы.`, `«${first.name}» (${first.score}) и «${second.name}» (${second.score}) стоят рядом, поэтому читай оба как главные.`, `“${first.name}” (${first.score}) and “${second.name}” (${second.score}) are side by side, so read both as main results.`)
+    : n(`«${first.name}» (${first.score}) анық жоғары шықты, келесісінен ${first.score - second.score} ұпай артық.`, `«${first.name}» (${first.score}) заметно впереди, отрыв от следующего показателя: ${first.score - second.score}.`, `“${first.name}” (${first.score}) is clearly ahead, ${first.score - second.score} points above the next score.`);
+  const range = n(`Ең жоғары мен ең төменінің арасы ${spread} ұпай.`, `Между самым высоким и самым низким показателем ${spread} баллов, твоё среднее ${Math.round(average)}.`, `Your highest and lowest scores are ${spread} points apart; your average is ${Math.round(average)}.`);
+  const tone = average >= 80 ? n('Сен сұрақтардың көбіне «ұқсайды» деп жауап бергенсің. Сондықтан санға емес, қайсысы бірінші тұрғанына қара.', 'Ты почти везде ставил высокие оценки. Поэтому смотри на порядок шкал, а не на сами баллы.', 'You rated most items high, so look at the order of the scales more than the scores.')
+    : average <= 30 ? n('Сен өзіңді қатты сынап бағалағансың. Санның төмен болғаны «қолыңнан келмейді» деген сөз емес, қайсысы бірінші тұрғанына қара.', 'Ты оценивал себя строго. Низкий балл не означает отсутствия способностей, смотри на порядок шкал.', 'You rated yourself strictly. Low scores do not mean a lack of ability; look at the order of the scales.') : '';
   return [lead, range, tone].filter(Boolean).join(' ');
 }
 
@@ -69,7 +69,7 @@ function profileTest(key, result, resources, options) {
       (row.type.careers || row.type.fields) && { heading: say(U.jobs), text: jobs(row.type.careers || row.type.fields) },
     ]),
     rest.length && { heading: say(U.middle), list: rest.map(row => `${row.name} (${row.score}). ${join(say(row.type.about), level(row))}`) },
-    rows.length > count && { heading: `${say(U.lowest)}: ${last.name} · ${last.score}`, text: join(say(last.type.about), level(last), say(last.type.grow?.[0]) && `${say(L('Байқап көр', 'Попробуй', 'Try this'))}: ${say(last.type.grow[0])}.`) },
+    rows.length > count && { heading: `${say(U.lowest)}: ${last.name} · ${last.score}`, text: join(say(last.type.about), level(last)) },
     together(profile.portrait?.(result, options.name), options.brief), ask(key),
   ];
 }

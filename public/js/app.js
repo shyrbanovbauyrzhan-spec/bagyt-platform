@@ -1,14 +1,14 @@
 import { preferences, pageSession, withDeadline, loadSupabase } from './startup.js?v=46';
 import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=39';
-import { t, tr, getLang, setLang, TESTS } from './i18n.js?v=79';
-import { MAIN_TESTS, testName, canOpenTest, visibleTests, testQuestionCount, testPath } from './test-plan.js?v=72';
+import { t, tr, getLang, setLang, TESTS } from './i18n.js?v=80';
+import { MAIN_TESTS, testName, canOpenTest, visibleTests, testQuestionCount, testPath } from './test-plan.js?v=80';
 import { isClean, NICK_RE } from './clean.js?v=39';
 import { fl } from './img.js?v=39';
 import { art } from './art.js?v=39';
 const TART = { anketa: ['map', 'ticket', '#5b8def', '#24499a'], types16: ['compass', 'shield', '#9b7ad8', '#3b2a6b'], gardner: ['globe', 'circle', '#6a5fd8', '#1b1f5c'], klimov: ['mountain', 'square', '#4caf7a', '#1f6f8b'], riasec: ['puzzle', 'hex', '#2fa7a0', '#175e6a'], egogram: ['mask', 'drop', '#e0607e', '#7a2a4b'], enneagram: ['star', 'star', '#3d4f9c', '#141b4d'], motivation: ['flame', 'drop', '#f08a3a', '#9a3a0c'], values: ['diamond', 'gem', '#3bb0c9', '#1d5f8a'], work_prefs: ['briefcase', 'square', '#7d8fa8', '#34465e'], qabilet: ['spark', 'circle', '#f4c765', '#b9841f'] };
 const tArt = (k, size) => { const a = TART[k] || ['star', 'circle', '#5b8def', '#24499a']; return art(a[0], { shape: a[1], c1: a[2], c2: a[3], size }); };
-import { CHARACTERS, THINGS, avatarHtml, gamesWon, hasThing, journey, lightFlame, loadOutfit, pickerHtml, setCharacter, visitToday, wearThing, winGame } from './avatar.js?v=75';
-import { careerNames, careerPicks, cleanGoal, goalBar, goalHtml, loadGoal, saveGoal } from './goal.js?v=78';
+import { CHARACTERS, THINGS, avatarHtml, gamesWon, hasThing, journey, lightFlame, loadOutfit, pickerHtml, setCharacter, visitToday, wearThing, winGame } from './avatar.js?v=80';
+import { careerNames, careerPicks, cleanGoal, goalBar, goalHtml, loadGoal, saveGoal } from './goal.js?v=80';
 import { coverOf, storyImage, workScene } from './test-stories.js?v=78';
 let testsReady;
 let testResources;
@@ -157,7 +157,7 @@ async function myAccess() {
 const views = {};
 
 async function showLanding() {
-  const { landing } = await import('./landing.js?v=79');
+  const { landing } = await import('./landing.js?v=80');
   if (!onHome() || state.me) return;
   document.body.classList.add('landing');
   landing(app(), { onLang: (code) => { setLang(code); route(); } });
@@ -185,7 +185,7 @@ async function studentRoad() {
 async function showStudentHome() {
   const { id, first_name: name } = state.me;
   const hash = location.hash;
-  const [road, { studentHome }] = await Promise.all([studentRoad(), import('./student-home.js?v=78')]);
+  const [road, { studentHome }] = await Promise.all([studentRoad(), import('./student-home.js?v=80')]);
   if (location.hash !== hash || state.me?.id !== id) return;
   studentHome(app(), { ...road, name, onLight: () => lightFlame(sb, id) });
 }
@@ -194,7 +194,7 @@ views.road = async (tab) => {
   if (!countsDays()) { location.hash = state.me ? '#/' : '#/auth'; return; }
   const { id } = state.me;
   const hash = location.hash;
-  const [road, { roadMap, bag }] = await Promise.all([studentRoad(), withDeadline(import('./road.js?v=78'), 20000)]);
+  const [road, { roadMap, bag }] = await Promise.all([studentRoad(), withDeadline(import('./road.js?v=80'), 20000)]);
   if (location.hash !== hash || state.me?.id !== id) return;
   if (tab === 'bag') return bag(app(), road, (slot, thing) => wearThing(sb, id, slot, thing));
   const onGoal = (goal, walk) => { saveGoal(sb, id, goal); if (walk && location.hash === hash) route(); };
@@ -212,7 +212,7 @@ views.road = async (tab) => {
 // Open to everyone, signed in or not.
 views.games = async (id) => {
   const hash = location.hash;
-  const [{ GAME_LIST, gameMenu, playGame }, { roadTabs }] = await withDeadline(Promise.all([import('./games.js?v=75'), import('./road.js?v=78')]), 20000);
+  const [{ GAME_LIST, gameMenu, playGame }, { roadTabs }] = await withDeadline(Promise.all([import('./games.js?v=80'), import('./road.js?v=80')]), 20000);
   if (location.hash !== hash) return;
   if (!countsDays()) loadOutfit(null);
   if (GAME_LIST.some((game) => game.id === id)) {
@@ -233,7 +233,7 @@ views.home = async () => {
     return showLanding();
   }
   if (countsDays()) return showStudentHome();
-  const { staffHome } = await import('./student-home.js?v=78');
+  const { staffHome } = await import('./student-home.js?v=80');
   if (onHome() && state.me) staffHome(app(), { name: state.me.first_name, role: state.me.role });
 };
 
@@ -735,7 +735,7 @@ views.consultation = async (studentId, draw) => {
       id === me.id ? { data: me } : sb.from('profiles').select('id,first_name,last_initial,counselor_id,counselor_confirmed').eq('id', id).maybeSingle(),
       sb.from('test_sessions').select('test_key,status,result,answers,completed_at').eq('user_id', id).eq('status', 'completed').order('completed_at', { ascending: false }),
       loadTestResources(),
-      import('./insight/report.js?v=80'), import('./insight/blocks.js?v=78'), import('./insight/share-card.js?v=79'),
+      import('./insight/report.js?v=80'), import('./insight/blocks.js?v=80'), import('./insight/share-card.js?v=80'),
       sb.from('promo_codes').select('allowed_tests').eq('assigned_to', id).eq('kind', 'tests'),
     ]), 20000);
   if (location.hash !== hash || state.me?.id !== me.id) return;
@@ -967,7 +967,7 @@ function bindPdf(button, report, owner, options) {
     const label = button.textContent;
     button.textContent = tr(['PDF дайындалып жатыр…', 'PDF готовится…', 'Preparing PDF…']);
     try {
-      const { saveReportPdf } = await import('./report-pdf.js?v=79');
+      const { saveReportPdf } = await import('./report-pdf.js?v=80');
       const student = [owner.first_name || '—', owner.last_initial ? owner.last_initial + '.' : ''].filter(Boolean).join(' ');
       await saveReportPdf(report, { student, ...options });
     } catch (error) { fail(error); }
@@ -989,7 +989,7 @@ function bindRetake() {
 /** `known` is the road of tests when the caller has it already, which saves two requests. */
 async function showResult(def, sess, known) {
   const hash = location.hash, owner = state.me;
-  const [{ testReport }, { sectionHtml, bindReport }] = await withDeadline(Promise.all([import('./insight/report.js?v=80'), import('./insight/blocks.js?v=78')]), 20000);
+  const [{ testReport }, { sectionHtml, bindReport }] = await withDeadline(Promise.all([import('./insight/report.js?v=80'), import('./insight/blocks.js?v=80')]), 20000);
   const [report, path] = await Promise.all([testReport(def.key, sess, testResources, owner), known || loadPath(def.key)]);
   const step = path ? nextStep(path) : '';
   if (location.hash !== hash || state.me?.id !== owner.id) return;
@@ -1008,7 +1008,7 @@ async function showResult(def, sess, known) {
 views.specialties = async (mode, next, detail) => {
   const hash = location.hash;
   if (/^BM?\d{3}$/.test(mode || '')) {
-    const { specGroups, specPage } = await import('./spec/view.js?v=77');
+    const { specGroups, specPage } = await import('./spec/view.js?v=80');
     if (hash !== location.hash) return;
     if (specGroups().some(group => group.code === mode)) {
       const lang = getLang();
@@ -1034,7 +1034,7 @@ views.specialties = async (mode, next, detail) => {
       return;
     }
   }
-  const { careerCatalog } = await import('./career-catalog60.js?v=77');
+  const { careerCatalog } = await import('./career-catalog60.js?v=80');
   const byInterest = mode === 'riasec';
   let result;
   if (byInterest && sb && state.me) {
@@ -1049,17 +1049,17 @@ views.specialties = async (mode, next, detail) => {
 };
 views.universities = async (id, group) => {
   const hash = location.hash;
-  const { showUniversities } = await import('./university-directory.js?v=79');
+  const { showUniversities } = await import('./university-directory.js?v=80');
   if (hash === location.hash) await showUniversities(app(), id, group);
 };
 views.applicant = async () => {
   const hash = location.hash;
-  const { showApplicant } = await import('./applicant.js?v=77');
+  const { showApplicant } = await import('./applicant.js?v=80');
   if (hash === location.hash) showApplicant(app());
 };
 views.grants = async () => {
   const hash = location.hash;
-  const { showGrants } = await import('./grants.js?v=77');
+  const { showGrants } = await import('./grants.js?v=80');
   if (hash === location.hash) showGrants(app());
 };
 
@@ -1192,7 +1192,7 @@ views.counselor = async (sub, id) => {
 
   if (tab === 'tasks') {
     const [{ taskListHtml, bindTaskList, taskFormHtml, bindTaskForm }, students, classes, { data: tasks, error }] = await Promise.all([
-      import('./tasks.js?v=75'),
+      import('./tasks.js?v=80'),
       allRows(() => sb.from('profiles').select('id,first_name,last_initial,class_group_id').eq('counselor_id', me.id).eq('counselor_confirmed', true).order('first_name').order('id')),
       sb.from('class_groups').select('id,name').eq('counselor_id', me.id).order('name'),
       sb.from('tasks').select('*').eq('made_by', me.id).neq('status', 'done').order('answered_at', { ascending: true, nullsFirst: false }).limit(500)]);
@@ -1284,7 +1284,7 @@ async function counselorStudent(id) {
     sb.from('tasks').select('*').eq('student_id', id).order('created_at', { ascending: false }),
     sb.from('student_goals').select('*').eq('student_id', id).maybeSingle(),
     careerNames().catch(() => (code) => code),
-    import('./tasks.js?v=75'),
+    import('./tasks.js?v=80'),
     loadTestResources()]);
   if (location.hash !== hash) return;
   if (!s) { app().innerHTML = `<p>${t('not_found')}</p>`; return; }
@@ -1625,7 +1625,7 @@ async function adminLinks() {
 async function adminLinkStudents(slug) {
   const hash = location.hash;
   const [students, { taskFormHtml, bindTaskForm }, { data: links }, { finishedAll }] = await Promise.all([
-    allRows(() => sb.rpc('admin_find_students', { p_query: '', p_slug: slug })), import('./tasks.js?v=75'), sb.rpc('admin_links'), import('./draw.js?v=80')]);
+    allRows(() => sb.rpc('admin_find_students', { p_query: '', p_slug: slug })), import('./tasks.js?v=80'), sb.rpc('admin_links'), import('./draw.js?v=80')]);
   if (hash !== location.hash) return;
   const link = links?.find((l) => l.slug === slug), finished = students.filter(finishedAll).length;
   app().innerHTML = `<p><a class="link" href="#/admin/links">← ${t('back')}</a></p>
@@ -1796,7 +1796,7 @@ async function route() {
   } finally { clearTimeout(loading); }
   if (hash !== location.hash) return;
   window.scrollTo(0, 0);
-  import('./companion.js?v=76').then(({ companion }) => { if (hash === location.hash) companion(name === 'home' ? '' : name); }).catch(() => {});
+  import('./companion.js?v=80').then(({ companion }) => { if (hash === location.hash) companion(name === 'home' ? '' : name); }).catch(() => {});
 }
 
 const googleLogo = '<svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
@@ -1891,8 +1891,8 @@ startAuth();
 window.addEventListener('load', () => setTimeout(async () => {
   if (navigator.connection?.saveData) return;
   try {
-    await import('./university-directory.js?v=79');
-    await import('./career-catalog60.js?v=77');
+    await import('./university-directory.js?v=80');
+    await import('./career-catalog60.js?v=80');
     if (state.me) await loadTestResources();
   } catch { /* Each section loads its own files when it is opened. */ }
 }, 2500));

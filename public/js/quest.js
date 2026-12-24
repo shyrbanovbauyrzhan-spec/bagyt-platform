@@ -1,12 +1,12 @@
 // BAĞYT · game-format questionnaire engine (levels → cards, XP, badges, autosave)
-import { getLang } from './i18n.js?v=79';
+import { getLang } from './i18n.js?v=80';
 import { fl } from './img.js?v=39';
 import { coverOf, storyImage, workScene } from './test-stories.js?v=78';
 import { icon } from './art.js?v=39';
-import { myPet } from './avatar.js?v=75';
+import { myPet } from './avatar.js?v=80';
 import { act } from './pets.js?v=75';
 import { face } from './faces.js?v=75';
-import { ABOUT } from './tests/about-tests.js?v=68';
+import { ABOUT } from './tests/about-tests.js?v=80';
 
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -101,7 +101,7 @@ export function runQuest(root, def, { answers = {}, onSave, onFinish }) {
   function intro() {
     clearTimeout(tmr);
     screen = intro;
-    const task = UI.whatToDo[def.key] || (options5(flat[0]) ? UI.whatToDo.same : null);
+    const task = UI.whatToDo[def.key] || (options5(flat[0]) || def.key === 'work_prefs' ? UI.whatToDo.same : null);
     const minutes = def.key === 'anketa' ? 8 : Math.max(3, Math.round(total * (def.timer ? 10 : 9) / 60));
     root.innerHTML = `<section class="quest" ${theme}><div class="q-intro">
         ${storyImage(cover, 'q-story-cover')}
@@ -172,7 +172,7 @@ export function runQuest(root, def, { answers = {}, onSave, onFinish }) {
     if (q.type === 'text') body = `<textarea id="qt" maxlength="${q.max}" rows="3" placeholder="${esc(tx(q.hint))}">${esc(typeof val === 'string' ? val : '')}</textarea><small class="q-count"><span id="qn">${(typeof val === 'string' ? val : '').length}</span>/${q.max}</small>`;
 
     // Interests are deeds and character items are sentences: a short question above them says what is asked.
-    const lead = def.key === 'riasec' ? UI.like : options5(q) ? UI.same : null;
+    const lead = def.key === 'riasec' ? UI.like : options5(q) || def.key === 'work_prefs' ? UI.same : null;
     const note = q.note || (q.type === 'text' ? UI.write : q.type === 'scale' ? scaleNote(q) : ['single', 'pics', 'emoji'].includes(q.type) && !lead ? UI.one : null);
     if (note && !['multi', 'rank'].includes(q.type)) body = `<p class="q-note">${esc(tx(note))}</p>${body}`;
     const answered = q.id in answers, word = moveFocus && cheerFor();

@@ -1,6 +1,6 @@
 // BAĞYT · draws students at random from a group link, for a live consultation.
 // The page may be on air: no phone numbers, no promo codes and no list of everybody.
-import { tr } from './i18n.js?v=79';
+import { tr } from './i18n.js?v=80';
 
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fullName = (s) => [s.first_name, s.last_name].filter(Boolean).join(' ');

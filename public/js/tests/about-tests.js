@@ -13,7 +13,7 @@ export const ABOUT = {
   types16: {
     color: '#6d4bc3', dark: '#3f2a80', soft: '#f0ebfb',
     what: L('Интернетте MBTI деп аталатын тестке ұқсас. Негізі психолог Карл Юнгтің ойынан шыққан, кейін оны Изабель Майерс пен Кэтрин Бриггс дамытқан. Мұндағы сұрақтарды өзіміз жаздық.', 'Похож на тест, который в интернете называют MBTI. Он вырос из идей психолога Карла Юнга, их развили Изабель Майерс и Кэтрин Бриггс. Вопросы здесь написаны нами.', 'Similar to the test known online as MBTI. It grew from the ideas of psychologist Carl Jung, developed by Isabel Myers and Katharine Briggs. The questions here are our own.'),
-    finds: L('Күшті қайдан алатыныңды, неге сенетініңді, қалай шешім айтатыныңды, жоспарды ұнататын-ұнатпайтыныңды.', 'Откуда берёшь силы, чему доверяешь, как принимаешь решения и любишь ли планы.', 'Where you get your energy, what you trust, how you decide and whether you like plans.'),
+    finds: L('Адамдармен жүргенді ме, жалғыз отырғанды ма ұнататыныңды, неге сенетініңді, қалай шешетініңді, жоспарды жақсы көретін-көрмейтініңді білесің.', 'Откуда берёшь силы, чему доверяешь, как принимаешь решения и любишь ли планы.', 'Where you get your energy, what you trust, how you decide and whether you like plans.'),
     helps: L('Қандай ортада оқу мен жұмыс жеңіл болатынын, адамдар сені неге кейде түсінбейтінін көресің.', 'Увидишь, в какой обстановке тебе легче учиться и работать и почему люди иногда тебя не понимают.', 'You see where study and work feel easier and why people sometimes misread you.'),
     limit: L('Адам 16 қорапқа сыймайды, ғалымдар бұл үлгіні сол үшін сынайды. Нәтижені өзіңмен салыстырып оқы.', 'Человек не помещается в 16 коробочек, за это модель критикуют учёные. Читай результат и сверяй с собой.', 'People do not fit into 16 boxes, and scientists criticise the model for that. Compare the result with yourself.'),
   },
@@ -41,7 +41,7 @@ export const ABOUT = {
   personality: {
     color: '#2b7fb0', dark: '#164a6b', soft: '#e6f2f9',
     what: L('Психологтар «Үлкен бестік» деп атайтын үлгі. Мінезді зерттеуде ең жақсы тексерілген үлгілердің бірі.', 'Модель, которую психологи называют «Большой пятёркой». Одна из лучше всего проверенных в изучении характера.', 'The model psychologists call the Big Five, one of the best tested in the study of character.'),
-    finds: L('Бес қырыңды: көпшілдік, мейірім, жинақылық, сабыр, қиял.', 'Пять сторон: общительность, доброта, собранность, спокойствие, воображение.', 'Five sides: sociability, kindness, self-discipline, calm and imagination.'),
+    finds: L('Бес қасиетің қаншалықты екенін көресің: көпшілдік, мейірім, жинақылық, сабыр, қиял.', 'Пять сторон: общительность, доброта, собранность, спокойствие, воображение.', 'Five sides: sociability, kindness, self-discipline, calm and imagination.'),
     helps: L('Саған қандай тәртіп, қандай ұжым, қандай жүктеме жарайтынын көресің.', 'Увидишь, какой режим, коллектив и нагрузка тебе подходят.', 'You see which routine, team and workload suit you.'),
     limit: L('Мінез өседі: бір жылдан кейін нәтиже басқа болуы мүмкін.', 'Характер растёт: через год результат может быть другим.', 'Character grows: a year later the result may differ.'),
   },
@@ -75,10 +75,10 @@ export const ABOUT = {
   },
   work_prefs: {
     color: '#3c7a80', dark: '#1f474b', soft: '#e7f3f4',
-    what: L('Болашақ жұмыс күнің туралы қысқа сауалнама. Сұрақтарын өзіміз жаздық.', 'Короткий опрос о твоём будущем рабочем дне. Вопросы написаны нами.', 'A short survey about your future working day. The questions are our own.'),
-    finds: L('Топ па, жалғыз ба, қозғалыс па, анық тәртіп пе — қайсысы жайлы.', 'Что удобнее: команда, работа в одиночку, движение или чёткий порядок.', 'What suits you: a team, working alone, movement or a clear order.'),
-    helps: L('Бір мамандықтың ішінен өзіңе жайлы орынды таңдайсың.', 'Выберешь подходящее место внутри одной профессии.', 'You choose the right place within one career.'),
-    limit: L('Жұмыс істеп көрмей тұрып, бәрін білу мүмкін емес.', 'Пока не поработаешь, всего не узнаешь.', 'You cannot know everything before trying real work.'),
+    what: L('Болашақ жұмысың туралы қысқа сауалнама. Сұрақтарын өзіміз жаздық.', 'Короткий опрос о твоём будущем рабочем дне. Вопросы написаны нами.', 'A short survey about your future working day. The questions are our own.'),
+    finds: L('Саған қандай жұмыс жайлы: топпен бе, жалғыз ба, қозғалысы көп пе, ережесі анық па, әлде өзің басқаратын ба.', 'Что удобнее: команда, работа в одиночку, движение или чёткий порядок.', 'What suits you: a team, working alone, movement or a clear order.'),
+    helps: L('Бір мамандықпен әр жерде жұмыс істеуге болады. Соның қайсысы саған жайлы екенін білесің.', 'Выберешь подходящее место внутри одной профессии.', 'You choose the right place within one career.'),
+    limit: L('Жұмыс істеп көргенде ойың өзгеруі мүмкін, ол қалыпты.', 'Пока не поработаешь, всего не узнаешь.', 'You cannot know everything before trying real work.'),
   },
   abilities: {
     color: '#4b8b2b', dark: '#2a5314', soft: '#edf6e7',

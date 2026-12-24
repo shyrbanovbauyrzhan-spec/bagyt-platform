@@ -1,8 +1,8 @@
 // BAĞYT · the result of one test as a list of blocks: figure, psychological portrait, strengths and a short summary.
-import { ABOUT } from '../tests/about-tests.js?v=68';
+import { ABOUT } from '../tests/about-tests.js?v=80';
 import { hasEmblem } from '../emblems.js?v=78';
-import { say, testBlocks } from './test-sections.js?v=78';
-import { PERSONALITY_LEVELS } from './portrait-texts.js?v=68';
+import { say, testBlocks } from './test-sections.js?v=80';
+import { PERSONALITY_LEVELS } from './portrait-texts.js?v=80';
 import { hexagon, ninePoints, wheel, columns, RIASEC_COLORS } from './figures.js?v=78';
 
 const n = (...parts) => say(parts);
@@ -130,7 +130,7 @@ function personality({ result, plain }) {
     { kind: 'figure', figure: columns(Object.keys(FIVE).map(key => rows.find(row => row.key === key))), rows, note: n('Аз не көп болғаны жаман емес. Әр қасиеттің өз пайдасы бар. Санды досыңның санымен салыстырма: ол тек өз жауабыңнан шықты.', 'Мало или много — не плохо, у каждой черты своя польза. Не сравнивай число с числом друга: оно посчитано только по твоим ответам.', 'Low or high is not bad. Do not compare your numbers with a friend’s.') },
     portrait([marked(level(rows[0]))], rows.map((row, index) => ({ title: `${row.name}: ${label[word(row)]}`, color: row.color, text: [index ? level(row) : '', plain.stories?.personality[row.key][word(row)]].filter(Boolean).join(' ') }))),
     two(clear.slice(0, 4).map(row => side(row, 0)), clear.slice(0, 3).map(row => side(row, 1))),
-    { kind: 'note', heading: t('short'), text: n(`Саған сүйеніш болатын екі қасиет: ${rows[0].name.toLowerCase()} және ${rows[1].name.toLowerCase()}. Мамандық таңдағанда осы екеуі күнде керек болатын жерді қара. Ең төмен шыққаны — ${last.name.toLowerCase()} (${last.score}). Бұл «жаман» деген сөз емес, тек мұндай жұмысқа көбірек күш кетеді.`,
+    { kind: 'note', heading: t('short'), text: n(`Ең мықты екі қасиетің: ${rows[0].name.toLowerCase()} және ${rows[1].name.toLowerCase()}. Мамандық таңдағанда осы екеуі күнде керек болатын жерді қара. Ең төмен шыққаны — ${last.name.toLowerCase()} (${last.score}). Бұл «жаман» деген сөз емес, тек осы қасиет көп керек болатын жұмыс саған қиындау тиеді.`,
       `Две черты, на которые можно опереться: ${rows[0].name.toLowerCase()} и ${rows[1].name.toLowerCase()}. Выбирая профессию, смотри, где они нужны каждый день. Ниже всего ${last.name.toLowerCase()} (${last.score}). Это не «плохо», просто на такую работу уйдёт больше сил.`,
       `Rely on ${rows[0].name.toLowerCase()} and ${rows[1].name.toLowerCase()}: look for work that needs them daily. The lowest is ${last.name.toLowerCase()} (${last.score}); such work simply takes more effort.`) },
   ] };
@@ -144,7 +144,7 @@ function written({ key, result, resources, name, brief }) {
   if (!blocks.length) return null;
   const metrics = blocks.find(block => block.metrics), rows = metrics?.metrics.map(row => ({ ...row, name: row.caption || row.name })) || [];
   const lead = [...rows].sort((a, b) => b.score - a.score).slice(0, 2).map(row => row.name.replace(/^.+? · /, ''));
-  return { title: lead.join(' + '), subtitle: n('Ең жоғары шыққан екі қырың', 'Две самые высокие стороны', 'Your two highest sides'), short: lead.join(', ').toLowerCase(), blocks: [
+  return { title: lead.join(' + '), subtitle: n('Ең жоғары шыққан екі қасиетің', 'Две самые высокие стороны', 'Your two highest sides'), short: lead.join(', ').toLowerCase(), blocks: [
     metrics && { kind: 'bars', heading: metrics.heading, rows },
     ...blocks.filter(block => block !== metrics).map((block, index) => block.list ? { kind: 'list', heading: block.heading, items: block.list }
       : { kind: index === 1 ? 'portrait' : 'text', heading: block.heading, paras: (block.paras || [block.text]).map((text, at) => at ? text : marked(text)) }),

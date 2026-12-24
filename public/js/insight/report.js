@@ -1,19 +1,19 @@
 // BAĞYT · the full report: questionnaire → every test → what the tests say together → five portraits → professions.
 // A report is plain data: sections with blocks. blocks.js draws them on the screen, report-pdf.js in the PDF.
-import { TESTS, getLang } from '../i18n.js?v=79';
-import { MAIN_TESTS, testName } from '../test-plan.js?v=72';
-import { ABOUT } from '../tests/about-tests.js?v=68';
-import { specGroups, specUniversityNames } from '../spec/view.js?v=77';
+import { TESTS, getLang } from '../i18n.js?v=80';
+import { MAIN_TESTS, testName } from '../test-plan.js?v=80';
+import { ABOUT } from '../tests/about-tests.js?v=80';
+import { specGroups, specUniversityNames } from '../spec/view.js?v=80';
 import careerVisuals from '../spec/career-visuals.js?v=58';
-import { say } from './test-sections.js?v=78';
+import { say } from './test-sections.js?v=80';
 import { testSection } from './test-report.js?v=80';
-import { loadPlain } from './plain.js?v=78';
+import { loadPlain } from './plain.js?v=80';
 import { directionWeb } from './figures.js?v=78';
-import { WHOLE, WHOLE_TITLES, WHOLE_PAIRS } from './whole-texts.js?v=78';
-import { UNT_FIELDS, untDirections, pairsOf } from './unt-fields.js?v=78';
-import { PORTRAITS } from './portrait-texts.js?v=68';
-import { scale, list } from './evidence.js?v=78';
-import { recommend } from './recommend.js?v=78';
+import { WHOLE, WHOLE_TITLES, WHOLE_PAIRS } from './whole-texts.js?v=80';
+import { UNT_FIELDS, untDirections, pairsOf } from './unt-fields.js?v=80';
+import { PORTRAITS } from './portrait-texts.js?v=80';
+import { scale, list } from './evidence.js?v=80';
+import { recommend } from './recommend.js?v=80';
 
 const L = (kk, ru, en) => [kk, ru, en];
 const n = (...parts) => say(parts);
@@ -48,15 +48,15 @@ const ASKED = [
   ['three_words', L('Достарың сені қалай сипаттайды', 'Как тебя описывают друзья', 'How friends describe you')], ['strengths', L('Өзің мықты деп санайтын жағың', 'В чём ты считаешь себя сильным', 'What you think you are good at')],
   ['fav_subjects', L('Ұнайтын пәндерің', 'Любимые предметы', 'Favourite subjects')], ['easy_subjects', L('Оңай берілетін пәндер', 'Лёгкие предметы', 'Easy subjects')],
   ['hard_subjects', L('Қиын немесе қызықсыз пәндер', 'Трудные или скучные предметы', 'Hard or dull subjects')], ['free_time', L('Бос уақытта', 'В свободное время', 'In your free time')],
-  ['flow', L('Уақытты ұмытып кететін ісің', 'За чем забываешь о времени', 'What makes you lose track of time')], ['dream_jobs', L('Қызық көрінетін мамандықтар', 'Интересные тебе профессии', 'Careers you find interesting')],
+  ['flow', L('Уақыт қалай өткенін байқамайтын ісің', 'За чем забываешь о времени', 'What makes you lose track of time')], ['dream_jobs', L('Қызық көрінетін мамандықтар', 'Интересные тебе профессии', 'Careers you find interesting')],
   ['unt_pair', L('ҰБТ пәндерің', 'Предметы ЕНТ', 'UNT subjects')], ['top_values', L('Жұмыста ең керегі', 'Главное в работе', 'What matters most at work')],
-  ['after_school', L('Мектептен кейінгі жоспарың', 'План после школы', 'Plan after school')], ['place', L('Елестеткен жұмыс орның', 'Каким видишь рабочее место', 'The workplace you imagine')],
-  ['parents_view', L('Ата-анаңның көзқарасы', 'Что думают родители', 'What your parents think')], ['help_needed', L('Қандай көмек керек', 'Какая помощь нужна', 'What help you need')],
+  ['after_school', L('Мектептен кейінгі жоспарың', 'План после школы', 'Plan after school')], ['place', L('Қайда жұмыс істегің келеді', 'Каким видишь рабочее место', 'The workplace you imagine')],
+  ['parents_view', L('Ата-анаң не дейді', 'Что думают родители', 'What your parents think')], ['help_needed', L('Қандай көмек керек', 'Какая помощь нужна', 'What help you need')],
 ];
 function questionnaire(latest, resources, name) {
   const items = ASKED.map(([id, title]) => ({ title: say(title), text: capital(answer(latest, resources, id).map(lower).join(', ')) })).filter(item => item.text);
   const who = name || n('Сен', 'Ты', 'You');
-  return { id: 'anketa', kicker: n('Анкета', 'Анкета', 'Questionnaire'), title: name ? n(`${name} туралы`, `О себе: ${name}`, `About ${name}`) : n('Өзің туралы', 'О себе', 'About you'), subtitle: n('Бәрі сенің өз сөзіңнен басталады', 'Всё начинается с твоих слов', 'Everything starts with your own words'), ...pick(ABOUT.anketa), emblem: 'anketa', blocks: items.length ? [
+  return { id: 'anketa', kicker: n('Анкета', 'Анкета', 'Questionnaire'), title: name ? n(`${name} туралы`, `О себе: ${name}`, `About ${name}`) : n('Өзің туралы', 'О себе', 'About you'), subtitle: n('Өзің туралы не айттың', 'Всё начинается с твоих слов', 'Everything starts with your own words'), ...pick(ABOUT.anketa), emblem: 'anketa', blocks: items.length ? [
     { kind: 'portrait', paras: intro(latest, resources, who) },
     { kind: 'tiles', plainText: true, columns: items.length > 8 ? 3 : 2, heading: n('Сенің жауаптарың', 'Твои ответы', 'Your answers'), items },
   ] : [{ kind: 'note', heading: n('Анкета әлі толтырылмаған', 'Анкета ещё не заполнена', 'The questionnaire is not filled in yet'), text: n('Алдымен анкетаны толтыр: одан кейін ғана мамандықтар дұрыс таңдалады.', 'Сначала заполни анкету: без неё профессии подобрать точно не получится.', 'Fill in the questionnaire first; careers cannot be matched well without it.') }] };
@@ -68,7 +68,7 @@ function intro(latest, resources, who) {
   return [
     got('three_words') && n(`${who}, достарың сені «${got('three_words')}» деп айтар еді. Бос уақытыңда көбіне мынамен айналысасың: ${got('free_time') || '—'}.`, `${who}, друзья сказали бы о тебе: «${got('three_words')}». В свободное время тебя чаще всего занимает: ${got('free_time') || '—'}.`, `${who}, friends would call you: “${got('three_words')}”. In your free time: ${got('free_time') || '—'}.`),
     got('fav_subjects') && n(`Мектепте ұнайтыны: ${got('fav_subjects')}.`, `В школе нравится: ${got('fav_subjects')}.`, `At school you like: ${got('fav_subjects')}.`) + (got('hard_subjects') ? ' ' + n(`Қиыны: ${got('hard_subjects')}.`, `Трудно: ${got('hard_subjects')}.`, `Hard: ${got('hard_subjects')}.`) : ''),
-    got('dream_jobs') && n(`Қазір ойыңда мына мамандықтар бар: ${got('dream_jobs')}.`, `Сейчас ты думаешь о профессиях: ${got('dream_jobs')}.`, `Careers on your mind now: ${got('dream_jobs')}.`) + (Number.isFinite(sure) ? ' ' + (sure / scaleMax >= 0.7 ? n('Таңдауыңа сенімдісің.', 'В выборе ты уверен.', 'You feel sure about the choice.') : n('Бірақ таңдауыңа әлі толық сенімді емессің, ол қалыпты жағдай.', 'Но полной уверенности пока нет, и это нормально.', 'You are not fully sure yet, and that is normal.')) : ''),
+    got('dream_jobs') && n(`Қазір ойыңда мына мамандықтар бар: ${got('dream_jobs')}.`, `Сейчас ты думаешь о профессиях: ${got('dream_jobs')}.`, `Careers on your mind now: ${got('dream_jobs')}.`) + (Number.isFinite(sure) ? ' ' + (sure / scaleMax >= 0.7 ? n('Таңдауыңа сенімдісің.', 'В выборе ты уверен.', 'You feel sure about the choice.') : n('Бірақ таңдауыңа әлі толық сенімді емессің. Оқасы жоқ, көп адам осындай.', 'Но полной уверенности пока нет, и это нормально.', 'You are not fully sure yet, and that is normal.')) : ''),
   ].filter(Boolean);
 }
 
@@ -95,12 +95,12 @@ function tensions(latest, traits) {
   const at = (test, key) => scale(latest, test, key);
   const over = (a, b, gap = 25) => a != null && b != null && a - b >= gap;
   return [
-    trait('influence') === 'high' && trait('energy') === 'low' && n('Басқарғың келеді, бірақ көп адамның ортасында шаршайсың. Шағын топты немесе бір саланы жүргізетін жетекші рөлі екеуін де сақтайды.', 'Тебе хочется руководить, но от большой компании ты устаёшь. Роль лидера небольшой группы или одного направления сохранит и то и другое.', 'You want to lead but tire in big groups. Leading a small team or one area keeps both.'),
+    trait('influence') === 'high' && trait('energy') === 'low' && n('Басқарғың келеді, бірақ көп адамның ортасында шаршайсың. Шағын топты басқарсаң, екеуіне де ыңғайлы болады.', 'Тебе хочется руководить, но от большой компании ты устаёшь. Роль лидера небольшой группы или одного направления сохранит и то и другое.', 'You want to lead but tire in big groups. Leading a small team or one area keeps both.'),
     over(at('riasec', 'I'), at('abilities', '0')) && n('Зерттеу саған қызық, ал талдау дағдыңды төмен бағаладың. Қызығушылық бар жерде дағды жаттығумен келеді: айына бір зерттеу жобасын аяқта.', 'Исследовать тебе интересно, а навык анализа ты оценил низко. Где есть интерес, навык приходит с практикой: доводи до конца один мини-проект в месяц.', 'You enjoy research but rated your analysis low. Where there is interest, skill comes with practice: finish one small research project a month.'),
     over(at('riasec', 'A'), at('abilities', '3')) && n('Шығармашылық қызық, бірақ дағдыңа әзірге сенбейсің. Жұмыстарыңды бір қалтаға жинап, үш айдан кейін алғашқысымен салыстыр.', 'Творчество привлекает, но в навыке ты пока не уверен. Собирай работы в одну папку и через три месяца сравни с первыми.', 'Creative work attracts you but you doubt your skill. Keep your works in one folder and compare them with the first in three months.'),
-    over(at('riasec', 'S'), at('abilities', '1')) && n('Адамға көмектескің келеді, ал сөйлесу дағдыңды төмен қойдың. Кіші сыныпқа көмек немесе еріктілік осы айырманы тез азайтады.', 'Ты хочешь помогать людям, а навык общения оценил ниже. Помощь младшим или волонтёрство быстро сократят разрыв.', 'You want to help people but rated your communication lower. Helping younger pupils or volunteering closes that gap fast.'),
+    over(at('riasec', 'S'), at('abilities', '1')) && n('Адамға көмектескің келеді, ал сөйлесу дағдыңды төмен қойдың. Кіші сыныпқа көмектессең немесе ерікті болсаң, бұған тез үйренесің.', 'Ты хочешь помогать людям, а навык общения оценил ниже. Помощь младшим или волонтёрство быстро сократят разрыв.', 'You want to help people but rated your communication lower. Helping younger pupils or volunteering closes that gap fast.'),
     over(at('values', '0'), 65, 0) && over(at('work_prefs', '3'), 65, 0) && n('Еркіндік те, анық тәртіп те керек дейсің. Ондай орта бар: мақсаты мен мерзімі нақты, ал тәсілін өзің таңдайтын жоба.', 'Тебе нужны и свобода, и чёткий порядок. Такая среда есть: проект с ясной целью и сроком, где способ выбираешь ты.', 'You want both freedom and clear order. Such places exist: projects with a fixed goal and deadline where you choose the method.'),
-    over(at('values', '3'), 65, 0) && over(at('values', '2'), 65, 0) && n('Табыс та, адамға пайда да маңызды. Екеуі түйісетін жолдар: стоматология, IT-өнім, құқық, білім беру бизнесі.', 'Важны и доход, и польза людям. Они сходятся, например, в стоматологии, IT-продуктах, праве, образовательном бизнесе.', 'Income and usefulness both count for you. They meet in dentistry, IT products, law or education business, for example.'),
+    over(at('values', '3'), 65, 0) && over(at('values', '2'), 65, 0) && n('Табыс та, адамға пайда да маңызды. Екеуін де беретін салалар бар: стоматология, IT-өнім, құқық, білім беру бизнесі.', 'Важны и доход, и польза людям. Они сходятся, например, в стоматологии, IT-продуктах, праве, образовательном бизнесе.', 'Income and usefulness both count for you. They meet in dentistry, IT products, law or education business, for example.'),
     trait('novelty') === 'high' && trait('order') === 'low' && n('Идея көп, аяқталғаны аз болуы мүмкін. Бір уақытта екі жобадан артық бастама.', 'Идей много, а законченного может быть мало. Не веди больше двух проектов сразу.', 'You may have many ideas and few finished ones. Do not run more than two projects at once.'),
     trait('care') === 'high' && trait('calm') === 'low' && n('Адамның қайғысын жүрегіңе жақын аласың. Көмек мамандығын таңдасаң, демалу мен қолдау тәртібін қатар үйрен.', 'Чужую боль ты принимаешь близко к сердцу. Выбирая помогающую профессию, сразу учись отдыхать и просить поддержки.', 'You take others’ pain to heart. If you choose a helping profession, learn to rest and ask for support as well.'),
   ].filter(Boolean);
@@ -129,7 +129,7 @@ function wholeSection({ latest, resources, plain, traits, tests, missing, direct
     words.length > 0 && n(`${name ? name + ', достарың' : 'Достарың'} сені «${words.join(', ')}» деп сипаттайды.`, `${name ? name + ', друзья' : 'Друзья'} говорят о тебе: «${words.join(', ')}».`, `Friends describe you as “${words.join(', ')}”.`),
     type && n(`16 тип тестінде сен «${type[0]}» (${code}) болып шықтың.`, `По тесту 16 типов ты «${type[0]}» (${code}).`, `The 16 types test calls you ${type[0]} (${code}).`),
     five.length > 1 && n(`Мінез тестінде ең жоғары шыққаны — ${joined(five)}.`, `В тесте характера выше всего ${joined(five)}.`, `In the character test ${joined(five)} came out highest.`),
-    interest.length > 1 && n(`Ал қызығушылығың мына екі іске ауады: ${joined(interest)}.`, `А интересует тебя больше всего вот что: ${joined(interest)}.`, `Your interests lean to ${joined(interest)}.`),
+    interest.length > 1 && n(`Ал саған ең қызық екі іс: ${joined(interest)}.`, `А интересует тебя больше всего вот что: ${joined(interest)}.`, `Your interests lean to ${joined(interest)}.`),
   ].filter(Boolean).join(' ');
   const parts = texts ? Object.entries(WHOLE_PAIRS).map(([key, [first, second]]) => {
     const a = find(first), b = find(second);
@@ -147,13 +147,13 @@ function wholeSection({ latest, resources, plain, traits, tests, missing, direct
   ].filter(Boolean);
   if (matters.length > 1) parts.push({ title: n('Саған не маңызды', 'Что для тебя важно', 'What matters to you'), text: (values.length && flow ? matters : matters.slice(0, 2)).join(' ') });
   if (best.length > 1) parts.push({ title: n('Осының бәрін қоссақ', 'Если сложить всё вместе', 'All together'), text: [
-    n(`==Ең сенімді сүйенішің — ${joined(best.map(trait => trait.name.toLowerCase()))}.==`, `==Твоя главная опора: ${joined(best.map(trait => trait.name.toLowerCase()))}.==`, `==You can rely most on ${joined(best.map(trait => trait.name.toLowerCase()))}.==`),
-    low && !best.includes(low) && low.score < 50 && n(`Көбірек жаттығуды керек ететін жағың — ${low.name.toLowerCase()}, оны күнделікті кішкентай іспен-ақ өсіруге болады.`, `Больше тренировки требует ${low.name.toLowerCase()}: это растёт от маленьких ежедневных дел.`, `Practise ${low.name.toLowerCase()} a little every day.`),
-    directions.length > 1 && n(`Мамандық таңдағанда алдымен екі жаққа қара: ${joined(directions.slice(0, 2).map(row => lower(say(row.field.short))))}. Неге осылай екенін кәсіби портретіңнен оқисың.`, `Выбирая профессию, сначала посмотри в две стороны: ${joined(directions.slice(0, 2).map(row => lower(say(row.field.short))))}. Почему именно туда, читай в профессиональном портрете.`, `When choosing a profession, look first at ${joined(directions.slice(0, 2).map(row => lower(say(row.field.short))))}.`),
+    n(`==Ең мықты жағың — ${joined(best.map(trait => trait.name.toLowerCase()))}.==`, `==Твоя главная опора: ${joined(best.map(trait => trait.name.toLowerCase()))}.==`, `==You can rely most on ${joined(best.map(trait => trait.name.toLowerCase()))}.==`),
+    low && !best.includes(low) && low.score < 50 && n(`Әлі де жаттығу керек жағың — ${low.name.toLowerCase()}. Күнде аз-аздан жаттықсаң, өседі.`, `Больше тренировки требует ${low.name.toLowerCase()}: это растёт от маленьких ежедневных дел.`, `Practise ${low.name.toLowerCase()} a little every day.`),
+    directions.length > 1 && n(`Мамандық таңдағанда алдымен мына екі саланы қара: ${joined(directions.slice(0, 2).map(row => lower(say(row.field.short))))}. Неге осылай екенін кәсіби портретіңнен оқисың.`, `Выбирая профессию, сначала посмотри в две стороны: ${joined(directions.slice(0, 2).map(row => lower(say(row.field.short))))}. Почему именно туда, читай в профессиональном портрете.`, `When choosing a profession, look first at ${joined(directions.slice(0, 2).map(row => lower(say(row.field.short))))}.`),
   ].filter(Boolean).join(' ') });
   return { id: 'together', kicker: n('Барлық тест бірге', 'Все тесты вместе', 'All tests together'), title: name ? n(`${name} қандай адам`, `${name}: какой это человек`, `Who ${name} is`) : n('Сен қандай адамсың', 'Какой ты человек', 'Who you are'), subtitle: n('Анкета мен барлық тесттің ортақ қорытындысы', 'Общий вывод анкеты и всех тестов', 'One conclusion from the questionnaire and all tests'), ...COLORS.together, emblem: 'whole', blocks: [
     { kind: 'portrait', paras: opening ? [opening] : [], parts },
-    { kind: 'mini', heading: n('Барлық тест қосылғандағы қасиеттерің', 'Твои качества по всем тестам', 'Your qualities across all tests'), rows: sorted.map(trait => ({ name: trait.name, score: trait.score })) },
+    { kind: 'mini', heading: n('Барлық тест бойынша қасиеттерің', 'Твои качества по всем тестам', 'Your qualities across all tests'), rows: sorted.map(trait => ({ name: trait.name, score: trait.score })) },
     missing.length > 0 && { kind: 'note', heading: n('Әлі тапсырылмаған тест', 'Ещё не пройдено', 'Still to take'), text: missing.map(testName).join(', ') + '. ' + n('Осыны тапсырсаң, қорытынды дәлірек болады.', 'С ними вывод станет точнее.', 'With them the conclusion will be more precise.') },
   ] };
 }
@@ -174,7 +174,7 @@ function portraitSection({ latest, resources, plain, traits, traitsOf }) {
   ].filter(Boolean) }));
   if (!blocks.length) return null;
   if (inner || measured.length) blocks.push({ kind: 'portrait', heading: n('Саған не күш береді', 'Что даёт тебе силы', 'What gives you strength'), paras: [], parts: [
-    inner && { title: n('Ішіңдегі басты тілек', 'Главное желание', 'Your main wish'), text: [inner.wants, inner.fears, inner.who.at(-1)].filter(Boolean).join(' ') },
+    inner && { title: n('Ең қатты қалайтының', 'Главное желание', 'Your main wish'), text: [inner.wants, inner.fears, inner.who.at(-1)].filter(Boolean).join(' ') },
     inner && { title: n('Күшің азайса', 'Если силы на исходе', 'When you run low'), text: inner.tip },
     ...measured.map(row => ({ title: row.name, text: row.text })) ].filter(Boolean) });
   return { id: 'portrait', kicker: n('Психологиялық портрет', 'Психологический портрет', 'Psychological portrait'), title: n('Қасиеттерің жеке-жеке', 'Каждая черта подробнее', 'Each quality in detail'), subtitle: n('Әр қасиет өмірде қалай көрінеді және онымен не істеуге болады', 'Как каждая черта видна в жизни и что с ней делать', 'How each quality shows in life and what to do with it'), ...COLORS.character, emblem: 'portrait', talk: { heading: n('Өзіңе үш сұрақ', 'Три вопроса себе', 'Three questions for yourself'), questions: [n('Осы қасиеттердің қайсысы маған бұрын көмектесті?', 'Какая из этих черт мне уже помогала?', 'Which of these has helped me before?'), n('Қайсысын биыл өсіргім келеді?', 'Какую хочу развить в этом году?', 'Which one do I want to grow this year?'), n('Ең жақын адамым мені қалай сипаттар еді?', 'Как меня описал бы самый близкий человек?', 'How would the person closest to me describe me?')] }, blocks: [
@@ -206,8 +206,8 @@ function workSections(context) {
   const strong = [...traits].filter(item => item.level === 'high').sort((a, b) => b.score - a.score).slice(0, 3).map(item => item.name.toLowerCase());
   const tests = [...new Set([...model.sources, ...(latest.has('anketa') ? ['anketa'] : [])])];
   const mine = latest.get('anketa')?.answers?.unt_pair, subjects = answer(latest, resources, 'unt_pair')[0];
-  const paras = [n(`${name ? name + ', барлық' : 'Барлық'} жауабыңды қосқанда, екі бағыт алда тұр: ${lower(title(top[0]))}, одан кейін ${lower(title(top[1]))}. ==Екеуінде де ұнайтын пәндерің, мінезің мен қызығушылығың бір жерде түйіседі.==`, `${name ? name + ', если' : 'Если'} сложить все ответы, впереди два направления: ${lower(title(top[0]))}, а следом ${lower(title(top[1]))}. ==В них сходятся любимые предметы, характер и интересы.==`, `All your answers together put two directions first: ${lower(title(top[0]))} and ${lower(title(top[1]))}.`)];
-  if (strong.length) paras.push(n(`Жұмысқа сен мынадай қасиетпен келесің: ${joined(strong)}. Мұны бірнеше тест көрсетті. Сондықтан осы қасиет күнде керек болатын орында тез өсесің, ал керек болмайтын жерде жұмыс жақсы болса да, тез жалығасың.`, `На работу ты придёшь с такими качествами: ${joined(strong)}. Это показали несколько тестов. Там, где они нужны каждый день, ты будешь расти быстро, а там, где не нужны, заскучаешь даже на хорошем месте.`, `You bring ${joined(strong)} to work, as several tests show.`));
+  const paras = [n(`${name ? name + ', барлық' : 'Барлық'} жауабыңды қосқанда, саған ең жақыны мына екі бағыт болып шықты: ${lower(title(top[0]))}, одан кейін ${lower(title(top[1]))}. ==Ұнайтын пәндерің де, мінезің де, қызығушылығың да осы екеуіне келеді.==`, `${name ? name + ', если' : 'Если'} сложить все ответы, впереди два направления: ${lower(title(top[0]))}, а следом ${lower(title(top[1]))}. ==В них сходятся любимые предметы, характер и интересы.==`, `All your answers together put two directions first: ${lower(title(top[0]))} and ${lower(title(top[1]))}.`)];
+  if (strong.length) paras.push(n(`Жұмыста саған көмектесетін қасиеттерің: ${joined(strong)}. Мұны бірнеше тест көрсетті. Осы қасиеттер күнде керек болатын жерде тез өсесің, ал керек болмаса, жұмыс жақсы болса да, тез жалығасың.`, `На работу ты придёшь с такими качествами: ${joined(strong)}. Это показали несколько тестов. Там, где они нужны каждый день, ты будешь расти быстро, а там, где не нужны, заскучаешь даже на хорошем месте.`, `You bring ${joined(strong)} to work, as several tests show.`));
   const pace = { energy: { high: n('Күн сайын көп адаммен сөйлесетін жер.', 'Там, где каждый день много общения.', 'A place with many people every day.'), mid: n('Күннің бір бөлігі адамдармен, бір бөлігі оңаша өтетін жер.', 'Часть дня с людьми, часть наедине с делом.', 'Part of the day with people, part on your own.'), low: n('Тыныш жер, аз ғана таныс адаммен.', 'Тихое место и немного знакомых людей.', 'A quiet place with a few people you know.') },
     order: { high: n('Міндеті мен мерзімі алдын ала анық жұмыс.', 'Работа с понятными задачами и сроками.', 'Clear tasks and deadlines.'), mid: n('Негізгі жоспары бар, бірақ өзің шешетін жері де бар жұмыс.', 'Есть общий план, но есть и свобода решать.', 'A general plan with room for your own decisions.'), low: n('Кестесі еркін, күн сайын басқа іс болатын жұмыс.', 'Свободный график и разные дела каждый день.', 'A free schedule with something different each day.') } };
   const conditions = [
@@ -232,7 +232,7 @@ function workSections(context) {
     getLang() !== 'en' && { kind: 'portrait', heading: n('Көз алдыңа елестет: бір жұмыс күні', 'Представь: один рабочий день', ''), paras: [], parts: top.slice(0, 2).map(row => ({ title: title(row), color: row.field.color, text: say(row.field.day) })) },
     table.length > 0 && { kind: 'table', heading: n('Қай пәнді таңдасаң, қай мамандыққа жол ашылады', 'Какие предметы открывают какие профессии', 'Which subjects open which professions'), widths: [0.36, 0.64], head: [n('ҰБТ-дағы екі бейіндік пән', 'Два профильных предмета ЕНТ', 'Two UNT profile subjects'), n('Саған ұсынылған мамандықтар', 'Предложенные тебе профессии', 'Professions suggested to you')], rows: table.map(row => [row.key, row.jobs.join(', ')]),
       note: mine && mine !== 'unknown' && subjects ? n(`Анкетада сен «${subjects}» деп таңдадың. Басқа жолдағы мамандық ұнаса, пәнді 11-сыныпқа дейін ауыстырып үлгеруге болады.`, `В анкете у тебя выбрано «${subjects}». Если понравится профессия из другой строки, успей поменять предмет до 11 класса.`, `You chose “${subjects}” in the questionnaire.`) : n('Пәніңді әлі таңдамасаң, алдымен ең көп мамандық тұрған жолға қара.', 'Если предметы ещё не выбраны, сначала посмотри на строку, где профессий больше всего.', 'If you have not chosen yet, look first at the row with the most professions.') },
-    far.length > 0 && { kind: 'tiles', heading: n('Саған қиынырақ болуы мүмкін бағыттар', 'Направления, где может быть труднее', 'Directions that may be harder'), columns: 2, items: far.map(row => ({ tone: 'care', title: title(row), text: say(row.field.suits) + ' ' + n('Қазіргі жауаптарың бұған алыстау. Қатты қызықсаң, алдымен бір апта байқап көр.', 'Сейчас твои ответы от этого далеко. Если очень хочется, сначала попробуй неделю.', 'Your answers are far from it now. If you really want it, try it for a week first.') })) },
+    far.length > 0 && { kind: 'tiles', heading: n('Саған қиынырақ болуы мүмкін бағыттар', 'Направления, где может быть труднее', 'Directions that may be harder'), columns: 2, items: far.map(row => ({ tone: 'care', title: title(row), text: say(row.field.suits) + ' ' + n('Жауаптарыңа қарағанда, бұл бағыттар саған онша келмейді. Қатты қызықсаң, алдымен бір апта байқап көр.', 'Сейчас твои ответы от этого далеко. Если очень хочется, сначала попробуй неделю.', 'Your answers are far from it now. If you really want it, try it for a week first.') })) },
     { kind: 'list', heading: n('Қазірден бастап не істеуге болады', 'Что можно начать уже сейчас', 'What you can start now'), items: [
       ...careers.slice(0, 3).map(career => say(career.family.trial)),
       hard.length > 0 && n(`${capital(lowerAll(hard))} саған қиын екен. Кесте бойынша ол пән керек болмайтын жолды таңдасаң да болады, ал керек болса, қазірден аптасына екі рет айналыс.`, `Трудно даётся: ${lowerAll(hard)}. Можно выбрать строку таблицы, где этот предмет не нужен, а если нужен, начни заниматься дважды в неделю уже сейчас.`, `${capital(lowerAll(hard))} is hard for you: choose a row without it or start practising twice a week now.`)].filter(Boolean) },
@@ -288,7 +288,7 @@ async function careerDetails(careers) {
 }
 
 const careerLabels = () => ({ about: n('Бұл қандай жұмыс', 'Что это за работа', 'What the job is'), does: n('Не істейді', 'Чем занимается', 'What they do'), roles: n('Ішіндегі бағыттар', 'Направления внутри', 'Paths inside this field'), place: n('Қайда жұмыс істейді', 'Где работает', 'Where they work'),
-  why: n('Неге саған сай', 'Почему тебе подходит', 'Why it suits you'), care: n('Нені ойлану керек', 'О чём подумать', 'What to think about'), subjects: n('ҰБТ пәндері', 'Предметы ЕНТ', 'UNT subjects'), trial: n('Байқап көр', 'Попробуй', 'Try it'), process: n('Жұмыс қалай жүреді', 'Как идёт работа', 'How the work goes'),
+  why: n('Неге саған сай', 'Почему тебе подходит', 'Why it suits you'), care: n('Нені ескеру керек', 'О чём подумать', 'What to think about'), subjects: n('ҰБТ пәндері', 'Предметы ЕНТ', 'UNT subjects'), trial: n('Байқап көр', 'Попробуй', 'Try it'), process: n('Жұмыс қалай жүреді', 'Как идёт работа', 'How the work goes'),
   grants: n('Соңғы үш жылдың гранты', 'Гранты за три года', 'Grants in the last three years'), grantHead: [n('Жыл', 'Год', 'Year'), n('Берілген грант', 'Выдано грантов', 'Grants given'), n('Ең төмен балл', 'Минимальный балл', 'Lowest score'), n('Ауыл квотасымен', 'По сельской квоте', 'Rural quota')] });
 function careerItem(career, index, { latest, model, resources, plain, details }) {
   const { group, family } = career, { photo, title, roles, does, tasks, process, grants, uni } = details[group.code];

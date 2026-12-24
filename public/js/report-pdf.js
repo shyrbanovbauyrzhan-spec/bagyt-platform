@@ -1,5 +1,5 @@
 // Бағыт · draws a report (insight/report.js) as an A4 booklet: cover, contents, chapters, pages to write on. Text stays real text, so it can be searched and copied.
-import { tr } from './i18n.js?v=79';
+import { tr } from './i18n.js?v=80';
 import { loadPdfWriter } from './report.js?v=79';
 import { emblem, emblemBody } from './emblems.js?v=78';
 

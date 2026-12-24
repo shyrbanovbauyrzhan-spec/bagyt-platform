@@ -1,6 +1,6 @@
 // Бағыт · the public home page. It has its own header, so the usual side menu is hidden while it is open.
-import { getLang, tr } from './i18n.js?v=79';
-import { CHARACTERS } from './avatar.js?v=75';
+import { getLang, tr } from './i18n.js?v=80';
+import { CHARACTERS } from './avatar.js?v=80';
 import { petSvg } from './pets.js?v=75';
 
 const pic = (name, { alt = '', lazy = true, w = 300, h = 300 } = {}) => `<img src="img/home/${name}.webp" alt="${alt}" width="${w}" height="${h}" ${lazy ? 'loading="lazy"' : ''} decoding="async">`;
