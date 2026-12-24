@@ -70,3 +70,62 @@
 }
 .ad-count-row{display:grid;grid-template-columns:42px minmax(0,1fr) minmax(42px,auto);gap:10px;align-items:center;margin-top:10px;font-size:.88rem}
 .ad-wrap .btn{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+/* Grants, the ҰБТ and the applicant's road */
+.ag :is(section,header){scroll-margin-top:84px}
+.ag .ad-quick{margin-top:16px}
+.ag section p,.ag .ag-list li,.ag .ag-steps li{line-height:1.6;max-width:70ch}
+.ag-now{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px;border-left:6px solid #1d8874}
+.ag-now p{display:grid;gap:4px;justify-items:start;align-content:start;margin:0}
+.ag-now small{color:var(--muted);font-weight:650}
+.ag-now b{font-size:1.15rem}
+.ag-now .btn{margin-top:8px}
+.ag-facts,.ag-tests,.ag-limits{list-style:none;margin:16px 0;padding:0;display:grid;gap:12px}
+.ag-facts{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
+.ag-facts li{display:grid;gap:4px;align-content:start;padding:14px 16px;border-radius:16px;background:#eef6fd}
+.ag-facts b{font-size:1.5rem;font-variant-numeric:tabular-nums}
+.ag-facts span{font-size:.9rem;line-height:1.45}
+.ag-tests{grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr))}
+.ag-test{padding:14px 16px;border:1px solid var(--edge);border-radius:16px}
+.ag-test.main{border:2px solid #1d8874;background:#ebf8f4}
+.ag-test.over{opacity:.65}
+.ag-test h3{margin:0 0 8px}
+.ag-test h3 small,.ad-time em{font-style:normal;font-size:.78rem;font-weight:700;padding:2px 9px;border-radius:20px;background:#1d8874;color:#fff;white-space:nowrap}
+.ag-test.over h3 small,.ad-timeline .over em{background:#5d6d80}
+.ag-test dl{margin:0;display:grid;gap:2px}
+.ag-test dt{font-size:.82rem;color:var(--muted)}
+.ag-test dd{margin:0 0 6px;font-weight:700}
+.ag-test p{margin:4px 0 0;font-size:.92rem}
+.ag-list,.ag-steps{padding-left:22px;display:grid;gap:9px}
+.ag-calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin:14px 0}
+.ag-calc label{display:grid;gap:6px;font-weight:650;font-size:.92rem;align-content:end}
+.ag-calc input{width:100%;min-width:0;font-size:1.1rem}
+.ag-total{font-size:1.1rem}.ag-total b{font-size:2.2rem;font-variant-numeric:tabular-nums}
+.ag-bad{color:#a3341f;font-weight:600}
+.ag-limits{gap:8px}
+.ag-limits li{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 14px;border:1px solid var(--edge);border-radius:14px}
+.ag-limits em{font-style:normal;font-size:.88rem;color:var(--muted);text-align:right}
+.ag-limits .ok{background:#ebf8f4;border-color:#1d8874}.ag-limits .ok em{color:#116250;font-weight:700}
+.ag-scroll{overflow-x:auto}
+.ag-scroll table{width:100%;border-collapse:collapse;font-size:.93rem}
+.ag-scroll :is(th,td){text-align:left;padding:9px 6px;border-bottom:1px solid var(--edge)}
+.ag-scroll :is(th,td):not(:first-child){text-align:center}
+.ag-quota{margin:0;display:grid;gap:12px}
+.ag-quota div{display:grid;grid-template-columns:56px minmax(0,1fr);gap:10px}
+.ag-quota dt{font-weight:800}.ag-quota dd{margin:0;line-height:1.5}
+.ag-note{font-size:.88rem}
+.ad-timeline .open::before{background:#1d8874;box-shadow:0 0 0 5px #1d887433}
+.dark .ag-facts li{background:#1c3350}
+.dark :is(.ag-test.main,.ag-limits .ok){background:#143c39}
+.dark .ag-limits .ok em{color:#8fe3cb}
+.dark .ag-bad{color:#ffab98}
+@media(max-width:560px){.ag-limits li{grid-template-columns:38px minmax(0,1fr)}.ag-limits em{grid-column:2;text-align:left}.ag-scroll table{font-size:.86rem}}
+/* On a phone the first universities must be visible without scrolling. */
+@media(max-width:620px){
+ nav.ad-quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ nav.ad-quick .btn{padding:7px 6px;font-size:.85rem;justify-content:center;text-align:center}
+ .ad-hero:has(+ .ad-filters){padding:16px 20px}
+ .ad-hero:has(+ .ad-filters) h1{font-size:1.45rem;margin:0}
+ .ad-hero:has(+ .ad-filters) p{font-size:.92rem;line-height:1.45;margin-top:6px}
+ .ad-filters:has(#univ-query){grid-template-columns:repeat(2,minmax(0,1fr));padding:14px 16px}
+ .ad-filters:has(#univ-query) label:first-child{grid-column:1/-1}
+}

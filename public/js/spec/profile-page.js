@@ -40,6 +40,7 @@ export function profileSections(profile, T, w, esc, groupName) {
     <dialog class="zoom42"><div class="bar42"><b></b><button data-close aria-label="${w('close')}">×</button></div><div class="pic42"></div>${controls}</dialog>`;
 
   const about = `<section class="sp-sec text42" id="s0"><h2>${w('what')}</h2>${profile.about.map(para).join('')}
+    ${profile.explain ? `${heading(['Өмірден мысалмен түсіндірейік', 'Объясним на примерах из жизни'])}${para(profile.explain)}` : ''}
     ${profile.need ? `${heading(['Бұл маман не үшін керек?', 'Зачем нужен этот специалист?'])}${para(profile.need)}` : ''}</section>`;
 
   const panel = (kind, title, items) => `<div class="sp-panel ${kind}"><h3>${title}</h3>${list(items)}</div>`;

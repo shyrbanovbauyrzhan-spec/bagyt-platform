@@ -59,7 +59,7 @@ function navItems() {
     ['#/specialties', 'case', t('nav_specialties')],
     ['#/universities', 'uni', t('nav_universities')],
     ['#/applicant', 'uni', tr(['Талапкер', 'Абитуриент', 'Applicants'])],
-    ['#/grants', 'chart', t('nav_grants')],
+    ['#/grants', 'chart', tr(['Грант және ҰБТ', 'Грант и ЕНТ', 'Grants and UNT'])],
     ['#/games', 'puzzle', tr(['Ойындар', 'Игры', 'Games'])],
   ];
   if (state.me) {
@@ -77,11 +77,12 @@ function renderShell() {
   $('#nav').innerHTML = navItems().map(([h, ic, label]) =>
     `<a href="${h}" class="${active(h) ? 'active' : ''}" data-tip="${label}">${icon(ic)}<span>${label}</span></a>`).join('');
   // A student with a counsellor needs the chat at hand; the others need their account.
-  const onPhone = !countsDays() ? ['home', 'brain', 'chat', 'case'] : ['home', 'map', 'brain', 'case', state.me.counselor_id ? 'chat' : 'user'];
+  const onPhone = !countsDays() ? ['#/', '#/tests', '#/specialties', '#/universities', '#/chat']
+    : ['#/', '#/road', '#/tests', '#/specialties', state.me.counselor_id ? '#/chat' : '#/cabinet'];
   // The full names do not fit beside the character's seat.
-  const short = { map: ['Карта', 'Карта', 'Map'], case: ['Мамандық', 'Профессии', 'Careers'] };
-  $('#mobile-nav').innerHTML = navItems().filter((x) => onPhone.includes(x[1]))
-    .map(([h, ic, label]) => `<a href="${h}" class="${active(h) ? 'active' : ''}" aria-label="${label}">${icon(ic, 20)}<span>${short[ic] ? tr(short[ic]) : label}</span></a>`).join('');
+  const short = { '#/road': ['Карта', 'Карта', 'Map'], '#/specialties': ['Мамандық', 'Профессии', 'Careers'], '#/universities': ['Универ', 'Вузы', 'Unis'] };
+  $('#mobile-nav').innerHTML = navItems().filter(([h]) => onPhone.includes(h))
+    .map(([h, ic, label]) => `<a href="${h}" class="${active(h) ? 'active' : ''}" aria-label="${label}">${icon(ic, 20)}<span>${short[h] ? tr(short[h]) : label}</span></a>`).join('');
   $('#brand-sub').textContent = t('brand_sub');
   $('#search').placeholder = t('search_ph');
   drawLang();
@@ -1052,15 +1053,13 @@ views.universities = async (id, group) => {
 };
 views.applicant = async () => {
   const hash = location.hash;
-  const { showApplicant } = await import('./applicant.js?v=61');
+  const { showApplicant } = await import('./applicant.js?v=76');
   if (hash === location.hash) showApplicant(app());
 };
 views.grants = async () => {
   const hash = location.hash;
-  const ok = state.me && (state.me.role === 'admin' || (await myAccess()).some((c) => c.kind === 'grant'));
-  if (hash !== location.hash) return;
-  app().innerHTML = `<div class="page-head"><h1>${t('nav_grants')}</h1></div>
-    <section class="surface pad"><p>${ok ? t('catalog_soon') : '🔒 ' + t('grant_locked')}</p></section>`;
+  const { showGrants } = await import('./grants.js?v=76');
+  if (hash === location.hash) showGrants(app());
 };
 
 // ---------- chat
@@ -1686,15 +1685,17 @@ async function route() {
   state.quest?.dispose();
   state.quest = null;
   const [, name = '', a, b, c] = (location.hash || '#/').split('/');
-  if (state.me && needsOnboarding() && name !== 'onboarding' && name !== 'join' && name !== 'reset') { location.hash = '#/onboarding'; return; }
-  if (state.me && state.needsCharacter && !needsOnboarding() && name !== 'avatar' && name !== 'join' && name !== 'reset') {
+  const isEducation = ['specialties', 'universities', 'applicant', 'grants'].includes(name);
+  // The catalogue is open to everyone, also to an account that has not finished signing up.
+  const openAnyway = isEducation || name === 'join' || name === 'reset';
+  if (needsOnboarding() && name !== 'onboarding' && !openAnyway) { location.hash = '#/onboarding'; return; }
+  if (state.me && state.needsCharacter && !needsOnboarding() && name !== 'avatar' && !openAnyway) {
     location.hash = '#/avatar'; return;
   }
   renderShell();
   document.body.classList.toggle('landing', !!document.querySelector('#app > .ld') && !state.me && onHome());
   const view = views[name || 'home'] || views.home;
   const hash = location.hash;
-  const isEducation = ['specialties','universities','applicant'].includes(name);
   const isPublic = isEducation || ['', 'home', 'games'].includes(name);
   if (!isPublic && authStatus !== 'ready') {
     const pending = authStatus === 'loading';
@@ -1824,7 +1825,7 @@ async function startAuth() {
     console.warn(error);
   }
   const name = (location.hash || '#/').split('/')[1];
-  if (['specialties','universities','applicant','games'].includes(name) && !state.me) return;
+  if (['specialties','universities','applicant','grants','games'].includes(name) && !state.me) return;
   if (['', 'home'].includes(name) && !state.me && document.body.classList.contains('landing')) return;
   route();
 }
