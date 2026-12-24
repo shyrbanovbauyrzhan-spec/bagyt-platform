@@ -36,6 +36,7 @@ const groupTitle = (groups, key) => tr(groups[key]) || key;
 const linksSections = [
   ['#/specialties', ['Мамандықтар','Профессии','Careers']],
   ['#/universities', ['Университеттер','Университеты','Universities']],
+  ['#/abroad', ['Шетелде оқу','Учёба за рубежом','Study abroad']],
   ['#/grants', ['Грант және ҰБТ','Грант и ЕНТ','Grants and UNT']],
   ['#/applicant', ['Талапкер','Абитуриент','Applicants']],
 ];
@@ -72,6 +73,7 @@ function catalog(root, index) {
       <label class="tp-check"><input type="checkbox" id="univ-dual" ${onlyDual?'checked':''}><span>${label('Тек қос дипломды бағдарламасы барлар','Только с программой двух дипломов','Only with a double-degree programme')}</span></label>
     </div></details><p class="muted" id="univ-count" role="status"></p><ol class="tp-univ-list" id="univ-rows"></ol>
     <button type="button" class="btn ghost" id="univ-more">${label('Тағы көрсету','Показать ещё','Show more')}</button>
+    <section class="surface pad"><h2>${label('Шетелге оқуға түсу','Поступление за границу','Studying abroad')}</h2><p>${label('Он елдің гранты, бағасы мен мерзімі, біздің аттестатпен қалай түсетінің.','Гранты, цены и сроки десяти стран и как поступить с нашим аттестатом.','Grants, prices and dates for ten countries, and how our certificate works.')}</p><p><a class="btn ghost" href="#/abroad">${label('Елдерді көру','Смотреть страны','See the countries')}</a></p></section>
     <p class="muted">${label('Тізімде осы сайттағы мамандықтарды оқытатын университеттер ғана бар.','Охват — вузы, связанные с группами программ на этом сайте.','Coverage includes universities linked to programme groups on this site.')}</p>
     ${sourceNotes([[label('Университеттер тізімі: EdUser','Список вузов: EdUser','University list: EdUser'),'https://eduser.app/university/']])}</div>`;
   const query=root.querySelector('#univ-query'), group=root.querySelector('#univ-group');

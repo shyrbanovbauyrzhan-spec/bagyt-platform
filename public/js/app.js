@@ -38,6 +38,7 @@ const I = {
   puzzle: '<rect x="2" y="7" width="20" height="11" rx="5.5"/><path d="M7 10.500v4M5 12.500h4M15.500 11.500h.01M18 14h.01"/>',
   brain: '<path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1V5a2 2 0 0 0-3-1zm6 0a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1"/>',
   case: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
   uni: '<path d="M3 10l9-6 9 6M5 10v8m4-8v8m6-8v8m4-8v8M3 20h18"/>',
   chart: '<path d="M4 20V10m6 10V4m6 16v-7m6 7H2"/>',
   chat: '<path d="M4 5h16v11H8l-4 4z"/>',
@@ -58,6 +59,7 @@ function navItems() {
     ['#/tests', 'brain', t('nav_tests')],
     ['#/specialties', 'case', t('nav_specialties')],
     ['#/universities', 'uni', t('nav_universities')],
+    ['#/abroad', 'globe', tr(['Шетелде оқу', 'Учёба за рубежом', 'Study abroad'])],
     ['#/applicant', 'uni', tr(['Талапкер', 'Абитуриент', 'Applicants'])],
     ['#/grants', 'chart', tr(['Грант және ҰБТ', 'Грант и ЕНТ', 'Grants and UNT'])],
     ['#/games', 'puzzle', tr(['Ойындар', 'Игры', 'Games'])],
@@ -1068,6 +1070,11 @@ views.universities = async (id, group) => {
   const { showUniversities } = await import('./university-directory.js?v=85');
   if (hash === location.hash) await showUniversities(app(), id, group);
 };
+views.abroad = async () => {
+  const hash = location.hash;
+  const { showAbroad } = await import('./abroad.js?v=85');
+  if (hash === location.hash) showAbroad(app());
+};
 views.applicant = async () => {
   const hash = location.hash;
   const { showApplicant } = await import('./applicant.js?v=85');
@@ -1791,7 +1798,7 @@ async function route() {
   state.quest?.dispose();
   state.quest = null;
   const [, name = '', a, b, c] = (location.hash || '#/').split('/');
-  const isEducation = ['specialties', 'universities', 'applicant', 'grants'].includes(name);
+  const isEducation = ['specialties', 'universities', 'abroad', 'applicant', 'grants'].includes(name);
   // The catalogue is open to everyone, also to an account that has not finished signing up.
   const openAnyway = isEducation || name === 'join' || name === 'reset';
   if (needsOnboarding() && name !== 'onboarding' && !openAnyway) { location.hash = '#/onboarding'; return; }
@@ -1943,7 +1950,7 @@ async function startAuth() {
     console.warn(error);
   }
   const name = (location.hash || '#/').split('/')[1];
-  if (['specialties','universities','applicant','grants','games'].includes(name) && !state.me) return;
+  if (['specialties','universities','abroad','applicant','grants','games'].includes(name) && !state.me) return;
   if (['', 'home'].includes(name) && !state.me && document.body.classList.contains('landing')) return;
   route();
 }

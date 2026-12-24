@@ -216,3 +216,34 @@ h3>.vi,dt>.vi{margin-right:8px}
  .tp-city{padding:12px 16px}.tp-city h2{margin:0 0 8px}
  .tp-hero:has(+ .tp-city) h1{font-size:1.3rem}
 }
+/* Studying abroad */
+.ab-dates{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));gap:12px}
+.ab-dates li{display:grid;gap:5px;align-content:start;justify-items:start;padding:14px 16px;border:1px solid var(--edge);border-radius:16px;min-width:0}
+.ab-dates .open{border:2px solid #1d8874;background:#ebf8f4}
+.ab-dates small{padding:2px 9px;border-radius:20px;background:#5d6d80;color:#fff;font-weight:700}
+.ab-dates .open small{background:#1d8874}
+.ab-dates span{font-size:.9rem;line-height:1.5}
+.ab-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:6px 28px}
+.ab-two h3{margin-bottom:4px}
+.ab-ways{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:12px}
+.ab-ways li{padding:14px 16px;border:1px solid var(--edge);border-radius:16px}
+.ab-ways h3{margin:0}
+.ag .ab-path{display:flex;margin:12px 0;max-width:620px;font-size:.88rem;font-weight:700;line-height:1.25}
+.ab-path span{flex:1;display:grid;place-items:center;text-align:center;min-height:48px;padding:6px 12px 6px 20px;margin-right:-8px;background:#daeaf7;color:#17314a;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%,12px 50%)}
+.ab-path span:first-child{padding-left:12px;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%)}
+.ab-path .mid{background:#ffd98f;color:#4a3000}
+.ab-path .goal{background:#1a7564;color:#fff}
+.ab-countries{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:10px;align-items:start;margin-top:14px}
+.ab-country{border:1px solid var(--edge);border-radius:16px;overflow:clip;min-width:0}
+.ab-country>summary{display:flex;align-items:center;gap:13px;margin:0;padding:13px 15px;cursor:pointer}
+.ab-country i{flex:none;font-style:normal;font-size:2rem;line-height:1}
+.ab-country summary span{flex:1;min-width:0}
+.ab-country b{display:block;font-size:1.08rem}
+.ab-country small{display:block;margin-top:3px;font-size:.86rem;font-weight:400;line-height:1.4;color:var(--muted)}
+.ab-country[open]>summary{border-bottom:1px solid var(--edge)}
+.ab-country dl{margin:0;padding:14px 16px 0}
+.ab-country dt{font-size:.84rem;font-weight:700;color:var(--muted)}
+.ab-country dd{margin:3px 0 13px;line-height:1.55}
+.ab-country p{margin:0;padding:0 16px 15px}
+.ab-exams{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:4px 26px;max-width:none}
+.dark .ab-dates .open{background:#143c39}
