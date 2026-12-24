@@ -129,30 +129,31 @@ export async function drawPage(root, { slug, name, load, toast, here }) {
     ${s.live_ok ? '' : `<span class="status bad">${tr(['Эфирге келіспеген', 'Нет согласия на эфир', 'No consent for air'])}</span>`}</div>
     <a class="btn primary" href="#/consultation/${s.id}/${esc(slug)}">${tr(['Нәтижесін ашу', 'Открыть результат', 'Open results'])}</a></li>`;
 
+  const nobody = () => (students.some(finishedAll)
+    ? tr(['Барлық тестті бітіргендердің ішінде эфирге келіскені жоқ. «Тек эфирге келіскендер» белгісін алып көріңіз.', 'Среди прошедших все тесты никто не согласился на эфир. Попробуйте снять отметку «Только согласные на эфир».', 'None of those who finished agreed to go on air. Try unticking “Only those who agreed to go on air”.'])
+    : tr(['Барлық тестті бітірген оқушы әзірге жоқ.', 'Пока никто не прошёл все тесты.', 'Nobody has finished every test yet.']));
+
   function showPool() {
     const finished = students.filter(finishedAll), fit = pool().length, left = waiting().length;
     poolText.innerHTML = tr([
       `Барлық тестті бітіргені: <b>${finished.length}</b>. ${kept.agreed ? `Эфирге келіскені: <b>${fit}</b>. ` : ''}Әлі таңдалмағаны: <b>${left}</b>.`,
       `Прошли все тесты: <b>${finished.length}</b>. ${kept.agreed ? `Согласны на эфир: <b>${fit}</b>. ` : ''}Ещё не выбраны: <b>${left}</b>.`,
       `Finished every test: <b>${finished.length}</b>. ${kept.agreed ? `Agreed to go on air: <b>${fit}</b>. ` : ''}Not drawn yet: <b>${left}</b>.`]);
-    form.querySelector('.draw-go').disabled = !left;
-    more.innerHTML = !fit ? (finished.length
-      ? tr(['Эфирге келіскен оқушы әзірге жоқ.', 'Пока никто не согласился на эфир.', 'Nobody has agreed to go on air yet.'])
-      : tr(['Барлық тестті бітірген оқушы әзірге жоқ.', 'Пока никто не прошёл все тесты.', 'Nobody has finished every test yet.']))
+    more.innerHTML = !fit ? nobody()
       : kept.drawn.length ? `${left ? tr(['Бұрын таңдалған оқушы қайта шықпайды.', 'Уже выбранные второй раз не выпадут.', 'Students already drawn will not come up again.'])
-        : tr(['Бәрі таңдалып бітті.', 'Все уже выбраны.', 'Everybody has been drawn.'])}
+        : tr(['Бәрі таңдалып бітті. Тағы бассаңыз, басынан басталады.', 'Все уже выбраны. Следующее нажатие начнёт сначала.', 'Everybody has been drawn. Press again to begin a new round.'])}
         <button type="button" class="link" id="draw-reset">${tr(['Басынан бастау', 'Начать сначала', 'Start over'])}</button>` : '';
     const reset = root.querySelector('#draw-reset');
-    if (reset) reset.onclick = () => { kept.drawn = []; kept.last = []; keep(); list.innerHTML = ''; showPool(); fillWheel(null, waiting()); };
+    if (reset) reset.onclick = () => { kept.drawn = []; kept.last = []; keep(); list.innerHTML = ''; showPool(); fillWheel(null, waiting().length ? waiting() : pool()); };
   }
 
   form.n.forEach((input) => (input.onchange = () => { kept.count = +input.value; keep(); }));
-  form.agreed.onchange = () => { kept.agreed = form.agreed.checked; keep(); showPool(); fillWheel(null, waiting()); };
+  form.agreed.onchange = () => { kept.agreed = form.agreed.checked; keep(); showPool(); fillWheel(null, waiting().length ? waiting() : pool()); };
   form.loud.onchange = () => { kept.loud = form.loud.checked; keep(); };
   root.querySelector('#draw-refresh').onclick = async (e) => {
     const button = e.currentTarget;
     button.disabled = true;
-    try { students = await load(); if (here()) { showPool(); fillWheel(null, waiting()); toast(tr(['Жаңартылды', 'Обновлено', 'Updated'])); } }
+    try { students = await load(); if (here()) { showPool(); fillWheel(null, waiting().length ? waiting() : pool()); toast(tr(['Жаңартылды', 'Обновлено', 'Updated'])); } }
     catch (error) { console.warn(error); toast(tr(['Жаңартылмады. Қайта басып көріңіз.', 'Не обновилось. Нажмите ещё раз.', 'Could not refresh. Press again.']), true); }
     button.disabled = false;
   };
@@ -163,29 +164,35 @@ export async function drawPage(root, { slug, name, load, toast, here }) {
     const controls = form.querySelectorAll('input,button');
     controls.forEach((x) => { x.disabled = true; });
     // Browsers allow sound only from a press, so it is switched on here.
-    try { audio ??= new AudioContext(); audio.resume(); } catch { /* The wheel turns without sound. */ }
+    try {
+      audio ??= new AudioContext();
+      await Promise.race([audio.resume(), new Promise((late) => setTimeout(late, 400))]);
+    } catch { /* The wheel turns without sound. */ }
     try {
       students = await load();  // someone may have finished a minute ago
-      const rest = waiting(), picked = pickRandom(rest, kept.count);
       if (!here()) return;
+      if (!pool().length) return toast(nobody(), true);
+      if (!waiting().length) {  // everybody has had a turn: the next round begins
+        kept.drawn = [];
+        toast(tr(['Бәрі таңдалып біткен еді, басынан бастадық.', 'Все уже были выбраны, начинаем сначала.', 'Everybody had been drawn, so a new round begins.']));
+      }
+      const rest = waiting(), picked = pickRandom(rest, kept.count);
       if (picked.length) {
         kept.last = picked.map((s) => s.id);
         kept.drawn = [...new Set([...kept.drawn, ...kept.last])];
         keep();
-        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-          list.innerHTML = '';
-          wheel.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-          await document.fonts?.ready;
-          for (const [i, student] of picked.entries()) {
-            const { count, winner } = fillWheel(student, rest.filter((s) => !picked.slice(0, i + 1).includes(s)));
-            await spin(canvas, pointer, count, winner, i ? (picked.length > 5 ? 2000 : 3000) : 4800, () => form.loud.checked, here);
-            if (!here()) return;
-            if (form.loud.checked) sound('win');
-            list.insertAdjacentHTML('beforeend', card(student));
-            await new Promise((next) => setTimeout(next, 900));
-            if (!here()) return;
-          }
-        } else list.innerHTML = picked.map(card).join('');
+        list.innerHTML = '';
+        wheel.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        await document.fonts?.ready;
+        for (const [i, student] of picked.entries()) {
+          const { count, winner } = fillWheel(student, rest.filter((s) => !picked.slice(0, i + 1).includes(s)));
+          await spin(canvas, pointer, count, winner, i ? (picked.length > 5 ? 2000 : 3000) : 4800, () => form.loud.checked, here);
+          if (!here()) return;
+          if (form.loud.checked) sound('win');
+          list.insertAdjacentHTML('beforeend', card(student));
+          await new Promise((next) => setTimeout(next, 900));
+          if (!here()) return;
+        }
         if (picked.length < kept.count) toast(tr([`Таңдауға ${picked.length} оқушы ғана қалған еді.`, `Осталось только подходящих учеников: ${picked.length}.`, `Only ${picked.length} students were left to draw.`]));
       }
     } catch (error) {
@@ -199,5 +206,5 @@ export async function drawPage(root, { slug, name, load, toast, here }) {
 
   list.innerHTML = kept.last.map((id) => students.find((s) => s.id === id)).filter(Boolean).map(card).join('');
   showPool();
-  fillWheel(null, waiting());
+  fillWheel(null, waiting().length ? waiting() : pool());
 }
