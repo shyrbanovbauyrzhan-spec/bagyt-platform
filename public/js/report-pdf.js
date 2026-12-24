@@ -154,8 +154,8 @@ export async function saveReportPdf(report, { student, date, filename, cover = t
     const accent = '#1f4e8c';
     write([tr(['Ішінде не бар', 'Что внутри', 'What is inside'])], LEFT, 20, 24, '#12315c', 'bold');
     let top = 38;
-    const step = Math.min(13.2, 168 / report.sections.length);
-    for (const [index, section] of report.sections.entries()) {
+    const step = Math.min(13.2, 168 / starts.length);
+    for (const [index, section] of sections.slice(0, starts.length).entries()) {
       const image = await emblemPicture(section, '#ffffff'), size = Math.min(step - 2, 10.4), label = section.id === 'anketa' || !['together', 'portrait', 'work', 'careers', 'next', 'goals', 'tracker', 'notes'].includes(section.id) ? `${section.kicker}` : section.title;
       if (image) place(image, LEFT, top, size);
       const text = wrap(label, 12, 140, 'bold')[0], base = top + size / 2 + 1.5, page = String(starts[index]);
@@ -554,11 +554,15 @@ export async function saveReportPdf(report, { student, date, filename, cover = t
   };
   const sections = report.sections.filter(section => cover || !section.print);
   if (cover) { await coverPage(); nextPage(); }
-  for (const section of sections) await drawNow(section);
+  for (const section of sections) {
+    // Pages for notes only fill the last printed sheet; a full sheet needs none.
+    if (section.id === 'notes' && (pages + 1) % 4 === 0) continue;
+    await drawNow(section);
+  }
   if (cover) {
     // A booklet is printed on folded sheets, four pages each: more pages for notes fill the last sheet.
     const notes = sections.at(-1);
-    while (notes?.id === 'notes' && (pages + 1) % 4) { topic = notes; leading = 1.4; runningHead(); draw.lines(); }
+    while (notes?.id === 'notes' && starts.length === sections.length && (pages + 1) % 4) { topic = notes; leading = 1.4; runningHead(); draw.lines(); }
     await backCover();
     doc.setPage(2); leading = 1.4; await contentsPage();
   }
