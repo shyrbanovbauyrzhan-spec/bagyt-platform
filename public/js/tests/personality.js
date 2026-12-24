@@ -147,7 +147,7 @@ export const PERSONALITY = {
         'Вспомни один конкретный случай, в котором эта черта проявилась.',
         'Think of one specific situation where you noticed this trait.')],
     }])),
-    note, pdfIntro: intro, quote: [note, L('BAĞYT', 'BAĞYT', 'BAĞYT')],
+    note, pdfIntro: intro, quote: [note, L('Бағыт', 'Бағыт', 'Бағыт')],
     portrait: () => [L('Оқу мен топтық жұмыстың қай жағдайында өзіңді еркін сезінетініңді ойлап көр.',
       'Подумай, в каких ситуациях на учёбе и в команде тебе было комфортно.',
       'Think about which situations in learning and teamwork felt comfortable to you.'), note],

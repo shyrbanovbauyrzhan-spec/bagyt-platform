@@ -1,4 +1,4 @@
-// BAĞYT · PDF reports. Builds A4 pages from HTML and downloads them as a real .pdf file.
+// Бағыт · PDF reports. Builds A4 pages from HTML and downloads them as a real .pdf file.
 const LIBS = [new URL('./vendor/jspdf-2.5.1.umd.min.js', import.meta.url).href, 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js'];
 let loading, pdfWriter;
 const load1 = (src) => new Promise((ok, bad) => {
@@ -58,7 +58,7 @@ export async function downloadPdf(pagesHtml, filename, onStatus) {
 
 /** Generic report for tests without a custom design: wraps the given HTML into pages. */
 export function simplePages(title, who, date, bodyHtml) {
-  return `<section class="pdf-page pdf-plain"><header class="pdf-top"><b>BAĞYT</b><span>${title}</span><span>${who} · ${date}</span></header>${bodyHtml}</section>`;
+  return `<section class="pdf-page pdf-plain"><header class="pdf-top"><b>Бағыт</b><span>${title}</span><span>${who} · ${date}</span></header>${bodyHtml}</section>`;
 }
 
 /** Radar chart (SVG) for n values 0–100 */

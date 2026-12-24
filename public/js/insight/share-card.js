@@ -1,4 +1,4 @@
-// BAĞYT · the result on one tall picture (1080 × 1920) that a student can post. The same picture is a page of the PDF.
+// Бағыт · the result on one tall picture (1080 × 1920) that a student can post. The same picture is a page of the PDF.
 import { tr } from '../i18n.js?v=39';
 import { emblem } from '../emblems.js?v=78';
 
@@ -32,7 +32,7 @@ export async function cardCanvas(card) {
   paint.globalAlpha = 1;
 
   paint.textAlign = 'center';
-  line('BAĞYT', WIDTH / 2, 140, 46, GOLD);
+  line('Бағыт', WIDTH / 2, 140, 46, GOLD);
   line(card.name ? tr([`${card.name} · менің нәтижем`, `${card.name} · мой результат`, `${card.name} · my result`]) : tr(['Менің нәтижем', 'Мой результат', 'My result']), WIDTH / 2, 208, 40, '#dbe5ff', 400);
   const size = 560, left = (WIDTH - size) / 2, top = 256;
   paint.fillStyle = GOLD; paint.beginPath(); paint.roundRect(left + 16, top + 16, size - 32, size - 32, 160); paint.fill();

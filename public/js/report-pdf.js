@@ -1,4 +1,4 @@
-// BAĞYT · draws a report (insight/report.js) as an A4 booklet: cover, contents, chapters, pages to write on. Text stays real text, so it can be searched and copied.
+// Бағыт · draws a report (insight/report.js) as an A4 booklet: cover, contents, chapters, pages to write on. Text stays real text, so it can be searched and copied.
 import { tr } from './i18n.js?v=39';
 import { loadPdfWriter } from './report.js?v=65';
 import { emblem, emblemBody } from './emblems.js?v=78';
@@ -138,7 +138,7 @@ export async function saveReportPdf(report, { student, date, filename, cover = t
     const keys = report.sections.filter(section => !section.print && !['together', 'portrait', 'work', 'careers', 'next'].includes(section.id)).map(section => section.emblem);
     const art = await figurePicture(coverArt(keys, report.sections.find(section => section.code)?.code), '#10264f');
     if (art) doc.addImage(art.data, 'JPEG', 0, 0, W, H, undefined, 'FAST'); else { doc.setFillColor('#17396b'); doc.rect(0, 0, W, H, 'F'); }
-    font(14, '#f4c765', 'bold'); doc.text('BAĞYT', LEFT + 2, 24);
+    font(14, '#f4c765', 'bold'); doc.text('Бағыт', LEFT + 2, 24);
     const title = wrap(report.title, 46, WIDTH, 'bold');
     write(title, LEFT + 2, 32, 46, '#ffffff', 'bold');
     write(wrap(report.subtitle, 15, 118), LEFT + 2, 36 + tall(title, 46), 15, '#dbe7f8');
@@ -182,7 +182,7 @@ export async function saveReportPdf(report, { student, date, filename, cover = t
     const keys = [...new Set(report.sections.map(section => section.emblem))].slice(0, 8), size = 16, gap = 5, wide = keys.length * size + (keys.length - 1) * gap;
     for (const [index, key] of keys.entries()) { const image = await emblemPicture(report.sections.find(section => section.emblem === key), '#17396b'); if (image) place(image, (W - wide) / 2 + index * (size + gap), 118, size); }
     write(wrap(tr(['Жолды тест көрсетеді, ал онымен өзің жүресің.', 'Тест показывает дорогу, а идёшь по ней ты.', 'A test shows the way, but you are the one who walks it.']), 20, 140, 'bold'), W / 2, 145, 20, '#ffffff', 'bold', 'center');
-    font(12, '#f4c765', 'bold'); doc.text('BAĞYT', W / 2, 272, { align: 'center' });
+    font(12, '#f4c765', 'bold'); doc.text('Бағыт', W / 2, 272, { align: 'center' });
   }
 
   /** A compact band with the emblem; the first words about the test itself take one small line under it. */

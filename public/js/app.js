@@ -1319,14 +1319,14 @@ async function counselorStudent(id) {
   const sharePromo = async (code, scope = [], kind = 'tests') => {
     const url = new URL(isStudentCode(code) ? '#/code/' + code : '#/cabinet', location.href).href;
     const names = TESTS.filter(test => scope.includes(test.key)).map(testName);
-    const instruction = isStudentCode(code) ? tr(['Сәлем! Мына сілтемемен BAĞYT-қа кір, кодың:', 'Привет! Войди в BAĞYT по ссылке, твой код:', 'Hi! Sign in to BAĞYT with this link. Your code:']) : tr([
-      'Сәлем! BAĞYT-тағы кабинетіңе кіріп, «Промокодым бар» дегенді бас та, мына кодты жаз.',
-      'Привет! Войди в личный кабинет BAĞYT и введи код в разделе «У меня есть промокод».',
-      'Hi! Sign in to your BAĞYT account and enter the code under “I have a promo code”.',
+    const instruction = isStudentCode(code) ? tr(['Сәлем! Мына сілтемемен «Бағыт» сайтына кір, кодың:', 'Привет! Войди на сайт «Бағыт» по ссылке, твой код:', 'Hi! Sign in to Бағыт with this link. Your code:']) : tr([
+      'Сәлем! «Бағыт» сайтындағы кабинетіңе кіріп, «Промокодым бар» дегенді бас та, мына кодты жаз.',
+      'Привет! Войди в личный кабинет на сайте «Бағыт» и введи код в разделе «У меня есть промокод».',
+      'Hi! Sign in to your Бағыт account and enter the code under “I have a promo code”.',
     ]);
     const message = [instruction, code, names.length ? names.join(' · ') : t('kind_' + kind), url].join('\n');
     if (typeof navigator.share === 'function') {
-      try { await navigator.share({ title: 'BAĞYT', text: message }); return; }
+      try { await navigator.share({ title: 'Бағыт – кәсіби бағдар', text: message }); return; }
       catch (error) { if (error.name === 'AbortError') return; }
     }
     try { await navigator.clipboard.writeText(message); toast(tr(['Мәтін көшірілді, енді оқушыға жіберіңіз.', 'Сообщение для отправки скопировано.', 'The ready-to-send message was copied.'])); }

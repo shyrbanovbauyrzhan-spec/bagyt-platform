@@ -3,7 +3,7 @@ import { preferences } from './startup.js?v=46';
 export const LANGS = ['kk', 'ru', 'en'];
 
 const D = {
-  brand_sub: ['Мамандық таңдауға көмектесетін платформа', 'Платформа профориентации', 'Career guidance platform'],
+  brand_sub: ['Кәсіби бағдар', 'Профориентация', 'Career guidance'],
   nav_home: ['Басты бет', 'Главная', 'Home'],
   nav_tests: ['Тесттер', 'Тесты', 'Tests'],
   nav_specialties: ['Мамандықтар', 'Специальности', 'Specialties'],
@@ -31,7 +31,7 @@ const D = {
   my_direction_lead: ['Тест тапсырсаң, саған лайық мамандықтар осы жерден басталады', 'Личный план развития и рекомендации', 'Personal plan and recommendations'],
 
   // auth
-  auth_title: ['BAĞYT-қа кіру', 'Вход в BAĞYT', 'Sign in to BAĞYT'],
+  auth_title: ['«Бағытқа» кіру', 'Вход в «Бағыт»', 'Sign in to Бағыт'],
   auth_lead: ['Аккаунт ашсаң, нәтижең сақталады және оны профориентологың да көреді.', 'Аккаунт нужен, чтобы результаты сохранялись и попадали к твоему профориентологу.', 'An account keeps your results safe and shares them with your counselor.'],
   with_google: ['Google арқылы кіру', 'Войти через Google', 'Continue with Google'],
   or_email: ['немесе поштамен', 'или по email', 'or with email'],
@@ -71,7 +71,7 @@ const D = {
   school: ['Мектеп', 'Школа', 'School'],
   city: ['Қала / елді мекен', 'Город / населённый пункт', 'City / town'],
   nickname: ['Никнейм (оқушылар сізді осымен іздеп табады)', 'Никнейм (по нему вас найдут ученики)', 'Nickname (students find you by it)'],
-  consent: ['BAĞYT платформасы жеке деректерімді мамандық таңдауға көмектесу үшін өңдеуіне келісемін. 18-ге толмаған болсам, ата-анам не заңды өкілім бұдан хабардар.', 'Я согласен(на) на обработку моих персональных данных на платформе BAĞYT в целях профориентации. Если мне нет 18, мои родители/законные представители в курсе.', 'I agree to the processing of my personal data on BAĞYT for career guidance. If I am under 18, my parent/guardian is informed.'],
+  consent: ['«Бағыт» платформасы жеке деректерімді мамандық таңдауға көмектесу үшін өңдеуіне келісемін. 18-ге толмаған болсам, ата-анам не заңды өкілім бұдан хабардар.', 'Я согласен(на) на обработку моих персональных данных на платформе «Бағыт» в целях профориентации. Если мне нет 18, мои родители/законные представители в курсе.', 'I agree to the processing of my personal data on Бағыт for career guidance. If I am under 18, my parent/guardian is informed.'],
   nick_bad: ['Никнейм 3–30 таңба болсын. Әріп, сан және _ . - белгілерін жазуға болады, бос орын қалдырмаңыз.', 'Никнейм: 3–30 символов — буквы любого языка, цифры, _ . - без пробелов.', 'Nickname: 3–30 characters — letters in any language, digits, _ . - and no spaces.'],
   bad_words: ['Мұндай сөз жазуға болмайды. Басқасын ойлап табыңыз.', 'Нецензурные слова запрещены. Напишите по-другому.', 'Offensive words are not allowed. Please rephrase.'],
   continue: ['Жалғастыру', 'Продолжить', 'Continue'],

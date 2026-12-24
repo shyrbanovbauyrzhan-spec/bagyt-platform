@@ -59,7 +59,7 @@ function catalog(root, index) {
       <label>${label('Мамандық тобы','Группа программ','Programme group')}<select id="univ-group"><option value="">${label('Барлығы','Все','All')}</option>${choices.map(code=>`<option value="${e(code)}">${e(code)} · ${e(groupTitle(index.groups,code))}</option>`).join('')}</select></label>
     </section><p class="muted" id="univ-count" role="status"></p><ol class="ad-univ-list" id="univ-rows"></ol>
     <button type="button" class="btn ghost" id="univ-more">${label('Тағы көрсету','Показать ещё','Show more')}</button>
-    <p class="muted">${label('Тізімде BAĞYT-тағы мамандықтарды оқытатын университеттер ғана бар.','Охват — вузы, связанные с группами программ в BAĞYT.','Coverage includes universities linked to programme groups in BAĞYT.')}</p>
+    <p class="muted">${label('Тізімде осы сайттағы мамандықтарды оқытатын университеттер ғана бар.','Охват — вузы, связанные с группами программ на этом сайте.','Coverage includes universities linked to programme groups on this site.')}</p>
     ${sourceNotes([[label('Университеттер тізімі: EdUser','Список вузов: EdUser','University list: EdUser'),'https://eduser.app/university/']])}</div>`;
   const query=root.querySelector('#univ-query'), place=root.querySelector('#univ-place'), group=root.querySelector('#univ-group');
   const rows=root.querySelector('#univ-rows'), more=root.querySelector('#univ-more');
@@ -135,7 +135,7 @@ function university(root, index, id, data, selected, maxima) {
   root.innerHTML=`<div class="ad-wrap ag">${compareNav('#/universities')}<a href="#/universities" class="ad-back">← ${label('Барлық университет','Список вузов','University list')}</a>
     <header class="surface pad ad-hero ad-uni-hero"><div><p class="ad-place">${e(humanPlace(uni))} · ${label('коды','Код вуза','University code')} ${e(id)}</p>
     <h1>${e(universityName(id,uni))}</h1><div class="ad-metrics">
-      <div><strong>${records.length}</strong><small>${label('мамандық тобы','групп в BAĞYT','groups in BAĞYT')}</small></div>
+      <div><strong>${records.length}</strong><small>${label('мамандық тобы','групп на сайте','groups on this site')}</small></div>
       <div><strong>${uniqueProgrammes.size||'—'}</strong><small>${label('оқу бағдарламасы','программ в каталоге','programmes in catalog')}</small></div>
       ${uni.grants?`<div><strong>${fmt(uni.grants)}</strong><small>${label('грантпен түскендер, 2026','поступили на грант, 2026','grant holders, 2026')}</small></div>`:''}
       ${intakeCards(editorial)}

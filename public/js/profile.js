@@ -1,4 +1,4 @@
-// BAĞYT · shared result screen + designed PDF for "profile" tests (RIASEC, Egogram, Enneagram,
+// Бағыт · shared result screen + designed PDF for "profile" tests (RIASEC, Egogram, Enneagram,
 // Motivation, Values, Work preferences). Each test supplies its types, texts and a hero style.
 import { coverOf, storyImage } from './test-stories.js?v=78';
 import { getLang, t } from './i18n.js?v=39';
@@ -170,9 +170,9 @@ export function profileShort(def, res) {
 /** Designed PDF: cover → stats → 3 scales per page → portrait → closing page */
 export function profilePdf(def, res, { who, date, name }) {
   const P = def.profile, title = tx(def.title);
-  const head = (n) => `<header class="pdf-top"><b>BAĞYT</b><span>${esc(title)}</span><span>${n}</span></header>`;
+  const head = (n) => `<header class="pdf-top"><b>Бағыт</b><span>${esc(title)}</span><span>${n}</span></header>`;
   const pages = [];
-  pages.push(`<section class="pdf-page pdf-cover theme-${def.theme}"><div class="pdf-brand">BAĞYT<small>${t('brand_sub')}</small></div>
+  pages.push(`<section class="pdf-page pdf-cover theme-${def.theme}"><div class="pdf-brand">Бағыт<small>${t('brand_sub')}</small></div>
     <h1>${esc(tx(P.heroTitle))}</h1><p class="pdf-sub">${esc(title)} · ${tx(UI.report)}</p><p class="pdf-who">${esc(who)} · ${date}</p>
     <div class="pdf-hero pf-hero theme-${def.theme}">${hero(P, res, true)}</div><p class="pdf-intro">${esc(tx(P.pdfIntro))}</p></section>`);
   const topK = P.bipolar ? null : res.top[0];
@@ -193,7 +193,7 @@ export function profilePdf(def, res, { who, date, name }) {
   }
   pages.push(`<section class="pdf-page pdf-portrait">${head(pages.length + 1)}<h2>${icon('sun', 26)} ${tx(UI.portrait)}</h2>${portraitHtml(P, res, name)}</section>`);
   pages.push(`<section class="pdf-page pdf-end">${head(pages.length + 1)}<h2>${icon('spark', 26)} ${tx(UI.remember)}</h2><p>${esc(tx(P.note))}</p>
-    <blockquote>${esc(tx(P.quote[0]))}<cite>${esc(tx(P.quote[1]))}</cite></blockquote><p class="pdf-foot">BAĞYT · ${t('brand_sub')} · ${date}</p></section>`);
+    <blockquote>${esc(tx(P.quote[0]))}<cite>${esc(tx(P.quote[1]))}</cite></blockquote><p class="pdf-foot">Бағыт · ${t('brand_sub')} · ${date}</p></section>`);
   return pages.join('');
 }
 

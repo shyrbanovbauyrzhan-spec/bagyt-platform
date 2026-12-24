@@ -1,4 +1,4 @@
-# BAĞYT · Кәсіби бағдар беру платформасы
+# Бағыт – кәсіби бағдар
 
 Static site (`public/`) + Supabase (auth, Postgres with Row Level Security).
 

@@ -1,4 +1,4 @@
-// BAĞYT · the public home page. It has its own header, so the usual side menu is hidden while it is open.
+// Бағыт · the public home page. It has its own header, so the usual side menu is hidden while it is open.
 import { getLang, tr } from './i18n.js?v=39';
 import { CHARACTERS } from './avatar.js?v=75';
 import { petSvg } from './pets.js?v=75';
@@ -74,7 +74,7 @@ export function landing(root, { onLang }) {
   const langs = [['kk', 'Қаз'], ['ru', 'Рус'], ['en', 'Eng']];
   root.innerHTML = `<div class="ld">
   <section class="ld-hero">
-    <header class="ld-head"><a class="ld-brand" href="#/">${LOGO}BAĞYT</a>
+    <header class="ld-head"><a class="ld-brand" href="#/">${LOGO}Бағыт</a>
       <nav>${[['#/specialties', ['Мамандықтар', 'Специальности', 'Careers']], ['#/universities', ['Университеттер', 'Университеты', 'Universities']], ['#/grants', ['Гранттар', 'Гранты', 'Grants']]].map(([h, n]) => `<a href="${h}">${tr(n)}</a>`).join('')}</nav>
       <div class="ld-lang">${langs.map(([code, name]) => `<button type="button" data-l="${code}" aria-pressed="${getLang() === code}">${name}</button>`).join('')}</div>
       <a class="ld-in" href="#/auth">${tr(['Кіру', 'Войти', 'Sign in'])}</a></header>

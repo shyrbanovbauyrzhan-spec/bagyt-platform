@@ -1,4 +1,4 @@
-// BAĞYT · «16 тұлға типі» result screen and designed PDF.
+// Бағыт · «16 тұлға типі» result screen and designed PDF.
 import { storyImage } from './test-stories.js?v=78';
 import { getLang, t } from './i18n.js?v=39';
 import { art, icon } from './art.js?v=39';
@@ -62,8 +62,8 @@ export function t16View(res) {
 
 export function t16Pdf(res, { who, date }) {
   const code = res.code, P = PORTRAITS[code], X = EXTRA[code], G = GROUPS[groupOf(code)];
-  const head = (n) => `<header class="pdf-top"><b>BAĞYT</b><span>${tx(L('16 тұлға типі', '16 типов личности', '16 personality types'))}</span><span>${n}</span></header>`;
-  const cover = `<section class="pdf-page pdf-cover theme-compass"><div class="pdf-brand">BAĞYT<small>${t('brand_sub')}</small></div>
+  const head = (n) => `<header class="pdf-top"><b>Бағыт</b><span>${tx(L('16 тұлға типі', '16 типов личности', '16 personality types'))}</span><span>${n}</span></header>`;
+  const cover = `<section class="pdf-page pdf-cover theme-compass"><div class="pdf-brand">Бағыт<small>${t('brand_sub')}</small></div>
     <h1 style="font-size:40px">${tx(U.type)}</h1><p class="pdf-who">${esc(who)} · ${date}</p>
     <div class="t16-pdfemb">${emblem(code, 220)}</div><p class="t16-code" style="font-size:64px;margin:6px 0">${code}</p>
     <h2 style="font-size:34px;margin:0">${esc(tx(X.pop))}</h2><p class="pdf-sub">${esc(tx(P.name))} · ${esc(tx(P.tag))}</p>
@@ -77,7 +77,7 @@ export function t16Pdf(res, { who, date }) {
     <h2 style="margin-top:22px">${icon('briefcase', 26)} ${tx(U.careers)}</h2>${chips([P.careers, X.careers])}
     <p class="muted">${tx(L('Мамандықтар тізімі — бағдар. Оларды өз қызығушылығыңмен, ҰБТ пәндеріңмен және басқа тест нәтижелерімен салыстыр.', 'Список профессий — ориентир. Сравни его со своими интересами, предметами ЕНТ и другими результатами.', 'The career list is a guide. Compare it with your interests, exam subjects and other results.'))}</p>
     <blockquote class="t16-quote">${tx(L('«Өзіңе ұнайтын іспен айналыссаң, өміріңде бір күн де жұмыс істемейсің».', '«Выбери работу по душе, и тебе не придётся работать ни дня».', '“Choose a job you love and you will never have to work a day.”'))}<cite>${tx(L('— танымал нақыл', '— известное изречение', '— popular saying'))}</cite></blockquote>
-    <p class="pdf-foot">BAĞYT · ${t('brand_sub')} · ${date}</p></section>`;
+    <p class="pdf-foot">Бағыт · ${t('brand_sub')} · ${date}</p></section>`;
   return cover + axes + about + sw;
 }
 export const t16Short = (res) => (EXTRA[res.code] ? `${res.code} · ${tx(EXTRA[res.code].pop)}` : res.code);

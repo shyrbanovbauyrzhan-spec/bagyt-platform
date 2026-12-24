@@ -1,6 +1,7 @@
 {
-  "name": "BAĞYT · Кәсіби бағдар беру платформасы",
-  "short_name": "BAĞYT",
+  "lang": "kk",
+  "name": "Бағыт – кәсіби бағдар",
+  "short_name": "Бағыт",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

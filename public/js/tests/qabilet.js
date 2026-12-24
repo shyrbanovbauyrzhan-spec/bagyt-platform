@@ -1,6 +1,6 @@
 import { coverOf, storyImage } from '../test-stories.js?v=78';
-// BAĞYT · QABILET — 34-talent strengths test (paired statements, 20-second timer, Gallup-style report).
-// Talent names follow the widely used 34-theme vocabulary; all descriptions and items are BAĞYT's own.
+// Бағыт · QABILET — 34-talent strengths test (paired statements, 20-second timer, Gallup-style report).
+// Talent names follow the widely used 34-theme vocabulary; all descriptions and items are Бағыт's own.
 import { getLang, t } from '../i18n.js?v=39';
 import { art, icon } from '../art.js?v=39';
 import { L, fillT } from '../profile.js?v=78';
@@ -268,9 +268,9 @@ export function bindQabilet(res) {
 export const qabiletShort = (res) => res.rank.slice(0, 5).map((k) => tal(k).en).join(' · ');
 
 export function qabiletPdf(res, { who, date, name }) {
-  const head = (n) => `<header class="pdf-top"><b>BAĞYT</b><span>QABILET</span><span>${n}</span></header>`;
+  const head = (n) => `<header class="pdf-top"><b>Бағыт</b><span>QABILET</span><span>${n}</span></header>`;
   const pages = [];
-  pages.push(`<section class="pdf-page pdf-cover theme-qabilet"><div class="pdf-brand">BAĞYT<small>${t('brand_sub')}</small></div>
+  pages.push(`<section class="pdf-page pdf-cover theme-qabilet"><div class="pdf-brand">Бағыт<small>${t('brand_sub')}</small></div>
     <h1>QABILET</h1><p class="pdf-sub">${tx(U.map)} · ${tx(U.report)}</p><p class="pdf-who">${esc(who)} · ${date}</p>
     <div class="qb-cover-top">${top10(res)}</div>
     <p class="pdf-intro">${tx(L('Бұл есепте сенің 34 талантың табиғи күші бойынша ретке келтірілген. Алғашқы он талант — сенің ең күшті жақтарың: дәл солар сенің ойлау, сезіну және әрекет ету стиліңді анықтайды.', 'В этом отчёте твои 34 таланта расположены по силе. Первые десять — твои самые сильные стороны: именно они определяют стиль мышления, чувств и действий.', 'Your 34 talents ranked by strength; the top ten shape how you think, feel and act.'))}</p></section>`);
@@ -283,6 +283,6 @@ export function qabiletPdf(res, { who, date, name }) {
   pages.push(`<section class="pdf-page pdf-portrait">${head(pages.length + 1)}<h2>${icon('sun', 26)} ${tx(U.portrait)}</h2>${portrait(res, name).map((p) => `<p>${esc(tx(p))}</p>`).join('')}</section>`);
   pages.push(`<section class="pdf-page">${head(pages.length + 1)}<h2>${icon('briefcase', 26)} ${tx(U.careers)}</h2><p class="muted">${tx(U.careersHint)}</p>${careersHtml(res)}
     <blockquote class="t16-quote">${tx(L('«Талап, еңбек, терең ой, қанағат, рақым — ойлап қой».', '«Стремление, труд, глубокая мысль, умеренность, милосердие — помни об этом».', '“Aspiration, work, deep thought, contentment, mercy — remember them.”'))}<cite>${tx(L('— Абай', '— Абай', '— Abai'))}</cite></blockquote>
-    <p class="pdf-foot">BAĞYT · ${t('brand_sub')} · ${date}</p></section>`);
+    <p class="pdf-foot">Бағыт · ${t('brand_sub')} · ${date}</p></section>`);
   return pages.join('');
 }
