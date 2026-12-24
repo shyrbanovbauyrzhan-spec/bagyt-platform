@@ -175,7 +175,7 @@ export function careerCatalog(root, interestResult, resultMode, selection, group
     <section class="cc-top${plain ? '' : ' slim'}">
       <div><h1>${tr(['Кім бар екен, қара', 'Посмотри, кем можно стать', 'See who you could be'])}</h1>
         <p>${tr([`${groups.length} бағыт. Таныс атауды ізде немесе кездейсоқ біреуін аш.`, `Направлений: ${groups.length}. Найди знакомое или открой случайное.`, `${groups.length} fields. Search for one you know or open a random one.`])}</p>
-        <label class="cc-search"><input id="career-query" type="search" enterkeyhint="search" autocomplete="off" aria-label="${tr(['Мамандық атауы немесе коды','Название или код','Name or code'])}" placeholder="${tr(['Мысалы, дәрігер','Например, врач','For example, B086'])}"></label></div>
+        <label class="cc-search"><input id="career-query" type="search" enterkeyhint="search" autocomplete="off" aria-label="${tr(['Мамандық атауы немесе коды','Название или код','Name or code'])}" placeholder="${tr(['Мысалы, дәрігер','Например, врач','For example, B057'])}"></label></div>
       ${plain ? `<div class="cc-pick"><div></div><button type="button" class="sh-btn">${tr(['Тағы біреуін аш', 'Открыть ещё одну', 'Open another'])}</button></div>` : ''}
     </section>
     <section class="surface pad cc-pairs">
