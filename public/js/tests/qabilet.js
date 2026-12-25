@@ -1,14 +1,15 @@
 import { coverOf, storyImage } from '../test-stories.js?v=78';
-// Бағыт · ÄLEUET (called QABILET until release 89; the key stays `qabilet`) — 34-talent strengths test (paired statements, 20-second timer, Gallup-style report).
-// Talent names follow the widely used 34-theme vocabulary; all descriptions and items are Бағыт's own.
+// Бағыт · ÄLEUET (called QABILET until release 89; the key stays `qabilet`) — talent test (paired statements, 20-second timer).
+// Names of talents and groups (qab_names.js), descriptions and items are Бағыт's own.
 import { getLang, t } from '../i18n.js?v=89';
 import { art, icon } from '../art.js?v=39';
 import { L, fillT } from '../profile.js?v=89';
-import { EXE } from './qab_exe.js?v=84';
-import { INF } from './qab_inf.js?v=84';
-import { REL } from './qab_rel.js?v=84';
+import { EXE } from './qab_exe.js?v=89';
+import { INF } from './qab_inf.js?v=89';
+import { REL } from './qab_rel.js?v=89';
 import { audienceItem } from './qab-audience.js?v=39';
-import { STR } from './qab_str.js?v=84';
+import { STR } from './qab_str.js?v=89';
+import { GROUP_NAMES, TALENT_NAMES } from './qab_names.js?v=89';
 import { MORE } from './qab_more.js?v=84';
 import { CAREERS, DEMAND } from './qab_careers.js?v=39';
 
@@ -17,21 +18,21 @@ const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const T3 = (a) => L(a[0], a[1], a[2]);
 
 export const DOMAINS = {
-  exe: { color: '#7b4fc9', c2: '#3e2386', glyph: 'tools', name: L('Орындау', 'Исполнение (Executing)', 'Executing'),
-    about: L('Істі бітіруге, жоспарын іске асыруға көмектесетін таланттар. Мұндай адам «айттым ба, істеймін» дейді, еңбектен қашпайды.', 'Таланты доводить дело до конца, воплощать планы и добиваться результата. Люди с сильным доменом — надёжные и трудолюбивые: «сказал — сделал».', 'Talents for getting things done and delivering results: reliable, hard-working people.') },
-  inf: { color: '#e08a2a', c2: '#9a4a0c', glyph: 'megaphone', name: L('Ықпал ету', 'Влияние (Influencing)', 'Influencing'),
-    about: L('Ойын жеткізуге, адамды сендіруге, топты бастауға көмектесетін таланттар.', 'Таланты влиять на других словом, смелостью и уверенностью, продвигать идеи и вести за собой.', 'Talents for taking charge, speaking up and making sure ideas are heard.') },
-  rel: { color: '#2f7fd8', c2: '#174a91', glyph: 'hands', name: L('Адаммен тіл табысу', 'Построение отношений (Relationship Building)', 'Relationship Building'),
-    about: L('Адамдарды жақындастыруға, сенім туғызуға, бір-біріне көмектесуге керек таланттар.', 'Таланты объединять людей, строить доверие, сплачивать команду и заботиться друг о друге.', 'Talents for building trust, uniting people and making teams stronger than the sum of parts.') },
-  str: { color: '#2fa77a', c2: '#176048', glyph: 'bulb', name: L('Ойлау', 'Стратегическое мышление (Strategic Thinking)', 'Strategic Thinking'),
-    about: L('Ақпаратты талдауға, алдын ала ойлауға, жаңа ой табуға көмектесетін таланттар.', 'Таланты анализировать информацию, видеть будущее, рождать идеи и выбирать лучший путь.', 'Talents for absorbing information, analysing and seeing what could be.') },
+  exe: { color: '#7b4fc9', c2: '#3e2386', glyph: 'tools', name: T3(GROUP_NAMES.exe),
+    about: L('Істі бітіруге, жоспарын іске асыруға көмектесетін таланттар. Мұндай адам «айттым ба, істеймін» дейді, еңбектен қашпайды.', 'Таланты доводить дело до конца, воплощать планы и добиваться результата. Такие люди держат слово и не боятся работы.', 'Talents for getting things done and delivering results: reliable, hard-working people.') },
+  inf: { color: '#e08a2a', c2: '#9a4a0c', glyph: 'megaphone', name: T3(GROUP_NAMES.inf),
+    about: L('Ойын жеткізуге, адамды сендіруге, топты бастауға көмектесетін таланттар.', 'Таланты влиять на других словом, смелостью и уверенностью, продвигать идеи и вести за собой.', 'Talents for explaining an idea, winning people over and getting a group started.') },
+  rel: { color: '#2f7fd8', c2: '#174a91', glyph: 'hands', name: T3(GROUP_NAMES.rel),
+    about: L('Адамдарды жақындастыруға, сенім туғызуға, бір-біріне көмектесуге керек таланттар.', 'Таланты объединять людей, строить доверие, сплачивать команду и заботиться друг о друге.', 'Talents for bringing people together, earning trust and helping each other.') },
+  str: { color: '#2fa77a', c2: '#176048', glyph: 'bulb', name: T3(GROUP_NAMES.str),
+    about: L('Ақпаратты талдауға, алдын ала ойлауға, жаңа ой табуға көмектесетін таланттар.', 'Таланты анализировать информацию, видеть будущее, рождать идеи и выбирать лучший путь.', 'Talents for working with information, planning ahead and finding new ideas.') },
 };
 
 export const TALENTS = {};
 const ORDER = [];
 [['exe', EXE], ['inf', INF], ['rel', REL], ['str', STR]].forEach(([dom, list]) => list.forEach((r) => {
-  const [key, en, kk, ru, glyph, tag, long, plus, blind, tips, fields, low, items] = r;
-  TALENTS[key] = { key, dom, en, glyph: key === 'woo' ? 'people' : glyph, name: L(`${kk} (${en})`, `${ru} (${en})`, en), short: L(kk, ru, en),
+  const [key, glyph, tag, long, plus, blind, tips, fields, low, items] = r;
+  TALENTS[key] = { key, dom, glyph: key === 'woo' ? 'people' : glyph, name: T3(TALENT_NAMES[key]),
     tag: T3(tag), long: long.map(T3), plus: plus.map(T3), blind: blind.map(T3), tips: tips.map(T3), fields: T3(fields), low: T3(low), hi: T3(MORE[key].hi), mid: T3(MORE[key].mid), items: [...items, ...MORE[key].items].map(T3) };
   ORDER.push(key);
 }));
@@ -69,7 +70,7 @@ function orbit(i, total) {
 export const QABILET = {
   key: 'qabilet', theme: 'qabilet', timer: 20,
   guideArt: art('spark', { shape: 'star', c1: '#f4c765', c2: '#b9841f', size: 110, ring: true }),
-  title: L('ÄLEUET · 34 талантыңды аш', 'ÄLEUET · Раскрой свои 34 таланта', 'ÄLEUET · Discover your 34 talents'),
+  title: L('ÄLEUET · Ішіңдегі мүмкіндікті аш', 'ÄLEUET · Раскрой свои возможности', 'ÄLEUET · Find what is inside you'),
   intro: L('Экранға екі сөйлем қатар шығады. Екеуінің қайсысы саған көбірек ұқсаса, соған жақын жауапты бас: «Толық осы», «Көбіне осы» немесе «Екеуі тең». Әр сұраққа 20 секунд бар. Көп ойланба, бірінші ойыңа сен. Екеуі де ұқсамаса, жақынырағын таңда. Барлығы 204 сұрақ, үш бөлімге бөлінген, арасында демалуға болады. Шамамен 45–50 минут алады.',
     'На каждом шаге — два утверждения. Отметь на пятибалльной шкале, какое больше про тебя: «Полностью это», «Скорее это» или «Поровну». На каждый вопрос 20 секунд — не раздумывай долго, доверься первой мысли. Если подходят оба или ни одно, выбери то, что ближе. Тест из 204 вопросов в три этапа, между ними можно отдохнуть. Примерно 45–50 минут.',
     'Each step shows two statements. Mark on a five-point scale which describes you better. You have 20 seconds per question — trust your first instinct. If both or neither fit, choose the closer one. 204 questions in three stages with breaks, about 45–50 minutes.'),
@@ -93,7 +94,7 @@ const audienceTitle = {
   student: L('Оқушыларға арналған нұсқа', 'Версия для школьников', 'Student version'),
   adult: L('Ересектерге арналған нұсқа', 'Версия для взрослых', 'Adult version'),
 };
-const adultName = L('ÄLEUET · 34 талантыңызды ашыңыз', 'ÄLEUET · Раскройте свои 34 таланта', 'ÄLEUET · Discover your 34 talents');
+const adultName = L('ÄLEUET · Ішіңіздегі мүмкіндікті ашыңыз', 'ÄLEUET · Раскройте свои возможности', 'ÄLEUET · Find what is inside you');
 const adultPrompt = L('Сізге қайсысы көбірек ұқсайды?', 'Какое утверждение больше похоже на вас?', 'Which statement is more like you?');
 
 function audienceForm(audience) {
@@ -136,7 +137,7 @@ const U = {
   map: L('Сенің таланттар картаң', 'Твоя карта талантов', 'Your talent map'),
   hint: L('Талантты бассаң, толық сипаттамасы ашылады. Алғашқы 10 талант анық бояумен тұр.', 'Нажми на любой талант — откроется полное описание и разбор по твоему результату. Первые 10 талантов выделены.', 'Tap any talent for its full description and what your position means. Your top 10 are highlighted.'),
   top10: L('Сенің ең күшті 10 талантың', 'Твои 10 сильнейших талантов', 'Your top 10 talents'),
-  balance: L('Алғашқы 10 талантың қай топқа жатады', 'Баланс доменов (первые 10 талантов)', 'Domain balance (top 10)'),
+  balance: L('Алғашқы 10 талантың қай топқа жатады', 'К какой группе относятся первые 10 талантов', 'Which group your first 10 talents belong to'),
   general: L('Талант туралы', 'О таланте', 'About the talent'),
   personal: L('Сенің нәтижең бойынша', 'По твоему результату', 'In your result'),
   portrait: L('Психологиялық портрет', 'Психологический портрет', 'Psychological portrait'),
@@ -145,7 +146,7 @@ const U = {
   careers: L('Саған лайық мамандықтар', 'Подходящие тебе профессии', 'Careers that fit you'),
   careersHint: L('Таланттарыңа жақын әрі қазір Қазақстанда керек мамандықтар. Әрқайсысының қасында неге саған сай екені жазылған.', 'Профессии, которые больше всего подходят твоим талантам и сейчас востребованы в Казахстане. Рядом — почему они тебе подходят.', 'Careers that best match your talents and are in demand in Kazakhstan now, with the reasons.'),
   why: L('Неге саған сай', 'Почему тебе', 'Why you'), report: L('Жеке есеп', 'Личный отчёт', 'Personal report'),
-  all: L('34 таланттың толық реті', 'Полный порядок 34 талантов', 'Full order of 34 talents'),
+  all: L('Барлық таланттың реті', 'Все таланты по порядку', 'All talents in order'),
   other: L('Қалған таланттар', 'Остальные таланты', 'Other talents'),
 };
 const tal = (k) => TALENTS[k];
@@ -161,21 +162,21 @@ function personal(res, k) {
   const T = tal(k), r = rankOf(res, k), D = DOMAINS[T.dom];
   const inTop = res.rank.slice(0, 10).filter((x) => tal(x).dom === T.dom).length;
   const out = [];
-  out.push(fillT(L('Бұл сенде 34 таланттың ішінде {r}-орында.', 'У тебя этот талант на {r}-м месте из 34.', 'This talent is number {r} of 34 for you.'), { r }));
+  out.push(fillT(L('Бұл таланттарыңның ішінде {r}-орында.', 'Среди твоих талантов этот на {r}-м месте.', 'This is number {r} among your talents.'), { r }));
   if (r <= 10) {
     out.push(T.hi);
     const partner = res.rank.slice(0, 5).find((x) => x !== k);
-    out.push(fillT(L('Ол {P} талантыңмен бірге жүреді. {PT} Екеуі қосылып, саған екі күш береді: «{a}» және «{b}».', 'Он работает рядом с твоим талантом {P}. {PT} Вместе они дают тебе две силы сразу: «{a}» и «{b}».', 'It works alongside your {P}. {PT} Together they give you two strengths at once: “{a}” and “{b}”.'),
+    out.push(fillT(L('Ол «{P}» талантыңмен бірге жүреді. {PT} Екеуі қосылып, саған екі күш береді: «{a}» және «{b}».', 'Он работает рядом с твоим талантом «{P}». {PT} Вместе они дают тебе две силы сразу: «{a}» и «{b}».', 'It works alongside “{P}”. {PT} Together they give you two strengths at once: “{a}” and “{b}”.'),
       { P: tal(partner).name, PT: tal(partner).tag, a: T.plus[0], b: tal(partner).plus[0] }));
-    out.push(r <= 5 ? L('Бұл сенің ең күшті таланттарыңның бірі. Күнде қолдансаң, басқалар сені дәл осы қасиетіңмен таниды.', 'Это доминирующий талант: если осознанно использовать его каждый день, он станет твоей профессиональной «визитной карточкой».', 'A dominant talent: use it deliberately every day and it becomes your professional calling card.')
-      : L('Бұл талант ең күшті таланттарыңа көмектеседі. Жиі қолдансаң, ол да күшейеді.', 'Этот талант дополняет доминирующие: чем чаще им пользуешься, тем вероятнее он станет главной силой.', 'It supports your dominant talents and can grow into a main strength with use.'));
+    out.push(r <= 5 ? L('Бұл сенің ең күшті таланттарыңның бірі. Күнде қолдансаң, басқалар сені дәл осы қасиетіңмен таниды.', 'Это один из самых сильных твоих талантов. Если пользоваться им каждый день, люди будут узнавать тебя именно по нему.', 'This is one of your strongest talents. Use it every day and people will know you by it.')
+      : L('Бұл талант ең күшті таланттарыңа көмектеседі. Жиі қолдансаң, ол да күшейеді.', 'Этот талант помогает самым сильным: чем чаще им пользуешься, тем вероятнее он станет главной силой.', 'It supports your strongest talents and can grow into a main strength with use.'));
   } else if (r <= 24) {
     out.push(T.mid);
-    out.push(fillT(L('Оны күшейту үшін: {t}. {D} тобындағы таланттарың ({n}/10) саған осыда көмектеседі.', 'Чтобы развить его: {t}. Опорой могут стать твои сильные таланты домена {D} ({n}/10).', 'To develop it: {t}. Your strong {D} talents ({n}/10) can support it.'), { t: per((l) => lc(T.tips[0][l])), D: D.name, n: inTop }));
+    out.push(fillT(L('Оны күшейту үшін: {t}. «{D}» тобындағы таланттарың ({n}/10) саған осыда көмектеседі.', 'Чтобы развить его: {t}. Опорой могут стать твои сильные таланты из группы «{D}» ({n}/10).', 'To develop it: {t}. Your strong talents in “{D}” ({n}/10) can support it.'), { t: per((l) => lc(T.tips[0][l])), D: D.name, n: inTop }));
   } else {
     out.push(T.low);
     const top1 = tal(res.rank[0]);
-    out.push(fillT(L('Мұның орнын сен басқа жолмен толтырасың. Ең күшті талантың {A}. {AT} Бұл талант керек болған жерде сол күшіңе сүйен немесе осыған шебер адаммен бірге істе.', 'Это качество ты компенсируешь иначе: твой сильнейший талант — {A}. {AT} Поэтому там, где нужен этот талант, опирайся на свою силу или объединяйся с человеком, у которого он сильный.', 'You compensate differently: your strongest talent is {A}. {AT} Where this talent is needed, lean on your strength or partner with someone strong in it.'), { A: top1.name, AT: top1.tag }));
+    out.push(fillT(L('Мұның орнын сен басқа жолмен толтырасың. Ең күшті талантың – «{A}». {AT} Бұл талант керек болған жерде сол күшіңе сүйен немесе осыған шебер адаммен бірге істе.', 'Это качество ты компенсируешь иначе: твой сильнейший талант — «{A}». {AT} Поэтому там, где нужен этот талант, опирайся на свою силу или объединяйся с человеком, у которого он сильный.', 'You compensate differently: your strongest talent is “{A}”. {AT} Where this talent is needed, lean on your strength or partner with someone strong in it.'), { A: top1.name, AT: top1.tag }));
     out.push(fillT(L('Абай бол: {b}.', 'Обрати внимание: {b}.', 'Watch out: {b}.'), { b: per((l) => lc(T.blind[0][l])) }));
   }
   return out;
@@ -196,11 +197,11 @@ function detail(res, k, full = true) {
 function domainGrid(res, cls = '') {
   return `<div class="qb-domains ${cls}">${Object.entries(DOMAINS).map(([d, D]) => `<div class="qb-dom" style="--c:${D.color};--c2:${D.c2}"><h4>${art(D.glyph, { shape: 'circle', c1: D.color, c2: D.c2, size: 30 })}${esc(tx(D.name))}</h4>
     ${ORDER.filter((k) => tal(k).dom === d).sort((a, b) => rankOf(res, a) - rankOf(res, b)).map((k) => { const r = rankOf(res, k);
-      return `<button class="qb-t ${r <= 10 ? 'top' : 'rest'}" data-k="${k}"><em>${r}</em><span>${esc(tx(tal(k).short))}<small>${esc(tal(k).en)}</small></span></button>`; }).join('')}</div>`).join('')}</div>`;
+      return `<button class="qb-t ${r <= 10 ? 'top' : 'rest'}" data-k="${k}"><em>${r}</em><span>${esc(tx(tal(k).name))}</span></button>`; }).join('')}</div>`).join('')}</div>`;
 }
 function top10(res) {
   return `<div class="qb-top10">${res.rank.slice(0, 10).map((k, i) => { const D = DOMAINS[tal(k).dom];
-    return `<button class="qb-chip" data-k="${k}" style="--c:${D.color}"><em>${i + 1}</em>${med(k, 34)}<span>${esc(tx(tal(k).short))}<small>${esc(tal(k).en)}</small></span></button>`; }).join('')}</div>`;
+    return `<button class="qb-chip" data-k="${k}" style="--c:${D.color}"><em>${i + 1}</em>${med(k, 34)}<span>${esc(tx(tal(k).name))}</span></button>`; }).join('')}</div>`;
 }
 function balance(res) {
   const top = res.rank.slice(0, 10), cnt = Object.fromEntries(Object.keys(DOMAINS).map((d) => [d, top.filter((k) => tal(k).dom === d).length]));
@@ -218,7 +219,7 @@ export function careersFor(res) {
 }
 function careersHtml(res) {
   return `<div class="qb-careers">${careersFor(res).map((c, i) => `<div class="qb-car"><em>${i + 1}</em><div><b>${esc(tx(c.name))}</b>
-    <p>${tx(U.why)}: ${c.fit.slice(0, 3).map((k) => `<span style="color:${DOMAINS[tal(k).dom].c2}">${esc(tx(tal(k).short))}</span>`).join(', ')}</p><small>${esc(tx(DEMAND[c.demand]))}</small></div></div>`).join('')}</div>`;
+    <p>${tx(U.why)}: ${c.fit.slice(0, 3).map((k) => `<span style="color:${DOMAINS[tal(k).dom].c2}">${esc(tx(tal(k).name))}</span>`).join(', ')}</p><small>${esc(tx(DEMAND[c.demand]))}</small></div></div>`).join('')}</div>`;
 }
 
 const DOM_PORTRAIT = {
@@ -266,7 +267,7 @@ export function bindQabilet(res) {
     box.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }));
 }
-export const qabiletShort = (res) => res.rank.slice(0, 5).map((k) => tal(k).en).join(' · ');
+export const qabiletShort = (res) => res.rank.slice(0, 5).map((k) => tx(tal(k).name)).join(' · ');
 
 export function qabiletPdf(res, { who, date, name }) {
   const head = (n) => `<header class="pdf-top"><b>Бағыт</b><span>ÄLEUET</span><span>${n}</span></header>`;
@@ -274,7 +275,7 @@ export function qabiletPdf(res, { who, date, name }) {
   pages.push(`<section class="pdf-page pdf-cover theme-qabilet"><div class="pdf-brand">Бағыт<small>${t('brand_sub')}</small></div>
     <h1>ÄLEUET</h1><p class="pdf-sub">${tx(U.map)} · ${tx(U.report)}</p><p class="pdf-who">${esc(who)} · ${date}</p>
     <div class="qb-cover-top">${top10(res)}</div>
-    <p class="pdf-intro">${tx(L('Мұнда 34 талантың күштісінен әлсізіне қарай тізілген. Алғашқы оны саған ең тән таланттар.', 'В этом отчёте твои 34 таланта расположены по силе. Первые десять — твои самые сильные стороны: именно они определяют стиль мышления, чувств и действий.', 'Your 34 talents ranked by strength; the top ten shape how you think, feel and act.'))}</p></section>`);
+    <p class="pdf-intro">${tx(L('Мұнда таланттарың күштісінен әлсізіне қарай тізілген. Алғашқы оны саған ең тән таланттар.', 'В этом отчёте твои таланты расположены по силе. Первые десять — твои самые сильные стороны: именно они определяют стиль мышления, чувств и действий.', 'Your talents ranked by strength; the top ten shape how you think, feel and act.'))}</p></section>`);
   pages.push(`<section class="pdf-page">${head(2)}<h2>${icon('puzzle', 26)} ${tx(U.map)}</h2>${domainGrid(res)}<h2 style="margin-top:20px">${icon('chart', 26)} ${tx(U.balance)}</h2>${balance(res)}
     <div class="pdf-summary" style="grid-template-columns:1fr 1fr;margin-top:16px">${Object.values(DOMAINS).map((D) => `<div class="ps" style="border-top:4px solid ${D.color}"><h3>${esc(tx(D.name))}</h3><p>${esc(tx(D.about))}</p></div>`).join('')}</div></section>`);
   pages.push(`<section class="pdf-page">${head(3)}<h2>${icon('chart', 26)} ${tx(U.all)}</h2>${allList(res)}</section>`);

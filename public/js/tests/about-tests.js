@@ -97,8 +97,8 @@ export const ABOUT = {
   qabilet: {
     color: '#1a6fae', dark: '#0d3f66', soft: '#e5f1fa',
     what: L('Әлеует – адамның бойындағы әлі толық ашылмаған мүмкіндік. Бұл – таланттарыңды табуға арналған өз тестіміз.', 'Әлеует по-казахски значит «потенциал». Это наш собственный тест на поиск талантов.', 'Әлеует is Kazakh for “potential”. This is our own test for finding your talents.'),
-    finds: L('34 таланттың ішінен саған ең жақындарын.', 'Какие из 34 талантов тебе ближе всего.', 'Which of 34 talents are closest to you.'),
-    helps: L('Саған өзі-ақ оңай келетін істі көресің.', 'Увидишь, что даётся тебе само собой.', 'You see what comes to you naturally.'),
+    finds: L('Саған не оңай келетінін, қай істе күшің көбірек ашылатынын көрсетеді.', 'Показывает, что даётся тебе легко и в каком деле твоя сила раскрывается больше.', 'It shows what comes easily to you and where your strength shows most.'),
+    helps: L('Мықты жақтарыңды оқуда және мамандық таңдауда қалай қолдануға болатынын білесің.', 'Узнаешь, как использовать свои сильные стороны в учёбе и при выборе профессии.', 'You learn how to use your strengths in study and in choosing a career.'),
     limit: L('Асықпай, шын жауап берсең ғана нәтиже дұрыс шығады.', 'Результат верен, только если отвечать честно.', 'The result is right only if you answer honestly.'),
   },
 };

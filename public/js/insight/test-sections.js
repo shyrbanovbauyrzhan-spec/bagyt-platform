@@ -101,16 +101,16 @@ function talentTest(key, result, resources, options) {
     return { key: id, name: say(domain.name), about: say(domain.about), score: Math.round(own.reduce((sum, talent) => sum + (pct[talent] || 0), 0) / own.length) };
   }).sort((a, b) => b.score - a.score);
   return [
-    { heading: say(U.summary), text: say(L(`Ең жиі таңдаған бес талантың: ${best.map(id => say(TALENTS[id].short)).join(', ')}. Төрт саланың ішінде «${domains[0].name}» жоғары шықты. ${domains[0].about}`,
-      `Пять талантов, которые ты выбирал чаще всего: ${best.map(id => say(TALENTS[id].short)).join(', ')}. Из четырёх областей выше всего «${domains[0].name}». ${domains[0].about}`,
-      `The five talents you chose most: ${best.map(id => say(TALENTS[id].short)).join(', ')}. Of the four domains, “${domains[0].name}” is highest. ${domains[0].about}`)) },
-    { heading: say(L('Төрт сала', 'Четыре области', 'Four domains')), metrics: domains.map(({ key: id, name, score }) => ({ key: id, name, score })) },
+    { heading: say(U.summary), text: say(L(`Ең жиі таңдаған бес талантың: ${best.map(id => say(TALENTS[id].name)).join(', ')}. Төрт топтың ішінде «${domains[0].name}» жоғары шықты. ${domains[0].about}`,
+      `Пять талантов, которые ты выбирал чаще всего: ${best.map(id => say(TALENTS[id].name)).join(', ')}. Из четырёх групп выше всего «${domains[0].name}». ${domains[0].about}`,
+      `The five talents you chose most: ${best.map(id => say(TALENTS[id].name)).join(', ')}. Of the four groups, “${domains[0].name}” is highest. ${domains[0].about}`)) },
+    { heading: say(L('Төрт топ', 'Четыре группы', 'Four groups')), metrics: domains.map(({ key: id, name, score }) => ({ key: id, name, score })) },
     ...top.flatMap((id, index) => [
       { heading: `${index + 1}. ${say(TALENTS[id].name)}`, paras: [say(TALENTS[id].tag), ...items(TALENTS[id].long)] },
       { heading: say(U.strengths), text: items(TALENTS[id].plus).join(', ') + '.' },
       { heading: say(U.grow), list: [...items(TALENTS[id].blind, 2), ...items(TALENTS[id].tips, 3)] },
     ]),
-    { heading: say(L(`${shown + 1}–10-орындағы таланттар`, `Таланты с ${shown + 1} по 10 место`, `Talents ranked ${shown + 1}–10`)), list: next.map(id => `${say(TALENTS[id].short)}. ${say(TALENTS[id].tag)}`) },
+    { heading: say(L(`${shown + 1}–10-орындағы таланттар`, `Таланты с ${shown + 1} по 10 место`, `Talents ranked ${shown + 1}–10`)), list: next.map(id => `${say(TALENTS[id].name)}. ${say(TALENTS[id].tag)}`) },
     { heading: say(U.jobs), text: careersFor(result).slice(0, 10).map(career => say(career.name)).join(', ') },
     Number.isFinite(result.answered) && result.answered < 163 && { heading: say(L('Жауап саны', 'Количество ответов', 'Number of answers')), text: say(L(`204 сұрақтың ${result.answered} жауабы тіркелген. Уақыт жетпеген сұрақ көп болғандықтан, реті шамамен алынды.`, `Из 204 вопросов есть ответ на ${result.answered}. Пропусков много, поэтому порядок приблизительный.`, `${result.answered} of 204 items were answered. With this many skipped, the order is approximate.`)) },
     ask(key),

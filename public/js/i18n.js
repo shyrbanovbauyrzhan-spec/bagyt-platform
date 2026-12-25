@@ -197,7 +197,7 @@ export const TESTS = [
   { key: 'abilities', n: 20, name: ['Қабілеттерді өзіндік бағалау', 'Самооценка навыков', 'Skills self-assessment'], lead: ['Қандай істерді өз бетіңше орындай аласың?', 'Какие задачи ты умеешь выполнять самостоятельно?', 'Which tasks can you do independently?'], icon: 'Toolbox' },
   { key: 'psychotype', n: 56, name: ['Мінез айнасы (психотип)', 'Психотип (7 радикалов)', 'Psychotype (7 radicals)'], lead: ['Жарқын, тәртіпті, жанашыр… мінезіңнің 7 бояуы', 'Яркий, порядочный, чуткий… 7 красок характера', 'Bright, orderly, caring… 7 colours of character'], icon: 'Mirror' },
   { key: 'personality', n: 50, name: ['Тұлғалық қасиеттер', 'Черты личности', 'Personality traits'], lead: ['Күнделікті өмірдегі бес қырың · сынақ нұсқасы', 'Пять черт в повседневной жизни · пилотная версия', 'Five everyday traits · pilot version'], icon: 'People' },
-  { key: 'qabilet', n: 204, name: ['ÄLEUET', 'ÄLEUET', 'ÄLEUET'], lead: ['34 талантыңды аш · 13+', 'Раскрой свои 34 таланта · 13+', 'Discover your 34 talents · 13+'], icon: 'Infinity' },
+  { key: 'qabilet', n: 204, name: ['ÄLEUET', 'ÄLEUET', 'ÄLEUET'], lead: ['Ішіңдегі мүмкіндікті аш · 13+', 'Раскрой свои возможности · 13+', 'Find what is inside you · 13+'], icon: 'Infinity' },
 ];
 
 let lang = preferences.getItem('bagyt-lang') || 'kk';
