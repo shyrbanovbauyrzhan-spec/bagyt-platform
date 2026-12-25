@@ -54,7 +54,7 @@ const D = {
   role_student: ['Мен оқушымын (8–11 сынып)', 'Я ученик (8–11 класс)', 'I am a student (grades 8–11)'],
   role_adult: ['Өзімді жақсырақ білгім келеді', 'Хочу узнать себя', 'I want to explore myself'],
   role_student_d: ['Тест тапсырып, профориентологпен бірге мамандық таңдаймын', 'Тесты, выбор профессии, работа с профориентологом', 'Tests, career choice, work with a counselor'],
-  role_adult_d: ['Ересек адамдарға: QABILET талант тесті мен мамандықтар', 'Взрослый: тест талантов QABILET, профессии, ценности', 'Adult: QABILET talents test, careers, values'],
+  role_adult_d: ['Ересек адамдарға: ÄLEUET талант тесті мен мамандықтар', 'Взрослый: тест талантов ÄLEUET, профессии, ценности', 'Adult: ÄLEUET talents test, careers, values'],
   role_counselor_d: ['Психологтер, мұғалімдер, профориентологтар: оқушылармен жұмыс істеймін', 'Психолог, учитель, профориентолог: работа с учениками', 'Psychologist, teacher, counselor: work with students'],
   role_counselor: ['Мен профориентологпын', 'Я профориентолог', 'I am a career counselor'],
   gender: ['Жынысы', 'Пол', 'Gender'],
@@ -98,7 +98,7 @@ const D = {
   request_rejected: ['Берілмеді', 'Отклонено', 'Rejected'],
   kind_tests: ['Тесттер', 'Тесты', 'Tests'],
   kind_grant: ['Грант талдауы', 'Анализ грантов', 'Grant analytics'],
-  kind_qabilet: ['QABILET', 'QABILET', 'QABILET'],
+  kind_qabilet: ['ÄLEUET', 'ÄLEUET', 'ÄLEUET'],
 
   // tests
   tests_title: ['Тесттер', 'Тесты', 'Tests'],
@@ -178,7 +178,7 @@ const D = {
 
   catalog_soon: ['Бұл бөлім әлі дайын емес. Гранттардың дерегін тексеріп жатырмыз.', 'Раздел наполняется: все специальности, вузы и данные по грантам добавляются после проверки.', 'This section is being filled: all specialties, universities and grant data are added after verification.'],
   grant_locked: ['Бұл бөлімнің промокоды бөлек. Оны профориентологыңнан сұра.', 'Анализ грантов открывается отдельным промокодом. Спроси у профориентолога.', 'Grant analytics needs a separate code. Ask your counselor.'],
-  qabilet_no_code: ['QABILET тестіне бөлек промокод керек. Оны әкімшіден сұра.', 'У вас нет промокода QABILET. Напишите администратору — он выдаст код.', 'You have no QABILET code. Write to the admin to get one.'],
+  qabilet_no_code: ['ÄLEUET тестіне бөлек промокод керек. Оны әкімшіден сұра.', 'У вас нет промокода ÄLEUET. Напишите администратору — он выдаст код.', 'You have no ÄLEUET code. Write to the admin to get one.'],
   error: ['Бірдеңе дұрыс болмады', 'Произошла ошибка', 'Something went wrong'],
   setup_needed: ['Сайт баптау кезеңінде: Supabase кілті әлі қосылмаған.', 'Сайт настраивается: ключ Supabase ещё не добавлен.', 'Site is being configured: Supabase key not set yet.'],
 };
@@ -197,7 +197,7 @@ export const TESTS = [
   { key: 'abilities', n: 20, name: ['Қабілеттерді өзіндік бағалау', 'Самооценка навыков', 'Skills self-assessment'], lead: ['Қандай істерді өз бетіңше орындай аласың?', 'Какие задачи ты умеешь выполнять самостоятельно?', 'Which tasks can you do independently?'], icon: 'Toolbox' },
   { key: 'psychotype', n: 56, name: ['Мінез айнасы (психотип)', 'Психотип (7 радикалов)', 'Psychotype (7 radicals)'], lead: ['Жарқын, тәртіпті, жанашыр… мінезіңнің 7 бояуы', 'Яркий, порядочный, чуткий… 7 красок характера', 'Bright, orderly, caring… 7 colours of character'], icon: 'Mirror' },
   { key: 'personality', n: 50, name: ['Тұлғалық қасиеттер', 'Черты личности', 'Personality traits'], lead: ['Күнделікті өмірдегі бес қырың · сынақ нұсқасы', 'Пять черт в повседневной жизни · пилотная версия', 'Five everyday traits · pilot version'], icon: 'People' },
-  { key: 'qabilet', n: 204, name: ['QABILET', 'QABILET', 'QABILET'], lead: ['Таланттар картасы · 13+', 'Карта талантов · 13+', 'Talent map · 13+'], icon: 'Infinity' },
+  { key: 'qabilet', n: 204, name: ['ÄLEUET', 'ÄLEUET', 'ÄLEUET'], lead: ['34 талантыңды аш · 13+', 'Раскрой свои 34 таланта · 13+', 'Discover your 34 talents · 13+'], icon: 'Infinity' },
 ];
 
 let lang = preferences.getItem('bagyt-lang') || 'kk';

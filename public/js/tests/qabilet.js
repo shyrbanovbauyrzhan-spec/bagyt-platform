@@ -1,9 +1,9 @@
 import { coverOf, storyImage } from '../test-stories.js?v=78';
-// Бағыт · QABILET — 34-talent strengths test (paired statements, 20-second timer, Gallup-style report).
+// Бағыт · ÄLEUET (called QABILET until release 89; the key stays `qabilet`) — 34-talent strengths test (paired statements, 20-second timer, Gallup-style report).
 // Talent names follow the widely used 34-theme vocabulary; all descriptions and items are Бағыт's own.
-import { getLang, t } from '../i18n.js?v=84';
+import { getLang, t } from '../i18n.js?v=89';
 import { art, icon } from '../art.js?v=39';
-import { L, fillT } from '../profile.js?v=84';
+import { L, fillT } from '../profile.js?v=89';
 import { EXE } from './qab_exe.js?v=84';
 import { INF } from './qab_inf.js?v=84';
 import { REL } from './qab_rel.js?v=84';
@@ -69,7 +69,7 @@ function orbit(i, total) {
 export const QABILET = {
   key: 'qabilet', theme: 'qabilet', timer: 20,
   guideArt: art('spark', { shape: 'star', c1: '#f4c765', c2: '#b9841f', size: 110, ring: true }),
-  title: L('QABILET · Таланттар картасы', 'QABILET · Карта талантов', 'QABILET · Talent map'),
+  title: L('ÄLEUET · 34 талантыңды аш', 'ÄLEUET · Раскрой свои 34 таланта', 'ÄLEUET · Discover your 34 talents'),
   intro: L('Экранға екі сөйлем қатар шығады. Екеуінің қайсысы саған көбірек ұқсаса, соған жақын жауапты бас: «Толық осы», «Көбіне осы» немесе «Екеуі тең». Әр сұраққа 20 секунд бар. Көп ойланба, бірінші ойыңа сен. Екеуі де ұқсамаса, жақынырағын таңда. Барлығы 204 сұрақ, үш бөлімге бөлінген, арасында демалуға болады. Шамамен 45–50 минут алады.',
     'На каждом шаге — два утверждения. Отметь на пятибалльной шкале, какое больше про тебя: «Полностью это», «Скорее это» или «Поровну». На каждый вопрос 20 секунд — не раздумывай долго, доверься первой мысли. Если подходят оба или ни одно, выбери то, что ближе. Тест из 204 вопросов в три этапа, между ними можно отдохнуть. Примерно 45–50 минут.',
     'Each step shows two statements. Mark on a five-point scale which describes you better. You have 20 seconds per question — trust your first instinct. If both or neither fit, choose the closer one. 204 questions in three stages with breaks, about 45–50 minutes.'),
@@ -93,11 +93,12 @@ const audienceTitle = {
   student: L('Оқушыларға арналған нұсқа', 'Версия для школьников', 'Student version'),
   adult: L('Ересектерге арналған нұсқа', 'Версия для взрослых', 'Adult version'),
 };
+const adultName = L('ÄLEUET · 34 талантыңызды ашыңыз', 'ÄLEUET · Раскройте свои 34 таланта', 'ÄLEUET · Discover your 34 talents');
 const adultPrompt = L('Сізге қайсысы көбірек ұқсайды?', 'Какое утверждение больше похоже на вас?', 'Which statement is more like you?');
 
 function audienceForm(audience) {
   const prefix = audience + '-';
-  const title = Object.fromEntries(['kk','ru','en'].map(lang => [lang, `${QABILET.title[lang]} · ${audienceTitle[audience][lang]}`]));
+  const title = Object.fromEntries(['kk','ru','en'].map(lang => [lang, `${(audience === 'adult' ? adultName : QABILET.title)[lang]} · ${audienceTitle[audience][lang]}`]));
   return {
     ...QABILET, title,
     levels: QABILET.levels.map(level => ({
@@ -268,10 +269,10 @@ export function bindQabilet(res) {
 export const qabiletShort = (res) => res.rank.slice(0, 5).map((k) => tal(k).en).join(' · ');
 
 export function qabiletPdf(res, { who, date, name }) {
-  const head = (n) => `<header class="pdf-top"><b>Бағыт</b><span>QABILET</span><span>${n}</span></header>`;
+  const head = (n) => `<header class="pdf-top"><b>Бағыт</b><span>ÄLEUET</span><span>${n}</span></header>`;
   const pages = [];
   pages.push(`<section class="pdf-page pdf-cover theme-qabilet"><div class="pdf-brand">Бағыт<small>${t('brand_sub')}</small></div>
-    <h1>QABILET</h1><p class="pdf-sub">${tx(U.map)} · ${tx(U.report)}</p><p class="pdf-who">${esc(who)} · ${date}</p>
+    <h1>ÄLEUET</h1><p class="pdf-sub">${tx(U.map)} · ${tx(U.report)}</p><p class="pdf-who">${esc(who)} · ${date}</p>
     <div class="qb-cover-top">${top10(res)}</div>
     <p class="pdf-intro">${tx(L('Мұнда 34 талантың күштісінен әлсізіне қарай тізілген. Алғашқы оны саған ең тән таланттар.', 'В этом отчёте твои 34 таланта расположены по силе. Первые десять — твои самые сильные стороны: именно они определяют стиль мышления, чувств и действий.', 'Your 34 talents ranked by strength; the top ten shape how you think, feel and act.'))}</p></section>`);
   pages.push(`<section class="pdf-page">${head(2)}<h2>${icon('puzzle', 26)} ${tx(U.map)}</h2>${domainGrid(res)}<h2 style="margin-top:20px">${icon('chart', 26)} ${tx(U.balance)}</h2>${balance(res)}

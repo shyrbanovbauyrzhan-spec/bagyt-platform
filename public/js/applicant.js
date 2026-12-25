@@ -1,8 +1,8 @@
 // The applicant's road from choosing subjects to enrolment. What a grant and the ҰБТ are is explained in grants.js.
-import { tr } from './i18n.js?v=84';
+import { tr } from './i18n.js?v=89';
 import { bars, icon, parts, strip } from './visuals.js?v=86';
-import { doubleCard, compareNav } from './university-directory.js?v=86';
-import { tests, admission, period, phase, todayBox, datesNote, sourceList, REGISTER, APPLY } from './admission-dates.js?v=86';
+import { doubleCard, compareNav } from './university-directory.js?v=89';
+import { tests, admission, period, phase, todayBox, datesNote, sourceList, REGISTER, APPLY } from './admission-dates.js?v=89';
 
 const store = {
   get: (key) => { try { return localStorage.getItem(key); } catch { return null; } },

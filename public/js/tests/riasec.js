@@ -1,7 +1,7 @@
 // BAĞYT · «Мамандықтар қаласы» — career interests based on J. Holland's six types (RIASEC).
 // Own items: 8 activities per type (48). Theme: a city of six districts whose windows light up.
 import { art } from '../art.js?v=39';
-import { L, fillT, lower, stages } from '../profile.js?v=84';
+import { L, fillT, lower, stages } from '../profile.js?v=89';
 
 const ANS = [
   [0, 'thumbdown', L('Ұнамайды', 'Не нравится', 'Dislike'), '#8aa0c8', '#4f6488'],
@@ -136,7 +136,7 @@ export function rPortrait(res, name) {
     fillT(L('Екінші орындағы {B} ({p}%) басты қызығушылығыңды толықтырады: {BB}', 'На втором месте {B} ({p}%) — он дополняет главный интерес: {BB}', 'In second place, {B} ({p}%) complements it: {BB}'), { B: B.name, p: res.pct[b], BB: lower(B.about) }),
     fillT(L('Саған әсіресе мына бағыттардағы мамандықтар жақын: {F1} — және {F2}', 'Тебе особенно близки профессии таких направлений: {F1} — а также {F2}', 'Careers especially close to you: {F1} — and {F2}'), { F1: { kk: A.careers.kk.split(', ').slice(0, 5).join(', '), ru: A.careers.ru.split(', ').slice(0, 5).join(', '), en: A.careers.en.split(', ').slice(0, 5).join(', ') }, F2: { kk: B.careers.kk.split(', ').slice(0, 4).join(', ').toLowerCase(), ru: B.careers.ru.split(', ').slice(0, 4).join(', ').toLowerCase(), en: B.careers.en.split(', ').slice(0, 4).join(', ').toLowerCase() } }),
     fillT(L('Ең аз қызықтыратыны — {Z} ({p}%). Бұл бағыттағы жұмыс саған қазір жалықтыратын болуы мүмкін, сондықтан мамандық таңдағанда оны соңғы кезекке қалдыр.', 'Меньше всего тебя привлекает {Z} ({p}%). Работа этого направления сейчас может казаться скучной, поэтому при выборе оставь её напоследок.', 'Least interesting for you is {Z} ({p}%); leave it for last when choosing.'), { Z: RTYPES[low].name, p: res.pct[low] }),
-    L('Қызығушылық — мамандықтың «қозғалтқышы». Оны қабілетіңмен (Гарднер, QABILET) және құндылықтарыңмен бірге қарастырсаң, таңдауың дәл болады.', 'Интерес — «двигатель» профессии. Рассмотри его вместе со способностями (Гарднер, QABILET) и ценностями — так выбор будет точнее.', 'Interest is the engine of a career; combine it with abilities and values for a precise choice.'),
+    L('Қызығушылық — мамандықтың «қозғалтқышы». Оны қабілетіңмен (Гарднер, ÄLEUET) және құндылықтарыңмен бірге қарастырсаң, таңдауың дәл болады.', 'Интерес — «двигатель» профессии. Рассмотри его вместе со способностями (Гарднер, ÄLEUET) и ценностями — так выбор будет точнее.', 'Interest is the engine of a career; combine it with abilities and values for a precise choice.'),
   ];
 }
 

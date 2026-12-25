@@ -1,6 +1,6 @@
 // BAĞYT · career counsellors: the admin's list with invitation links (#/admin/counselor) and the page an invited person
 // opens (#/k/SLUG). What app.js owns comes in as `site`.
-import { t, tr, getLang } from './i18n.js?v=84';
+import { t, tr, getLang } from './i18n.js?v=89';
 import { isClean } from './clean.js?v=39';
 
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

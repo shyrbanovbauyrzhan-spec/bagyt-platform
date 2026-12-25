@@ -1,6 +1,6 @@
 // BAĞYT · the profession directions a school leaver meets at the ҰБТ (education fields 6B01–6B12), and how close each is to the student.
 // There is no score out of 100 here: only the order of the student's own directions and how far apart they are.
-import { careerGroups } from '../career-catalog.js?v=84';
+import { careerGroups } from '../career-catalog.js?v=89';
 
 const L = (kk, ru, en) => [kk, ru, en];
 const F = (codes, color, short, name, what, suits, day, qualities) => ({ codes: codes.split(' '), color, short, name, what, suits, day, qualities });

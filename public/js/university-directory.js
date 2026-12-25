@@ -1,4 +1,4 @@
-import { getLang, tr } from './i18n.js?v=84';
+import { getLang, tr } from './i18n.js?v=89';
 import { universityProfiles } from './spec/university-profiles.js?v=75';
 import { universityInfo, cityRu } from './spec/university-info.js?v=86';
 import { universityFacts } from './spec/university-facts.js?v=86';
@@ -299,7 +299,7 @@ function tuitionText(facts, records) {
 export async function showUniversities(root, id, selected) {
   const page=location.hash;
   if (id==='double') {
-    const { doubleDegree } = await import('./double-degree.js?v=86');
+    const { doubleDegree } = await import('./double-degree.js?v=89');
     if (page===location.hash) doubleDegree(root,compareNav('#/universities'));
     return;
   }

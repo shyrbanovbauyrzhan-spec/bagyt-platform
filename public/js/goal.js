@@ -1,6 +1,6 @@
 // BAĞYT · the profession a student is choosing: what they liked, what they chose and what they did about it.
 // The device keeps everything at once; the account gets a copy in student_goals, which the counsellor can read.
-import { getLang, tr } from './i18n.js?v=84';
+import { getLang, tr } from './i18n.js?v=89';
 import { preferences, withDeadline } from './startup.js?v=46';
 
 export const LIKED_MAX = 6;
@@ -79,12 +79,12 @@ export const stepsDone = (goal) => (goal?.code ? STEPS.filter((step) => stepNote
 // ---------- names of the profession groups and careers from the tests, loaded only when needed
 let groups;
 export async function careerNames() {
-  if (!groups) groups = (await withDeadline(import('./career-catalog.js?v=84'), 20000)).careerGroups();
+  if (!groups) groups = (await withDeadline(import('./career-catalog.js?v=89'), 20000)).careerGroups();
   return (code) => { const title = groups.get(code)?.title; return title ? tr(title) : code; };
 }
 /** Up to six careers the finished tests point to; [] when the answers give no clear direction. */
 export async function careerPicks(sb, userId) {
-  const [{ recommend }, { data, error }] = await withDeadline(Promise.all([import('./insight/recommend.js?v=84'),
+  const [{ recommend }, { data, error }] = await withDeadline(Promise.all([import('./insight/recommend.js?v=89'),
     sb.from('test_sessions').select('test_key,status,answers,result,completed_at').eq('user_id', userId).eq('status', 'completed').order('completed_at', { ascending: false })]), 20000);
   if (error) throw error;
   const latest = new Map();

@@ -1,10 +1,10 @@
 // BAĞYT · giving promo codes. Codes made together are a folder with one link (#/b/BATCH): everybody who opens the link
 // writes a name and starts the tests. The folder shows which codes are opened, by whom, and the results.
 // A code made alone gets no folder, only its link (#/q/CODE).
-// Three pages use it: QABILET (#/admin/qabilet), chosen tests (#/admin/person) and one counsellor
+// Three pages use it: ÄLEUET (#/admin/qabilet), chosen tests (#/admin/person) and one counsellor
 // (#/admin/counselor/ID for the admin, #/counselor/codes for the counsellor). What app.js owns comes in as `site`.
-import { t, tr, TESTS } from './i18n.js?v=84';
-import { MAIN_TESTS, testName, testQuestionCount } from './test-plan.js?v=87';
+import { t, tr, TESTS } from './i18n.js?v=89';
+import { MAIN_TESTS, testName, testQuestionCount } from './test-plan.js?v=89';
 
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const address = (hash) => `${location.origin}${location.pathname}${hash}`;
@@ -15,9 +15,9 @@ const namesOf = (keys) => ALL_TESTS.filter((test) => keys.includes(test.key)).ma
 const MODES = {
   qabilet: {
     kind: 'qabilet',
-    title: ['QABILET тестіне', 'На тест QABILET', 'For the QABILET test'],
+    title: ['ÄLEUET тестіне', 'На тест ÄLEUET', 'For the ÄLEUET test'],
     short: ['Бір сілтеме жібересіз. Адам атын жазады, тест бірден ашылады', 'Отправляете одну ссылку. Человек пишет имя, и тест сразу открывается', 'You send one link. The person writes a name and the test opens'],
-    message: ['QABILET тестін мына сілтемемен өтесіз', 'Тест QABILET можно пройти по ссылке', 'Take the QABILET test by this link'],
+    message: ['ÄLEUET тестін мына сілтемемен өтесіз', 'Тест ÄLEUET можно пройти по ссылке', 'Take the ÄLEUET test by this link'],
     result: (person) => `#/admin/qabilet/${person}`,
   },
   person: {

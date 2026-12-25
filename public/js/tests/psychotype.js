@@ -2,7 +2,7 @@
 // (hysteroid, epileptoid, paranoial, emotive, schizoid, hyperthymic, anxious). Own items, 8 per radical.
 // Not a clinical tool: describes everyday behaviour patterns only.
 import { art } from '../art.js?v=39';
-import { L, fillT, lower, stages, tx } from '../profile.js?v=84';
+import { L, fillT, lower, stages, tx } from '../profile.js?v=89';
 
 const T3 = (a) => L(a[0], a[1], a[2]);
 const R = (glyph, color, c2, name, short, about, long, plus, grow, careers, lv, items) => ({ glyph, color, c2, name: T3(name), short: T3(short), about: T3(about), long: long.map(T3), plus: plus.map(T3), grow: grow.map(T3), careers: T3(careers), lv: { high: T3(lv[0]), mid: T3(lv[1]), low: T3(lv[2]) }, items });

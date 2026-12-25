@@ -1,4 +1,4 @@
-import { tr } from '../i18n.js?v=84';
+import { tr } from '../i18n.js?v=89';
 
 export const grantLabels = {
   GENERAL: ['Жалпы конкурс', 'Общий конкурс', 'General competition'],

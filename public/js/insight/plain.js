@@ -1,6 +1,6 @@
 // BAĞYT · plain-language texts of the current language. Kazakh and Russian are written by hand;
 // English is put together from the texts of the tests themselves.
-import { getLang } from '../i18n.js?v=84';
+import { getLang } from '../i18n.js?v=89';
 import { EXTRA, AXIS_TEXT } from '../tests/types16more.js?v=39';
 import { PORTRAITS, DIRECTIONS_EN } from './portrait-texts.js?v=81';
 

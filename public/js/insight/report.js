@@ -1,19 +1,19 @@
 // BAĞYT · the full report: questionnaire → every test → what the tests say together → five portraits → professions.
 // A report is plain data: sections with blocks. blocks.js draws them on the screen, report-pdf.js in the PDF.
-import { TESTS, getLang } from '../i18n.js?v=84';
-import { MAIN_TESTS, testName } from '../test-plan.js?v=87';
-import { ABOUT } from '../tests/about-tests.js?v=84';
-import { specGroups, specUniversityNames } from '../spec/view.js?v=86';
+import { TESTS, getLang } from '../i18n.js?v=89';
+import { MAIN_TESTS, testName } from '../test-plan.js?v=89';
+import { ABOUT } from '../tests/about-tests.js?v=89';
+import { specGroups, specUniversityNames } from '../spec/view.js?v=89';
 import careerVisuals from '../spec/career-visuals.js?v=58';
-import { say } from './test-sections.js?v=84';
-import { testSection } from './test-report.js?v=84';
-import { loadPlain } from './plain.js?v=84';
+import { say } from './test-sections.js?v=89';
+import { testSection } from './test-report.js?v=89';
+import { loadPlain } from './plain.js?v=89';
 import { directionWeb } from './figures.js?v=78';
 import { WHOLE, WHOLE_TITLES, WHOLE_PAIRS } from './whole-texts.js?v=81';
-import { UNT_FIELDS, untDirections, pairsOf } from './unt-fields.js?v=84';
+import { UNT_FIELDS, untDirections, pairsOf } from './unt-fields.js?v=89';
 import { PORTRAITS } from './portrait-texts.js?v=81';
-import { scale, list } from './evidence.js?v=84';
-import { recommend } from './recommend.js?v=84';
+import { scale, list } from './evidence.js?v=89';
+import { recommend } from './recommend.js?v=89';
 import { typeReasons } from './type-fit.js?v=82';
 
 const L = (kk, ru, en) => [kk, ru, en];

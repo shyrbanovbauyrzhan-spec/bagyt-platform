@@ -1,5 +1,5 @@
 // BAĞYT · tasks a counsellor gives to students: the form, the list on a student's page and the inbox of answers.
-import { getLang, tr } from './i18n.js?v=84';
+import { getLang, tr } from './i18n.js?v=89';
 
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const date = (value) => value ? new Date(value).toLocaleDateString(getLang() === 'en' ? 'en-GB' : 'ru-RU') : '';

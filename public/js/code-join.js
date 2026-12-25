@@ -1,8 +1,8 @@
 // BAĞYT · the page a person opens from a link with a promo code: #/b/BATCH, one link for many people, each of whom
 // takes the next free code, or #/q/CODE, one link for one person. A name, and the first test opens at once.
 // What app.js owns comes in as `site`.
-import { t, tr, getLang, TESTS } from './i18n.js?v=84';
-import { MAIN_TESTS, testName, testQuestionCount } from './test-plan.js?v=87';
+import { t, tr, getLang, TESTS } from './i18n.js?v=89';
+import { MAIN_TESTS, testName, testQuestionCount } from './test-plan.js?v=89';
 import { isClean } from './clean.js?v=39';
 
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -70,8 +70,8 @@ export async function personJoin(root, { code, batch }, site) {
     return;
   }
   const total = chosen.reduce((n, test) => n + testQuestionCount(test), 0);
-  root.innerHTML = `<div class="narrow"><section class="surface pad"><h1>${alone ? tr(['QABILET тесті', 'Тест QABILET', 'The QABILET test']) : say(['Өзіңізді таныңыз', 'Узнайте себя', 'Get to know yourself'], ['Өзіңді таны', 'Узнай себя', 'Get to know yourself'])}</h1>
-    <p>${alone ? tr(['34 таланттың қайсысы сізге тән екенін көрсетеді. 204 сұрақ, 45–50 минут. Үзіліс жасап, кейін жалғастыруға болады.', 'Покажет, какие из 34 талантов вам ближе. 204 вопроса, 45–50 минут. Можно прерваться и продолжить позже.', 'Shows which of 34 talents are yours. 204 questions, 45–50 minutes. You can pause and continue later.'])
+  root.innerHTML = `<div class="narrow"><section class="surface pad"><h1>${alone ? tr(['ÄLEUET тесті', 'Тест ÄLEUET', 'The ÄLEUET test']) : say(['Өзіңізді таныңыз', 'Узнайте себя', 'Get to know yourself'], ['Өзіңді таны', 'Узнай себя', 'Get to know yourself'])}</h1>
+    <p>${alone ? tr(['<b>34 талантыңызды ашыңыз.</b> Әлеует – адамның бойындағы әлі толық ашылмаған мүмкіндік. Тест 34 таланттың қайсысы сізге тән екенін көрсетеді. 204 сұрақ, 45–50 минут. Үзіліс жасап, кейін жалғастыруға болады.', '<b>Раскройте свои 34 таланта.</b> Әлеует по-казахски значит «потенциал». Тест покажет, какие из 34 талантов вам ближе. 204 вопроса, 45–50 минут. Можно прерваться и продолжить позже.', '<b>Discover your 34 talents.</b> Әлеует is Kazakh for “potential”. The test shows which of 34 talents are yours. 204 questions, 45–50 minutes. You can pause and continue later.'])
       : say([`${chosen.length} тест, барлығы ${total} сұрақ. Үзіліс жасап, кейін жалғастыруға болады. Соңында толық профиліңіз ашылады.`, `Тестов: ${chosen.length}, вопросов: ${total}. Можно прерваться и продолжить позже. В конце откроется ваш полный профиль.`, `${chosen.length} tests, ${total} questions. You can pause and continue later. Your full profile opens at the end.`], [`${chosen.length} тест, барлығы ${total} сұрақ. Үзіліс жасап, кейін жалғастыра аласың. Соңында толық профилің ашылады.`, `Тестов: ${chosen.length}, вопросов: ${total}. Можно прерваться и продолжить позже. В конце откроется твой полный профиль.`, `${chosen.length} tests, ${total} questions. You can pause and continue later. Your full profile opens at the end.`])}</p>
     ${alone ? '' : `<p class="muted">${chosen.map((test) => esc(testName(test))).join(' · ')}</p>`}
     <form class="form">
