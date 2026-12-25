@@ -29,7 +29,7 @@
 <link rel="stylesheet" href="css/admissions.css?v=86">
 <link rel="stylesheet" href="css/look.css?v=84">
 <!-- preload:start (scripts/preload.mjs) -->
-<link rel="modulepreload" href="js/app.js?v=89">
+<link rel="modulepreload" href="js/app.js?v=89-sim">
 <link rel="modulepreload" href="js/startup.js?v=46">
 <link rel="modulepreload" href="js/config.js?v=39">
 <link rel="modulepreload" href="js/i18n.js?v=89">
@@ -94,7 +94,7 @@ addEventListener('load', () => setTimeout(() => {
 </main>
 <nav id="mobile-nav"></nav>
 <script>
-window.BAGYT_V = '89';
+window.BAGYT_V = '89-sim';
 function startupFailed() {
   if (window.BAGYT_APP_READY) return;
   const message = document.querySelector('#startup-message');
@@ -104,6 +104,6 @@ function startupFailed() {
 }
 setTimeout(startupFailed, 12000);
 </script>
-<script type="module" src="js/app.js?v=89" onerror="startupFailed()"></script>
+<script type="module" src="js/app.js?v=89-sim" onerror="startupFailed()"></script>
 </body>
 </html>

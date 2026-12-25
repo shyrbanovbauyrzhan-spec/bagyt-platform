@@ -62,7 +62,7 @@ function navItems() {
     ['#/abroad', 'globe', tr(['Шетелде оқу', 'Учёба за рубежом', 'Study abroad'])],
     ['#/applicant', 'uni', tr(['Талапкер', 'Абитуриент', 'Applicants'])],
     ['#/grants', 'chart', tr(['Грант және ҰБТ', 'Грант и ЕНТ', 'Grants and UNT'])],
-    ['#/games', 'puzzle', tr(['Ойындар', 'Игры', 'Games'])],
+    ['https://bagyt-sim.workspace-172585.chatgpt.site/#catalog', 'puzzle', tr(['Бағыт Симс', 'Бағыт Симс', 'BAĞYT SIM']), true],
   ];
   if (state.me) {
     items.push(['#/chat', 'chat', t('nav_chat')]);
@@ -76,8 +76,8 @@ function navItems() {
 function renderShell() {
   const here = location.hash || '#/';
   const active = (h) => (h === '#/' ? here === '#/' || here === '' : here.startsWith(h));
-  $('#nav').innerHTML = navItems().map(([h, ic, label]) =>
-    `<a href="${h}" class="${active(h) ? 'active' : ''}" data-tip="${label}">${icon(ic)}<span>${label}</span></a>`).join('');
+  $('#nav').innerHTML = navItems().map(([h, ic, label, separately]) =>
+    `<a href="${h}" ${separately ? 'target="_blank" rel="noopener"' : ''} class="${active(h) ? 'active' : ''}" data-tip="${label}">${icon(ic)}<span>${label}</span></a>`).join('');
   // A student with a counsellor needs the chat at hand; the others need their account.
   const onPhone = !countsDays() ? ['#/', '#/tests', '#/specialties', '#/universities', '#/chat']
     : ['#/', '#/road', '#/tests', '#/specialties', state.me.counselor_id ? '#/chat' : '#/cabinet'];
