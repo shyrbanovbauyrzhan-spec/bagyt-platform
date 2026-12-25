@@ -75,7 +75,7 @@ export function landing(root, { onLang }) {
   root.innerHTML = `<div class="ld">
   <section class="ld-hero">
     <header class="ld-head"><a class="ld-brand" href="#/">${LOGO}<span>Бағыт<small>${tr(['кәсіби бағдар', 'профориентация', 'career guidance'])}</small></span></a>
-      <nav>${[['#/specialties', ['Мамандықтар', 'Специальности', 'Careers']], ['#/universities', ['Университеттер', 'Университеты', 'Universities']], ['#/grants', ['Гранттар', 'Гранты', 'Grants']]].map(([h, n]) => `<a href="${h}">${tr(n)}</a>`).join('')}</nav>
+      <nav>${[['#/specialties', ['Мамандықтар', 'Специальности', 'Careers']], ['#/universities', ['Университеттер', 'Университеты', 'Universities']], ['#/grants', ['Гранттар', 'Гранты', 'Grants']]].map(([h, n]) => `<a href="${h}">${tr(n)}</a>`).join('')}<a href="https://bagyt-sim.workspace-172585.chatgpt.site/#catalog" target="_blank" rel="noopener">${tr(['Бағыт Симс', 'Бағыт Симс', 'BAĞYT SIM'])}</a></nav>
       <div class="ld-lang">${langs.map(([code, name]) => `<button type="button" data-l="${code}" aria-pressed="${getLang() === code}">${name}</button>`).join('')}</div>
       <a class="ld-in" href="#/auth">${tr(['Кіру', 'Войти', 'Sign in'])}</a></header>
     <div class="ld-w ld-first">
@@ -111,7 +111,7 @@ export function landing(root, { onLang }) {
     [['Баламның жауабын кім көреді?', 'Кто увидит ответы ребёнка?', 'Who can see my child’s answers?'], ['Балаңыз, оның профориентологы және платформа әкімшісі.', 'Ребёнок, его профориентолог и администратор платформы.', 'Your child, their career counsellor and the platform administrator.']],
   ].map(([q, a]) => `<div><dt>${tr(q)}</dt><dd>${tr(a)}</dd></div>`).join('')}</dl></div></section>
   <section class="ld-end"><div class="ld-w"><div class="ld-crew">${['Owl', 'Fox', 'Leopard', 'Eagle', 'Wolf'].map((id) => petSvg(id)).join('')}</div><h2>${tr(['Жолға бірге шығамыз', 'Отправимся вместе', 'Let’s set off together'])}</h2>${start()}
-    <p class="ld-foot">${[['mamandyq/', ['Барлық мамандық', 'Все профессии', 'All careers']], ['universitet/', ['Барлық университет', 'Все университеты', 'All universities']], ['grant/', ['Грант және ҰБТ', 'Грант и ЕНТ', 'Grants and UNT']]].map(([page, name]) => `<a href="${getLang() === 'ru' ? 'ru/' : ''}${page}">${tr(name)}</a> · `).join('')}<a href="privacy.html">${tr(['Құпиялылық саясаты', 'Политика конфиденциальности', 'Privacy policy'])}</a></p></div></section>
+    <p class="ld-foot">${[['mamandyq/', ['Барлық мамандық', 'Все профессии', 'All careers']], ['universitet/', ['Барлық университет', 'Все университеты', 'All universities']], ['grant/', ['Грант және ҰБТ', 'Грант и ЕНТ', 'Grants and UNT']]].map(([page, name]) => `<a href="${getLang() === 'ru' ? 'ru/' : ''}${page}">${tr(name)}</a> · `).join('')}<a href="https://bagyt-sim.workspace-172585.chatgpt.site/#catalog" target="_blank" rel="noopener">${tr(['Бағыт Симс', 'Бағыт Симс', 'BAĞYT SIM'])}</a> · <a href="privacy.html">${tr(['Құпиялылық саясаты', 'Политика конфиденциальности', 'Privacy policy'])}</a></p></div></section>
   </div>`;
 
   const $ = (s) => root.querySelector(s);
