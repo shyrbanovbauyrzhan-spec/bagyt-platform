@@ -1063,7 +1063,7 @@ async function showResult(def, sess, known) {
 
 // ---------- public education catalogues
 // Professions with a playable world in public/sim (its address is sim/#b091).
-const SIM_WORLDS = ['B038', 'B044', 'B045', 'B046', 'B047', 'B048', 'B052', 'B067', 'B074', 'B075', 'B091', 'B093', 'B095', 'B141', 'B145', 'B011', 'B057', 'B058', 'B157', 'B158', 'B016', 'B037', 'B043'];
+const SIM_WORLDS = ['B038', 'B044', 'B045', 'B046', 'B047', 'B048', 'B052', 'B067', 'B074', 'B075', 'B091', 'B093', 'B095', 'B141', 'B145', 'B011', 'B057', 'B058', 'B157', 'B158', 'B016', 'B037', 'B043', 'B017', 'B049', 'B096'];
 views.specialties = async (mode, next, detail) => {
   const hash = location.hash;
   if (/^BM?\d{3}$/.test(mode || '')) {
