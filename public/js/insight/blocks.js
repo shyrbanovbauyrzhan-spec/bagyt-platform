@@ -14,7 +14,7 @@ const photo = (item, className) => item.photo ? `<span class="${className}" styl
 
 // A long English word in a narrow column of the map may break here.
 const soft = text => esc(text).replace(/(Individual|Communi|Responsi|Connected|Self-Assur|Intellec|Delibera|Competi|Consis|Restora|Adapta|Strategic|Relationship|Influen)(?=[a-z])/, '$1&shy;');
-const longWord = text => text.split(' ').some(word => word.length > 10);
+const longWord = text => text.split(' ').some(word => word.length > 9);
 const bracket = item => item.gallup ? `<small>(${esc(item.gallup)})</small>` : '';
 
 const table = (names, rows) => `<div class="rp-table"><table><thead><tr>${names.map(name => `<th>${esc(name)}</th>`).join('')}</tr></thead><tbody>${rows.map(row => `<tr>${row.map(value => `<td>${esc(value)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;

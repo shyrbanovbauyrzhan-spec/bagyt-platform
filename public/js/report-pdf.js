@@ -63,6 +63,8 @@ const photoPicture = (photo, ratio, background = '#ffffff') => photo ? picture([
   return { data: canvas.toDataURL('image/jpeg', 0.86), ratio };
 }) : Promise.resolve(null);
 
+/** Two colours blended: `part` of the first, the rest of the second. */
+const blend = (one, two, part) => '#' + [1, 3, 5].map(i => Math.round(parseInt(one.slice(i, i + 2), 16) * part + parseInt(two.slice(i, i + 2), 16) * (1 - part)).toString(16).padStart(2, '0')).join('');
 const mix = (hex, part) => '#' + [1, 3, 5].map(i => Math.round(255 - (255 - parseInt(hex.slice(i, i + 2), 16)) * part).toString(16).padStart(2, '0')).join('');
 
 /** Saves the report. `student` and `date` are printed on every page. */
@@ -245,14 +247,14 @@ export async function saveReportPdf(report, { student, date, filename, cover = t
       const usual = leading; leading = 1.2;
       block.groups.forEach((group, index) => {
         const x = LEFT + index * (width + gap), title = wrap(group.name, 12, width - 4, 'bold');
-        box(x, y, width, height, mix(group.color, 0.12), 4); box(x, y, width, head, group.dark, 4); doc.setFillColor(group.dark); doc.rect(x, y + head - 4, width, 4, 'F');
+        box(x, y, width, height, mix(group.color, 0.09), 4); box(x, y, width, head, group.dark, 4); doc.setFillColor(group.dark); doc.rect(x, y + head - 4, width, 4, 'F');
         const words = tall(title, 12) + (group.gallup ? lineHeight(8.6) : 0);
         write(title, x + width / 2, y + (head - words) / 2, 12, '#ffffff', 'bold', 'center'); if (group.gallup) write([`(${group.gallup})`], x + width / 2, y + (head - words) / 2 + tall(title, 12), 8.6, '#ffffff', 'normal', 'center');
         group.items.forEach((item, at) => {
-          const top = y + head + 2 + at * row, ink = item.top ? '#ffffff' : '#43546a', room = width - 14.6, size = [9.6, 9, 8.4, 7.8].find(points => { font(points, ink, 'bold'); return item.name.split(' ').every(word => doc.getTextWidth(word) <= room); }) || 7.4, name = wrap(item.name, size, room, 'bold').slice(0, 2), all = tall(name, size) + (item.gallup ? lineHeight(8.2) : 0);
-          box(x + 1.6, top, width - 3.2, row - 1.6, item.top ? mix(group.dark, 0.86) : '#ffffff', 2.6);
+          const top = y + head + 2 + at * row, ink = item.top ? '#ffffff' : blend(group.dark, '#000000', 0.88), room = width - 14.6, size = [9.6, 9, 8.4, 7.8].find(points => { font(points, ink, 'bold'); return item.name.split(' ').every(word => doc.getTextWidth(word) <= room); }) || 7.4, name = wrap(item.name, size, room, 'bold').slice(0, 2), all = tall(name, size) + (item.gallup ? lineHeight(8.2) : 0);
+          box(x + 1.6, top, width - 3.2, row - 1.6, item.top ? blend(group.color, group.dark, 0.5) : mix(group.color, 0.27), 2.6);
           if (item.top) badge(item.rank, x + 3.2, top + (row - 1.6 - 8) / 2, group.color, 8);
-          else { doc.setFillColor('#e3e9f1'); doc.circle(x + 7.2, top + (row - 1.6) / 2, 4, 'F'); font(10, '#43546a', 'bold'); doc.text(String(item.rank), x + 7.2, top + (row - 1.6) / 2 + 1.3, { align: 'center' }); }
+          else { doc.setFillColor('#ffffff'); doc.circle(x + 7.2, top + (row - 1.6) / 2, 4, 'F'); font(10, ink, 'bold'); doc.text(String(item.rank), x + 7.2, top + (row - 1.6) / 2 + 1.3, { align: 'center' }); }
           write(name, x + 12.4, top + (row - 1.6 - all) / 2, size, ink, 'bold'); if (item.gallup) write([`(${item.gallup})`], x + 12.4, top + (row - 1.6 - all) / 2 + tall(name, size), 8.2, ink);
         });
       });
