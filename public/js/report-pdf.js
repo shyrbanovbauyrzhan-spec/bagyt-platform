@@ -237,6 +237,62 @@ export async function saveReportPdf(report, { student, date, filename, cover = t
       });
       if (cells.length) y -= 3.4;
     },
+    /** ÄLEUET: four groups side by side, every talent with its place. */
+    talentmap(block) {
+      const gap = 3.4, width = (WIDTH - gap * 3) / 4, head = 13, row = 14.6, rows = Math.max(...block.groups.map(group => group.items.length)), height = head + 2 + rows * row + 1;
+      const note = wrap(block.note, 10, WIDTH);
+      need(headingHeight(block) + height + 3 + tall(note, 10)); heading(block);
+      const usual = leading; leading = 1.2;
+      block.groups.forEach((group, index) => {
+        const x = LEFT + index * (width + gap), title = wrap(group.name, 12, width - 4, 'bold');
+        box(x, y, width, height, mix(group.color, 0.12), 4); box(x, y, width, head, group.dark, 4); doc.setFillColor(group.dark); doc.rect(x, y + head - 4, width, 4, 'F');
+        const words = tall(title, 12) + (group.gallup ? lineHeight(8.6) : 0);
+        write(title, x + width / 2, y + (head - words) / 2, 12, '#ffffff', 'bold', 'center'); if (group.gallup) write([`(${group.gallup})`], x + width / 2, y + (head - words) / 2 + tall(title, 12), 8.6, '#ffffff', 'normal', 'center');
+        group.items.forEach((item, at) => {
+          const top = y + head + 2 + at * row, ink = item.top ? '#ffffff' : '#43546a', room = width - 14.6, size = [9.6, 9, 8.4, 7.8].find(points => { font(points, ink, 'bold'); return item.name.split(' ').every(word => doc.getTextWidth(word) <= room); }) || 7.4, name = wrap(item.name, size, room, 'bold').slice(0, 2), all = tall(name, size) + (item.gallup ? lineHeight(8.2) : 0);
+          box(x + 1.6, top, width - 3.2, row - 1.6, item.top ? mix(group.dark, 0.86) : '#ffffff', 2.6);
+          if (item.top) badge(item.rank, x + 3.2, top + (row - 1.6 - 8) / 2, group.color, 8);
+          else { doc.setFillColor('#e3e9f1'); doc.circle(x + 7.2, top + (row - 1.6) / 2, 4, 'F'); font(10, '#43546a', 'bold'); doc.text(String(item.rank), x + 7.2, top + (row - 1.6) / 2 + 1.3, { align: 'center' }); }
+          write(name, x + 12.4, top + (row - 1.6 - all) / 2, size, ink, 'bold'); if (item.gallup) write([`(${item.gallup})`], x + 12.4, top + (row - 1.6 - all) / 2 + tall(name, size), 8.2, ink);
+        });
+      });
+      leading = usual; y += height + 3; write(note, LEFT, y, 10, GREY); y += tall(note, 10);
+    },
+    /** One talent of ÄLEUET on a whole page, or on half a page. The largest letters that fit are used and the space left is shared between the parts. */
+    talent(block) {
+      const half = (BOTTOM - TOP - 8) / 2, room = block.half ? half : BOTTOM - TOP;
+      if (block.half && block.slot) y = TOP + half + 8; else if (y > TOP + 1) runningHead();
+      const usual = leading, start = y, inner = WIDTH - (block.half ? 12 : 0), x = LEFT + (block.half ? 6 : 0), titleSize = block.half ? 15 : 20, mark = block.half ? 11 : 15;
+      const title = `${block.name}${block.gallup ? ` (${block.gallup})` : ''}`;
+      const fit = size => {
+        leading = block.half ? 1.38 : 1.46;
+        const parts = block.parts.map(part => ({ title: wrap(part.title, size - 0.4, SIDE - 4, 'bold'), text: wrap(part.text, size, inner - SIDE) })), lead = wrap(block.lead, size, inner), tag = block.tag ? wrap(block.tag, size + 1.6, inner - (block.half ? 0 : 10), 'bold') : [];
+        const plus = block.plus.items.map(item => wrap(item, size - 0.4, inner / 2 - 14)), rows = [0, 2].map(at => Math.max(...plus.slice(at, at + 2).map(lines => tall(lines, size - 0.4)), 0) + 1.6), heights = parts.map(part => Math.max(tall(part.title, size - 0.4), tall(part.text, size)));
+        const head = Math.max(wrap(title, titleSize, inner - mark - 5, 'bold').length * lineHeight(titleSize) + lineHeight(9.6), mark), tagTall = tag.length ? tall(tag, size + 1.6) + (block.half ? 0 : 6) : 0, box = 6 + lineHeight(size) + rows[0] + rows[1];
+        const used = head + tagTall + tall(lead, size) + heights.reduce((sum, value) => sum + value, 0) + box + (block.half ? 11 : 0);
+        return { size, parts, heights, lead, tag, tagTall, plus, rows, head, box, free: room - used, gaps: parts.length + 2 + (tag.length ? 1 : 0) };
+      };
+      let page;
+      for (let size = block.half ? 11.6 : 12.6; size >= 8.6; size -= 0.2) { page = fit(size); if (page.free >= page.gaps * (block.half ? 2 : 3)) break; }
+      const { size, parts, heights, lead, tag, plus, rows } = page, gap = Math.max(1, Math.min(page.free / page.gaps, block.half ? 7 : 8));
+      if (block.half) { outline(LEFT, y, WIDTH, half, mix(block.color, 0.5), '#ffffff', 4); doc.setFillColor(block.color); doc.roundedRect(LEFT, y, WIDTH, 2, 1, 1, 'F'); y += 6; }
+      const name = wrap(title, titleSize, inner - mark - 5, 'bold');
+      badge(block.rank, x, y + (page.head - mark) / 2, block.dark, mark);
+      write(name, x + mark + 5, y - 0.4, titleSize, block.dark, 'bold'); write([block.group], x + mark + 5, y + tall(name, titleSize), 9.6, GREY); y += page.head + gap;
+      if (tag.length) {
+        if (!block.half) box(x, y, inner, page.tagTall, mix(block.color, 0.14), 3);
+        write(tag, x + (block.half ? 0 : 5), y + (block.half ? 0 : 3), size + 1.6, block.dark, 'bold'); y += page.tagTall + gap;
+      }
+      write(lead, x, y, size); y += tall(lead, size) + gap;
+      parts.forEach((part, index) => {
+        doc.setDrawColor(mix(block.color, 0.35)); doc.setLineWidth(0.25); doc.line(x, y - gap / 2, x + inner, y - gap / 2);
+        write(part.title, x, y, size - 0.4, block.dark, 'bold'); write(part.text, x + SIDE, y, size); y += heights[index] + gap;
+      });
+      box(x, y, inner, page.box, GOOD_SOFT, 3); write([block.plus.heading], x + 5, y + 2.6, size, GOOD, 'bold');
+      let top = y + 3.4 + lineHeight(size);
+      plus.forEach((lines, index) => { const left = x + 5 + (index % 2) * inner / 2; tick(left, top + 0.2, true); write(lines, left + 6, top, size - 0.4); if (index % 2) top += rows[(index - 1) / 2]; });
+      y = block.half ? start + half : y + page.box; leading = usual;
+    },
     /** One ҰБТ direction: why it is close, which subjects it needs, which suggested professions belong to it. */
     direction(block) {
       const inner = WIDTH - 12, why = block.why.map(text => wrap(text, 10.4, inner - 6)), text = wrap(block.text, 10.8, inner), title = wrap(block.title, 13.5, inner - 14, 'bold');
@@ -534,7 +590,7 @@ export async function saveReportPdf(report, { student, date, filename, cover = t
 
   async function drawSection(gap) {
     await sectionStart();
-    for (const block of topic.blocks) { await draw[block.kind](block); y += gap; }
+    for (const block of topic.blocks) { if (block.start && y > TOP + 1) runningHead(); await draw[block.kind](block); y += gap; }
   }
   /** The free part of the last page becomes a place for the student's and the counsellor's own words. */
   function talkLines({ heading: title, questions }) {

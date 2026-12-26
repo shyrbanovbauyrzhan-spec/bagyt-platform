@@ -8,12 +8,12 @@ import { art } from './art.js?v=39';
 const TART = { anketa: ['map', 'ticket', '#5b8def', '#24499a'], types16: ['compass', 'shield', '#9b7ad8', '#3b2a6b'], gardner: ['globe', 'circle', '#6a5fd8', '#1b1f5c'], klimov: ['mountain', 'square', '#4caf7a', '#1f6f8b'], riasec: ['puzzle', 'hex', '#2fa7a0', '#175e6a'], egogram: ['mask', 'drop', '#e0607e', '#7a2a4b'], enneagram: ['star', 'star', '#3d4f9c', '#141b4d'], motivation: ['flame', 'drop', '#f08a3a', '#9a3a0c'], values: ['diamond', 'gem', '#3bb0c9', '#1d5f8a'], work_prefs: ['briefcase', 'square', '#7d8fa8', '#34465e'], qabilet: ['spark', 'circle', '#f4c765', '#b9841f'] };
 const tArt = (k, size) => { const a = TART[k] || ['star', 'circle', '#5b8def', '#24499a']; return art(a[0], { shape: a[1], c1: a[2], c2: a[3], size }); };
 import { CHARACTERS, THINGS, avatarHtml, gamesWon, hasThing, journey, lightFlame, loadOutfit, pickerHtml, setCharacter, visitToday, wearThing, winGame } from './avatar.js?v=89';
-import { careerNames, careerPicks, cleanGoal, goalBar, goalHtml, loadGoal, saveGoal } from './goal.js?v=89';
+import { careerNames, careerPicks, cleanGoal, goalBar, goalHtml, loadGoal, saveGoal } from './goal.js?v=90';
 import { coverOf, storyImage, workScene } from './test-stories.js?v=78';
 let testsReady;
 let testResources;
 async function loadTestResources() {
-  testsReady ??= import('./test-resources.js?v=89').catch(error => {
+  testsReady ??= import('./test-resources.js?v=90').catch(error => {
     testsReady = undefined;
     throw error;
   });
@@ -187,7 +187,7 @@ async function studentRoad() {
 async function showStudentHome() {
   const { id, first_name: name } = state.me;
   const hash = location.hash;
-  const [road, { studentHome }] = await Promise.all([studentRoad(), import('./student-home.js?v=89')]);
+  const [road, { studentHome }] = await Promise.all([studentRoad(), import('./student-home.js?v=90')]);
   if (location.hash !== hash || state.me?.id !== id) return;
   studentHome(app(), { ...road, name, onLight: () => lightFlame(sb, id) });
 }
@@ -196,7 +196,7 @@ views.road = async (tab) => {
   if (!countsDays()) { location.hash = state.me ? '#/' : '#/auth'; return; }
   const { id } = state.me;
   const hash = location.hash;
-  const [road, { roadMap, bag }] = await Promise.all([studentRoad(), withDeadline(import('./road.js?v=89'), 20000)]);
+  const [road, { roadMap, bag }] = await Promise.all([studentRoad(), withDeadline(import('./road.js?v=90'), 20000)]);
   if (location.hash !== hash || state.me?.id !== id) return;
   if (tab === 'bag') return bag(app(), road, (slot, thing) => wearThing(sb, id, slot, thing));
   const onGoal = (goal, walk) => { saveGoal(sb, id, goal); if (walk && location.hash === hash) route(); };
@@ -214,7 +214,7 @@ views.road = async (tab) => {
 // Open to everyone, signed in or not.
 views.games = async (id) => {
   const hash = location.hash;
-  const [{ GAME_LIST, gameMenu, playGame }, { roadTabs }] = await withDeadline(Promise.all([import('./games.js?v=89'), import('./road.js?v=89')]), 20000);
+  const [{ GAME_LIST, gameMenu, playGame }, { roadTabs }] = await withDeadline(Promise.all([import('./games.js?v=89'), import('./road.js?v=90')]), 20000);
   if (location.hash !== hash) return;
   if (!countsDays()) loadOutfit(null);
   if (GAME_LIST.some((game) => game.id === id)) {
@@ -235,7 +235,7 @@ views.home = async () => {
     return showLanding();
   }
   if (countsDays()) return showStudentHome();
-  const { staffHome } = await import('./student-home.js?v=89');
+  const { staffHome } = await import('./student-home.js?v=90');
   if (onHome() && state.me) staffHome(app(), { name: state.me.first_name, role: state.me.role });
 };
 
@@ -771,7 +771,7 @@ views.consultation = async (studentId, draw) => {
       id === me.id ? { data: me } : sb.from('profiles').select('id,first_name,last_initial,counselor_id,counselor_confirmed').eq('id', id).maybeSingle(),
       sb.from('test_sessions').select('test_key,status,result,answers,completed_at').eq('user_id', id).eq('status', 'completed').order('completed_at', { ascending: false }),
       loadTestResources(),
-      import('./insight/report.js?v=89'), import('./insight/blocks.js?v=89'), import('./insight/share-card.js?v=89'),
+      import('./insight/report.js?v=90'), import('./insight/blocks.js?v=90'), import('./insight/share-card.js?v=89'),
       sb.from('promo_codes').select('allowed_tests').eq('assigned_to', id).eq('kind', 'tests'),
     ]), 20000);
   if (location.hash !== hash || state.me?.id !== me.id) return;
@@ -1025,7 +1025,7 @@ function bindPdf(button, report, owner, options) {
     const label = button.textContent;
     button.textContent = tr(['PDF дайындалып жатыр…', 'PDF готовится…', 'Preparing PDF…']);
     try {
-      const { saveReportPdf } = await import('./report-pdf.js?v=89');
+      const { saveReportPdf } = await import('./report-pdf.js?v=90');
       const student = [owner.first_name || '—', owner.last_initial ? owner.last_initial + '.' : ''].filter(Boolean).join(' ');
       await saveReportPdf(report, { student, ...options });
     } catch (error) { fail(error); }
@@ -1047,16 +1047,14 @@ function bindRetake() {
 /** `known` is the road of tests when the caller has it already, which saves two requests. */
 async function showResult(def, sess, known) {
   const hash = location.hash, owner = state.me;
-  const [{ testReport }, { sectionHtml, bindReport }] = await withDeadline(Promise.all([import('./insight/report.js?v=89'), import('./insight/blocks.js?v=89')]), 20000);
+  const [{ testReport }, { sectionHtml, bindReport }] = await withDeadline(Promise.all([import('./insight/report.js?v=90'), import('./insight/blocks.js?v=90')]), 20000);
   const [report, path] = await Promise.all([testReport(def.key, sess, testResources, owner), known || loadPath(def.key)]);
   const alone = path?.length === 1 && def.key === 'qabilet';  // nothing follows a ÄLEUET code
   const step = path && !alone ? nextStep(path) : '';
   if (location.hash !== hash || state.me?.id !== owner.id) return;
-  const ranked = def.key === 'qabilet' && sess.result?.rank;
-  app().innerHTML = `<div class="consultation">${step}${ranked ? testResources.qabiletView(sess.result, owner.first_name || '') : ''}
+  app().innerHTML = `<div class="consultation">${step}
     ${report ? report.sections.map(sectionHtml).join('') : `<section class="surface pad"><h1>${testName(TESTS.find(test => test.key === def.key))}</h1><p>${t('done')}</p>${answersTable(def, sess.answers)}</section>`}
     ${step}${resultActions(def.key, alone)}</div>`;
-  if (ranked) testResources.bindQabilet(sess.result);
   bindReport(app()); bindRetake();
   const button = $('#dl');
   if (report) bindPdf(button, report, owner, { date: fmtDate(sess.completed_at), filename: `BAGYT-${def.key === 'qabilet' ? 'ALEUET' : def.key}.pdf`, cover: false });
@@ -1739,7 +1737,7 @@ async function qabiletResult(id, ofCounselor) {
     sb.from('profiles').select('id,first_name,last_name,last_initial,counselor_id').eq('id', id).maybeSingle(),
     sb.from('test_sessions').select('*').eq('user_id', id).eq('test_key', 'qabilet').eq('status', 'completed').order('completed_at', { ascending: false }).limit(1),
     sb.from('student_contacts').select('phone').eq('user_id', id).maybeSingle(),
-    loadTestResources(), import('./insight/report.js?v=89'), import('./insight/blocks.js?v=89')]), 20000);
+    loadTestResources(), import('./insight/report.js?v=90'), import('./insight/blocks.js?v=90')]), 20000);
   if (hash !== location.hash) return;
   if (error) throw error;
   const sess = sessions[0], back = !ofCounselor ? '#/admin/qabilet' : state.me.role === 'admin' ? '#/admin/counselor/' + (owner?.counselor_id || id) : '#/counselor/codes';
@@ -1749,8 +1747,7 @@ async function qabiletResult(id, ofCounselor) {
   app().innerHTML = `<div class="consultation"><p><a class="link" href="${back}">← ${t('back')}</a></p>
     <div class="page-head"><h1>${esc([owner.first_name, owner.last_name].filter(Boolean).join(' '))}</h1><span class="badge">ÄLEUET · ${fmtDate(sess.completed_at)}</span></div>
     <p class="row"><button type="button" class="btn primary" id="dl">${tr(PDF_LABEL)}</button>${contact ? ` <a class="btn ghost" href="tel:${esc(contact.phone)}">${esc(contact.phone)}</a>` : ''}</p>
-    ${resources.qabiletView(sess.result, owner.first_name || '')}${report ? report.sections.map(sectionHtml).join('') : ''}</div>`;
-  resources.bindQabilet(sess.result);
+    ${report ? report.sections.map(sectionHtml).join('') : ''}</div>`;
   bindReport(app());
   if (report) bindPdf($('#dl'), report, owner, { date: fmtDate(sess.completed_at), filename: 'BAGYT-ALEUET.pdf', cover: false });
   else $('#dl').remove();

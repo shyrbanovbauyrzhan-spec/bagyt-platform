@@ -12,6 +12,11 @@ const bar = row => `<div class="rp-bar"${color(row)}><span>${esc(row.name)}</spa
 const side = (part, tone) => `<section class="${tone}"><h4>${esc(part.heading)}</h4><ul>${part.items.map(item => `<li>${esc(item)}</li>`).join('')}</ul></section>`;
 const photo = (item, className) => item.photo ? `<span class="${className}" style="background-image:url(${item.photo.src});background-position:${(item.photo.tile % 4) * 100 / 3}% ${(Math.floor(item.photo.tile / 4) + 0.125) * 100 / 3.25}%"></span>` : `<span class="${className}"></span>`;
 
+// A long English word in a narrow column of the map may break here.
+const soft = text => esc(text).replace(/(Individual|Communi|Responsi|Connected|Self-Assur|Intellec|Delibera|Competi|Consis|Restora|Adapta|Strategic|Relationship|Influen)(?=[a-z])/, '$1&shy;');
+const longWord = text => text.split(' ').some(word => word.length > 10);
+const bracket = item => item.gallup ? `<small>(${esc(item.gallup)})</small>` : '';
+
 const table = (names, rows) => `<div class="rp-table"><table><thead><tr>${names.map(name => `<th>${esc(name)}</th>`).join('')}</tr></thead><tbody>${rows.map(row => `<tr>${row.map(value => `<td>${esc(value)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 
 const draw = {
@@ -30,6 +35,13 @@ const draw = {
   tiles: block => `${head(block)}<div class="rp-tiles n${block.columns || 2}">${block.items.map(item => `<div class="rp-tile${own(item)}${item.badge != null ? ' marked' : ''}"${color(item)}>${item.badge != null ? `<em>${esc(item.badge)}</em>` : ''}<div>${item.title ? `<b>${esc(item.title)}</b>` : ''}${item.text ? `<p>${esc(item.text)}</p>` : ''}</div></div>`).join('')}</div>`,
   two: block => `<div class="rp-two">${side(block.left, 'good')}${side(block.right, 'care')}</div>`,
   cards: block => `<div class="rp-cards">${block.items.map(item => `<button type="button" data-rp-jump="career-${item.number}">${photo(item, 'rp-photo')}<em>${item.number}</em><b>${esc(item.title)}</b><small>${esc(item.field)}</small></button>`).join('')}</div>`,
+  /** Four groups side by side on every screen; a talent opens its own text. */
+  talentmap: block => `${head(block)}<div class="rp-map">${block.groups.map(group => `<div style="--c:${group.color};--d:${group.dark}"><h4>${esc(group.name)}${group.gallup ? `<small>(${soft(group.gallup)})</small>` : ''}</h4>${group.items.map(item => `<button type="button" class="${item.top ? 'top' : ''}" data-rp-jump="talent-${item.key}"><em>${item.rank}</em><b${longWord(item.name) ? ' class="long"' : ''}>${esc(item.name)}</b>${item.gallup ? `<small>(${soft(item.gallup)})</small>` : ''}</button>`).join('')}</div>`).join('')}</div>
+    <p class="rp-map-note">${esc(block.note)} ${esc(block.hint)}</p>`,
+  talent: block => `${head(block)}<details class="rp-talent" id="rp-talent-${block.key}" style="--c:${block.color};--d:${block.dark}"${block.rank === 1 ? ' open' : ''}><summary><em>${block.rank}</em><h3>${esc(block.name)} ${bracket(block)}</h3><span>${esc(block.group)}</span></summary>
+    ${block.tag ? `<p class="rp-tag">${esc(block.tag)}</p>` : ''}<p>${esc(block.lead)}</p>
+    <div class="rp-parts">${block.parts.map(part => `<section><h4>${esc(part.title)}</h4><div><p>${esc(part.text)}</p></div></section>`).join('')}</div>
+    <div class="rp-two">${side(block.plus, 'good')}</div></details>`,
   // Twelve full pages would be endless on a phone, so each profession opens on a tap.
   career: block => `<details class="rp-career" id="rp-career-${block.number}"><summary>${photo(block, 'rp-photo')}<h3><em>${block.number}</em>${esc(block.title)}</h3><small>${esc(block.group)} · ${esc(block.code)}</small></summary>
     <h4>${esc(block.tasks.length || block.process ? block.labels.about : block.labels.does)}</h4>${paras(block.does)}

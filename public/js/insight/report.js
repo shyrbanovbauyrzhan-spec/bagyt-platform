@@ -5,15 +5,16 @@ import { MAIN_TESTS, testName } from '../test-plan.js?v=89';
 import { ABOUT } from '../tests/about-tests.js?v=89';
 import { specGroups, specUniversityNames } from '../spec/view.js?v=89';
 import careerVisuals from '../spec/career-visuals.js?v=58';
-import { say } from './test-sections.js?v=89';
-import { testSection } from './test-report.js?v=89';
+import { say } from './test-sections.js?v=90';
+import { testSection } from './test-report.js?v=90';
 import { loadPlain } from './plain.js?v=89';
+import { loadTalentBook } from './talent-report.js?v=90';
 import { directionWeb } from './figures.js?v=78';
 import { WHOLE, WHOLE_TITLES, WHOLE_PAIRS } from './whole-texts.js?v=81';
-import { UNT_FIELDS, untDirections, pairsOf } from './unt-fields.js?v=89';
+import { UNT_FIELDS, NEAR_WORDS, untDirections, pairsOf } from './unt-fields.js?v=90';
 import { PORTRAITS } from './portrait-texts.js?v=81';
-import { scale, list } from './evidence.js?v=89';
-import { recommend } from './recommend.js?v=89';
+import { scale, list } from './evidence.js?v=90';
+import { recommend } from './recommend.js?v=90';
 import { typeReasons } from './type-fit.js?v=82';
 
 const L = (kk, ru, en) => [kk, ru, en];
@@ -183,7 +184,6 @@ function portraitSection({ latest, resources, plain, traits, traitsOf }) {
 }
 
 // ---------- the professional portrait: which ҰБТ directions the student leans to
-const LEVELS = [L('алыстау', 'далеко', 'far'), L('орташа', 'средне', 'medium'), L('жақын', 'близко', 'close'), L('өте жақын', 'очень близко', 'very close')];
 function reasonsFor(row, { latest, ranked, model, plain }) {
   const inside = ranked.filter(item => item.all.some(([code]) => row.field.codes.includes(code)));
   const own = inside.filter(item => row.field.codes.includes(item.group.code));
@@ -228,7 +228,7 @@ function workSections(context) {
   return [{ ...base, subtitle: n(`${title(top[0])}. Одан кейін: ${lower(title(top[1]))}`, `${title(top[0])}. Затем: ${lower(title(top[1]))}`, `${title(top[0])}, then ${lower(title(top[1]))}`), blocks: [
     { kind: 'portrait', heading: n('Сен қандай маман бола аласың', 'Каким специалистом ты можешь стать', 'What kind of professional you can be'), paras },
     { kind: 'figure', heading: n('ҰБТ-дағы мамандық бағыттарының қайсысы саған жақын', 'Какое направление профессий ЕНТ тебе ближе', 'Which UNT direction is closest'), figure: directionWeb(order.map(key => directions.find(row => row.key === key)).map(row => ({ short: say(row.field.short), near: row.near, color: row.field.color, place: place.get(row.key) }))),
-      rows: directions.map((row, index) => ({ name: `${index + 1}. ${say(row.field.short)}`, score: Math.round(18 + 82 * row.near), word: say(LEVELS[row.level]), color: row.field.color })),
+      rows: directions.map((row, index) => ({ name: `${index + 1}. ${say(row.field.short)}`, score: Math.round(18 + 82 * row.near), word: say(NEAR_WORDS[row.level]), color: row.field.color })),
       note: n(`Мұны бір тесттен емес, бәрінен бірге шығардық: ${tests.map(nameOf).join(', ')}.${equal ? ' Ішінде ең көп әсер еткен екеуі: «' + nameOf('riasec') + '» және «' + nameOf(second) + '». Олардың үлесі тең.' : ''} Сызық ұзын болса, сол бағыт саған басқаларынан жақын. Бұл түсу мүмкіндігі емес, тек сенің жауаптарыңның реті.`, `Мы считали не по одному тесту, а по всем сразу: ${tests.map(nameOf).join(', ')}.${equal ? ' Больше всего влияют два теста: «' + nameOf('riasec') + '» и «' + nameOf(second) + '». Их доли равны.' : ''} Чем длиннее линия, тем ближе направление по сравнению с остальными. Это не шанс поступить, а порядок по твоим ответам.`, `This comes from all your answers together: ${tests.map(nameOf).join(', ')}.${equal ? ' Two tests count most, in equal shares: “' + nameOf('riasec') + '” and “' + nameOf(second) + '”.' : ''} A longer line means closer than your other directions. It is not a chance of admission.`) },
     conditions.length > 0 && { kind: 'tiles', heading: n('Саған қандай жұмыс күні жайлы', 'Какой рабочий день тебе подойдёт', 'The working day that suits you'), columns: 2, items: conditions },
     ...top.map((row, index) => ({ kind: 'direction', number: index + 1, color: row.field.color, title: title(row), text: `${say(row.field.what)} ${say(row.field.suits)}`, labels: { why: n('Неге саған жақын', 'Почему тебе близко', 'Why it is close to you'), pairs: n('ҰБТ-да таңдайтын пәндер', 'Предметы ЕНТ', 'UNT subjects'), jobs: n('Саған ұсынатын мамандықтар', 'Что мы предлагаем отсюда', 'What we suggest here') },
@@ -380,9 +380,15 @@ function cardOf({ latest, plain, traits, careers, directions, name, details }) {
   ].filter(group => group.items.length) };
 }
 
+/** The texts of the current language; the long ÄLEUET texts are fetched only when that test is in the report. */
+const textsFor = async (resources, talents) => {
+  const [plain, book] = await Promise.all([loadPlain(resources), talents ? loadTalentBook() : null]);
+  return book ? { ...plain, talents: book } : plain;
+};
+
 // opened: keys of the tests this student has access to; null means all of them.
 export async function fullReport(sessions, resources, student = {}, opened = null) {
-  const latest = latestSessions(sessions), name = student.first_name || '', plain = await loadPlain(resources);
+  const latest = latestSessions(sessions), name = student.first_name || '', plain = await textsFor(resources, latest.has('qabilet'));
   const result = recommend(latest), { model, careers, ranked = [], groups: scores } = result, details = await careerDetails(careers);
   const missing = MAIN_TESTS.filter(test => !latest.has(test.key) && (!opened || opened.includes(test.key)));
   const taken = orderedTests.filter(test => test.key !== 'anketa'), tests = taken.map(test => testSection(test.key, latest.get(test.key)?.result, resources, plain, { name, testName: testName(test), brief: !MAIN_TESTS.includes(test) })).filter(Boolean);
@@ -398,7 +404,7 @@ export async function fullReport(sessions, resources, student = {}, opened = nul
 
 /** The result of a single test in the same shape as the full report. */
 export async function testReport(key, session, resources, student = {}) {
-  const plain = await loadPlain(resources), testTitle = nameOf(key);
+  const plain = await textsFor(resources, key === 'qabilet'), testTitle = nameOf(key);
   if (key === 'anketa') {
     const section = questionnaire(new Map([['anketa', session]]), resources, student.first_name);
     return { title: testTitle, subtitle: '', sections: [section], hasResults: true, careers: [] };

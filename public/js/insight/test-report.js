@@ -1,8 +1,9 @@
 // BAĞYT · the result of one test as a list of blocks: figure, psychological portrait, strengths and a short summary.
 import { ABOUT } from '../tests/about-tests.js?v=89';
 import { hasEmblem } from '../emblems.js?v=78';
-import { say, testBlocks } from './test-sections.js?v=89';
+import { say, testBlocks } from './test-sections.js?v=90';
 import { PERSONALITY_LEVELS } from './portrait-texts.js?v=81';
+import { talentSection } from './talent-report.js?v=90';
 import { hexagon, ninePoints, wheel, columns, RIASEC_COLORS } from './figures.js?v=78';
 
 const n = (...parts) => say(parts);
@@ -151,7 +152,7 @@ function written({ key, result, resources, name, brief }) {
   ] };
 }
 
-const BUILDERS = { types16, riasec, enneagram, gardner, personality };
+const BUILDERS = { types16, riasec, enneagram, gardner, personality, qabilet: talentSection };
 /** { id, name, title, subtitle, color, dark, soft, scene, blocks } or null when the result has no scores. */
 export function testSection(key, result, resources, plain, { name = '', testName, brief = false }) {
   const built = result && (BUILDERS[key] || written)({ key, result, resources, plain, name, brief });

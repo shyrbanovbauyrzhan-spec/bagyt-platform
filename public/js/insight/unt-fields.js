@@ -68,8 +68,14 @@ export function untDirections(groups) {
     const own = field.codes.filter(code => groups.has(code)).sort((a, b) => groups.get(b) - groups.get(a));
     const best = own.slice(0, 3).map(code => groups.get(code));
     return best.length ? { key, field, codes: own, value: mean(best) } : null;
-  }).filter(Boolean).sort((a, b) => b.value - a.value);
-  const top = rows[0]?.value, spread = top - rows.at(-1)?.value || 1;
+  }).filter(Boolean);
+  return spreadOf(rows);
+}
+
+export const NEAR_WORDS = [L('алыстау', 'далеко', 'far'), L('орташа', 'средне', 'medium'), L('жақын', 'близко', 'close'), L('өте жақын', 'очень близко', 'very close')];
+/** Directions in order, with how near each is compared with the others: 1 is the closest, 0 the farthest. */
+export function spreadOf(directions) {
+  const rows = [...directions].sort((a, b) => b.value - a.value), spread = rows[0]?.value - rows.at(-1)?.value || 1;
   return rows.map(row => { const near = (row.value - rows.at(-1).value) / spread; return { ...row, near, level: near >= 0.78 ? 3 : near >= 0.52 ? 2 : near >= 0.27 ? 1 : 0 }; });
 }
 

@@ -1,6 +1,5 @@
 // BAĞYT · the written result of the additional tests, built from the texts that already live in tests/*.js.
 import { getLang } from '../i18n.js?v=89';
-import { TALENTS, DOMAINS, careersFor } from '../tests/qabilet.js?v=89';
 import { notes } from '../consultation-notes.js?v=84';
 
 const LANGS = ['kk', 'ru', 'en'];
@@ -90,34 +89,7 @@ function klimovTest(key, result, resources, options) {
   ];
 }
 
-function talentTest(key, result, resources, options) {
-  const ranked = (result.rank || []).filter(id => TALENTS[id]);
-  if (!ranked.length) return [];
-  const pct = result.pct || {}, best = ranked.slice(0, 5);
-  // The combined report describes three talents in full and lists the rest of the top ten.
-  const shown = options.brief ? 3 : 5, top = ranked.slice(0, shown), next = ranked.slice(shown, 10);
-  const domains = Object.entries(DOMAINS).map(([id, domain]) => {
-    const own = ranked.filter(talent => TALENTS[talent].dom === id);
-    return { key: id, name: say(domain.name), about: say(domain.about), score: Math.round(own.reduce((sum, talent) => sum + (pct[talent] || 0), 0) / own.length) };
-  }).sort((a, b) => b.score - a.score);
-  return [
-    { heading: say(U.summary), text: say(L(`Ең жиі таңдаған бес талантың: ${best.map(id => say(TALENTS[id].name)).join(', ')}. Төрт топтың ішінде «${domains[0].name}» жоғары шықты. ${domains[0].about}`,
-      `Пять талантов, которые ты выбирал чаще всего: ${best.map(id => say(TALENTS[id].name)).join(', ')}. Из четырёх групп выше всего «${domains[0].name}». ${domains[0].about}`,
-      `The five talents you chose most: ${best.map(id => say(TALENTS[id].name)).join(', ')}. Of the four groups, “${domains[0].name}” is highest. ${domains[0].about}`)) },
-    { heading: say(L('Төрт топ', 'Четыре группы', 'Four groups')), metrics: domains.map(({ key: id, name, score }) => ({ key: id, name, score })) },
-    ...top.flatMap((id, index) => [
-      { heading: `${index + 1}. ${say(TALENTS[id].name)}`, paras: [say(TALENTS[id].tag), ...items(TALENTS[id].long)] },
-      { heading: say(U.strengths), text: items(TALENTS[id].plus).join(', ') + '.' },
-      { heading: say(U.grow), list: [...items(TALENTS[id].blind, 2), ...items(TALENTS[id].tips, 3)] },
-    ]),
-    { heading: say(L(`${shown + 1}–10-орындағы таланттар`, `Таланты с ${shown + 1} по 10 место`, `Talents ranked ${shown + 1}–10`)), list: next.map(id => `${say(TALENTS[id].name)}. ${say(TALENTS[id].tag)}`) },
-    { heading: say(U.jobs), text: careersFor(result).slice(0, 10).map(career => say(career.name)).join(', ') },
-    Number.isFinite(result.answered) && result.answered < 163 && { heading: say(L('Жауап саны', 'Количество ответов', 'Number of answers')), text: say(L(`204 сұрақтың ${result.answered} жауабы тіркелген. Уақыт жетпеген сұрақ көп болғандықтан, реті шамамен алынды.`, `Из 204 вопросов есть ответ на ${result.answered}. Пропусков много, поэтому порядок приблизительный.`, `${result.answered} of 204 items were answered. With this many skipped, the order is approximate.`)) },
-    ask(key),
-  ];
-}
-
-const BUILDERS = { klimov: klimovTest, qabilet: talentTest };
+const BUILDERS = { klimov: klimovTest };
 
 /** Blocks of the written result. */
 export function testBlocks(key, result, resources, options = {}) {
