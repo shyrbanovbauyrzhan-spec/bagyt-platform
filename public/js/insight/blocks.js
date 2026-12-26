@@ -34,7 +34,7 @@ const draw = {
   sliders: block => `${head(block)}<div class="rp-sliders">${block.rows.map(row => `<div><span class="${row.value <= 50 ? 'on' : ''}">${esc(row.left)}</span><span class="${row.value > 50 ? 'on' : ''}">${esc(row.right)}</span><i><u style="left:${row.value}%"></u></i>${row.text ? `<p>${esc(row.text)}</p>` : ''}</div>`).join('')}</div>${block.note ? `<small>${esc(block.note)}</small>` : ''}`,
   tiles: block => `${head(block)}<div class="rp-tiles n${block.columns || 2}">${block.items.map(item => `<div class="rp-tile${own(item)}${item.badge != null ? ' marked' : ''}"${color(item)}>${item.badge != null ? `<em>${esc(item.badge)}</em>` : ''}<div>${item.title ? `<b>${esc(item.title)}</b>` : ''}${item.text ? `<p>${esc(item.text)}</p>` : ''}</div></div>`).join('')}</div>`,
   two: block => `<div class="rp-two">${side(block.left, 'good')}${side(block.right, 'care')}</div>`,
-  cards: block => `<div class="rp-cards">${block.items.map(item => `<button type="button" data-rp-jump="career-${item.number}">${photo(item, 'rp-photo')}<em>${item.number}</em><b>${esc(item.title)}</b><small>${esc(item.field)}</small></button>`).join('')}</div>`,
+  cards: block => `${head(block)}<div class="rp-cards">${block.items.map(item => `<button type="button"${color(item)} data-rp-jump="career-${item.number}">${photo(item, 'rp-photo')}<em>${item.number}</em><b>${esc(item.title)}</b><small>${esc(item.field)}</small></button>`).join('')}</div>`,
   /** Four groups side by side on every screen; a talent opens its own text. */
   talentmap: block => `${head(block)}<div class="rp-map">${block.groups.map(group => `<div style="--c:${group.color};--d:${group.dark}"><h4>${esc(group.name)}${group.gallup ? `<small>(${soft(group.gallup)})</small>` : ''}</h4>${group.items.map(item => `<button type="button" class="${item.top ? 'top' : ''}" data-rp-jump="talent-${item.key}"><em>${item.rank}</em><b${longWord(item.name) ? ' class="long"' : ''}>${esc(item.name)}</b>${item.gallup ? `<small>(${soft(item.gallup)})</small>` : ''}</button>`).join('')}</div>`).join('')}</div>
     <p class="rp-map-note">${esc(block.note)} ${esc(block.hint)}</p>`,
@@ -42,6 +42,11 @@ const draw = {
     ${block.tag ? `<p class="rp-tag">${esc(block.tag)}</p>` : ''}<p>${esc(block.lead)}</p>
     <div class="rp-parts">${block.parts.map(part => `<section><h4>${esc(part.title)}</h4><div><p>${esc(part.text)}</p></div></section>`).join('')}</div>
     <div class="rp-two">${side(block.plus, 'good')}</div></details>`,
+  /** ÄLEUET: a profession and the paths inside it; the paths close to the student are marked. */
+  job: block => `<details class="rp-career rp-job" id="rp-career-${block.number}"${color(block)}${block.number === 1 ? ' open' : ''}><summary>${photo(block, 'rp-photo')}<h3><em>${block.number}</em>${esc(block.title)}</h3><small>${esc(block.field)}${block.paths[0].best ? `<span>${esc(block.paths[0].mark)}: <b>${esc(block.paths[0].name)}</b></span>` : ''}</small></summary>
+    ${block.why ? `<p>${esc(block.why)}</p>` : ''}<h4>${esc(block.labels.talents)}</h4><ul class="rp-chips">${block.talents.map(item => `<li><em>${item.rank}</em>${esc(item.name)}</li>`).join('')}</ul>
+    <h4>${esc(block.labels.paths)}</h4><div class="rp-paths">${block.paths.map(path => `<section class="${path.best ? 'good' : ''}">${path.mark ? `<i>${esc(path.mark)}</i>` : ''}<b>${esc(path.name)}</b>${path.text ? `<p>${esc(path.text)}</p>` : ''}<small>${esc(path.need)}</small></section>`).join('')}</div>
+    ${block.unt ? `<p class="rp-unt">${esc(block.unt)}. <a class="link" href="#/specialties${block.code ? '/' + encodeURIComponent(block.code) : ''}">${esc(block.code ? block.labels.open : block.labels.all)} →</a></p>` : ''}</details>`,
   // Twelve full pages would be endless on a phone, so each profession opens on a tap.
   career: block => `<details class="rp-career" id="rp-career-${block.number}"><summary>${photo(block, 'rp-photo')}<h3><em>${block.number}</em>${esc(block.title)}</h3><small>${esc(block.group)} · ${esc(block.code)}</small></summary>
     <h4>${esc(block.tasks.length || block.process ? block.labels.about : block.labels.does)}</h4>${paras(block.does)}

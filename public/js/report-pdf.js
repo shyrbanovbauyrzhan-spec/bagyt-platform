@@ -491,17 +491,18 @@ export async function saveReportPdf(report, { student, date, filename, cover = t
       y -= 2;
     },
     async cards(block) {
+      if (block.heading) heading(block);
       // The overview stays on one page: a fifth row, or the note that follows, makes the cards lower.
       const rows = Math.ceil(block.items.length / 3), next = topic.blocks[topic.blocks.indexOf(block) + 1];
       const after = next?.kind === 'note' ? tall(wrap(next.text, 10.6, WIDTH - 12), 10.6) + 24 : 0;
-      const width = 56, gap = 5, height = Math.min(52, (BOTTOM - y - after) / rows - 1), photo = Math.min(28, height - 22);
+      const width = 56, gap = 5, height = Math.min(block.heading ? 60 : 52, (BOTTOM - y - after) / rows - 1), photo = Math.min(block.heading ? 38 : 28, height - (block.heading ? 20 : 22));
       for (let start = 0; start < block.items.length; start += 3) {
         need(height);
         for (const [index, item] of block.items.slice(start, start + 3).entries()) {
           const x = LEFT + index * (width + gap), image = await photoPicture(item.photo, photo / width);
           outline(x, y, width, height - 3, mix(topic.color, 0.35));
           if (image) place(image, x + 0.6, y + 0.6, width - 1.2, photo - 0.6); else box(x, y, width, photo, mix(topic.color, 0.25));
-          badge(item.number, x + 2.4, y + 2.4, topic.color, 8);
+          badge(item.number, x + 2.4, y + 2.4, item.color || topic.color, 8);
           font(10.6, INK, 'bold');
           const size = item.title.split(' ').some(word => doc.getTextWidth(word) > width - 6) ? 9 : 10.6, title = wrap(item.title, size, width - 6, 'bold').slice(0, 2);
           write(title, x + 3, y + photo + 2.6, size, INK, 'bold');
@@ -512,7 +513,50 @@ export async function saveReportPdf(report, { student, date, filename, cover = t
       y -= 4;
     },
     career: careerBlock,
+    job: jobBlock,
   };
+
+  /** ÄLEUET: a profession on half a page: picture, reason, talents and the paths inside, with the closest ones marked. */
+  async function jobBlock(block) {
+    const half = (BOTTOM - TOP - 8) / 2, usual = leading, inner = WIDTH - 12, x = LEFT + 6, side = 46, image = await photoPicture(block.photo, 0.7);
+    if (block.slot) y = TOP + half + 8; else if (y > TOP + 1) runningHead();
+    const start = y, right = x + side + 6, beside = inner - side - 6, dark = blend(block.color, '#000000', 0.62), names = 50, texts = inner - names - 9;
+    const fit = size => {
+      leading = 1.26;
+      const why = wrap(block.why, size + 0.4, beside), title = wrap(block.title, 15, beside - 12, 'bold'), unt = block.unt ? wrap(block.unt, 8.6, beside - 12) : [];
+      const rows = block.paths.map(path => { const name = wrap(path.name, size, names, 'bold'), text = wrap(path.text, size, texts), need = wrap(path.need, size - 1, texts), left = tall(name, size) + (path.mark ? lineHeight(8) + 1.8 : 0), height = Math.max(left, tall(text, size) + tall(need, size - 1)); return { ...path, name, text, need, height }; });
+      const head = Math.max(side * 0.7, tall(title, 15) + lineHeight(9) + tall(unt, 8.6) + 2 + tall(why, size + 0.4) + 8.6);
+      return { size, why, title, unt, rows, head, free: half - 11 - head - 8 - rows.reduce((sum, row) => sum + row.height, 0) };
+    };
+    let page; for (const size of [10.2, 9.8, 9.4, 9, 8.6]) { page = fit(size); if (page.free >= 9) break; }
+    const { size, rows } = page;
+    outline(LEFT, start, WIDTH, half, mix(block.color, 0.5), '#ffffff', 4); doc.setFillColor(block.color); doc.roundedRect(LEFT, start, WIDTH, 2, 1, 1, 'F');
+    y = start + 6;
+    if (image) place(image, x, y, side); badge(block.number, right, y, block.color, 9);
+    write(page.title, right + 12, y - 0.4, 15, dark, 'bold'); let line = y + tall(page.title, 15);
+    write([block.field], right + 12, line, 9, block.color, 'bold'); line += lineHeight(9);
+    if (page.unt.length) write(page.unt, right + 12, line, 8.6, GREY); line = Math.max(line + tall(page.unt, 8.6), y + 9) + 2;
+    write(page.why, right, line, size + 0.4); line += tall(page.why, size + 0.4) + 1.8;
+    let at = right;
+    for (const item of block.talents) {
+      font(8.6, INK, 'bold'); const wide = doc.getTextWidth(item.name) + 11; if (at + wide > x + inner) break;
+      box(at, line, wide, 6.2, mix(block.color, 0.16), 3.1); badge(item.rank, at + 0.6, line + 0.6, block.color, 5); write([item.name], at + 7, line + 1.2, 8.6, INK, 'bold'); at += wide + 2;
+    }
+    y += page.head + 4; write([block.labels.paths], x, y, 11.4, block.color, 'bold'); y += lineHeight(11.4) + 0.6;
+    const gap = Math.min(Math.max((page.free - 2) / rows.length, 1.4), 5.4);
+    rows.forEach((row, index) => {
+      const height = row.height + gap;
+      if (row.best) box(x - 3, y, inner + 6, height - 0.6, GOOD_SOFT, 2.6);
+      else if (index && !rows[index - 1].best) { doc.setDrawColor(mix(block.color, 0.3)); doc.setLineWidth(0.2); doc.line(x, y, x + inner, y); }
+      const top = y + (gap - 0.6) / 2; let under = top;
+      write(row.name, x, under, size, row.best ? GOOD : dark, 'bold'); under += tall(row.name, size) + 0.8;
+      if (row.mark) { font(8, '#ffffff', 'bold'); const wide = doc.getTextWidth(row.mark) + 5; box(x, under, wide, 4.6, GOOD, 2.3); write([row.mark], x + 2.5, under + 0.6, 8, '#ffffff', 'bold'); }
+      write(row.text, x + names + 9, top, size); write(row.need, x + names + 9, top + tall(row.text, size), size - 1, row.best ? GOOD : GREY);
+      y += height;
+    });
+    leading = usual; y = start + half;
+  }
+
 
   /** One page per profession: long texts get tighter lines, then smaller letters, until the page is enough. */
   async function careerBlock(block) {
