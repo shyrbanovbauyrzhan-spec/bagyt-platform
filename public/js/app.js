@@ -62,7 +62,7 @@ function navItems() {
     ['#/abroad', 'globe', tr(['Шетелде оқу', 'Учёба за рубежом', 'Study abroad'])],
     ['#/applicant', 'uni', tr(['Талапкер', 'Абитуриент', 'Applicants'])],
     ['#/grants', 'chart', tr(['Грант және ҰБТ', 'Грант и ЕНТ', 'Grants and UNT'])],
-    ['https://bagyt-sim.workspace-172585.chatgpt.site/#catalog', 'puzzle', tr(['Бағыт Симс', 'Бағыт Симс', 'BAĞYT SIM']), true],
+    ['sim/', 'puzzle', tr(['Бағыт Сим', 'Бағыт Сим', 'Bagyt Sim'])],
   ];
   if (state.me) {
     items.push(['#/chat', 'chat', t('nav_chat')]);
@@ -159,7 +159,7 @@ async function myAccess() {
 const views = {};
 
 async function showLanding() {
-  const { landing } = await import('./landing.js?v=89-sim2');
+  const { landing } = await import('./landing.js?v=94');
   if (!onHome() || state.me) return;
   document.body.classList.add('landing');
   landing(app(), { onLang: (code) => { setLang(code); route(); } });
@@ -187,7 +187,7 @@ async function studentRoad() {
 async function showStudentHome() {
   const { id, first_name: name } = state.me;
   const hash = location.hash;
-  const [road, { studentHome }] = await Promise.all([studentRoad(), import('./student-home.js?v=93')]);
+  const [road, { studentHome }] = await Promise.all([studentRoad(), import('./student-home.js?v=94')]);
   if (location.hash !== hash || state.me?.id !== id) return;
   studentHome(app(), { ...road, name, onLight: () => lightFlame(sb, id) });
 }
@@ -235,7 +235,7 @@ views.home = async () => {
     return showLanding();
   }
   if (countsDays()) return showStudentHome();
-  const { staffHome } = await import('./student-home.js?v=93');
+  const { staffHome } = await import('./student-home.js?v=94');
   if (onHome() && state.me) staffHome(app(), { name: state.me.first_name, role: state.me.role });
 };
 
@@ -1062,6 +1062,8 @@ async function showResult(def, sess, known) {
 }
 
 // ---------- public education catalogues
+// Professions with a playable world in public/sim (its address is sim/#b091).
+const SIM_WORLDS = ['B038', 'B044', 'B045', 'B046', 'B047', 'B048', 'B052', 'B067', 'B074', 'B075', 'B091', 'B093', 'B095', 'B141', 'B145'];
 views.specialties = async (mode, next, detail) => {
   const hash = location.hash;
   if (/^BM?\d{3}$/.test(mode || '')) {
@@ -1081,6 +1083,10 @@ views.specialties = async (mode, next, detail) => {
       ]);
       if (hash !== location.hash) return;
       specPage(app(), mode, response, profiles?.[lang], maxima[mode], counts[mode]);
+      if (SIM_WORLDS.includes(mode)) app().querySelector('.sp-hero2')?.insertAdjacentHTML('afterend', `<a class="sim-go" href="sim/#${mode.toLowerCase()}">
+        <span><b>${tr(['Осы мамандықта бір күн істеп көр', 'Проживи один день в этой профессии', 'Try a day in this career'])}</b>
+        <small>${tr(['3D ойын: маманның жұмыс орнына барып, тапсырмасын өзің орында', '3D-игра на казахском: приди на рабочее место и выполни задания сам', 'A 3D game in Kazakh: go to the workplace and do the tasks yourself'])}</small></span>
+        <span class="btn">${tr(['Ойнау', 'Играть', 'Play'])}</span></a>`);
       if (!countsDays()) return;
       const { id } = state.me, goal = await loadGoal(sb, id), hero = app().querySelector('.sp-hero2');
       if (hash !== location.hash || !hero?.isConnected) return;

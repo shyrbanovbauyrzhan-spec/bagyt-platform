@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="kk"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Бағыт Сим</title>
+<meta name="claude:search" content="Бағыт Сим: мамандықтарды 3D ойын арқылы көрсететін платформаның үлгісі. Каталогтан ойын таңдалады, «Ақсу көпірі» ойынында құрылыс инженері болып топырақ тексеріп, көпір жобалап, алаң қауіпсіздігін қадағалайсың. Кейіпкерді киіндіріп, тиын мен белгі жинайсың. «Аспан қақпасы» ойынында үлкен әуежайда B067 тобының он кәсібін істеп көресің. Career simulation game prototype, blocky 3D world, in Kazakh.">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1d2f38;--panel:#263d48;--line:#3d5864;--ink:#f3ecdd;--soft:#b9c6c6;--acc:#e9a15b;--accink:#2a1a0a;--ok:#9cc7a4;--bad:#e79a86}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Rubik,sans-serif;line-height:1.12;margin:0;font-weight:700;text-wrap:balance}
+p{margin:0}
+button{font:500 16px/1.2 Rubik,sans-serif;color:inherit;border:0;cursor:pointer;min-height:44px;border-radius:12px;padding:10px 18px;background:var(--line)}
+button:hover{filter:brightness(1.1)}button:active{transform:translateY(2px)}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.go{background:var(--acc);color:var(--accink);font-weight:700}
+[hidden]{display:none!important}
+@keyframes rise{from{opacity:0;transform:translateY(22px)}}@keyframes fade{from{opacity:0;transform:translateY(8px)}}@keyframes pop{from{opacity:0}}
+#box{animation:rise .35s cubic-bezier(.2,.8,.3,1)}#toast,#act{animation:pop .25s}#say.in{animation:fade .3s ease-out}button{transition:background .18s,filter .18s,transform .12s}.bar i{transition:width .25s,background .25s}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<canvas id="cv" aria-label="Ойын әлемі"></canvas>
+
+<style>
+#lobby{position:relative;z-index:2;pointer-events:none}
+#lobby>*{pointer-events:auto}
+.hero{min-height:74vh;display:flex;flex-direction:column;justify-content:flex-end;padding:24px max(20px,calc(50vw - 600px)) 34px;background:linear-gradient(180deg,#1d2f3800 25%,#1d2f38d9 78%,#1d2f38)}
+.hero h1{font-size:clamp(38px,7vw,68px)}
+.hero p{max-width:33em;margin:12px 0 20px;font-size:18px}
+.cat{background:var(--bg);padding:8px max(20px,calc(50vw - 600px)) 56px}
+.cat h2{font-size:24px;margin-bottom:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.chips button{padding:8px 16px;font-size:15px}
+.chips [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:18px}
+.card{padding:0;text-align:left;background:var(--panel);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;transition:transform .18s}
+.card:hover{transform:translateY(-4px)}
+.card img,.card i{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;background:#34515d}
+.card div{padding:14px 16px 16px}
+.card b{display:block;font:700 17px/1.25 sans-serif}
+.card span{display:block;color:var(--soft);font-weight:400;font-size:15px;margin-top:5px}
+.card em{display:inline-block;font-style:normal;font-size:14px;margin-top:12px;padding:4px 10px;border-radius:8px;background:var(--line)}
+.card.on em{background:var(--acc);color:var(--accink);font-weight:700}
+.note{color:var(--soft);font-size:14px;margin-top:22px}
+</style>
+<main id="lobby">
+<style>
+.bar0{position:absolute;top:0;left:0;right:0;z-index:2;display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;padding:14px max(20px,calc(50vw - 600px))}
+.bar0 button,.pill{background:#1d2f38e6;border-radius:12px;min-height:44px;display:inline-flex;align-items:center;gap:8px;padding:8px 14px;font-weight:500}
+.coin{width:16px;height:16px;border-radius:50%;background:#e6b84f;box-shadow:inset 0 0 0 3px #b98a2e;flex:none}
+</style><div class="bar0"><a class="pill" style="color:inherit;text-decoration:none;margin-right:auto" href="https://bagyt-kasibi-bagdar.pages.dev/">Бағыт сайты</a><span class="pill"><i class="coin"></i><span id="cn"></span></span><span class="pill" id="lv"></span><button id="bava">Кейіпкерім</button><button id="bach">Жетістіктер</button></div>
+<section class="hero"><h1>Бағыт Сим</h1>
+<p>Мамандықты бір күн істеп көр. Әр ойынның өз әлемі, өз оқиғасы бар.</p>
+<div style="display:flex;flex-wrap:wrap;gap:10px"><button class="go" id="playa">Аспан қақпасы</button><button id="playb">Тасқын алдында</button><button id="play">Ақсу көпірі</button></div></section>
+<section class="cat"><h2>Мамандық әлемдері</h2>
+<div class="chips" id="chips"></div>
+<label class="tog"><input type="checkbox" id="bys"><span></span>ҰБТ пәндері бойынша іздеу</label>
+<div id="sbox" hidden><p id="shelp"></p><div class="chips" id="subs"></div></div><div id="cards"></div><div id="rest" hidden></div>
+<style>.tog{display:inline-flex;align-items:center;gap:12px;min-height:44px;cursor:pointer;font-weight:500;margin-bottom:16px}.tog input{position:absolute;opacity:0}.tog span{width:52px;height:30px;border-radius:15px;background:var(--line);position:relative;transition:background .2s}.tog span::after{content:"";position:absolute;left:4px;top:4px;width:22px;height:22px;border-radius:50%;background:var(--ink);transition:transform .2s}.tog input:checked+span{background:var(--acc)}.tog input:checked+span::after{transform:translateX(22px)}.tog input:focus-visible+span{outline:3px solid var(--ink);outline-offset:2px}
+#sbox{background:var(--panel);border-radius:16px;padding:16px 18px 0;margin-bottom:20px;animation:fade .3s}#sbox .chips{margin:12px 0 0;padding-bottom:16px}#rest h3{font-size:18px;margin:28px 0 12px}#rest ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:8px}#rest li{background:var(--panel);border-radius:10px;padding:10px 14px;font-size:15px}#rest li b{color:var(--acc);font-weight:500;margin-right:8px}</style>
+<p class="note">«Ойнауға болады» белгісі бар ойындар дайын. Қалғандары кезекпен қосылады. Сандар мен ережелер ойынға ықшамдалған.</p></section>
+</main>
+
+<style>
+#hud{position:fixed;inset:0;z-index:3;pointer-events:none}
+#hud button{pointer-events:auto}
+.top{position:absolute;left:14px;right:14px;top:14px;display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.task{background:#1d2f38e6;border-radius:14px;padding:11px 16px;max-width:430px}
+.task small{color:var(--acc);font-size:14px;font-weight:500;display:block}
+.top button{background:#1d2f38e6;flex:none}
+#act{position:absolute;right:22px;bottom:34px;min-width:120px;min-height:58px;font-size:18px;box-shadow:0 5px 0 #a8692d}
+#stick{position:absolute;left:22px;bottom:26px;width:124px;height:124px;border-radius:50%;background:#1d2f3899;pointer-events:auto;touch-action:none}
+#stick i{position:absolute;left:37px;top:37px;width:50px;height:50px;border-radius:50%;background:var(--ink)}
+@media(hover:hover) and (pointer:fine){#stick{display:none}}
+#keys{position:absolute;left:18px;bottom:18px;background:#1d2f38cc;border-radius:10px;padding:8px 14px;font-size:14px}
+@media(hover:none),(pointer:coarse){#keys{display:none}}
+#toast{position:absolute;left:50%;bottom:112px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 18px;width:max-content;max-width:min(88vw,480px);text-align:center;font-weight:500}
+#talk{position:fixed;z-index:4;left:50%;bottom:20px;transform:translateX(-50%);width:min(680px,calc(100vw - 28px));background:var(--panel);border-radius:18px;padding:18px 20px}
+#talk b{color:var(--acc)}#talk p{margin:4px 0 14px;min-height:3em}
+#shade{position:fixed;inset:0;z-index:5;background:#101c22b8;display:grid;place-items:center;padding:14px;overflow:auto}
+#box{background:var(--panel);border-radius:22px;padding:24px;width:min(740px,100%);margin:auto}
+#box h2{font-size:23px;margin-bottom:8px}#box>p{color:var(--soft);margin-bottom:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.msg{margin-top:14px;padding:10px 14px;border-radius:10px;background:#1d2f38}
+.bad{color:var(--bad)}.good{color:var(--ok)}
+</style>
+<div id="hud" hidden>
+<div class="top"><div class="task"><small id="role"></small><span id="obj"></span></div><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><span class="pill"><i class="coin"></i><span id="cn2"></span></span><button id="exit">Шығу</button></div></div>
+<div id="toast" role="status" hidden></div>
+<div id="keys">WASD — жүру, Shift — жүгіру, Space — секіру, E — әрекет, тінтуірмен сүйреу — айналу</div>
+<div id="stick"><i></i></div>
+<button id="jmp">Секіру</button><button id="act" class="go" hidden>Әрекет</button></div>
+<style>
+#jmp{position:absolute;right:22px;bottom:108px;min-width:96px;min-height:52px;background:#1d2f38cc}
+@media(hover:hover) and (pointer:fine){#jmp{display:none}}
+#ava{position:fixed;z-index:4;right:0;top:0;bottom:0;width:min(440px,46vw);background:var(--panel);padding:22px;overflow:auto}
+#ava h2{font-size:22px;margin-bottom:12px}#ava h3{font:500 15px Rubik,sans-serif;color:var(--soft);margin:16px 0 7px}
+#ava input{width:100%;min-height:46px;border-radius:12px;border:2px solid var(--line);background:#1d2f38;color:var(--ink);font:16px Rubik,sans-serif;padding:8px 14px}
+.sw{display:flex;flex-wrap:wrap;gap:8px}.sw button{font-size:15px;padding:8px 14px}.sw .c{width:44px;padding:0;border:3px solid transparent}
+.sw [aria-pressed=true]{outline:3px solid var(--ink);outline-offset:1px}
+.sw small{display:inline-flex;align-items:center;gap:5px;font-size:14px;margin-left:7px;color:#f1cf7d}.sw small .coin{width:12px;height:12px}
+@media(max-width:700px){#ava{width:auto;left:0;top:44vh;border-radius:22px 22px 0 0;padding:18px}}
+.bdg{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-top:14px}
+.bdg div{background:#1d2f38;border-radius:12px;padding:12px;display:flex;gap:12px;align-items:center;font-size:14px;line-height:1.35}
+.bdg svg{width:44px;height:44px;flex:none}.bdg .off{opacity:.45}.bdg b{display:block;font-size:15px}
+</style>
+<div id="ava" hidden><h2>Кейіпкерім</h2><label for="nick" style="display:block;color:var(--soft);font-size:15px;margin-bottom:6px">Лақап ат</label><input id="nick" maxlength="16" autocomplete="off"><div id="avo"></div><div class="row"><button class="go" id="avok">Дайын</button></div></div>
+<div id="talk" hidden><b id="who"></b><p id="say"></p><button class="go" id="next">Әрі қарай</button></div>
+
+<style>
+.soil{display:grid;grid-template-columns:repeat(3,1fr) 34px;gap:12px;height:264px;position:relative;margin:26px 0 10px}
+.soil>div{position:relative;border-radius:8px;overflow:hidden;display:flex;flex-direction:column}
+.soil>div>span{display:grid;place-items:center;font-size:14px;font-weight:500;color:#2a1a0a;text-align:center}
+.pile{position:absolute;top:-10px;left:12px;width:14px;background:#e8e4da;border:2px solid #1d2f38;border-radius:0 0 7px 7px;transition:height .15s}
+.sc{font-size:13px;color:var(--soft);justify-content:space-between}
+input[type=range]{width:100%;height:44px;accent-color:var(--acc);margin:0}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+.opts [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.bar{height:14px;border-radius:7px;background:#1d2f38;position:relative;margin:5px 0 14px}
+.bar i{display:block;height:100%;border-radius:7px;background:var(--ok)}
+.bar u{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--ink)}
+.nums{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.res{display:grid;gap:8px;margin:14px 0}
+.res div{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#1d2f38;border-radius:10px;padding:11px 14px}
+#box ul{margin:0 0 6px;padding-left:20px}
+</style>
+<div id="shade" hidden><div id="box" role="dialog" aria-modal="true"></div></div>
+
+<script src="avia.js"></script><script src="room.js"></script><script src="engine.js"></script><script src="b052.js"></script><script src="j052.js"></script><script src="kit.js"></script><script src="b091.js"></script><script src="b093.js"></script><script src="b141.js"></script><script src="b075.js"></script><script src="j075.js"></script><script src="b095.js"></script><script src="j095.js"></script><script src="b044.js"></script><script src="j044.js"></script><script src="b047.js"></script><script src="j047.js"></script><script src="b046.js"></script><script src="j046.js"></script><script src="b045.js"></script><script src="j045.js"></script><script src="b038.js"></script><script src="j038.js"></script><script src="b145.js"></script><script src="j145.js"></script><script src="b048.js"></script><script src="j048.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),show=(i,v)=>$(i).hidden=!v;
+const GAMES=[
+{t:'B067 Әуе көлігі және технологиялары',g:'Аспан қақпасы',c:'Техника',on:1,w:'b067'},
+{t:'B074 Қала құрылысы, құрылыс жұмыстары және азаматтық құрылыс',g:'Ақсу көпірі',c:'Техника',on:1,s:'Тасқын ауылдың көпірін бұзып кетті. Балалар мектепке жете алмай отыр.',r:['Ізденуші-геолог','Конструктор','Алаң бастығы']},
+{t:'BM086 Медицина',g:'Түнгі кезекшілік',c:'Медицина',s:'Бір түн, бес шақыру. Кімге бірінші барасың, ауруханаға кімді жеткізесің?',r:['Жедел жәрдем фельдшері','Қабылдау бөлімінің дәрігері','Хирург']},
+{t:'B058 Ақпараттық қауіпсіздік',g:'Өшкен қала',c:'IT',s:'Қаланың жарығы кенет сөнді. Электр станциясының жүйесіне біреу кіріп алған.',r:['Желі талдаушысы','Тергеуші','Қорғаныс маманы']},
+{t:'B077 Өсімдік шаруашылығы',g:'Құрғақ жаз',c:'Табиғат',s:'Жаңбыр екі ай жауған жоқ. Шаруашылықта су аз, егінді сақтап қалу керек.',r:['Топырақ зерттеуші','Суару маманы','Селекционер']},
+{t:'B049 Құқық',g:'Жоғалған келісімшарт',c:'Қоғам',s:'Кішкентай наубайхана жалға алған орнынан айырылғалы тұр. Сотқа үш күн қалды.',r:['Кеңесші','Дәлел жинаушы','Сот өкілі']},
+{t:'B003 Бастауышта оқыту педагогикасы мен әдістемесі',g:'Жаңа сынып',c:'Қоғам',s:'Саған ешкім тіл таба алмаған сынып берілді. Алда бір апта және ашық сабақ бар.',r:['Пән мұғалімі','Сынып жетекшісі','Әдіскер']},
+{t:'B071 Тау-кен ісі және пайдалы қазбаларды өндіру',g:'Теңіздегі мұнара',c:'Техника',s:'Теңіздегі мұнарада қысым көтеріліп барады. Дауылға дейін алты сағат бар.',r:['Геолог','Бұрғылау инженері','Қауіпсіздік инженері']},
+{t:'B083 Ветеринария',g:'Жайлаудағы дабыл',c:'Табиғат',s:'Жайлаудағы малдың бір бөлігі ауырды. Себебін тауып, қалғанын қорғау керек.',r:['Мал дәрігері','Зертханашы','Эпизоотолог']},
+{t:'B073 Сәулет',g:'Ескі алаң',c:'Өнер',s:'Қаладағы қаңырап қалған алаңды тұрғындар баратын жерге айналдырасың.',r:['Қала зерттеушісі','Жоба авторы','Ландшафт сәулетшісі']}];
+
+/* ---------- профиль ---------- */
+const P={nick:'Ойыншы',av:{skin:'#d9a87c',hs:'s',hair:'#2b211c',shirt:'#cf8a4a',pants:'#39424e',wear:'taq'},own:['','taq','cap'],coins:0,xp:0,bad:[],got:[],nuts:[]};
+try{const q=JSON.parse(localStorage.getItem('bagytsim1'));if(q)Object.assign(P,q,{av:{...P.av,...q.av}})}catch(e){}
+const BD=[['Топырақ білгірі','Қада ұзындығын тап','M12 34h24M12 27h24M24 8v22M20 26l4 6 4-6'],['Көпір авторы','Көпірің сынақтан өтсін','M8 32h32M8 24c10-12 22-12 32 0M16 32v-13M24 32V15M32 32v-13'],['Сақ көз','Үш қауіпті жерді тап','M12 30h24M15 30v-5a9 9 0 0 1 18 0v5M24 16v-4'],['Мүлтіксіз есеп','Екі есепті де бірінші талпыныста шығар','M13 25l8 8 15-18'],['Іздемпаз','Сегіз сомынның бәрін жина','M24 11l11 6.5v13L24 37l-11-6.5v-13zM24 19.500a4.500 4.500 0 1 0 .01 0'],['Ақсудың досы','Көпірді ел игілігіне тапсыр','M12 36V13h20l-5 6 5 6H12'],['Алғашқы рейс','Әуежайда бір тапсырма орында','M10 28l28-10-6 14-8-4-4 6-2-8z'],['Аспан иесі','Он тапсырманың бәрін бітір','M24 10v28M8 26l16-8 16 8M17 37l7-4 7 4'],['Аңғар қорғаны','Тасбұлақтағы сегіз маманның бәріне көмектес','M8 32l10-16 7 10 5-7 10 13zM10 38h28'],['Шекара білгірі','Бесағаштағы дауды шеш','M12 14h24v20H12zM24 14v20'],['Жол иесі','Құрғақ порттағы жеті маманға көмектес','M9 30h30M12 30V20h12v10M26 30v-7h9v7'],['Зауыт тірегі','Сүт зауытын сақтап қал','M10 36V22l8 5v-5l8 5v-5l8 5v9z'],['Көше жаны','Жібек көшесіне адам қайтар','M12 34V20h24v14M10 20l4-7h20l4 7'],['Салқын ақыл','Дағдарыс күнінен аман өт','M10 34h28M14 34V22M22 34V16M30 34V25M36 34V13'],['Із кесуші','14 миллионның ізін тап','M20 30a9 9 0 1 1 .1 0M27 27l9 9'],['Адам тыңдаушы','Көлтабандағы зерттеуді бітір','M10 14h28v16H24l-8 7v-7h-6z'],['Халық бақылаушысы','Мектептің ақшасын тап','M24 10l14 7H10zM13 20v13M24 20v13M35 20v13M10 36h28'],['Команда құрушы','Жүз адамды орнына қой','M16 20a4 4 0 1 0 .1 0M32 20a4 4 0 1 0 .1 0M9 36c0-9 14-9 14 0M25 36c0-9 14-9 14 0'],['Жол бастаушы','Он екі туристі бес күн бойы бақытты қыл','M10 36l10-22 8 14 4-6 6 14zM20 14l4-6'],['Қонақжай','«Каспий» қонақүйінде бәріне көмектес','M10 36V14h4v12h20v10M14 22h8v4M34 26v-4h-10'],['Шекара ашушы','Алтай балын шетелге жеткіз','M24 9a15 15 0 1 0 .1 0M9 24h30M24 9c-9 9-9 21 0 30M24 9c9 9 9 21 0 30']];
+function save(){try{localStorage.setItem('bagytsim1',JSON.stringify(P))}catch(e){}stat()}
+function stat(){$('cn').textContent=$('cn2').textContent=P.coins;$('lv').textContent=(1+Math.floor(P.xp/100))+'-деңгей'}
+let snd;function beep(...n){try{snd=snd||new(window.AudioContext||webkitAudioContext)();n.forEach((f,i)=>{const o=snd.createOscillator(),g=snd.createGain(),t=snd.currentTime+i*.09;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.09,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(g).connect(snd.destination);o.start(t);o.stop(t+.17)})}catch(e){}}
+function badge(i){if(!P.bad.includes(i)){P.bad.push(i);P.xp+=20;return` «${BD[i][0]}» белгісін алдың!`}return''}
+function reward(role,e){const c=P.got.includes(role)?10:e?50:75;if(!P.got.includes(role))P.got.push(role);P.coins+=c;P.xp+=c;const b=badge(role);save();beep(520,660,880);toast(`+${c} тиын.${b}`)}
+
+/* ---------- 3D құралдары ---------- */
+const WS=[["b091", "Туризм"], ["b093", "Туризм"], ["b141", "Бизнес"], ["b052", "Табиғат"], ["b075", "Техника"], ["b095", "Техника"], ["b044", "Бизнес"], ["b047", "Бизнес"], ["b046", "Бизнес"], ["b045", "Бизнес"], ["b038", "Қоғам"], ["b145", "Қоғам"], ["b048", "Бизнес"]].map(([k,c])=>({k,c,d:window['W_'+k.toUpperCase()]}));
+GAMES.splice(1,0,...WS.map(({k,c,d})=>({t:`${d.code} ${d.name}`,g:d.title,c,on:1,w:k})));
+const T=THREE,mats={},geo=new T.BoxGeometry(1,1,1);
+const mat=c=>mats[c]||(mats[c]=new T.MeshLambertMaterial({color:c}));
+const B=(p,x,y,z,w,h,d,c)=>{const m=new T.Mesh(geo,mat(c));m.scale.set(w,h,d);m.position.set(x,y+h/2,z);m.castShadow=m.receiveShadow=true;p.add(m);return m};
+const G=(p,x=0,y=0,z=0)=>{const g=new T.Group();g.position.set(x,y,z);p.add(g);return g};
+const WEAR={
+taq:h=>{B(h,0,.58,-.02,.7,.2,.66,'#7a3f3a');B(h,0,.62,-.02,.72,.05,.68,'#e6c27a')},
+cap:h=>{B(h,0,.56,-.02,.7,.2,.66,'#3f6f86');B(h,0,.56,.42,.6,.06,.34,'#33505c')},
+ear:h=>{B(h,0,.64,0,.76,.09,.14,'#2b3338');for(const s of[-1,1])B(h,s*.37,.12,0,.14,.32,.32,'#e9a15b')},
+gls:h=>{for(const s of[-1,1])B(h,s*.15,.22,.3,.24,.18,.04,'#22343c');B(h,0,.29,.3,.6,.04,.04,'#22343c')},
+bor:h=>{B(h,0,.5,0,.8,.22,.76,'#8b6a4c');B(h,0,.7,-.02,.6,.2,.56,'#efe6d2');B(h,.34,.05,.05,.12,.5,.2,'#8b6a4c');B(h,-.34,.05,.05,.12,.5,.2,'#8b6a4c')},
+crn:h=>{B(h,0,.64,0,.68,.12,.64,'#e6b84f');for(const x of[-.26,0,.26])B(h,x,.74,.27,.12,.16,.08,'#e6b84f')}};
+function person(p,x,z,shirt,o={}){
+ const g=G(p,x,0,z),u={},sk=o.skin||'#d9a87c';
+ for(const s of[-1,1]){const l=G(g,s*.2,.8,0);B(l,0,-.8,0,.32,.8,.36,o.pants||'#39424e');B(l,0,-.8,.06,.34,.16,.5,'#2a2520');u[s<0?'l1':'l2']=l;
+  const a=G(g,s*.52,1.6,0);B(a,0,-.55,0,.24,.6,.3,shirt);B(a,0,-.75,0,.22,.2,.26,sk);u[s<0?'a1':'a2']=a}
+ B(g,0,.8,0,.78,.85,.44,shirt);
+ if(o.vest){B(g,0,.95,0,.82,.12,.48,'#efe6c8');B(g,0,1.3,0,.82,.12,.48,'#efe6c8')}
+ const h=G(g,0,1.68,0);u.h=h;B(h,0,0,0,.62,.6,.56,sk);
+ for(const s of[-1,1])B(h,s*.15,.26,.285,.08,.12,.02,'#2a2520');
+ B(h,0,.13,.285,.18,.04,.02,'#9b6146');
+ const hair=o.hair||'#2b211c';
+ if(o.long){B(h,0,-.25,-.27,.66,.85,.14,hair)}
+ B(h,0,.5,-.03,.67,.16,.6,hair);B(h,0,.1,-.27,.65,.5,.08,hair);
+ if(o.wear)WEAR[o.wear]&&WEAR[o.wear](h);
+ if(o.hat){u.hat=G(h);B(u.hat,0,.54,0,.74,.24,.7,o.hat);B(u.hat,0,.52,.2,.76,.07,.66,o.hat)}
+ g.userData=u;return g}
+function tree(p,x,z,s=1,c='#7d9467'){const g=G(p,x,0,z);g.scale.setScalar(s);B(g,0,0,0,.45,1.7,.45,'#77604a');B(g,0,1.5,0,2.2,1.1,2.2,c);B(g,.1,2.5,-.1,1.5,.9,1.5,'#93a878')}
+function house(p,x,z,w,d,h,c,roof){const g=G(p,x,0,z);B(g,0,0,0,w,h,d,c);for(let i=0;i<4;i++)B(g,0,h+i*.4,0,w+.6,.4,d+.6-i*(d/4),roof);
+ B(g,0,0,d/2,.9,1.7,.12,'#6b4d38');for(const s of[-1,1]){B(g,s*w*.3,1.1,d/2,.95,.95,.1,'#cfe0e0');B(g,-w/2,1.1,s*d*.22,.1,.95,.95,'#cfe0e0')}return g}
+function bus(p){const g=G(p);B(g,0,.5,0,5,1.9,2,'#dba24f');B(g,0,1.4,0,4.6,.7,2.04,'#33505c');B(g,0,2.4,0,4.8,.15,1.8,'#efe6c8');for(const x of[-1.6,1.6])for(const z of[-.9,.9])B(g,x,0,z,.9,.9,.3,'#262626');B(g,2.5,.8,.6,.08,.3,.35,'#fff4c9');B(g,2.5,.8,-.6,.08,.3,.35,'#fff4c9');return g}
+
+/* ---------- әлем ---------- */
+let ren,scene,cam,water,player,boss,design,foreman,bridge,theBus,mark,sun,hz=[],drills=[],kids=[],solids=[];
+function light(s,x){s.add(new T.HemisphereLight('#fff3df','#6d7b70',.72));const l=new T.DirectionalLight('#ffe0b0',.85);l.position.set(-22,30,18);if(x){l.castShadow=true;l.shadow.mapSize.set(2048,2048);const c=l.shadow.camera;c.left=c.bottom=-42;c.right=c.top=42;c.far=100;l.shadow.bias=-.0006;l.shadow.normalBias=.05}s.add(l);return l}
+function build(){
+ scene=new T.Scene();scene.background=new T.Color('#d9c9ae');scene.fog=new T.Fog('#d9c9ae',45,120);
+ cam=new T.PerspectiveCamera(50,1,.1,220);sun=light(scene,1);
+ B(scene,-34,-4,0,54,4,150,'#a39c80');B(scene,37,-4,0,60,4,150,'#a39c80');
+ B(scene,-7.4,-3.9,0,1.6,3.6,150,'#8f8263');B(scene,7.4,-3.9,0,1.6,3.6,150,'#8f8263');
+ water=B(scene,0,-4,0,15,2.6,150,'#4f8791');water.castShadow=false;
+ for(let i=0;i<26;i++){const m=B(water.parent,Math.random()*11-5.5,-1.42,Math.random()*90-45,.5+Math.random(),.05,.14,'#8fb9ba');m.castShadow=false;(water.foam=water.foam||[]).push(m)}
+ for(const s of[-1,1])B(scene,s*34,0,0,52,.06,4.4,'#94886d').castShadow=false;
+ for(let i=0;i<9;i++)for(const s of[-1,1])B(scene,s*(12+i*5),.02,0,2,.07,.22,'#d8cda9').castShadow=false;
+ let r=7;const rnd=()=>(r=(r*16807)%2147483647)/2147483647;
+ for(let i=0;i<150;i++){const s=i%2?1:-1,x=s*(9+rnd()*42),z=rnd()*90-45;if(Math.abs(z)<3.4)continue;B(scene,x,0,z,.2+rnd()*.5,.15+rnd()*.35,.2+rnd()*.4,rnd()>.5?'#a3a070':'#99946a')}
+ for(const[x,z,s]of[[-34,-13,1.3],[-38,-7,1],[-30,16,1.2],[-36,20,1.5],[-15,-22,1.2],[-22,23,1],[-42,9,1.4],[14,-14,1.2],[18,16,1.4],[32,-14,1.3],[12,22,1],[38,10,1.3],[28,24,1.4],[-12,30,1.2],[-28,-26,1.4],[15,-27,1.3]]){tree(scene,x,z,s);if(x<0)solids.push([x,z,.8])}
+ // таулар
+ for(const[x,z,w,h]of[[-50,-70,34,18],[-20,-76,30,25],[12,-78,38,21],[46,-72,34,28],[70,-40,26,20],[72,0,26,14],[-66,-36,28,15]])for(let i=0;i<5;i++){const k=1-i*.19;B(scene,x+i*.8,-1+h/5*i,z,w*k,h/5,18*k,i>3?'#efe9dc':i>2?'#a3aaa6':'#89978f').castShadow=false}
+ // арғы жақ: мектеп пен ауыл
+ const sc=house(scene,24,-10,13,6,4.2,'#e8dcc2','#8a5f4c');B(sc,0,4.2,3.4,5,1,.2,'#34515d');B(sc,0,4.5,3.5,3.8,.35,.1,'#f3ecdd');B(sc,-5.4,0,5,.14,7,.14,'#cfc7b4');B(sc,-4.4,6,5,1.9,1,.06,'#5ba3b5');
+ house(scene,16,9,5,4,2.8,'#d9c3a0','#6d7d78');house(scene,26,11,5.5,4.4,3,'#cfd3c2','#99705a');house(scene,36,-8,5,4,2.8,'#d9c3a0','#6d7d78');
+ // бергі жақ: құрылыс алаңы
+ B(scene,-23,0,-9,6,2.7,3,'#527886');B(scene,-23,2.7,-9,6.3,.2,3.3,'#35525e');B(scene,-22,0,-7.5,.9,1.9,.1,'#efe6c8');B(scene,-24.6,1,-7.5,1.5,.9,.1,'#cfe0e0');solids.push([-24.5,-9,2.2],[-21.5,-9,2.2]);
+ B(scene,-18.2,0,-6.6,2.2,.95,1.2,'#8d6b4c');B(scene,-18.2,.95,-6.6,1.7,.04,.9,'#e9f0ee');solids.push([-18.2,-6.6,1.2]);
+ for(let i=0;i<4;i++)B(scene,-24+i*.7,0,9,.5,.5,5,'#c9c3b4');solids.push([-23,9,2.6]);
+ const cr=G(scene,-31,0,24);B(cr,0,0,0,2.6,.6,2.6,'#6c7678');B(cr,0,.6,0,.8,14,.8,'#d8984f');B(cr,3.5,14,0,15,.7,.7,'#d8984f');B(cr,-3.4,13,0,1.6,1.3,1.2,'#6c7678');B(cr,.9,12.6,0,1.1,1.3,1,'#33505c');cr.hook=G(cr,8,0,0);B(cr.hook,0,6,0,.07,8,.07,'#333');B(cr.hook,0,5.6,0,.7,.5,.7,'#33505c');scene.crane=cr;solids.push([-31,24,1.9]);
+ bridge=G(scene);ruin();
+ dress(1);NUT.forEach(([x,z,y],i)=>{const g=G(scene,x,y,z);B(g,0,-.25,0,.5,.5,.16,'#e6b84f');const q=B(g,0,-.25,0,.5,.5,.16,'#e6b84f');q.rotation.z=.785;B(g,0,-.12,0,.24,.24,.2,'#6b4f1c');g.i=i;nuts.push(g)});
+ boss=person(scene,-16,4,'#527886',{hat:'#f0e7d0',long:1});design=person(scene,-18.2,-8,'#8a5f4c',{pants:'#4b5358'});foreman=person(scene,-13,-13,'#7d8a5c',{hat:'#d8984f',vest:1});
+ solids.push([-16,4,.7],[-18.2,-8,.7],[-13,-13,.7]);
+ for(const z of[-8,0,8]){const g=G(scene,-10.4,0,z);B(g,0,0,0,1.6,.12,1.6,'#e9a15b');g.rod=B(g,0,.1,0,.18,2.6,.18,'#e8e4da');for(const s of[-1,1]){B(g,s*.55,0,0,.12,2.3,.12,'#6c7678')}B(g,0,2.2,0,1.4,.2,.3,'#6c7678');drills.push(g);g.visible=false}
+ theBus=bus(scene);theBus.position.set(-44,0,0);
+ for(let i=0;i<4;i++){const k=person(scene,21+i*1.6,-3.6-(i%2)*.8,['#5b8a94','#c98a5a','#8d9a68','#a87664'][i]);k.scale.setScalar(.75);kids.push(k)}
+ // қауіпті жерлер
+ const h1=person(scene,-27,9,'#7d8a5c',{vest:1}),pit=G(scene,-20,0,18),cab=G(scene,-28,0,-4.5);
+ B(pit,0,0,0,3,.05,3,'#3a3228');pit.f=G(pit);for(const s of[-1,1]){B(pit.f,s*1.8,.6,0,.1,.25,3.7,'#e9a15b');B(pit.f,0,.6,s*1.8,3.7,.25,.1,'#e9a15b');for(const q of[-1,1])B(pit.f,s*1.8,0,q*1.8,.16,1.1,.16,'#f3ecdd')}
+ B(cab,0,0,0,3,.05,2.2,'#5f939b');B(cab,2.2,0,0,.8,1,.7,'#8a5f4c');cab.w=G(cab);B(cab.w,0,.05,0,4.4,.1,.12,'#262626');
+ h1.hat=G(h1.userData.h);B(h1.hat,0,.54,0,.74,.24,.7,'#f0e7d0');
+ hz=[{o:h1,x:-27,z:9,fix:()=>h1.hat.visible=true,un:()=>h1.hat.visible=false,t:'Жұмысшы дулыға киді. Алаңда дулығасыз жүруге болмайды.',b:'Дулыға беру'},
+ {o:pit,x:-20,z:18,fix:()=>pit.f.visible=true,un:()=>pit.f.visible=false,t:'Шұңқыр қоршалды. Енді ешкім құлап кетпейді.',b:'Қоршау қою'},
+ {o:cab,x:-28,z:-4.5,fix:()=>cab.w.position.y=1.1,un:()=>cab.w.position.y=0,t:'Кабель судан көтерілді. Су мен тоқ қатар тұрса, адам өлімі болуы мүмкін.',b:'Кабельді көтеру'}];
+ mark=G(scene);const c=new T.Mesh(new T.ConeGeometry(.42,.9,4),new T.MeshBasicMaterial({color:'#e8752f'}));c.rotation.x=Math.PI;mark.add(c);mark.visible=false}
+const NUT=[[-40,0,1.1],[-35,14,3],[-26,22,1.1],[-12,24,3],[-10,-20,1.1],[-33,-22,3],[-19,-14,1.1],[-44,-16,1.1]],nuts=[];
+function dress(work){const q=player,a=P.av;player=person(scene,-29,2,a.shirt,{skin:a.skin,hair:a.hair,long:a.hs=='l',pants:a.pants,wear:work&&a.wear!='gls'&&a.wear!='ear'?'':a.wear,hat:work?'#f0e7d0':0,vest:work});if(q){player.position.copy(q.position);player.rotation.copy(q.rotation);scene.remove(q)}}
+const clear=g=>{while(g.children.length)g.remove(g.children[0])};
+function ruin(){clear(bridge);B(bridge,-7.4,-.3,0,2.4,.4,4,'#8d6b4c');B(bridge,7.4,-.3,0,2.4,.4,4,'#8d6b4c');const a=B(bridge,-5,-1.6,.5,4,.3,.6,'#77604a');a.rotation.z=-.5;const b=B(bridge,4.6,-1.7,-.8,4,.3,.6,'#77604a');b.rotation.z=.55;B(bridge,1,-1.5,2,.5,1,.5,'#77604a').rotation.z=.3}
+const MC={wood:'#9a7450',steel:'#5f7f8a',conc:'#c4beb0'};
+function span(m,p){clear(bridge);const c=MC[m];bridge.seg=[];
+ for(let i=0;i<8;i++){const g=G(bridge,-7+i*2,0,0);B(g,0,-.42,0,2.02,.45,4.6,c);B(g,0,.03,0,2.02,.05,3.8,'#6f6d64');for(const s of[-1,1]){B(g,0,.95,s*2.2,2.02,.12,.12,c);B(g,0,0,s*2.2,.16,1,.16,c);if(m=='steel'){B(g,0,1.9,s*2.2,2.02,.16,.16,c);const d=B(g,0,.9,s*2.2,.12,2.2,.12,c);d.rotation.z=i%2?.8:-.8}}bridge.seg.push(g)}
+ for(let i=1;i<=p;i++){const x=-8+16*i/(p+1);B(bridge,x,-4,0,1.1,3.55,3.6,'#b3ad9f')}}
+
+/* ---------- ойын барысы ---------- */
+let mode='lobby',step=0,done=[],err=[0,0,0],yaw=-1.57,pitch=.42,busy=false,near=null,cine=null,pick={m:'wood',p:0},cores=0;
+const ROLE=['Бас инженермен кездесу','Рөл: ізденуші-геолог','Рөл: ізденуші-геолог','Рөл: конструктор','Рөл: алаң бастығы','Рөл: алаң бастығы','Тапсыру'];
+const OBJ=[()=>'Бас инженер Әйгеріммен сөйлес',()=>`Жағадағы топырақты бұрғылап тексер: ${cores}/3`,()=>'Нәтижені Әйгерімге көрсет',()=>'Конструктор Дәуренге барып, көпірді жобала',()=>'Алаң бастығы Серікпен сөйлес',()=>`Алаңнан үш қауіпті жер тап: ${done.length}/3`,()=>'Әйгерімге барып, көпірді тапсыр'];
+function hud(){$('role').textContent=ROLE[step];$('obj').textContent=OBJ[step]()}
+function targets(){const n=(o,b,f)=>[{x:o.position.x,z:o.position.z,b,f}];
+ return [()=>n(boss,'Сөйлесу',intro),()=>drills.filter(d=>!d.ok).map(d=>({x:d.position.x,z:d.position.z,b:'Бұрғылау',f:()=>drill(d)})),()=>n(boss,'Көрсету',pileBox),()=>n(design,'Жобалау',()=>talk('Дәурен',['Мен конструктормын. Менің жұмысым — көпір құламайтындай есеп шығару.','Автобус балалармен бірге 12 тонна. Біз әрқашан қор қосамыз: 12 × 1,5 = 18 тонна. Бюджет — 100 млн теңге.'],bridgeBox)),()=>n(foreman,'Сөйлесу',()=>talk('Серік',['Көпір тұр, бірақ алаңда қауіп көп. Бірдеңе болса, жауап беретін — біз.','Алаңды айналып шық. Үш жерде ереже бұзылып тұр, өзің байқап, түзет. Бұл жолы көрсеткіш болмайды.'],()=>set(5))),()=>hz.filter(h=>!h.ok).map(h=>({x:h.x,z:h.z,b:h.b,f:()=>{h.ok=1;h.fix();done.push(1);toast(h.t);if(done.length==3){reward(2,0);set(6)}else hud()}})),()=>n(boss,'Тапсыру',finale)][step]()}
+function set(s){step=s;drills.forEach(d=>d.visible=s>=1&&s<3);hud()}
+let tt;function toast(t){$('toast').textContent=t;show('toast',1);clearTimeout(tt);tt=setTimeout(()=>show('toast',0),4200)}
+let lines=[],after;function talk(w,l,f){busy=true;$('who').textContent=w;lines=[...l];after=f;show('talk',1);say()}
+function say(){if(!lines.length){show('talk',0);busy=false;const f=after;after=null;f&&f();return}$('say').textContent=lines.shift();$('next').textContent=lines.length?'Әрі қарай':'Түсіндім';$('say').classList.remove('in');void $('say').offsetWidth;$('say').classList.add('in');$('next').focus({preventScroll:true})}
+$('next').onclick=say;
+const intro=()=>talk('Әйгерім',['Келгенің жақсы болды. Кеше түнде тасқын Ақсудағы ескі көпірді бұзып кетті.','Арғы бетте мектеп тұр. Қырық бала сабаққа жете алмай отыр. Жаңа көпірді сен саласың.','Алдымен жердің астында не бар екенін білейік. Жағада үш нүкте белгіледім, соларды бұрғыла.'],()=>set(1));
+function drill(d){busy=true;let n=0;const t=setInterval(()=>{d.rod.rotation.y+=.7;d.rod.position.y=1.4-Math.abs(Math.sin(n/6));if(++n>45){clearInterval(t);if(mode!='game')return;busy=false;d.ok=1;cores++;toast(['Бұл жерде жартас 6 метрден басталады.','Бұл жерде жартас 8 метрден басталады. Ең терең жері осы болуы мүмкін.','Бұл жерде жартас 7 метрден басталады.'][drills.indexOf(d)]);if(cores==3)set(2);else hud()}},30)}
+function box(h){busy=true;$('box').innerHTML=h;show('shade',1);$('shade').scrollTop=0}
+function shut(){show('shade',0);busy=false}
+function pileBox(){
+ const L=[[3,3],[4,4],[2,5]];
+ box(`<h2>Қада қанша метр болу керек?</h2><p>Көпір қадаға сүйенеді. Қада жұмсақ топырақта тұрса, көпір жылдар өте отырады. Үш нүктенің бәрінде қада жартасқа кемінде 1 метр кіруі керек.</p>
+ <div class="soil">${L.map(([a,b])=>`<div><span style="flex:${a};background:#dcc796">Құм</span><span style="flex:${b};background:#b98a66">Саз</span><span style="flex:${12-a-b};background:#8e9a9c">Жартас</span><i class="pile"></i></div>`).join('')}<div class="sc"><b>0 м</b><b>4</b><b>8</b><b>12</b></div></div>
+ <label for="dep">Қада ұзындығы: <b id="dv">4 м</b></label><input type="range" id="dep" min="3" max="12" value="4"><div class="msg" id="pm">Сырғытпаны жылжытып, қаданы түсір.</div><div class="row"><button class="go" id="pok">Осы ұзындықты бекіту</button></div>`);
+ const f=()=>{const v=+$('dep').value;$('dv').textContent=v+' м';document.querySelectorAll('.pile').forEach(p=>p.style.height=v*22+10+'px')};$('dep').oninput=()=>{f();$('pm').className='msg';$('pm').textContent='Үш нүктені де қарап шық.'};f();
+ $('pok').onclick=()=>{const v=+$('dep').value,m=$('pm');
+  if(v<9){err[0]++;m.className='msg bad';m.textContent=v<=6?'Қада жартасқа жетпеді. Мұндай көпір көктемгі суда шөгіп кетеді. Тереңірек түсір.':'Екінші нүктеде жартас 8 метрден басталады. Ол жерде қада әлі берік тұрған жоқ.'}
+  else if(v>10){err[0]++;m.className='msg bad';m.textContent='Берік, бірақ артық метрге ақша кетеді. Инженер жеткілікті ең қысқа ұзындықты іздейді.'}
+  else{shut();reward(0,err[0]);talk('Әйгерім',[`${v} метр — дұрыс шешім. Геологтың қатесі көпір салынғаннан кейін ғана білінеді, сондықтан бұл жұмыста асығуға болмайды.`,'Енді конструктор Дәуренге бар. Ол кеңсенің жанындағы үстелде.'],()=>set(3))}}}
+const M={wood:['Ағаш',4,20],steel:['Болат ферма',10,45],conc:['Темірбетон',14,60]};
+function bridgeBox(){
+ box(`<h2>Көпірді жобала</h2><p>Материал мен тірек санын таңда. Кемінде 18 тонна көтерсін, 100 млн теңгеден аспасын.</p><svg id="bs" viewBox="0 0 640 170" style="width:100%;display:block;border-radius:12px" role="img" aria-label="Көпір сызбасы"></svg>
+ <p style="margin:14px 0 0">Материал</p><div class="opts" id="om">${Object.entries(M).map(([k,v])=>`<button data-m="${k}">${v[0]}</button>`).join('')}</div>
+ <p style="margin:0">Судағы тірек саны</p><div class="opts" id="op">${[0,1,2].map(n=>`<button data-p="${n}">${n}</button>`).join('')}</div>
+ <div class="nums"><span>Көтереді</span><b id="cv1"></b></div><div class="bar"><i id="b1"></i><u style="left:42.8%"></u></div>
+ <div class="nums"><span>Құны</span><b id="cv2"></b></div><div class="bar"><i id="b2" style="background:var(--acc)"></i></div>
+ <div class="row"><button class="go" id="bok">Салып, сынап көру</button></div><p style="margin:12px 0 0;font-size:14px">Сандар ойынға арнап ықшамдалған. Нағыз жобада есеп жүздеген бет болады.</p>`);
+ const f=()=>{const[n,k,c]=M[pick.m],cap=k*(pick.p+1),cost=c+20*pick.p,col=MC[pick.m];
+  $('box').querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m==pick.m));$('box').querySelectorAll('[data-p]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p==pick.p));
+  $('cv1').textContent=cap+' т';$('b1').style.width=cap/42*100+'%';$('b1').style.background=cap<18?'var(--bad)':'var(--ok)';$('cv2').textContent=cost+' млн ₸';$('b2').style.width=cost+'%';
+  const sag=cap<18?(18-cap)*1.6:0;let s=`<rect width="640" height="170" fill="#d9c9ae"/><rect y="118" width="640" height="52" fill="#4f8791"/><path d="M0 80H100L125 170H0ZM640 80H540L515 170H640Z" fill="#a39c80"/>`;
+  for(let i=1;i<=pick.p;i++)s+=`<rect x="${100+440*i/(pick.p+1)-13}" y="82" width="26" height="88" fill="#b3ad9f"/>`;
+  s+=`<path d="M95 78Q320 ${78+sag*2} 545 78" fill="none" stroke="${col}" stroke-width="14"/>`;
+  if(pick.m=='steel'){let d='M100 72';for(let i=1;i<=22;i++)d+=`L${100+i*20} ${i%2?40:72}`;s+=`<path d="${d}M120 40H520" fill="none" stroke="${col}" stroke-width="5"/>`}
+  $('bs').innerHTML=s};
+ $('box').onclick=e=>{const d=e.target.dataset;if(d.m)pick.m=d.m;else if(d.p)pick.p=+d.p;else return;f()};f();
+ $('bok').onclick=()=>{$('box').onclick=null;const cap=M[pick.m][1]*(pick.p+1);shut();span(pick.m,pick.p);test(cap)}}
+function test(cap){busy=true;toast('Сынақ: автобус көпірге шығып барады');cine={t:0,k:'test',cap}}
+function finale(){busy=true;toast('Алғашқы автобус балаларды мектепке алып барады');cine={t:0,k:'end'}}
+function result(){
+ const n=['Ізденуші-геолог','Конструктор','Алаң бастығы'],d=['Топырақты зерттедің, қаданың ұзындығын таптың','Жүк пен бюджетті есептеп, көпір жобаладың','Алаңдағы үш қауіпті өзің байқадың'],tx=e=>e?`${e+1}-талпыныста`:'бірінші талпыныста';
+ box(`<h2>Көпір ашылды</h2><p>Қырық бала бүгін сабаққа келді. Сен бір ойында құрылыс инженерінің үш бағытын істеп көрдің.</p><div class="res">${n.map((x,i)=>`<div><span><b>${x}</b><br>${d[i]}</span>${i<2?`<span class="good">${tx(err[i])}</span>`:'<span class="good">3/3</span>'}</div>`).join('')}</div>
+ <p style="margin:0;color:var(--ink);font-weight:500">Қай жұмысты істеген қызық болды?</p><div class="opts" id="lk">${n.map((x,i)=>`<button data-i="${i}">${x}</button>`).join('')}</div><div class="msg" id="lm" hidden></div><div class="row"><button class="go" id="re">Ойындарға қайту</button></div>`);
+ const a=['Саған зерттеу, далада жұмыс істеу және дәлелге сүйеніп шешім қабылдау жақын болуы мүмкін. «Жер асты суы» деген геология ойынын да көр.','Саған есеп, сызба және бірнеше шарттың арасынан тиімдісін табу жақын болуы мүмкін. Сәулетші ойынымен салыстырып көр.','Саған адамдарды ұйымдастыру және жауапкершілік алу жақын болуы мүмкін. Мұнай-газ ойынындағы қауіпсіздік рөлін де көр.'];a[0]=a[0].replace('«Жер асты суы» деген геология ойынын да көр','Агроном ойынындағы топырақ зерттеуші рөлін де көр');
+ $('lk').onclick=e=>{const i=e.target.dataset.i;if(i==null)return;$('lk').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b==e.target));$('lm').textContent=a[i];show('lm',1)};
+ $('re').onclick=lobby}
+function start(){mode='game';dress(1);vy=0;show('ava',0);nuts.forEach(n=>n.visible=!P.nuts.includes(n.i));busy=false;cine=null;step=0;cores=0;done=[];err=[0,0,0];pick={m:'wood',p:0};drills.forEach(d=>d.ok=0);hz.forEach(h=>{h.ok=0;h.un()});ruin();theBus.position.set(-44,0,0);theBus.rotation.set(0,0,0);theBus.visible=true;player.position.set(-29,0,2);player.rotation.y=Math.PI/2;yaw=-1.57;pitch=.42;
+ show('lobby',0);show('hud',1);show('shade',0);scrollTo(0,0);document.body.style.overflow='hidden';set(0)}
+function lobby(){mode='lobby';show('ava',0);dress(0);player.position.set(-12,0,5);player.rotation.y=-.3;stat();nuts.forEach(n=>n.visible=false);cine=null;busy=false;hz.forEach(h=>h.fix());show('lobby',1);for(const i of['hud','talk','shade'])show(i,0);document.body.style.overflow='';drills.forEach(d=>d.visible=false);mark.visible=false;theBus.rotation.set(0,0,0);theBus.position.set(-13,0,0);span('steel',1)}
+const OP=[['skin','Тері түсі',['#f0c8a0','#d9a87c','#b9835a','#8a5a3c']],['hs','Шаш',[['s','Қысқа'],['l','Ұзын']]],['hair','Шаш түсі',['#2b211c','#5b3b28','#a8743e','#c9a86a','#5a6b86']],['shirt','Киім',['#cf8a4a','#527886','#7d8a5c','#8a5f4c','#5d4f73','#d9cfb8']],['pants','Шалбар',['#39424e','#5a4a3c','#6c7678','#2f4a44']],['wear','Бас киім мен зат',[['','Жоқ'],['taq','Тақия',0],['cap','Кепка',0],['gls','Көзілдірік',40],['ear','Құлаққап',80],['bor','Тымақ',120],['crn','Тәж',300]]]];
+function avo(){$('avo').innerHTML=OP.map(([k,t,l])=>`<h3>${t}</h3><div class="sw">${l.map(v=>typeof v=='string'?`<button class="c" style="background:${v}" aria-label="${t} ${l.indexOf(v)+1}" data-k="${k}" data-v="${v}" aria-pressed="${P.av[k]==v}"></button>`:`<button data-k="${k}" data-v="${v[0]}" aria-pressed="${P.av[k]==v[0]}">${v[1]}${v[2]&&!P.own.includes(v[0])?`<small><i class="coin"></i>${v[2]}</small>`:''}</button>`).join('')}</div>`).join('')}
+$('avo').onclick=e=>{const b=e.target.closest('button');if(!b)return;const{k,v}=b.dataset;if(k=='wear'&&!P.own.includes(v)){const c=OP[5][2].find(q=>q[0]==v)[2];if(P.coins<c){flash(`Тағы ${c-P.coins} тиын керек. Тиынды ойын ойнап жинайсың.`);return}P.coins-=c;P.own.push(v);beep(660,880)}P.av[k]=v;save();dress(0);avo()};
+function flash(t){let m=$('avm');if(!m){m=document.createElement('div');m.id='avm';m.className='msg';m.setAttribute('role','status')}m.textContent=t;$('avo').append(m);m.scrollIntoView({block:'nearest'})}
+$('bava').onclick=()=>{mode='ava';show('lobby',0);show('ava',1);document.body.style.overflow='hidden';scrollTo(0,0);$('nick').value=P.nick;player.position.set(-11,0,9);avo()};
+$('nick').oninput=()=>{P.nick=$('nick').value.trim()||'Ойыншы';save()};$('avok').onclick=lobby;
+$('bach').onclick=()=>{box(`<h2></h2><p>${1+Math.floor(P.xp/100)}-деңгей. Келесі деңгейге ${100-P.xp%100} ұпай қалды.</p><div class="bar"><i style="width:${P.xp%100}%;background:var(--acc)"></i></div><div class="bdg">${BD.map((b,i)=>`<div class="${P.bad.includes(i)?'':'off'}"><svg viewBox="0 0 48 48" fill="none" stroke="${P.bad.includes(i)?'#2a1a0a':'#b9c6c6'}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 2l19 11v22L24 46 5 35V13z" fill="${P.bad.includes(i)?'#e6b84f':'#3d5864'}" stroke="none"/><path d="${b[2]}"/></svg><span><b>${b[0]}</b>${b[1]}</span></div>`).join('')}</div><div class="row"><button class="go" id="cl">Жабу</button></div>`);$('box').querySelector('h2').textContent=P.nick;$('cl').onclick=shut;$('cl').focus({preventScroll:true})};
+$('play').onclick=start;$('exit').onclick=()=>{if(mode=='avia'&&AV.exit())return;lobby()};
+let AV=null;const WD={b067:()=>AVIA(SIM),...Object.fromEntries(WS.map(({k,d})=>[k,()=>WORLD(SIM,d)]))},WI={};function avia(w){AV=WI[w]||(WI[w]=WD[w]());show('lobby',0);show('hud',1);show('shade',0);show('ava',0);scrollTo(0,0);document.body.style.overflow='hidden';mode='avia';busy=false;stat();$('keys').textContent='WASD — жүру, Shift — жүгіру, Space — секіру, E — әрекет, тінтуірмен сүйреу — айналу';AV.start()}$('playa').onclick=()=>avia('b067');$('playb').onclick=()=>avia('b052');
+
+/* ---------- басқару ---------- */
+const K={},code={KeyW:'u',ArrowUp:'u',KeyS:'d',ArrowDown:'d',KeyA:'l',ArrowLeft:'l',KeyD:'r',ArrowRight:'r'};let jx=0,jy=0,vy=0;const jump=()=>{if(!busy&&!cine&&player.position.y==0){vy=8.2;beep(300,420)}};$('jmp').onclick=()=>mode=='avia'?AV.jump():jump();
+addEventListener('keydown',e=>{if(mode!='game'&&mode!='avia'||/SELECT|INPUT/.test(e.target.tagName))return;if(code[e.code]){K[code[e.code]]=1;e.preventDefault()}if(e.code=='Space'&&!busy){if(mode=='avia'&&!$('av').hidden)return;e.preventDefault();document.activeElement.blur();mode=='avia'?AV.jump():jump()}K.run=e.shiftKey;if(e.code=='KeyE'&&!e.repeat){if(!$('talk').hidden)say();else mode=='avia'?AV.act():act()}});
+addEventListener('keyup',e=>{K.run=e.shiftKey;K[code[e.code]]=0});addEventListener('blur',()=>{for(const k in K)K[k]=0});
+function act(){if(near&&!busy){const f=near.f;near=null;show('act',0);f()}}$('act').onclick=()=>mode=='avia'?AV.act():act();
+const st=$('stick'),nub=st.firstElementChild;const jm=e=>{const r=st.getBoundingClientRect();let x=(e.clientX-r.left-62)/45,y=(e.clientY-r.top-62)/45;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}jx=x;jy=y;nub.style.transform=`translate(${x*37}px,${y*37}px)`};
+st.onpointerdown=e=>{st.setPointerCapture(e.pointerId);jm(e)};st.onpointermove=e=>{if(st.hasPointerCapture(e.pointerId))jm(e)};st.onpointerup=st.onpointercancel=()=>{jx=jy=0;nub.style.transform=''};
+const cv=$('cv');let drag;cv.onpointerdown=e=>{drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)};cv.onpointermove=e=>{if(!drag||mode!='game'&&mode!='avia')return;if(mode=='avia'){AV.drag(e.clientX-drag[0],e.clientY-drag[1]);drag=[e.clientX,e.clientY];return}yaw-=(e.clientX-drag[0])*.006;pitch=Math.min(1.1,Math.max(.15,pitch+(e.clientY-drag[1])*.004));drag=[e.clientX,e.clientY]};cv.onpointerup=cv.onpointercancel=()=>drag=null;
+
+/* ---------- кадр ---------- */
+const V=new T.Vector3(),look=new T.Vector3(0,1,0);let last=0,time=0;
+function walk(p,on,t){const u=p.userData;u.k=(u.k||0)+(Math.min(1.4,+on)-(u.k||0))*.16;const s=Math.sin(t*11)*.68*u.k,b=Math.sin(t*2)*.035;u.l1.rotation.x=s;u.l2.rotation.x=-s;u.a1.rotation.x=-s*.9+b;u.a2.rotation.x=s*.9-b;u.a1.rotation.z=-.05;u.a2.rotation.z=.05;u.h.position.y=1.68+Math.abs(Math.cos(t*11))*.05*u.k+b*.3}
+function idle(p,t,me,dt){const u=p.userData;if(u.b==null)u.b=p.rotation.y;const dx=me.x-p.position.x,dz=me.z-p.position.z,d=Math.hypot(dx,dz),n=d<12&&d>.5,k=1-Math.exp(-dt*5);let a=(n?Math.atan2(dx,dz):u.b)-p.rotation.y;a=Math.atan2(Math.sin(a),Math.cos(a));p.rotation.y+=a*k;const w=n&&d>4.5?1:0;u.w=(u.w||0)+(w-(u.w||0))*k;const b=Math.sin(t*2)*.04;u.a1.rotation.x=b;u.a2.rotation.x=-2.7*u.w-b;u.a2.rotation.z=Math.sin(t*7)*.35*u.w;u.h.rotation.y=n?0:Math.sin(t*.6)*.25;u.h.position.y=1.68+b*.35}
+function camTo(x,y,z,lx,ly,lz,k){V.set(x,y,z);cam.position.lerp(V,k);V.set(lx,ly,lz);look.lerp(V,k);cam.lookAt(look)}
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function tick(dt){time+=dt;const t=time,k=1-Math.exp(-dt*6);
+ water.foam.forEach((f,i)=>{f.position.z+=dt*(1+i%3*.4);if(f.position.z>45)f.position.z=-45});
+ if(!still)scene.crane.rotation.y=.5+Math.sin(t*.15)*.4;
+ for(const p of[boss,design,foreman])idle(p,t+p.position.x,player.position,dt)
+ if(mode=='lobby'){const a=still?.5:.5+Math.sin(t*.09)*.3;const pt=innerWidth<innerHeight;const R=pt?37:30;camTo(-4+Math.sin(a-.9)*R,pt?15:11.5,Math.cos(a-.9)*R,1,pt?-6:-2.2,-2,t<.2?1:k*.4);
+  theBus.position.x=still?0:((t*2.6+38)%76)-38;return}
+ if(mode=='ava'){const pt=innerWidth<=700,p=player.position;player.rotation.y=still?.2:Math.sin(t*.6)*.7;const o=pt?0:1.5;camTo(p.x+o,pt?1.6:1.9,p.z+(pt?7.5:6),p.x+o,pt?-.75:1.15,p.z,k);walk(player,0,t);return}
+ let m=0;
+ if(player.position.y>0||vy){vy-=21*dt;player.position.y=Math.max(0,player.position.y+vy*dt);if(!player.position.y)vy=0}
+ for(const n of nuts)if(n.visible){n.rotation.y=t*2;const q=player.position;if(Math.hypot(n.position.x-q.x,n.position.z-q.z)<1.1&&Math.abs(q.y+1.1-n.position.y)<1.15){n.visible=false;P.nuts.push(n.i);P.coins+=5;P.xp+=5;const b=P.nuts.length==8?badge(4):'';save();beep(780,1040);toast(`Алтын сомын: ${P.nuts.length}/8. +5 тиын.${b}`)}}
+ if(!cine){let x=(K.r?1:0)-(K.l?1:0)+jx,y=(K.d?1:0)-(K.u?1:0)+jy;const l=Math.hypot(x,y);
+  if(!busy&&l>.12){m=1;const s=(K.run?10:6.2)*dt*Math.min(1,l)/l,c=Math.cos(yaw),n=Math.sin(yaw),dx=(x*c+y*n)*s,dz=(y*c-x*n)*s,p=player.position;p.x+=dx;p.z+=dz;
+   for(const[a,b,r]of solids){const q=p.x-a,w=p.z-b,d=Math.hypot(q,w),R=r+.45;if(d<R&&d>0){p.x=a+q/d*R;p.z=b+w/d*R}}
+   p.x=Math.max(-46,Math.min(-8.9,p.x));p.z=Math.max(-26,Math.min(26,p.z));
+   let da=Math.atan2(dx,dz)-player.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));player.rotation.y+=da*Math.min(1,dt*12)}
+  const p=player.position,pt=innerWidth<innerHeight,R=pt?12:9.5;camTo(p.x+Math.sin(yaw)*Math.cos(pitch)*R,1.5+Math.sin(pitch)*R,p.z+Math.cos(yaw)*Math.cos(pitch)*R,p.x,1.7,p.z,k*1.4>1?1:k*1.4);
+  const ts=targets();near=null;let best=1e9,bt;for(const q of ts){const d=Math.hypot(q.x-p.x,q.z-p.z);if(d<best){best=d;bt=q}}
+  if(best<3.1&&!busy)near=bt;show('act',!!near);if(near&&$('act').textContent!=near.b)$('act').textContent=near.b;
+  mark.visible=!!bt&&step!=5&&!busy;if(bt)mark.position.set(bt.x,3.7+Math.sin(t*4)*.18,bt.z);mark.rotation.y=t*2;
+ }else{mark.visible=false;show('act',0);const c=cine,p=innerWidth<innerHeight?1.6:1;c.t+=dt;camTo(-9*p,7*p,18*p,0,.2,0,k*.7);
+  const x=-34+c.t*7;
+  if(c.k=='test'&&c.cap<18&&x>-3){const f=Math.min(1,(c.t-31/7)/.9);bridge.seg.forEach((g,i)=>{const w=Math.sin((i+.5)/8*Math.PI);g.position.y=-3.2*w*f*f;g.rotation.z=(i<4?-.35:.35)*f});theBus.position.set(-3+f*1.5,-2.9*f*f,0);theBus.rotation.z=-.3*f;
+   if(c.t>6.8){cine=null;err[1]++;theBus.position.set(-44,0,0);theBus.rotation.z=0;ruin();talk('Дәурен',[`Көпір ${c.cap} тонна ғана көтерді, шыдамады. Жақсысы — бұл бос автобуспен жасалған сынақ еді.`,'Тірек қоссаң, аралық қысқарады да, көпір көбірек көтереді. Қайта есептейік.'],bridgeBox)}}
+  else{theBus.position.x=x;if(c.k=='test'&&x>10){cine=null;theBus.position.x=-44;reward(1,err[1]);talk('Дәурен',[`Шыдады. Көпір ${c.cap} тонна көтереді, бізге 18 керек еді.`,'Мұның бір ғана дұрыс жауабы жоқ. Басқа инженер басқа материал таңдап, соны да дәлелдей алар еді. Енді Серікке бар, ол өзен жағасында.'],()=>set(4))}
+   if(c.k=='end'){kids.forEach((q,i)=>q.position.y=x>4&&!still?Math.abs(Math.sin(t*6+i))*.4:0);if(x>18){cine.k='x';theBus.position.x=18;let b=badge(5);if(!err[0]&&!err[1])b+=badge(3);save();if(b)toast(b.trim());result()}}
+   if(c.k=='x')theBus.position.x=18}}
+ walk(player,m,t)}
+function size(){const w=innerWidth,h=innerHeight;ren.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?62:50;cam.updateProjectionMatrix()}
+function loop(n){requestAnimationFrame(loop);if(mode=='lobby'&&scrollY>innerHeight)return;const dt=Math.min(.05,(n-last)/1000||0);last=n;if(mode=='avia'){AV.tick(dt);ren.render(AV.scene,cam);return}tick(dt);ren.render(scene,cam)}
+
+/* ---------- каталог ---------- */
+const D=[
+g=>{B(g,0,0,0,6.8,.08,2.4,'#6b6f70');for(let i=0;i<4;i++)B(g,-2.4+i*1.6,.08,.9,.8,.03,.12,'#f0eee2');const f=G(g,0,.15,0);f.scale.setScalar(.36);B(f,0,1.5,0,17,2.5,2.5,'#eef0ea');B(f,9,1.7,0,1.6,1.9,2,'#eef0ea');B(f,9.2,2.8,0,1,.6,1.7,'#33505c');for(const s of[-1,1]){B(f,.3,2.6,s*1.27,14,.5,.05,'#33505c');B(f,-1,1.7,s*5,4,.35,8,'#d5dad8');B(f,.9,.5,s*4.3,3,1.25,1.25,'#3f7f8c');B(f,-8,3,s*2,1.6,.2,3.4,'#d5dad8')}B(f,-7.6,3.6,0,2.6,4,.35,'#3f7f8c');B(g,-2.2,0,-2.6,1,3.6,1,'#e4dfd0');B(g,-2.2,3.6,-2.6,1.7,.8,1.7,'#5f8f9d');B(g,-2.2,4.4,-2.6,1.9,.2,1.9,'#c56b4a');person(g,2.2,2.6,'#33505c',{hat:'#22343c'})},
+g=>{B(g,0,.0,0,3,.06,6,'#4f8791');for(let i=0;i<7;i++)B(g,-3+i,.9,0,1.02,.25,1.8,'#5f7f8a');for(const s of[-1,1]){B(g,0,1.8,s*.9,6,.12,.1,'#5f7f8a');for(let i=0;i<7;i++)B(g,-3+i,1,s*.9,.1,.9,.1,'#5f7f8a')}B(g,0,0,0,.6,.9,1.5,'#b3ad9f');const b=bus(g);b.scale.setScalar(.45);b.position.set(-.6,1.15,0);person(g,2.3,2.2,'#cf8a4a',{hat:'#f0e7d0',vest:1})},
+g=>{B(g,-.8,.4,-.6,3.6,1.8,1.7,'#f0ebdf');B(g,1.5,.4,-.6,1.1,1.2,1.7,'#f0ebdf');B(g,1.7,1.1,-.6,.8,.5,1.72,'#33505c');B(g,-.8,1,.26,3.6,.3,.03,'#c4705c');B(g,-1,1.5,.27,.7,.2,.04,'#c4705c');B(g,-1,1.25,.27,.2,.7,.04,'#c4705c');B(g,-.6,2.2,-.6,.7,.25,1,'#6fa3b8');for(const x of[-1.7,1.3])B(g,x,0,.2,.8,.8,.3,'#262626');person(g,.6,2,'#6fa3b8',{pants:'#6fa3b8'});person(g,2.4,1.7,'#e8e4da',{long:1,pants:'#e8e4da'})},
+g=>{for(let i=0;i<3;i++){B(g,-2.4+i*1.5,0,-1.4,1.2,3,1,'#34464f');for(let j=0;j<5;j++)B(g,-2.4+i*1.5,.4+j*.5,-.88,.9,.12,.03,(i+j)%3?'#7fc0bd':'#e9a15b')}B(g,1.6,0,1,2.6,.95,1.1,'#8d6b4c');B(g,1.2,.95,.9,1.1,.8,.1,'#7fc0bd');B(g,2.4,.95,.9,.9,.7,.1,'#7fc0bd');person(g,-1,1.6,'#4c5d78',{})},
+g=>{for(let i=0;i<5;i++){B(g,-2.8+i*1.05,0,-.4,.6,.15,5,'#7a5f45');for(let j=0;j<6;j++)B(g,-2.8+i*1.05,.15,-2.5+j*.8,.25,.5+((i*j)%3)*.2,.25,i>2?'#c9a75a':'#8fa268')}person(g,2.6,1.4,'#8a9a5f',{hat:'#d9bd80'});B(g,2.7,0,-1.6,1.3,1.6,1.3,'#5f939b')},
+g=>{B(g,0,0,-1.5,5.6,.4,2,'#d8ceb8');for(let i=0;i<5;i++)B(g,-2.2+i*1.1,.4,-1.2,.35,2.3,.35,'#efe8d8');B(g,0,2.7,-1.5,5.6,.4,2,'#d8ceb8');B(g,0,3.1,-1.5,3.6,.4,1.8,'#d8ceb8');person(g,-.8,1.5,'#3f4a5c',{pants:'#3f4a5c'});person(g,1.2,1.5,'#93624f',{long:1});B(g,2.3,0,1.5,.8,.9,.6,'#8d6b4c')},
+g=>{B(g,-.4,.8,-2.2,4.6,2,.15,'#3f6259');B(g,-.9,2,-2.1,2.4,.09,.03,'#e8efe6');B(g,-.9,1.6,-2.1,1.6,.09,.03,'#e8efe6');person(g,2.3,-1,'#a87664',{long:1});for(let i=0;i<3;i++){B(g,-2.2+i*1.7,0,1.2,1.2,.7,.7,'#b08a62');const k=person(g,-2.2+i*1.7,2.2,['#5b8a94','#c98a5a','#8d9a68'][i]);k.scale.setScalar(.7);k.rotation.y=Math.PI}},
+g=>{B(g,0,0,0,7,.1,7,'#4f8791');for(const x of[-1.6,1.6])for(const z of[-1.2,1.2])B(g,x,0,z,.35,1.3,.35,'#6c7678');B(g,0,1.3,0,4.6,.35,3.6,'#d8984f');for(let i=0;i<4;i++)B(g,-.6,1.65+i*.75,0,1.4-i*.3,.75,1.4-i*.3,i%2?'#e8dcc2':'#a65f4b');B(g,1.4,1.65,-.6,1.2,.9,1.2,'#e8dcc2');const p=person(g,1.2,1.1,'#cf8a4a',{hat:'#f0e7d0'});p.position.y=1.65;p.scale.setScalar(.75)},
+g=>{const h=G(g,-1,0,0);for(const x of[-.9,.8])for(const z of[-.35,.35])B(h,x,0,z,.26,1.1,.26,'#6f4a35');B(h,0,1,0,2.3,.95,1,'#8a5d43');B(h,1.2,1.6,0,.5,1,.5,'#8a5d43');B(h,1.55,2.2,0,1,.5,.5,'#8a5d43');B(h,1,1.8,0,.2,1,.2,'#2b211c');B(h,-1.25,.6,0,.2,1.1,.2,'#2b211c');person(g,1.5,1.7,'#7fa59b',{long:1});const y=G(g,2.2,0,-1.8);B(y,0,0,0,2.2,1.1,2.2,'#eee6d4');B(y,0,1.1,0,1.7,.4,1.7,'#eee6d4');B(y,0,1.5,0,.9,.3,.9,'#a65f4b');B(y,0,0,1.1,.6,.9,.08,'#a65f4b')},
+g=>{B(g,0,0,0,4.6,.8,3,'#a98562');B(g,0,.8,0,4,.06,2.5,'#eee6d4');B(g,-1.1,.86,-.4,.7,1.7,.7,'#c98a5a');B(g,0,.86,-.6,.8,1.1,.6,'#5f7f8a');B(g,1.1,.86,-.3,.7,2.1,.7,'#d8ceb8');for(let i=0;i<4;i++)B(g,-1.2+i*.75,.86,.7,.3,.5,.3,'#8fa268');person(g,2,2.2,'#4b5358');person(g,-2.2,2.1,'#b57f8b',{long:1})}];
+function thumbs(){const r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(520,325);r.shadowMap.enabled=true;const c=new T.PerspectiveCamera(32,1.6,.1,60);c.position.set(7,6.2,11.5);c.lookAt(0,1.05,0);const bg=['#c4d5d9','#d9c9ae','#53677a','#2f4450','#d8c394','#a9b3b0','#c9b79c','#9fb6b8','#c7c9a6','#c3b0a0'];
+ D.splice(1,0,...WS.map(({d})=>g=>d.thumb(g,{B,G,person,tree,house})));bg.splice(1,0,...WS.map(({d})=>d.bg));
+ D.forEach((f,i)=>{const s=new T.Scene();s.background=new T.Color(bg[i]);light(s,1);B(s,0,-1,0,7,1,7,i==13?'#4b616b':i==12?'#7b878c':'#a39c80');const g=G(s);f(g);r.render(s,c);GAMES[i].img=r.domElement.toDataURL('image/jpeg',.86)});r.dispose();r.forceContextLoss()}
+const SUB=["Биология","География","Шығармашылық емтихан","Дүниежүзі тарихы","Математика","Физика","Информатика","Химия","Қазақ тілі","Қазақ әдебиеті","Орыс тілі","Орыс әдебиеті","Шетел тілі","Құқық негіздері"];
+const SPEC=[["B001","Педагогика және психология",[[0,1]]],
+["B002","Мектепке дейінгі оқыту және тәрбиелеу",[[0,1]]],
+["B003","Бастауышта оқыту педагогикасы мен әдістемесі",[[0,1]]],
+["B004","Бастапқы әскери дайындық мұғалімдерін даярлау",[[2]]],
+["B005","Дене шынықтыру мұғалімдерін даярлау",[[2]]],
+["B006","Музыка мұғалімдерін даярлау",[[2]]],
+["B007","Көркем еңбек және сызу мұғалімдерін даярлау",[[2]]],
+["B008","Құқық және экономика негіздері мұғалімдерін даярлау",[[3,1]]],
+["B009","Математика мұғалімдерін даярлау",[[4,5]]],
+["B010","Физика мұғалімдерін даярлау",[[4,5]]],
+["B011","Информатика мұғалімдерін даярлау",[[4,6]]],
+["B012","Химия мұғалімдерін даярлау",[[0,7]]],
+["B013","Биология мұғалімдерін даярлау",[[0,7]]],
+["B014","География мұғалімдерін даярлау",[[3,1]]],
+["B015","Гуманитарлық пәндер мұғалімдерін даярлау",[[3,1]]],
+["B016","Қазақ тілі мен әдебиеті мұғалімдерін даярлау",[[8,9]]],
+["B017","Орыс тілі мен әдебиеті мұғалімдерін даярлау",[[10,11]]],
+["B018","Шет тілі мұғалімдерін даярлау",[[3,12]]],
+["B019","Әлеуметтік педагогтарды даярлау",[[0,1]]],
+["B020","Арнайы педагогика",[[0,1]]],
+["B021","Орындаушылық өнер",[[2]]],
+["B022","Музыкатану",[[2]]],
+["B023","Режиссура, арт-менеджмент",[[2]]],
+["B024","Өнертану",[[2]]],
+["B025","Дирижирлеу",[[2]]],
+["B026","Композиция",[[2]]],
+["B027","Театр өнері",[[2]]],
+["B028","Хореография",[[2]]],
+["B029","Аудиовизуалды құрылғылар және медиа өндіріс",[[2]]],
+["B030","Бейнелеу өнері",[[2]]],
+["B031","Сән, дизайн",[[2]]],
+["B032","Философия және этика",[[3,1]]],
+["B033","Дінтану және теология",[[2]]],
+["B034","Тарих",[[3,1]]],
+["B035","Түркітану",[[3,12]]],
+["B036","Аударма ісі",[[3,12]]],
+["B037","Филология",[[8,9],[10,11]]],
+["B038","Әлеуметтану",[[4,1]]],
+["B039","Мәдениеттану",[[3,12]]],
+["B040","Саясаттану",[[3,12]]],
+["B041","Психология",[[0,1]]],
+["B042","Журналистика және репортер ісі",[[2]]],
+["B043","Кітапхана ісі, ақпараттарды өңдеу және мұрағат ісі",[[8,9],[10,11]]],
+["B044","Менеджмент және басқару",[[4,1]]],
+["B045","Аудит және салық салу",[[4,1]]],
+["B046","Қаржы, экономика, банк және сақтандыру ісі",[[4,1]]],
+["B047","Маркетинг және жарнама",[[4,1]]],
+["B048","Еңбек дағдылары",[[4,1]]],
+["B049","Құқық",[[3,13]]],
+["B050","Биологиялық және сабақтас ғылымдар",[[0,7]]],
+["B051","Қоршаған орта",[[0,1]]],
+["B052","Жер туралы ғылым",[[4,1]]],
+["B053","Химия",[[0,7]]],
+["B054","Физика",[[4,5]]],
+["B055","Математика және статистика",[[4,5]]],
+["B056","Механика",[[4,5]]],
+["B057","Ақпараттық технологиялар",[[4,6]]],
+["B058","Ақпараттық қауіпсіздік",[[4,6]]],
+["B059","Коммуникациялар және коммуникациялық технологиялар",[[4,5]]],
+["B060","Химиялық инженерия және процестер",[[0,7],[7,5]]],
+["B061","Материалтану және технологиялар",[[4,5]]],
+["B062","Электр техникасы және электроэнергетика",[[4,5]]],
+["B063","Электр техникасы және автоматтандыру",[[4,5]]],
+["B064","Механика және металл өңдеу",[[4,5]]],
+["B065","Көлік техникасы және технологиялар",[[4,5]]],
+["B066","Теңіз көлігі және технологиялары",[[4,5]]],
+["B067","Әуе көлігі және технологиялары",[[4,5]]],
+["B068","Азық-түлік өнімдерінің өндірісі",[[0,7]]],
+["B069","Материалдар өндірісі",[[4,5]]],
+["B070","Тоқыма, киім, аяқ киім және былғары бұйымдары",[[4,5]]],
+["B071","Тау-кен ісі және пайдалы қазбаларды өндіру",[[4,5]]],
+["B072","Фармацевтикалық өндіріс технологиясы",[[0,7]]],
+["B073","Сәулет",[[2]]],
+["B074","Қала құрылысы, құрылыс жұмыстары және азаматтық құрылыс",[[4,5]]],
+["B075","Кадастр және жерге орналастыру",[[4,1]]],
+["B076","Стандарттау, сертификаттау және метрология",[[4,5]]],
+["B077","Өсімдік шаруашылығы",[[0,7]]],
+["B078","Мал шаруашылығы",[[0,7]]],
+["B079","Орман шаруашылығы",[[0,1]]],
+["B080","Балық шаруашылығы",[[0,7]]],
+["B081","Жерге орналастыру",[[4,5]]],
+["B082","Су ресурстары және суды пайдалану",[[4,5]]],
+["B083","Ветеринария",[[0,7]]],
+["B084","Мейіргер ісі",[[0,7]]],
+["B085","Фармация",[[0,7]]],
+["B089","Қоғамдық денсаулық сақтау",[[0,7]]],
+["B090","Әлеуметтік жұмыс",[[0,1]]],
+["B091","Туризм",[[1,12]]],
+["B092","Тынығу",[[2]]],
+["B093","Мейрамхана ісі және мейманхана бизнесі",[[1,12]]],
+["B094","Санитарлық-профилактикалық іс-шаралар",[[4,5]]],
+["B095","Көлік қызметтері",[[4,1]]],
+["B096","Құқық қорғау қызметі",[[3,13]]],
+["B097","Өрт қауіпсіздігі",[[4,5]]],
+["B098","Спорт",[[2]]],
+["B099","Аспаптық орындау",[[2]]],
+["B100","Вокалдық өнері",[[2]]],
+["B101","Дәстүрлі музыкалық өнері",[[2]]],
+["B102","Эстрада өнері",[[2]]],
+["B103","Кино және теледидар режиссурасы",[[2]]],
+["B104","Сахналық өнерлердің және цирк режиссурасы",[[2]]],
+["B105","Анимациялық режиссура",[[2]]],
+["B106","Операторлық және фото өнері",[[2]]],
+["B107","Медиаөнер және сандық технологиялар",[[2]]],
+["B108","Сценография",[[2]]],
+["B109","Сәндік өнері",[[2]]],
+["B110","Фэшн дизайны",[[2]]],
+["B120","Кәсіптік оқыту педагогтарын даярлау",[[4,5]]],
+["B126","Көлік құрылысы",[[4,5]]],
+["B134","Археология және этнология",[[3,1]]],
+["B135","Шығыстану",[[3,12]]],
+["B140","Халықаралық қатынастар және дипломатия",[[3,12]]],
+["B141","Халықаралық экономикалық қатынастар",[[1,12]]],
+["B142","Қоғаммен байланыс",[[2]]],
+["B145","Мемлекеттік аудит",[[4,1]]],
+["B157","Математикалық және компьютерлік модельдеу",[[4,6]]],
+["B158","Криптология",[[4,6]]],
+["B161","Материалдар инженериясы",[[4,5]]],
+["B162","Жылу энергетикасы",[[4,5]]],
+["B165","Магистральды желілер және инфрақұрылым",[[4,5]]],
+["B166","Көліктік имараттар",[[4,5]]],
+["B167","Ұшу аппараттары мен қозғалтқыштарды ұшуда пайдалану",[[4,5]]],
+["B171","Металлургия",[[4,5]]],
+["B172","Материалдарды қысыммен өңдеу",[[4,5]]],
+["B173","Гидромелиорация",[[4,5]]],
+["B175","Сумен қамтамасыз ету және суды бұру",[[4,5]]],
+["B176","Гидротехникалық құрылыс және су ресурстарын басқару",[[4,5]]],
+["B183","Агроинженерия",[[4,5]]],
+["B234","Мұражай ісі және ескерткіштерді қорғау",[[3,12]]],
+["B265","Темір жол көлігі және технологиялары",[[4,5]]],
+["BM086","Медицина",[[0,7]]],
+["BM087","Стоматология",[[0,7]]],
+["BM088","Педиатрия",[[0,7]]],
+["BM089","Медициналық-профилактикалық іс",[[0,7]]]];
+let pick2=[],byS=false;
+let cat='Бәрі';const cats=['Бәрі',...new Set(GAMES.map(g=>g.c))];
+const gcode=g=>g.t.split(' ')[0],has=p=>pick2.every(x=>p.includes(x)),fit=r=>r[2].some(has);
+function cards(){$('chips').innerHTML=cats.map(c=>`<button aria-pressed="${c==cat}">${c}</button>`).join('');
+ const on=byS&&pick2.length,L=on?SPEC.filter(fit):[],set=new Set(L.map(r=>r[0]));
+ $('cards').innerHTML=GAMES.map((g,i)=>(cat!='Бәрі'&&g.c!=cat)||(on&&!set.has(gcode(g)))?'':`<button class="card${g.on?' on':''}" data-i="${i}">${g.img?`<img alt="" src="${g.img}">`:'<i></i>'}<div><b>${g.g}</b><span>${g.t}</span><em>${g.on?'Ойнауға болады':'Жоспарда'}</em></div></button>`).join('');
+ show('sbox',byS);show('rest',on);if(!byS)return;
+ const pos=new Set(SPEC.flatMap(r=>r[2].filter(has).flat()));$('subs').innerHTML=SUB.map((x,i)=>`<button data-i="${i}" aria-pressed="${pick2.includes(i)}" ${pick2.length&&!pos.has(i)?'disabled':''}>${x}</button>`).join('');
+ $('shelp').textContent=!pick2.length?'ҰБТ-да тапсыратын екі бейіндік пәніңді таңда, сол пәндермен түсетін мамандықтар шығады.':`${pick2.map(i=>SUB[i]).join(' + ')}: ${L.length} мамандық тобы.${pick2.length==1&&pos.size>1?' Енді екінші пәнді таңда.':''}`;
+ const mine=new Set(GAMES.map(gcode)),o=L.filter(r=>!mine.has(r[0]));$('rest').innerHTML=o.length?`<h3>${set.size-o.length?'Осы пәндермен тағы':'Осы пәндермен'} мына мамандықтар бар. Ойындары кезекте</h3><ul>${o.map(r=>`<li><b>${r[0]}</b>${r[1]}</li>`).join('')}</ul>`:''}
+$('bys').onchange=e=>{byS=e.target.checked;pick2=[];cat='Бәрі';cards()};
+$('subs').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,k=pick2.indexOf(i);k>=0?pick2.splice(k,1):pick2.length<2?pick2.push(i):pick2=[pick2[0],i];cards()};
+$('chips').onclick=e=>{if(e.target.tagName=='BUTTON'){cat=e.target.textContent;cards()}};
+$('cards').onclick=e=>{const b=e.target.closest('.card');if(!b)return;const g=GAMES[b.dataset.i];if(g.w)return avia(g.w);if(g.on)return start();
+ box(`<h2>${g.g}</h2><p>${g.t}</p><img alt="" src="${g.img||''}" style="width:100%;border-radius:14px;display:block;margin-bottom:14px;max-height:300px;object-fit:cover"><p style="color:var(--ink)">${g.s}</p><p style="margin-bottom:4px">Ойыншы көретін рөлдер:</p><ul>${g.r.map(x=>`<li>${x}</li>`).join('')}</ul><div class="row"><button class="go" id="cl">Жабу</button></div>`);$('cl').onclick=shut;$('cl').focus({preventScroll:true})};
+$('shade').onclick=e=>{if(e.target==$('shade')&&mode=='lobby')shut()};
+const SIM=window.SIM={$,show,B,G,person,house,tree,light,P,save,beep,badge,K,walk,idle,camTo,cam:null,toast,talk,joy:()=>[jx,jy],get busy(){return busy},get mode(){return mode}};
+cards();
+try{ren=new T.WebGLRenderer({canvas:cv,antialias:true});ren.setPixelRatio(Math.min(devicePixelRatio,1.75));ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;
+ build();SIM.cam=cam;size();addEventListener('resize',size);lobby();requestAnimationFrame(loop);setTimeout(()=>{thumbs();cards()},60);
+ if(location.pathname.includes('/sim/'))document.querySelector('.bar0 a').href='../';
+ const openHash=()=>{const k=location.hash.slice(1).toLowerCase();if(!k)return;history.replaceState(null,'',location.pathname);if(k=='b074')$('play').click();else if(WD[k])avia(k)};openHash();addEventListener('hashchange',openHash);
+ window.simRender=()=>ren.render(AV.scene,cam);window.sim={get AV(){return AV},get cam(){return cam},K,get player(){return player},P,jump,nuts,set,tick,get s(){return{step,busy,mode,err}},act};
+}catch(e){console.error(e);$('play').disabled=true;$('play').textContent='Бұл құрылғы 3D көрсете алмады'}
+}
+</script></body></html>

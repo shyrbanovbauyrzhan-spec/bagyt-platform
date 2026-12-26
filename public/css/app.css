@@ -1453,3 +1453,9 @@ svg.story-emblem *{animation:none}
 .qc-sets{border:0;padding:0;margin:0;min-width:0}.qc-sets legend{padding:0;margin-bottom:6px;font-weight:700}.qc-sum{margin:8px 0 0}.qc-find{width:100%;margin-bottom:12px}:is(.list [data-find],.qc-find,.qc-tests,.qc-new,.qc-pair label,.group-of)[hidden]{display:none}
 #mine{width:100%;margin-block:10px}
 .qc-give,.own-code,.qc-self>section,.qc-list>section{margin-bottom:16px}.qc-do select{width:auto;max-width:170px}
+
+/* The way from a profession to its game */
+.sim-go{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:16px 0;padding:18px 22px;border-radius:22px;background:#1e3038;color:#f3ecdd;text-decoration:none}
+.sim-go b{display:block;font-size:1.2rem;line-height:1.3}
+.sim-go small{display:block;margin-top:4px;font-size:.95rem;color:#c9d3d2}
+.sim-go .btn{flex:none;background:#e9a15b;color:#1e2a30}
