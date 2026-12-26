@@ -110,7 +110,7 @@ button:disabled{opacity:.45;cursor:default}
 .bdg svg{width:44px;height:44px;flex:none}.bdg .off{opacity:.45}.bdg b{display:block;font-size:15px}
 </style>
 <div id="ava" hidden><h2>Кейіпкерім</h2><label for="nick" style="display:block;color:var(--soft);font-size:15px;margin-bottom:6px">Лақап ат</label><input id="nick" maxlength="16" autocomplete="off"><div id="avo"></div><div class="row"><button class="go" id="avok">Дайын</button></div></div>
-<div id="talk" hidden><b id="who"></b><p id="say"></p><button class="go" id="next">Әрі қарай</button></div>
+<div id="talk" hidden><b id="who"></b><p id="say"></p><div class="tr0"><span id="dots"></span><button class="go" id="next">Әрі қарай</button></div></div>
 
 <style>
 .soil{display:grid;grid-template-columns:repeat(3,1fr) 34px;gap:12px;height:264px;position:relative;margin:26px 0 10px}
@@ -131,7 +131,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc);margin:0}
 </style>
 <div id="shade" hidden><div id="box" role="dialog" aria-modal="true"></div></div>
 
-<script src="avia.js"></script><script src="room.js"></script><script src="engine.js"></script><script src="b052.js"></script><script src="j052.js"></script><script src="kit.js"></script><script src="b091.js"></script><script src="b093.js"></script><script src="b141.js"></script><script src="b075.js"></script><script src="j075.js"></script><script src="b095.js"></script><script src="j095.js"></script><script src="b044.js"></script><script src="j044.js"></script><script src="b047.js"></script><script src="j047.js"></script><script src="b046.js"></script><script src="j046.js"></script><script src="b045.js"></script><script src="j045.js"></script><script src="b038.js"></script><script src="j038.js"></script><script src="b145.js"></script><script src="j145.js"></script><script src="b048.js"></script><script src="j048.js"></script>
+<script src="sound.js"></script><script src="life.js"></script><script src="avia.js"></script><script src="room.js"></script><script src="engine.js"></script><script src="b052.js"></script><script src="j052.js"></script><script src="kit.js"></script><script src="b091.js"></script><script src="b093.js"></script><script src="b141.js"></script><script src="b075.js"></script><script src="j075.js"></script><script src="b095.js"></script><script src="j095.js"></script><script src="b044.js"></script><script src="j044.js"></script><script src="b047.js"></script><script src="j047.js"></script><script src="b046.js"></script><script src="j046.js"></script><script src="b045.js"></script><script src="j045.js"></script><script src="b038.js"></script><script src="j038.js"></script><script src="b145.js"></script><script src="j145.js"></script><script src="b048.js"></script><script src="j048.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 {
@@ -154,7 +154,7 @@ try{const q=JSON.parse(localStorage.getItem('bagytsim1'));if(q)Object.assign(P,q
 const BD=[['Топырақ білгірі','Қада ұзындығын тап','M12 34h24M12 27h24M24 8v22M20 26l4 6 4-6'],['Көпір авторы','Көпірің сынақтан өтсін','M8 32h32M8 24c10-12 22-12 32 0M16 32v-13M24 32V15M32 32v-13'],['Сақ көз','Үш қауіпті жерді тап','M12 30h24M15 30v-5a9 9 0 0 1 18 0v5M24 16v-4'],['Мүлтіксіз есеп','Екі есепті де бірінші талпыныста шығар','M13 25l8 8 15-18'],['Іздемпаз','Сегіз сомынның бәрін жина','M24 11l11 6.5v13L24 37l-11-6.5v-13zM24 19.500a4.500 4.500 0 1 0 .01 0'],['Ақсудың досы','Көпірді ел игілігіне тапсыр','M12 36V13h20l-5 6 5 6H12'],['Алғашқы рейс','Әуежайда бір тапсырма орында','M10 28l28-10-6 14-8-4-4 6-2-8z'],['Аспан иесі','Он тапсырманың бәрін бітір','M24 10v28M8 26l16-8 16 8M17 37l7-4 7 4'],['Аңғар қорғаны','Тасбұлақтағы сегіз маманның бәріне көмектес','M8 32l10-16 7 10 5-7 10 13zM10 38h28'],['Шекара білгірі','Бесағаштағы дауды шеш','M12 14h24v20H12zM24 14v20'],['Жол иесі','Құрғақ порттағы жеті маманға көмектес','M9 30h30M12 30V20h12v10M26 30v-7h9v7'],['Зауыт тірегі','Сүт зауытын сақтап қал','M10 36V22l8 5v-5l8 5v-5l8 5v9z'],['Көше жаны','Жібек көшесіне адам қайтар','M12 34V20h24v14M10 20l4-7h20l4 7'],['Салқын ақыл','Дағдарыс күнінен аман өт','M10 34h28M14 34V22M22 34V16M30 34V25M36 34V13'],['Із кесуші','14 миллионның ізін тап','M20 30a9 9 0 1 1 .1 0M27 27l9 9'],['Адам тыңдаушы','Көлтабандағы зерттеуді бітір','M10 14h28v16H24l-8 7v-7h-6z'],['Халық бақылаушысы','Мектептің ақшасын тап','M24 10l14 7H10zM13 20v13M24 20v13M35 20v13M10 36h28'],['Команда құрушы','Жүз адамды орнына қой','M16 20a4 4 0 1 0 .1 0M32 20a4 4 0 1 0 .1 0M9 36c0-9 14-9 14 0M25 36c0-9 14-9 14 0'],['Жол бастаушы','Он екі туристі бес күн бойы бақытты қыл','M10 36l10-22 8 14 4-6 6 14zM20 14l4-6'],['Қонақжай','«Каспий» қонақүйінде бәріне көмектес','M10 36V14h4v12h20v10M14 22h8v4M34 26v-4h-10'],['Шекара ашушы','Алтай балын шетелге жеткіз','M24 9a15 15 0 1 0 .1 0M9 24h30M24 9c-9 9-9 21 0 30M24 9c9 9 9 21 0 30']];
 function save(){try{localStorage.setItem('bagytsim1',JSON.stringify(P))}catch(e){}stat()}
 function stat(){$('cn').textContent=$('cn2').textContent=P.coins;$('lv').textContent=(1+Math.floor(P.xp/100))+'-деңгей'}
-let snd;function beep(...n){try{snd=snd||new(window.AudioContext||webkitAudioContext)();n.forEach((f,i)=>{const o=snd.createOscillator(),g=snd.createGain(),t=snd.currentTime+i*.09;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.09,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(g).connect(snd.destination);o.start(t);o.stop(t+.17)})}catch(e){}}
+function beep(...n){SND.tone(n)}
 function badge(i){if(!P.bad.includes(i)){P.bad.push(i);P.xp+=20;return` «${BD[i][0]}» белгісін алдың!`}return''}
 function reward(role,e){const c=P.got.includes(role)?10:e?50:75;if(!P.got.includes(role))P.got.push(role);P.coins+=c;P.xp+=c;const b=badge(role);save();beep(520,660,880);toast(`+${c} тиын.${b}`)}
 
@@ -179,8 +179,8 @@ function person(p,x,z,shirt,o={}){
  B(g,0,.8,0,.78,.85,.44,shirt);
  if(o.vest){B(g,0,.95,0,.82,.12,.48,'#efe6c8');B(g,0,1.3,0,.82,.12,.48,'#efe6c8')}
  const h=G(g,0,1.68,0);u.h=h;B(h,0,0,0,.62,.6,.56,sk);
- for(const s of[-1,1])B(h,s*.15,.26,.285,.08,.12,.02,'#2a2520');
- B(h,0,.13,.285,.18,.04,.02,'#9b6146');
+ u.ey=[];u.br=[];u.co=[];for(const s of[-1,1]){u.ey.push(B(h,s*.15,.26,.285,.08,.12,.02,'#2a2520'));u.br.push(B(h,s*.15,.43,.285,.15,.034,.03,o.hair||'#2b211c'));u.co.push(B(h,s*.09,.14,.285,.045,.035,.02,'#9b6146'))}
+ u.mo=B(h,0,.13,.285,.18,.04,.02,'#9b6146');u.fem=!!o.long;u.col=shirt;u.look={shirt,...o};for(const m of[...u.ey,...u.br,...u.co,u.mo])m.castShadow=false;
  const hair=o.hair||'#2b211c';
  if(o.long){B(h,0,-.25,-.27,.66,.85,.14,hair)}
  B(h,0,.5,-.03,.67,.16,.6,hair);B(h,0,.1,-.27,.65,.5,.08,hair);
@@ -251,8 +251,8 @@ function targets(){const n=(o,b,f)=>[{x:o.position.x,z:o.position.z,b,f}];
  return [()=>n(boss,'Сөйлесу',intro),()=>drills.filter(d=>!d.ok).map(d=>({x:d.position.x,z:d.position.z,b:'Бұрғылау',f:()=>drill(d)})),()=>n(boss,'Көрсету',pileBox),()=>n(design,'Жобалау',()=>talk('Дәурен',['Мен конструктормын. Менің жұмысым — көпір құламайтындай есеп шығару.','Автобус балалармен бірге 12 тонна. Біз әрқашан қор қосамыз: 12 × 1,5 = 18 тонна. Бюджет — 100 млн теңге.'],bridgeBox)),()=>n(foreman,'Сөйлесу',()=>talk('Серік',['Көпір тұр, бірақ алаңда қауіп көп. Бірдеңе болса, жауап беретін — біз.','Алаңды айналып шық. Үш жерде ереже бұзылып тұр, өзің байқап, түзет. Бұл жолы көрсеткіш болмайды.'],()=>set(5))),()=>hz.filter(h=>!h.ok).map(h=>({x:h.x,z:h.z,b:h.b,f:()=>{h.ok=1;h.fix();done.push(1);toast(h.t);if(done.length==3){reward(2,0);set(6)}else hud()}})),()=>n(boss,'Тапсыру',finale)][step]()}
 function set(s){step=s;drills.forEach(d=>d.visible=s>=1&&s<3);hud()}
 let tt;function toast(t){$('toast').textContent=t;show('toast',1);clearTimeout(tt);tt=setTimeout(()=>show('toast',0),4200)}
-let lines=[],after;function talk(w,l,f){busy=true;$('who').textContent=w;lines=[...l];after=f;show('talk',1);say()}
-function say(){if(!lines.length){show('talk',0);busy=false;const f=after;after=null;f&&f();return}$('say').textContent=lines.shift();$('next').textContent=lines.length?'Әрі қарай':'Түсіндім';$('say').classList.remove('in');void $('say').offsetWidth;$('say').classList.add('in');$('next').focus({preventScroll:true})}
+let lines=[],after,nl=0;function talk(w,l,f){busy=true;$('who').textContent=w;lines=[...l];nl=l.length;after=f;if(mode=='game')LIFE.who({Әйгерім:boss,Дәурен:design,Серік:foreman}[w],w);show('talk',1);LIFE.talkOn(w);say()}
+function say(){if(LIFE.typing()){LIFE.stopType();return}if(!lines.length){show('talk',0);LIFE.talkOff();busy=false;const f=after;after=null;f&&f();return}LIFE.line(lines.shift());$('dots').innerHTML=Array.from({length:nl},(_,i)=>`<i class="${i<nl-lines.length?'y':''}"></i>`).join('');$('next').textContent=lines.length?'Әрі қарай':'Түсіндім';$('say').classList.remove('in');void $('say').offsetWidth;$('say').classList.add('in');$('next').focus({preventScroll:true})}
 $('next').onclick=say;
 const intro=()=>talk('Әйгерім',['Келгенің жақсы болды. Кеше түнде тасқын Ақсудағы ескі көпірді бұзып кетті.','Арғы бетте мектеп тұр. Қырық бала сабаққа жете алмай отыр. Жаңа көпірді сен саласың.','Алдымен жердің астында не бар екенін білейік. Жағада үш нүкте белгіледім, соларды бұрғыла.'],()=>set(1));
 function drill(d){busy=true;let n=0;const t=setInterval(()=>{d.rod.rotation.y+=.7;d.rod.position.y=1.4-Math.abs(Math.sin(n/6));if(++n>45){clearInterval(t);if(mode!='game')return;busy=false;d.ok=1;cores++;toast(['Бұл жерде жартас 6 метрден басталады.','Бұл жерде жартас 8 метрден басталады. Ең терең жері осы болуы мүмкін.','Бұл жерде жартас 7 метрден басталады.'][drills.indexOf(d)]);if(cores==3)set(2);else hud()}},30)}
@@ -297,7 +297,7 @@ function result(){
  $('re').onclick=lobby}
 function start(){mode='game';dress(1);vy=0;show('ava',0);nuts.forEach(n=>n.visible=!P.nuts.includes(n.i));busy=false;cine=null;step=0;cores=0;done=[];err=[0,0,0];pick={m:'wood',p:0};drills.forEach(d=>d.ok=0);hz.forEach(h=>{h.ok=0;h.un()});ruin();theBus.position.set(-44,0,0);theBus.rotation.set(0,0,0);theBus.visible=true;player.position.set(-29,0,2);player.rotation.y=Math.PI/2;yaw=-1.57;pitch=.42;
  show('lobby',0);show('hud',1);show('shade',0);scrollTo(0,0);document.body.style.overflow='hidden';set(0)}
-function lobby(){mode='lobby';show('ava',0);dress(0);player.position.set(-12,0,5);player.rotation.y=-.3;stat();nuts.forEach(n=>n.visible=false);cine=null;busy=false;hz.forEach(h=>h.fix());show('lobby',1);for(const i of['hud','talk','shade'])show(i,0);document.body.style.overflow='';drills.forEach(d=>d.visible=false);mark.visible=false;theBus.rotation.set(0,0,0);theBus.position.set(-13,0,0);span('steel',1)}
+function lobby(){mode='lobby';SND.place('home','birds water','lobby');LIFE.hide();document.body.classList.remove('cine');cam.fov=50;cam.updateProjectionMatrix();show('ava',0);dress(0);player.position.set(-12,0,5);player.rotation.y=-.3;stat();nuts.forEach(n=>n.visible=false);cine=null;busy=false;hz.forEach(h=>h.fix());show('lobby',1);for(const i of['hud','talk','shade'])show(i,0);document.body.style.overflow='';drills.forEach(d=>d.visible=false);mark.visible=false;theBus.rotation.set(0,0,0);theBus.position.set(-13,0,0);span('steel',1)}
 const OP=[['skin','Тері түсі',['#f0c8a0','#d9a87c','#b9835a','#8a5a3c']],['hs','Шаш',[['s','Қысқа'],['l','Ұзын']]],['hair','Шаш түсі',['#2b211c','#5b3b28','#a8743e','#c9a86a','#5a6b86']],['shirt','Киім',['#cf8a4a','#527886','#7d8a5c','#8a5f4c','#5d4f73','#d9cfb8']],['pants','Шалбар',['#39424e','#5a4a3c','#6c7678','#2f4a44']],['wear','Бас киім мен зат',[['','Жоқ'],['taq','Тақия',0],['cap','Кепка',0],['gls','Көзілдірік',40],['ear','Құлаққап',80],['bor','Тымақ',120],['crn','Тәж',300]]]];
 function avo(){$('avo').innerHTML=OP.map(([k,t,l])=>`<h3>${t}</h3><div class="sw">${l.map(v=>typeof v=='string'?`<button class="c" style="background:${v}" aria-label="${t} ${l.indexOf(v)+1}" data-k="${k}" data-v="${v}" aria-pressed="${P.av[k]==v}"></button>`:`<button data-k="${k}" data-v="${v[0]}" aria-pressed="${P.av[k]==v[0]}">${v[1]}${v[2]&&!P.own.includes(v[0])?`<small><i class="coin"></i>${v[2]}</small>`:''}</button>`).join('')}</div>`).join('')}
 $('avo').onclick=e=>{const b=e.target.closest('button');if(!b)return;const{k,v}=b.dataset;if(k=='wear'&&!P.own.includes(v)){const c=OP[5][2].find(q=>q[0]==v)[2];if(P.coins<c){flash(`Тағы ${c-P.coins} тиын керек. Тиынды ойын ойнап жинайсың.`);return}P.coins-=c;P.own.push(v);beep(660,880)}P.av[k]=v;save();dress(0);avo()};
@@ -306,7 +306,7 @@ $('bava').onclick=()=>{mode='ava';show('lobby',0);show('ava',1);document.body.st
 $('nick').oninput=()=>{P.nick=$('nick').value.trim()||'Ойыншы';save()};$('avok').onclick=lobby;
 $('bach').onclick=()=>{box(`<h2></h2><p>${1+Math.floor(P.xp/100)}-деңгей. Келесі деңгейге ${100-P.xp%100} ұпай қалды.</p><div class="bar"><i style="width:${P.xp%100}%;background:var(--acc)"></i></div><div class="bdg">${BD.map((b,i)=>`<div class="${P.bad.includes(i)?'':'off'}"><svg viewBox="0 0 48 48" fill="none" stroke="${P.bad.includes(i)?'#2a1a0a':'#b9c6c6'}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 2l19 11v22L24 46 5 35V13z" fill="${P.bad.includes(i)?'#e6b84f':'#3d5864'}" stroke="none"/><path d="${b[2]}"/></svg><span><b>${b[0]}</b>${b[1]}</span></div>`).join('')}</div><div class="row"><button class="go" id="cl">Жабу</button></div>`);$('box').querySelector('h2').textContent=P.nick;$('cl').onclick=shut;$('cl').focus({preventScroll:true})};
 $('play').onclick=start;$('exit').onclick=()=>{if(mode=='avia'&&AV.exit())return;lobby()};
-let AV=null;const WD={b067:()=>AVIA(SIM),...Object.fromEntries(WS.map(({k,d})=>[k,()=>WORLD(SIM,d)]))},WI={};function avia(w){AV=WI[w]||(WI[w]=WD[w]());show('lobby',0);show('hud',1);show('shade',0);show('ava',0);scrollTo(0,0);document.body.style.overflow='hidden';mode='avia';busy=false;stat();$('keys').textContent='WASD — жүру, Shift — жүгіру, Space — секіру, E — әрекет, тінтуірмен сүйреу — айналу';AV.start()}$('playa').onclick=()=>avia('b067');$('playb').onclick=()=>avia('b052');
+let AV=null;const WD={b067:()=>AVIA(SIM),...Object.fromEntries(WS.map(({k,d})=>[k,()=>WORLD(SIM,d)]))},WI={};function avia(w){AV=WI[w]||(WI[w]=WD[w]());show('lobby',0);show('hud',1);show('shade',0);show('ava',0);scrollTo(0,0);document.body.style.overflow='hidden';mode='avia';busy=false;stat();if(AV.RM)AV.RM.hub=0;const hb=({b067:['tech','wind traffic','b067'],b052:['nature','wind water birds','b052'],b091:['steppe','birds wind','b091'],b093:['sea','sea gulls crowd','b093'],b141:['solemn','traffic crowd','b141'],b095:['build','train traffic','b095'],b075:['steppe','wind birds','b075'],b047:['lively','crowd traffic','b047'],b044:['build','machine birds','b044'],b145:['tense','wind birds','b145']}[w]||['office','traffic birds',w]);if(AV.RM)AV.RM.hub=hb;SND.place(...hb);$('keys').textContent='WASD — жүру, Shift — жүгіру, Space — секіру, E — әрекет, тінтуірмен сүйреу — айналу';AV.start()}$('playa').onclick=()=>avia('b067');$('playb').onclick=()=>avia('b052');
 
 /* ---------- басқару ---------- */
 const K={},code={KeyW:'u',ArrowUp:'u',KeyS:'d',ArrowDown:'d',KeyA:'l',ArrowLeft:'l',KeyD:'r',ArrowRight:'r'};let jx=0,jy=0,vy=0;const jump=()=>{if(!busy&&!cine&&player.position.y==0){vy=8.2;beep(300,420)}};$('jmp').onclick=()=>mode=='avia'?AV.jump():jump();
@@ -315,13 +315,14 @@ addEventListener('keyup',e=>{K.run=e.shiftKey;K[code[e.code]]=0});addEventListen
 function act(){if(near&&!busy){const f=near.f;near=null;show('act',0);f()}}$('act').onclick=()=>mode=='avia'?AV.act():act();
 const st=$('stick'),nub=st.firstElementChild;const jm=e=>{const r=st.getBoundingClientRect();let x=(e.clientX-r.left-62)/45,y=(e.clientY-r.top-62)/45;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}jx=x;jy=y;nub.style.transform=`translate(${x*37}px,${y*37}px)`};
 st.onpointerdown=e=>{st.setPointerCapture(e.pointerId);jm(e)};st.onpointermove=e=>{if(st.hasPointerCapture(e.pointerId))jm(e)};st.onpointerup=st.onpointercancel=()=>{jx=jy=0;nub.style.transform=''};
-const cv=$('cv');let drag;cv.onpointerdown=e=>{drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)};cv.onpointermove=e=>{if(!drag||mode!='game'&&mode!='avia')return;if(mode=='avia'){AV.drag(e.clientX-drag[0],e.clientY-drag[1]);drag=[e.clientX,e.clientY];return}yaw-=(e.clientX-drag[0])*.006;pitch=Math.min(1.1,Math.max(.15,pitch+(e.clientY-drag[1])*.004));drag=[e.clientX,e.clientY]};cv.onpointerup=cv.onpointercancel=()=>drag=null;
+const cv=$('cv');let drag;cv.onpointerdown=e=>{if(mode!='lobby'&&LIFE.down(e)){cv.setPointerCapture(e.pointerId);return}drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)};cv.onpointermove=e=>{if(LIFE.move(e))return;if(drag)LIFE.dragged(Math.abs(e.clientX-drag[0])+Math.abs(e.clientY-drag[1]));if(!drag||mode!='game'&&mode!='avia')return;if(mode=='avia'){AV.drag(e.clientX-drag[0],e.clientY-drag[1]);drag=[e.clientX,e.clientY];return}yaw-=(e.clientX-drag[0])*.006;pitch=Math.min(1.1,Math.max(.15,pitch+(e.clientY-drag[1])*.004));drag=[e.clientX,e.clientY]};cv.onpointerup=cv.onpointercancel=e=>{if(mode!='lobby')LIFE.upp(e);drag=null};
 
 /* ---------- кадр ---------- */
 const V=new T.Vector3(),look=new T.Vector3(0,1,0);let last=0,time=0;
-function walk(p,on,t){const u=p.userData;u.k=(u.k||0)+(Math.min(1.4,+on)-(u.k||0))*.16;const s=Math.sin(t*11)*.68*u.k,b=Math.sin(t*2)*.035;u.l1.rotation.x=s;u.l2.rotation.x=-s;u.a1.rotation.x=-s*.9+b;u.a2.rotation.x=s*.9-b;u.a1.rotation.z=-.05;u.a2.rotation.z=.05;u.h.position.y=1.68+Math.abs(Math.cos(t*11))*.05*u.k+b*.3}
-function idle(p,t,me,dt){const u=p.userData;if(u.b==null)u.b=p.rotation.y;const dx=me.x-p.position.x,dz=me.z-p.position.z,d=Math.hypot(dx,dz),n=d<12&&d>.5,k=1-Math.exp(-dt*5);let a=(n?Math.atan2(dx,dz):u.b)-p.rotation.y;a=Math.atan2(Math.sin(a),Math.cos(a));p.rotation.y+=a*k;const w=n&&d>4.5?1:0;u.w=(u.w||0)+(w-(u.w||0))*k;const b=Math.sin(t*2)*.04;u.a1.rotation.x=b;u.a2.rotation.x=-2.7*u.w-b;u.a2.rotation.z=Math.sin(t*7)*.35*u.w;u.h.rotation.y=n?0:Math.sin(t*.6)*.25;u.h.position.y=1.68+b*.35}
-function camTo(x,y,z,lx,ly,lz,k){V.set(x,y,z);cam.position.lerp(V,k);V.set(lx,ly,lz);look.lerp(V,k);cam.lookAt(look)}
+function walk(p,on,t){const u=p.userData;u.k=(u.k||0)+(Math.min(1.4,+on)-(u.k||0))*.16;const s=Math.sin(t*11)*.68*u.k,b=Math.sin(t*2)*.035;u.l1.rotation.x=s;u.l2.rotation.x=-s;u.a1.rotation.x=-s*.9+b;u.a2.rotation.x=s*.9-b;u.a1.rotation.z=-.05;u.a2.rotation.z=.05;u.h.position.y=1.68+Math.abs(Math.cos(t*11))*.05*u.k+b*.3;u.h.rotation.y=0;LIFE.live(p)}
+function idle(p,t,me,dt){const u=p.userData;if(u.b==null)u.b=p.rotation.y;const dx=me.x-p.position.x,dz=me.z-p.position.z,d=Math.hypot(dx,dz),n=d<12&&d>.5,k=1-Math.exp(-dt*5);let a=(n?Math.atan2(dx,dz):u.b)-p.rotation.y;a=Math.atan2(Math.sin(a),Math.cos(a));p.rotation.y+=a*k;const w=n&&d>4.5?1:0;u.w=(u.w||0)+(w-(u.w||0))*k;const b=Math.sin(t*2)*.04;u.a1.rotation.x=b;u.a2.rotation.x=-2.7*u.w-b;u.a2.rotation.z=Math.sin(t*7)*.35*u.w;u.h.rotation.y=n?0:Math.sin(t*.6)*.25;u.h.position.y=1.68+b*.35;u.a1.rotation.z=-.05;u.l1.rotation.x=u.l2.rotation.x=0;LIFE.live(p)}
+function camTo(x,y,z,lx,ly,lz,k){if(LIFE.talkCam(k))return;camRaw(x,y,z,lx,ly,lz,k)}
+function camRaw(x,y,z,lx,ly,lz,k){V.set(x,y,z);cam.position.lerp(V,k);V.set(lx,ly,lz);look.lerp(V,k);cam.lookAt(look)}
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function tick(dt){time+=dt;const t=time,k=1-Math.exp(-dt*6);
  water.foam.forEach((f,i)=>{f.position.z+=dt*(1+i%3*.4);if(f.position.z>45)f.position.z=-45});
@@ -333,12 +334,12 @@ function tick(dt){time+=dt;const t=time,k=1-Math.exp(-dt*6);
  let m=0;
  if(player.position.y>0||vy){vy-=21*dt;player.position.y=Math.max(0,player.position.y+vy*dt);if(!player.position.y)vy=0}
  for(const n of nuts)if(n.visible){n.rotation.y=t*2;const q=player.position;if(Math.hypot(n.position.x-q.x,n.position.z-q.z)<1.1&&Math.abs(q.y+1.1-n.position.y)<1.15){n.visible=false;P.nuts.push(n.i);P.coins+=5;P.xp+=5;const b=P.nuts.length==8?badge(4):'';save();beep(780,1040);toast(`Алтын сомын: ${P.nuts.length}/8. +5 тиын.${b}`)}}
- if(!cine){let x=(K.r?1:0)-(K.l?1:0)+jx,y=(K.d?1:0)-(K.u?1:0)+jy;const l=Math.hypot(x,y);
+ if(!cine){let x=(K.r?1:0)-(K.l?1:0)+SIM.joy()[0],y=(K.d?1:0)-(K.u?1:0)+SIM.joy()[1];const l=Math.hypot(x,y);
   if(!busy&&l>.12){m=1;const s=(K.run?10:6.2)*dt*Math.min(1,l)/l,c=Math.cos(yaw),n=Math.sin(yaw),dx=(x*c+y*n)*s,dz=(y*c-x*n)*s,p=player.position;p.x+=dx;p.z+=dz;
    for(const[a,b,r]of solids){const q=p.x-a,w=p.z-b,d=Math.hypot(q,w),R=r+.45;if(d<R&&d>0){p.x=a+q/d*R;p.z=b+w/d*R}}
    p.x=Math.max(-46,Math.min(-8.9,p.x));p.z=Math.max(-26,Math.min(26,p.z));
    let da=Math.atan2(dx,dz)-player.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));player.rotation.y+=da*Math.min(1,dt*12)}
-  const p=player.position,pt=innerWidth<innerHeight,R=pt?12:9.5;camTo(p.x+Math.sin(yaw)*Math.cos(pitch)*R,1.5+Math.sin(pitch)*R,p.z+Math.cos(yaw)*Math.cos(pitch)*R,p.x,1.7,p.z,k*1.4>1?1:k*1.4);
+  const p=player.position,pt=innerWidth<innerHeight,R=pt?12:9.5;LIFE.follow(player,yaw,pitch,R,Math.min(1,k*1.4))||camTo(p.x,3,p.z,p.x,1.7,p.z,k);
   const ts=targets();near=null;let best=1e9,bt;for(const q of ts){const d=Math.hypot(q.x-p.x,q.z-p.z);if(d<best){best=d;bt=q}}
   if(best<3.1&&!busy)near=bt;show('act',!!near);if(near&&$('act').textContent!=near.b)$('act').textContent=near.b;
   mark.visible=!!bt&&step!=5&&!busy;if(bt)mark.position.set(bt.x,3.7+Math.sin(t*4)*.18,bt.z);mark.rotation.y=t*2;
@@ -351,7 +352,7 @@ function tick(dt){time+=dt;const t=time,k=1-Math.exp(-dt*6);
    if(c.k=='x')theBus.position.x=18}}
  walk(player,m,t)}
 function size(){const w=innerWidth,h=innerHeight;ren.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?62:50;cam.updateProjectionMatrix()}
-function loop(n){requestAnimationFrame(loop);if(mode=='lobby'&&scrollY>innerHeight)return;const dt=Math.min(.05,(n-last)/1000||0);last=n;if(mode=='avia'){AV.tick(dt);ren.render(AV.scene,cam);return}tick(dt);ren.render(scene,cam)}
+function loop(n){requestAnimationFrame(loop);if(mode=='lobby'&&scrollY>innerHeight)return;const dt=Math.min(.05,(n-last)/1000||0);last=n;LIFE.tick(dt,mode=='avia'?AV:mode=='game'?{me:player,act,jump,drag:(x,y)=>{yaw-=x*.006;pitch=Math.min(1.1,Math.max(.15,pitch+y*.004))}}:null);if(mode=='avia'){AV.tick(dt);ren.render(AV.scene,cam);return}tick(dt);ren.render(scene,cam)}
 
 /* ---------- каталог ---------- */
 const D=[
@@ -519,10 +520,10 @@ $('chips').onclick=e=>{if(e.target.tagName=='BUTTON'){cat=e.target.textContent;c
 $('cards').onclick=e=>{const b=e.target.closest('.card');if(!b)return;const g=GAMES[b.dataset.i];if(g.w)return avia(g.w);if(g.on)return start();
  box(`<h2>${g.g}</h2><p>${g.t}</p><img alt="" src="${g.img||''}" style="width:100%;border-radius:14px;display:block;margin-bottom:14px;max-height:300px;object-fit:cover"><p style="color:var(--ink)">${g.s}</p><p style="margin-bottom:4px">Ойыншы көретін рөлдер:</p><ul>${g.r.map(x=>`<li>${x}</li>`).join('')}</ul><div class="row"><button class="go" id="cl">Жабу</button></div>`);$('cl').onclick=shut;$('cl').focus({preventScroll:true})};
 $('shade').onclick=e=>{if(e.target==$('shade')&&mode=='lobby')shut()};
-const SIM=window.SIM={$,show,B,G,person,house,tree,light,P,save,beep,badge,K,walk,idle,camTo,cam:null,toast,talk,joy:()=>[jx,jy],get busy(){return busy},get mode(){return mode}};
+const SIM=window.SIM={$,show,B,G,person,house,tree,light,P,save,beep,badge,K,walk,idle,camTo,cam:null,toast,talk,joy:()=>LIFE.joy([jx,jy]),camRaw,get busy(){return busy},get mode(){return mode}};
 cards();
 try{ren=new T.WebGLRenderer({canvas:cv,antialias:true});ren.setPixelRatio(Math.min(devicePixelRatio,1.75));ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;
- build();SIM.cam=cam;size();addEventListener('resize',size);lobby();requestAnimationFrame(loop);setTimeout(()=>{thumbs();cards()},60);
+ build();SIM.cam=cam;LIFE.init(SIM,cam);size();addEventListener('resize',size);lobby();requestAnimationFrame(loop);setTimeout(()=>{thumbs();cards()},60);
  if(location.pathname.includes('/sim/'))document.querySelector('.bar0 a').href='../';
  const openHash=()=>{const k=location.hash.slice(1).toLowerCase();if(!k)return;history.replaceState(null,'',location.pathname);if(k=='b074')$('play').click();else if(WD[k])avia(k)};openHash();addEventListener('hashchange',openHash);
  window.simRender=()=>ren.render(AV.scene,cam);window.sim={get AV(){return AV},get cam(){return cam},K,get player(){return player},P,jump,nuts,set,tick,get s(){return{step,busy,mode,err}},act};
