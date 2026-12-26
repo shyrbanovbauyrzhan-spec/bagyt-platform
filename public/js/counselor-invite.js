@@ -6,17 +6,19 @@ import { isClean } from './clean.js?v=39';
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const inviteLink = (slug) => `${location.origin}${location.pathname}#/k/${slug}`;
 
+const invitation = (url) => tr([`Сәлеметсіз бе! «Бағыт» платформасына профориентолог болып мына сілтемемен тіркелесіз: ${url}`, `Здравствуйте! Зарегистрируйтесь на платформе «Бағыт» как профориентолог по ссылке: ${url}`, `Hello! Join Бағыт as a career counsellor by this link: ${url}`]);
+
 export async function counselorList(place, site) {
   const { sb, toast, fail, here } = site;
   const load = () => site.allRows(() => sb.rpc('admin_counselors'));
   let rows = await load();
   if (!here()) return;
-  place.innerHTML = `<div class="qc-list"></div>
-    <section class="surface pad"><h2>${tr(['Жаңа профориентолог шақыру', 'Пригласить профориентолога', 'Invite a counsellor'])}</h2>
-      <p class="muted">${tr(['Сілтемені жібересіз. Адам атын жазады да, бірден профориентолог болып кіреді. Бір сілтеме бір адамға арналған.', 'Отправляете ссылку. Человек пишет имя и сразу входит как профориентолог. Одна ссылка для одного человека.', 'You send a link. The person writes a name and is a counsellor at once. One link is for one person.'])}</p>
-      <form class="form"><div class="qc-pair"><label>${tr(['Кімге (өзіңізге белгі, міндетті емес)', 'Кому (для себя, необязательно)', 'For whom (for yourself, optional)'])}<input name="note" maxlength="120" autocomplete="off"></label>
+  place.innerHTML = `<section class="surface pad qc-give"><h2>${tr(['Профориентолог шақыру', 'Пригласить профориентолога', 'Invite a counsellor'])}</h2>
+      <p class="muted">${tr(['Сілтемені жібересіз, адам атын жазып, өзі тіркеледі. Содан кейін оқушыларын өз бетінен шақыра береді. Бір сілтеме бір адамға арналған.', 'Отправляете ссылку, человек пишет имя и сам регистрируется. Дальше он приглашает учеников со своей страницы. Одна ссылка для одного человека.', 'You send a link, the person writes a name and joins. Then they invite students from their own page. One link is for one person.'])}</p>
+      <form class="form"><div class="qc-pair"><label>${tr(['Кімге: аты-жөні (міндетті емес)', 'Кому: имя и фамилия (необязательно)', 'For whom: a name (optional)'])}<input name="note" maxlength="120" autocomplete="off"></label>
         <label>${tr(['Оқушыларына неше промокод бірге берілсін', 'Сколько промокодов дать сразу', 'How many codes to give with it'])}<input name="n" type="number" min="0" max="500" value="10" required></label></div>
-        <button class="btn primary">${tr(['Шақыру сілтемесін жасау', 'Создать приглашение', 'Create an invitation'])}</button></form><div class="qc-fresh" role="status"></div></section>`;
+        <button class="btn primary">${tr(['Шақыру сілтемесін жасау', 'Создать приглашение', 'Create an invitation'])}</button></form><div class="qc-fresh" role="status"></div></section>
+    <div class="qc-list"></div>`;
   const form = place.querySelector('form'), list = place.querySelector('.qc-list'), fresh = place.querySelector('.qc-fresh');
   const copy = async (text) => { try { await navigator.clipboard.writeText(text); toast(t('copied')); } catch { toast(text); } };
   const reload = async () => { const latest = await load(); if (here()) { rows = latest; draw(); } };
@@ -30,13 +32,13 @@ export async function counselorList(place, site) {
     const people = rows.filter((r) => r.id && !r.switched_off), off = rows.filter((r) => r.switched_off), waiting = rows.filter((r) => !r.id);
     const name = (r) => esc([r.first_name, r.last_name].filter(Boolean).join(' ') || r.nickname);
     const login = (r) => (r.login_code ? `<button type="button" class="btn small ghost" data-copy="${esc(r.login_code)}">${tr(['Кіру коды', 'Код входа', 'Sign-in code'])}</button>` : '');
-    list.innerHTML = `<section class="surface pad"><h2>${tr(['Қай профориентологқа?', 'Какому профориентологу?', 'To which counsellor?'])}</h2>
+    list.innerHTML = `<section class="surface pad"><h2>${tr(['Профориентологтар', 'Профориентологи', 'Counsellors'])}</h2>
       ${people.length ? `<ul class="list qc-people">${people.map((r) => `<li class="wrap"><a href="#/admin/counselor/${r.id}"><b>${name(r)}</b> <span class="muted">${esc([r.nickname && '@' + r.nickname, r.school, r.note].filter(Boolean).join(' · '))}<br>
           ${tr(['берілген промокод', 'выдано промокодов', 'codes given'])}: ${r.given}, ${tr(['ашылғаны', 'открыто', 'opened'])}: ${r.opened}</span></a>
         <span class="qc-do"><a class="btn small primary" href="#/admin/counselor/${r.id}">${tr(['Промокод беру', 'Выдать промокоды', 'Give codes'])}</a>${login(r)}
-          <button type="button" class="btn small ghost" data-off="${r.id}">${tr(['Өшіріп қою', 'Отключить', 'Switch off'])}</button></span></li>`).join('')}</ul>` : `<p class="muted">${tr(['Әзірге профориентолог жоқ. Төменнен шақырыңыз.', 'Профориентологов пока нет. Пригласите ниже.', 'No counsellors yet. Invite one below.'])}</p>`}
+          <button type="button" class="btn small ghost" data-off="${r.id}">${tr(['Өшіріп қою', 'Отключить', 'Switch off'])}</button></span></li>`).join('')}</ul>` : `<p class="muted">${tr(['Әзірге профориентолог жоқ. Жоғарыдан шақырыңыз.', 'Профориентологов пока нет. Пригласите выше.', 'No counsellors yet. Invite one above.'])}</p>`}
       ${waiting.length ? `<h3>${tr(['Шақырылғандар, әлі кірмеген', 'Приглашены, ещё не вошли', 'Invited, not in yet'])}</h3><ul class="list">${waiting.map((r) => `<li class="wrap"><span><b>${esc(r.note || site.fmtDate(r.created_at))}</b></span>
-        <span class="qc-do"><button type="button" class="btn small primary" data-copy="${inviteLink(r.slug)}">${tr(['Сілтемені көшіру', 'Скопировать ссылку', 'Copy the link'])}</button><button type="button" class="btn small danger" data-cancel="${r.slug}">${tr(['Қайтарып алу', 'Отозвать', 'Take back'])}</button></span></li>`).join('')}</ul>` : ''}
+        <span class="qc-do"><button type="button" class="btn small primary" data-copy="${inviteLink(r.slug)}">${tr(['Сілтемені көшіру', 'Скопировать ссылку', 'Copy the link'])}</button><a class="btn small" target="_blank" rel="noopener" href="${esc('https://wa.me/?text=' + encodeURIComponent(invitation(inviteLink(r.slug))))}">WhatsApp</a><button type="button" class="btn small danger" data-cancel="${r.slug}">${tr(['Қайтарып алу', 'Отозвать', 'Take back'])}</button></span></li>`).join('')}</ul>` : ''}
       ${off.length ? `<h3>${tr(['Өшірулі тұрғандар', 'Отключены', 'Switched off'])}</h3><ul class="list">${off.map((r) => `<li class="wrap"><span><b>${name(r)}</b></span><span class="qc-do"><button type="button" class="btn small" data-on="${r.id}">${tr(['Қайта қосу', 'Включить', 'Switch on'])}</button></span></li>`).join('')}</ul>` : ''}</section>`;
     list.querySelectorAll('[data-copy]').forEach((b) => (b.onclick = () => copy(b.dataset.copy)));
     list.querySelectorAll('[data-cancel]').forEach((b) => (b.onclick = () => run(b, sb.rpc('admin_cancel_invite', { p_slug: b.dataset.cancel }))));
@@ -59,10 +61,8 @@ export async function counselorList(place, site) {
       await reload();
       if (!here()) return;
       fresh.innerHTML = `<div class="qc-ready"><p><b>${tr(['Дайын. Мына сілтемені жіберіңіз:', 'Готово. Отправьте эту ссылку:', 'Ready. Send this link:'])}</b></p><input readonly value="${esc(url)}">
-        <div class="row"><button type="button" class="btn primary" data-do="copy">${tr(['Сілтемені көшіру', 'Скопировать ссылку', 'Copy the link'])}</button>${navigator.share ? `<button type="button" class="btn" data-do="share">${tr(['Жіберу', 'Отправить', 'Send'])}</button>` : ''}</div></div>`;
+        <div class="row"><button type="button" class="btn primary" data-do="copy">${tr(['Сілтемені көшіру', 'Скопировать ссылку', 'Copy the link'])}</button><a class="btn" target="_blank" rel="noopener" href="${esc('https://wa.me/?text=' + encodeURIComponent(invitation(url)))}">${tr(['WhatsApp арқылы жіберу', 'Отправить в WhatsApp', 'Send by WhatsApp'])}</a></div></div>`;
       fresh.querySelector('[data-do=copy]').onclick = () => copy(url);
-      const share = fresh.querySelector('[data-do=share]');
-      if (share) share.onclick = () => navigator.share({ text: tr([`Сәлеметсіз бе! «Бағыт» платформасына профориентолог болып мына сілтемемен кіресіз: ${url}`, `Здравствуйте! Войдите на платформу «Бағыт» как профориентолог по ссылке: ${url}`, `Hello! Join Бағыт as a career counsellor by this link: ${url}`]) }).catch(() => {});
     } catch (error) { fail(error); } finally { button.disabled = false; }
   };
 }
@@ -87,7 +87,7 @@ export async function counselorJoin(root, slug, site) {
     return;
   }
   root.innerHTML = `<section class="surface pad narrow"><h1>${tr(['Профориентолог болып кіру', 'Вход для профориентолога', 'Join as a career counsellor'])}</h1>
-    <p>${tr(['Аты-жөніңізді жазсаңыз болды. Оқушыларыңызға жіберетін промокодтар мен олардың нәтижелері бірден ашылады.', 'Достаточно написать имя. Сразу откроются промокоды для ваших учеников и их результаты.', 'Just write your name. The codes for your students and their results open at once.'])}</p>
+    <p>${tr(['Аты-жөніңізді жазсаңыз болды. Содан кейін оқушыларыңызды сілтемемен шақырып, нәтижелерін көресіз.', 'Достаточно написать имя. Дальше вы приглашаете учеников по ссылке и видите их результаты.', 'Just write your name. Then you invite your students by a link and see their results.'])}</p>
     <form class="form"><label>${tr(['Атыңыз', 'Имя', 'First name'])}<input name="first" required maxlength="40" autocomplete="given-name"></label>
       <label>${tr(['Тегіңіз', 'Фамилия', 'Surname'])}<input name="last" required maxlength="60" autocomplete="family-name"></label>
       <label>${tr(['Мектебіңіз не мекемеңіз (міндетті емес)', 'Школа или организация (необязательно)', 'School or organisation (optional)'])}<input name="school" maxlength="120"></label>

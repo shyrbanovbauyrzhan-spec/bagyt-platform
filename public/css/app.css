@@ -1447,3 +1447,9 @@ svg.story-emblem *{animation:none}
 .qc-mine{max-width:760px;margin:14px auto 24px;padding:0 16px;text-align:center;font-size:14px;color:#fff;text-shadow:0 1px 3px #0a1b3f}
 /* the five answers under statements A and B: whole words on the narrowest phone */
 @media(max-width:560px){.quest .q-rating.q-p5-options{gap:4px;margin-inline:-6px}.quest .q-rating.q-p5-options button{padding:7px 0;min-height:64px;border-radius:14px}.quest .q-rating.q-p5-options button span{font-size:clamp(10px,2.85vw,12px);letter-spacing:-.02em;line-height:1.2;overflow-wrap:normal;word-break:normal}}
+.qc-give{border:2px solid #f0d48f}.qc-pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.qc-pick label{position:relative;cursor:pointer;font-weight:400}.qc-pick input{position:absolute;opacity:0}.qc-pick span{display:grid;align-content:start;gap:2px;height:100%;padding:12px 14px;border:2px solid var(--edge);border-radius:14px;background:var(--panel)}
+.qc-pick b{font-size:1rem}.qc-pick small{color:var(--muted);font-size:14px}.qc-pick :checked+span{border-color:#1d65ae;background:#e8f1fe}.dark .qc-pick :checked+span{background:#1e3657}.qc-pick :focus-visible+span{outline:3px solid #f4c765;outline-offset:2px}
+.qc-sets{border:0;padding:0;margin:0;min-width:0}.qc-sets legend{padding:0;margin-bottom:6px;font-weight:700}.qc-sum{margin:8px 0 0}.qc-find{width:100%;margin-bottom:12px}:is(.list [data-find],.qc-find,.qc-tests,.qc-new,.qc-pair label,.group-of)[hidden]{display:none}
+#mine{width:100%;margin-block:10px}
+.qc-give,.own-code,.qc-self>section,.qc-list>section{margin-bottom:16px}.qc-do select{width:auto;max-width:170px}

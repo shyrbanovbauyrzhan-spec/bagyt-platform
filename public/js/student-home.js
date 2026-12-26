@@ -118,8 +118,8 @@ export function studentHome(root, { name, sessions, xp, role, access, tasks, goa
 
 /** The home page of counsellors and the admin: their own character at the top, then what they open most. */
 export function staffHome(root, { name, role }) {
-  const work = role === 'admin' ? [['#/admin/find', ['Оқушыны табу', 'Найти ученика', 'Find a student']], ['#/admin/links', ['Топтарға сілтеме', 'Ссылки для групп', 'Group links']], ['#/counselor', ['Кеңесші бөлімі', 'Раздел консультанта', 'Counsellor’s space']]]
-    : role === 'counselor' ? [['#/counselor/students', ['Оқушыларым', 'Мои ученики', 'My students']], ['#/counselor/tasks', ['Тапсырмалар', 'Задания', 'Tasks']]] : [['#/tests', ['Тесттер', 'Тесты', 'Tests']]];
+  const work = role === 'admin' ? [['#/admin', ['Промокод беру', 'Выдать промокод', 'Give codes']], ['#/admin/counselor', ['Профориентолог шақыру', 'Пригласить профориентолога', 'Invite a counsellor']], ['#/admin/find', ['Оқушыны табу', 'Найти ученика', 'Find a student']]]
+    : role === 'counselor' ? [['#/counselor/codes', ['Оқушыны шақыру', 'Пригласить ученика', 'Invite a student']], ['#/counselor/students', ['Оқушыларым', 'Мои ученики', 'My students']], ['#/counselor/tasks', ['Тапсырмалар', 'Задания', 'Tasks']]] : [['#/tests', ['Тесттер', 'Тесты', 'Tests']]];
   root.innerHTML = `<div class="sh sh-staff">
     <section class="sh-top burn">
       <div class="sh-pet"><p class="sh-say" aria-live="polite">${esc(tr([`Сәлем, ${name || ''}! Бүгін не істейміз?`, `Привет, ${name || ''}! Чем займёмся сегодня?`, `Hi, ${name || ''}! What shall we do today?`]))}</p>

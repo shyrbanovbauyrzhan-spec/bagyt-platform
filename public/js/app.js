@@ -187,7 +187,7 @@ async function studentRoad() {
 async function showStudentHome() {
   const { id, first_name: name } = state.me;
   const hash = location.hash;
-  const [road, { studentHome }] = await Promise.all([studentRoad(), import('./student-home.js?v=90')]);
+  const [road, { studentHome }] = await Promise.all([studentRoad(), import('./student-home.js?v=93')]);
   if (location.hash !== hash || state.me?.id !== id) return;
   studentHome(app(), { ...road, name, onLight: () => lightFlame(sb, id) });
 }
@@ -235,7 +235,7 @@ views.home = async () => {
     return showLanding();
   }
   if (countsDays()) return showStudentHome();
-  const { staffHome } = await import('./student-home.js?v=90');
+  const { staffHome } = await import('./student-home.js?v=93');
   if (onHome() && state.me) staffHome(app(), { name: state.me.first_name, role: state.me.role });
 };
 
@@ -428,7 +428,7 @@ views.q = async (code) => {
 views.k = async (slug) => {
   if (!sb) return;
   const hash = location.hash;
-  const { counselorJoin } = await import('./counselor-invite.js?v=89');
+  const { counselorJoin } = await import('./counselor-invite.js?v=93');
   if (hash === location.hash) await counselorJoin(app(), String(slug || ''), joinSite(hash));
 };
 views.b = async (batch) => {
@@ -1190,56 +1190,50 @@ views.counselor = async (sub, id) => {
   if (sub === 'student') return counselorStudent(id);
   if (sub === 'qabilet') return qabiletResult(id, true);
   const hash = location.hash;
-  const tab = sub || 'students';
-  const tabs = [['students', t('c_students')], ['codes', t('c_codes')], ['tasks', tr(['Тапсырмалар', 'Задания', 'Tasks'])], ['diary', t('c_diary')]];
+  const tab = sub || 'codes';
+  const tabs = [['codes', tr(['Оқушыны шақыру', 'Пригласить', 'Invite'])], ['students', tr(['Оқушыларым', 'Мои ученики', 'My students'])], ['tasks', tr(['Тапсырмалар', 'Задания', 'Tasks'])], ['diary', t('c_diary')]];
   const head = `<div class="page-head"><h1>${t('nav_counselor')}</h1></div>
     <nav class="tabs">${tabs.map(([k, l]) => `<a href="#/counselor/${k}" class="${k === tab ? 'active' : ''}">${l}</a>`).join('')}</nav>`;
 
   if (tab === 'students') {
-    let { data: inv } = await sb.from('invites').select('*').eq('counselor_id', me.id).eq('kind', 'student').eq('active', true).limit(1);
-    if (!inv?.length) ({ data: inv } = await sb.from('invites').insert({ counselor_id: me.id, kind: 'student' }).select());
-    const link = `${location.origin}${location.pathname}#/join/${inv?.[0]?.code || ''}`;
-    const [{ data: studs }, { data: groups }] = await Promise.all([
+    const [{ data: studs }, { data: groups }, codes] = await Promise.all([
       sb.from('profiles').select('*').eq('counselor_id', me.id).order('created_at', { ascending: false }),
-      sb.from('class_groups').select('*').eq('counselor_id', me.id).order('name')]);
+      sb.from('class_groups').select('*').eq('counselor_id', me.id).order('name'),
+      allRows(() => sb.rpc('counselor_code_list'))]);
+    const codeOf = Object.fromEntries(codes.filter((c) => c.person).map((c) => [c.person, c]));
     const ids = (studs || []).filter((s) => s.counselor_confirmed).map((s) => s.id);
     const sess = (await Promise.all(Array.from({ length: Math.ceil(ids.length / 100) }, (_, i) =>
       allRows(() => sb.from('test_sessions').select('user_id,test_key,status').in('user_id', ids.slice(i * 100, i * 100 + 100)).order('id'))))).flat();
     if (hash !== location.hash) return;
-    const doneCount = (uid) => MAIN_TESTS.filter((test) => (sess || []).some((s) => s.user_id === uid && s.test_key === test.key && s.status === 'completed')).length;
+    // Those who came by a code have the tests of that code, the others the main ones.
+    const testsOf = (uid) => codeOf[uid]?.tests || MAIN_TESTS.map((test) => test.key);
+    const doneCount = (uid) => testsOf(uid).filter((key) => (sess || []).some((s) => s.user_id === uid && s.test_key === key && s.status === 'completed')).length;
+    const resultOf = (uid) => (testsOf(uid).join() === 'qabilet' ? '#/counselor/qabilet/' : '#/consultation/') + uid;
+    const fullName = (s) => [s.first_name, s.last_name].filter(Boolean).map(esc).join(' ');
     const pending = (studs || []).filter((s) => !s.counselor_confirmed);
     const confirmed = (studs || []).filter((s) => s.counselor_confirmed);
     const byGroup = {};
     confirmed.forEach((s) => { (byGroup[s.class_group_id || ''] ||= []).push(s); });
     app().innerHTML = head + `
-    <section class="surface pad invite"><h2>${t('c_invite')}</h2><p class="muted">${t('c_invite_lead')}</p>
-      <div class="inline"><input readonly value="${esc(link)}" id="il"><button class="btn" id="cp">${t('copy')}</button></div></section>
     ${pending.length ? `<section class="surface pad"><h2>${t('c_pending')} · ${pending.length}</h2><ul class="list">${pending.map((s) => `
       <li><span>${displayName(s)} <span class="muted">${s.grade ? s.grade + ' · ' : ''}${esc(s.school || '')} · ${esc(s.city || '')}</span></span>
       <span><button class="btn small primary" data-ok="${s.id}">${t('c_confirm')}</button> <button class="btn small ghost" data-no="${s.id}">${t('c_reject')}</button></span></li>`).join('')}</ul></section>` : ''}
     <section class="surface pad"><div class="row between"><h2>${t('c_students')} · ${confirmed.length}</h2>
-      <form id="ng" class="inline"><input name="n" placeholder="${t('c_group_name')}" required maxlength="40"><button class="btn small">${t('c_new_group')}</button></form></div>
+      <form id="ng" class="inline wrap"><input name="n" placeholder="${t('c_group_name')}" required maxlength="40"><button class="btn small">${t('c_new_group')}</button></form></div>
+      ${confirmed.length ? `<input type="search" id="mine" autocomplete="off" placeholder="${tr(['Аты не промокоды бойынша іздеу', 'Поиск по имени или промокоду', 'Search by name or code'])}" aria-label="${tr(['Аты не промокоды бойынша іздеу', 'Поиск по имени или промокоду', 'Search by name or code'])}">` : ''}
       ${confirmed.length ? Object.entries(byGroup).map(([gid, list]) => `
-        <h3 class="group-h">${esc(groups?.find((g) => g.id === gid)?.name || t('c_no_group'))}</h3>
-        <table class="tbl"><thead><tr><th>${t('first_name')}</th><th>${t('grade')}</th><th>${t('school')}</th><th>${t('c_progress')}</th><th>${t('c_groups')}</th><th></th></tr></thead><tbody>
-        ${list.map((s) => `<tr><td>${displayName(s)}</td><td>${s.grade || '—'}</td><td>${esc(s.school || '—')}</td>
-          <td><div class="mini-bar"><i style="width:${Math.round(doneCount(s.id) / MAIN_TESTS.length * 100)}%"></i></div> ${doneCount(s.id)}/${MAIN_TESTS.length}</td>
-          <td><select data-g="${s.id}"><option value="">—</option>${(groups || []).map((g) => `<option value="${g.id}" ${g.id === s.class_group_id ? 'selected' : ''}>${esc(g.name)}</option>`).join('')}</select></td>
-          <td><a class="btn small" href="#/counselor/student/${s.id}">${t('open')}</a></td></tr>`).join('')}
-        </tbody></table>`).join('') : `<p class="muted">${t('nothing_yet')}</p>`}
+        <div class="group-of"><h3 class="group-h">${esc(groups?.find((g) => g.id === gid)?.name || t('c_no_group'))}</h3>
+        <ul class="list">${list.map((s) => `<li class="wrap" data-find="${esc([s.first_name, s.last_name, codeOf[s.id]?.code.replaceAll('-', '')].filter(Boolean).join(' ').toLowerCase())}">
+          <span><b>${fullName(s)}</b>${codeOf[s.id] ? ` <span class="qc-code">${codeOf[s.id].code}</span>` : ''}<br><span class="muted">${[s.grade && s.grade + tr(['-сынып', ' класс', ' grade']), s.school, `${doneCount(s.id)}/${testsOf(s.id).length} ${tr(['тест бітті', 'тестов пройдено', 'tests done'])}`].filter(Boolean).map(esc).join(' · ')}</span></span>
+          <span class="qc-do">${doneCount(s.id) ? `<a class="btn small primary" href="${resultOf(s.id)}">${tr(['Нәтижесін ашу', 'Открыть результат', 'Open the result'])}</a>` : ''}<a class="btn small ghost" href="#/counselor/student/${s.id}">${tr(['Толығырақ', 'Подробнее', 'Details'])}</a>
+          ${groups?.length ? `<select data-g="${s.id}" aria-label="${t('c_groups')}"><option value="">${t('c_no_group')}</option>${groups.map((g) => `<option value="${g.id}" ${g.id === s.class_group_id ? 'selected' : ''}>${esc(g.name)}</option>`).join('')}</select>` : ''}</span></li>`).join('')}
+        </ul></div>`).join('') + `<p class="muted" id="none" hidden>${tr(['Ондай оқушы табылмады.', 'Такого ученика нет.', 'No such student.'])}</p>` : `<p class="muted">${tr(['Әзірге оқушы жоқ.', 'Учеников пока нет.', 'No students yet.'])} <a class="link" href="#/counselor/codes">${tr(['Оқушыны шақыру', 'Пригласить', 'Invite students'])} →</a></p>`}
     </section>`;
-    $('#cp').onclick = async () => {
-      if (!inv?.[0]?.code) return fail(new Error(tr(['Сілтеме әлі дайын емес. Бетті қайта ашып көріңіз.', 'Ссылка для приглашения пока недоступна.', 'The invite link is not available yet.'])));
-      try {
-        await navigator.clipboard.writeText(link);
-        toast(t('copied'));
-      } catch {
-        const input = $('#il');
-        input.focus();
-        input.select();
-        input.setSelectionRange(0, input.value.length);
-        toast(tr(['Сілтеме белгіленді, көшіріп алыңыз.', 'Ссылка выделена. Скопируйте её.', 'The link is selected. Copy it to share.']));
-      }
+    if ($('#mine')) $('#mine').oninput = (e) => {
+      const words = e.target.value.toLowerCase().replaceAll('-', '').split(/\s+/).filter(Boolean);
+      app().querySelectorAll('[data-find]').forEach((row) => (row.hidden = !words.every((word) => row.dataset.find.includes(word))));
+      app().querySelectorAll('.group-of').forEach((group) => (group.hidden = !group.querySelector('[data-find]:not([hidden])')));
+      $('#none').hidden = !!app().querySelector('.group-of:not([hidden])');
     };
     app().querySelectorAll('[data-ok],[data-no]').forEach((b) => (b.onclick = async () => {
       const { error } = await sb.rpc('confirm_student', { p_student: b.dataset.ok || b.dataset.no, p_ok: !!b.dataset.ok });
@@ -1279,23 +1273,29 @@ views.counselor = async (sub, id) => {
   }
 
   if (tab === 'codes') {
-    const [{ codeFolders }, { data: reqs }] = await Promise.all([import('./code-folders.js?v=89'),
+    const [{ codeFolders }, { data: reqs }] = await Promise.all([import('./code-folders.js?v=93'),
       sb.from('promo_requests').select('*').eq('counselor_id', me.id).order('created_at', { ascending: false }).limit(10)]);
     if (hash !== location.hash) return;
     if (goTo === hash) goTo = undefined;
-    app().innerHTML = head + loginCode() + `<div id="cc"></div>
-    <section class="surface pad"><h2>${tr(['Тағы промокод керек пе?', 'Нужны ещё промокоды?', 'Need more codes?'])}</h2>
+    const own = loginCode(), keep = 'bagyt-login-kept', kept = preferences.getItem(keep) === me.id;
+    app().innerHTML = head + (kept ? '' : own) + `<div id="cc"></div>${kept ? own : ''}
+    ${me.role === 'admin' ? '' : `<section class="surface pad"><h2>${tr(['Тағы промокод керек пе?', 'Нужны ещё промокоды?', 'Need more codes?'])}</h2>
       <form id="rq" class="inline wrap"><select name="k" aria-label="${t('c_which_tests')}">${['tests', 'qabilet'].map((k) => `<option value="${k}">${t('kind_' + k)}</option>`).join('')}</select>
       <input name="q" type="number" min="1" max="500" value="10" aria-label="${t('c_qty')}"><input name="n" placeholder="${t('c_note')}" maxlength="200"><button class="btn">${t('c_send_request')}</button></form>
       ${reqs?.length ? `<ul class="list">${reqs.map((r) => `<li><span>${t('kind_' + r.kind)} × ${r.quantity}</span><span class="status ${r.status === 'approved' ? 'ok' : r.status === 'rejected' ? 'bad' : 'wait'}">${t('request_' + r.status)}</span></li>`).join('')}</ul>` : ''}
-    </section>`;
-    $('#rq').onsubmit = async (e) => {
+    </section>`}`;
+    // Once written down, the sign-in code moves below the work.
+    if (own && !kept) {
+      $('.own-code').insertAdjacentHTML('beforeend', `<button type="button" class="btn small">${tr(['Жазып алдым', 'Записано', 'Written down'])}</button>`);
+      $('.own-code button').onclick = (e) => { preferences.setItem(keep, me.id); e.target.remove(); $('#cc').after($('.own-code')); };
+    }
+    if ($('#rq')) $('#rq').onsubmit = async (e) => {
       e.preventDefault();
       const f = e.target;
       const { error } = await sb.from('promo_requests').insert({ counselor_id: me.id, kind: f.k.value, quantity: +f.q.value, note: f.n.value || null });
       error ? fail(error) : (toast(t('c_request_sent')), route());
     };
-    await codeFolders($('#cc'), { mode: 'counselor', owner: me.id, giving: false }, codesSite(hash));
+    await codeFolders($('#cc'), { mode: 'counselor', owner: me.id }, codesSite(hash));
   }
 
   if (tab === 'diary') {
@@ -1454,9 +1454,9 @@ async function allRows(query) {
 
 // The pages where codes are given are opened from the cards of the overview and lead back to it.
 const adminHead = (tab) => `<div class="page-head"><h1>${t('nav_admin')}</h1></div>
-  <nav class="tabs">${[['', tr(['Промокод беру', 'Выдать промокод', 'Give codes'])], ['find', tr(['Оқушыны іздеу', 'Найти ученика', 'Find a student'])]]
-    .map(([key, label]) => `<a href="#/admin${key && '/' + key}" class="${key === (tab === 'find' ? tab : '') ? 'active' : ''}">${label}</a>`).join('')}</nav>
-  ${tab && tab !== 'find' ? `<p><a class="link" href="#/admin${tab === 'counselor-one' ? '/counselor' : ''}">← ${t('back')}</a></p>` : ''}`;
+  <nav class="tabs">${[['', tr(['Промокод беру', 'Выдать промокод', 'Give codes'])], ['counselor', tr(['Профориентологтар', 'Профориентологи', 'Counsellors'])], ['find', tr(['Оқушыны іздеу', 'Найти ученика', 'Find a student'])]]
+    .map(([key, label]) => `<a href="#/admin${key && '/' + key}" class="${key === (tab === 'counselor-one' ? 'counselor' : ['find', 'counselor'].includes(tab) ? tab : '') ? 'active' : ''}">${label}</a>`).join('')}</nav>
+  ${tab && !['find', 'counselor'].includes(tab) ? `<p><a class="link" href="#/admin${tab === 'counselor-one' ? '/counselor' : ''}">← ${t('back')}</a></p>` : ''}`;
 
 // Search by name. Starts empty on purpose: the page may be on air.
 // ---------- deleting codes for good
@@ -1522,6 +1522,7 @@ async function askDeleteLink(place, link, done) {
   ], done);
 }
 
+// The code itself is a sign-in, so it is only copied, never shown: these lists may be on air.
 const studentRow = (s, i) => {
   const keys = s.tests || MAIN_TESTS.map((test) => test.key);
   const count = keys.filter((key) => s.done.includes(key)).length;
@@ -1529,14 +1530,15 @@ const studentRow = (s, i) => {
   return `<li class="wrap"><span><b>${esc([s.first_name, s.last_name].filter(Boolean).join(' '))}</b><br><span class="muted">${where}</span></span>
     <span class="status ${count === keys.length ? 'ok' : 'wait'}">${count}/${keys.length} ${tr(['тест бітті', 'тестов пройдено', 'tests done'])}</span>
     <span class="status ${s.live_ok ? 'ok' : 'bad'}">${s.live_ok ? tr(['Эфирге келіскен', 'Согласен на эфир', 'Agreed to go on air']) : tr(['Эфирге келіспеген', 'Нет согласия на эфир', 'No consent for air'])}</span>
-    <span><a class="btn small primary" href="#/consultation/${s.id}">${tr(['Нәтижесін ашу', 'Открыть результат', 'Open results'])}</a> <a class="btn small ghost" href="#/counselor/student/${s.id}">${tr(['Толығырақ', 'Подробнее', 'Details'])}</a>${typeof i === 'number' && s.code ? ' ' + deleteButton(`data-del="${i}"`) : ''}</span></li>`;
+    <span><a class="btn small primary" href="${keys.join() === 'qabilet' ? '#/admin/qabilet/' : '#/consultation/'}${s.id}">${tr(['Нәтижесін ашу', 'Открыть результат', 'Open results'])}</a> ${s.code && typeof i !== 'number' ? `<button type="button" class="btn small" data-enter="${esc(s.code)}">${tr(['Кіру сілтемесі', 'Ссылка для входа', 'Sign-in link'])}</button> ` : ''}<a class="btn small ghost" href="#/counselor/student/${s.id}">${tr(['Толығырақ', 'Подробнее', 'Details'])}</a>${typeof i === 'number' && s.code ? ' ' + deleteButton(`data-del="${i}"`) : ''}</span></li>`;
 };
 
 // Search by name. Starts empty on purpose: the page may be on air.
 function adminFind() {
   app().innerHTML = `${adminHead('find')}
-    <section class="surface pad"><h2>${tr(['Оқушының аты-жөнін жазыңыз', 'Введите имя ученика', 'Type the student’s name'])}</h2>
+    <section class="surface pad"><h2>${tr(['Аты-жөнін не промокодын жазыңыз', 'Введите имя или промокод', 'Type a name or a code'])}</h2>
       <form id="find" class="inline"><input name="q" type="search" autocomplete="off" required minlength="2" placeholder="${tr(['Аты, тегі немесе промокоды', 'Имя, фамилия или промокод', 'Name, surname or code'])}" style="flex:1"><button class="btn primary">${tr(['Іздеу', 'Найти', 'Search'])}</button></form>
+      <p class="muted">${tr(['Нәтижесін жоғалтқан адамнан аты мен промокодын сұраңыз. Тапқан соң нәтижесін өзіңіз ашасыз не оған кіру сілтемесін жібересіз.', 'Если человек потерял результат, спросите имя и промокод. Найдя его, откройте результат или отправьте ему ссылку для входа.', 'If somebody lost their result, ask for the name and the code. Then open the result or send them a link to sign in.'])}</p>
       <div id="found" role="status" style="margin-top:16px"></div></section>`;
   const form = $('#find'), box = $('#found');
   let timer, turn = 0;
@@ -1548,6 +1550,12 @@ function adminFind() {
     if (mine !== turn || !box.isConnected) return;
     if (error) return fail(error);
     if (!data.length) { box.innerHTML = `<p class="muted">${tr(['Ондай оқушы табылмады. Атын не тегін ғана жазып көріңіз.', 'Такого ученика нет. Попробуйте только имя или только фамилию.', 'No such student. Try only the first or last name.'])}</p>`; return; }
+    box.onclick = async (e) => {
+      const code = e.target.dataset?.enter;
+      if (!code) return;
+      const url = `${location.origin}${location.pathname}#/q/${code}`;
+      try { await navigator.clipboard.writeText(url); toast(t('copied')); } catch { toast(url); }
+    };
     box.innerHTML = `<ul class="list">${data.map((s) => studentRow(s)).join('')}</ul>
       ${data.length === 30 ? `<p class="muted">${tr(['Алғашқы 30 оқушы көрсетілді. Тегін қосып жазыңыз.', 'Показаны первые 30. Уточните фамилию.', 'The first 30 are shown. Add the surname.'])}</p>` : ''}`;
   };
@@ -1717,7 +1725,7 @@ async function adminDraw(slug) {
 const codesSite = (hash) => ({ sb, me: state.me, toast, fail, allRows, fmtDate, days: DAYS, refreshButton: refreshButton(), bindRefresh, deleteButton, askDelete, askDeleteCode, here: () => hash === location.hash });
 async function adminCodes(mode) {
   const hash = location.hash;
-  const { codeFolders } = await import('./code-folders.js?v=89');
+  const { codeFolders } = await import('./code-folders.js?v=93');
   if (hash !== location.hash) return;
   app().innerHTML = `${adminHead(mode)}<div id="cc"></div>`;
   await codeFolders($('#cc'), { mode }, codesSite(hash));
@@ -1725,7 +1733,7 @@ async function adminCodes(mode) {
 
 async function adminCounselors() {
   const hash = location.hash;
-  const { counselorList } = await import('./counselor-invite.js?v=89');
+  const { counselorList } = await import('./counselor-invite.js?v=93');
   if (hash !== location.hash) return;
   app().innerHTML = `${adminHead('counselor')}<div id="cc"></div>`;
   await counselorList($('#cc'), codesSite(hash));
@@ -1788,7 +1796,7 @@ views.admin = async (sub, id) => {
       const { error } = await sb.rpc('admin_move_student', { p_student: s.dataset.mv, p_counselor: s.value });
       error ? fail(error) : route();
     }));
-    const { codeFolders } = await import('./code-folders.js?v=89');
+    const { codeFolders } = await import('./code-folders.js?v=93');
     if (hash === location.hash) await codeFolders($('#cc'), { mode: 'counselor', owner: c.id }, codesSite(hash));
     return;
   }
@@ -1809,7 +1817,7 @@ views.admin = async (sub, id) => {
       <td><a class="btn small primary" href="#/admin/counselor/${c.id}">${tr(['Промокод беру', 'Промокоды', 'Codes'])}</a> <a class="btn small ghost" href="#/chat/${c.id}">${icon('chat', 16)}</a></td></tr>`).join('')}
   </tbody></table></section><div id="admin-pass-place" style="margin-block:16px"></div>`;
   adminPasswordForm($('#admin-pass-place'));
-  import('./code-folders.js?v=89').then(({ codesEntry }) => { const place = $('#qabilet-entry'); if (place) return codesEntry(place, { sb, allRows }); }).catch(console.warn);
+  import('./code-folders.js?v=93').then(({ codesEntry }) => { const place = $('#qabilet-entry'); if (place) return codesEntry(place, { sb, allRows }); }).catch(console.warn);
   app().querySelectorAll('[data-ap]').forEach((b) => (b.onclick = async () => {
     const r = reqs.find((x) => x.id === b.dataset.ap);
     const { error } = r.kind === 'grant' ? await sb.rpc('admin_issue_codes', { p_counselor: r.counselor_id, p_kind: r.kind, p_qty: r.quantity, p_request: r.id })
