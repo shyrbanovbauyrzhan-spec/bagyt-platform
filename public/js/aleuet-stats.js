@@ -1,6 +1,6 @@
 // BAĞYT · the numbers of the ÄLEUET test on its admin page: how many began and finished, and what they say about the test.
 import { tr } from './i18n.js?v=89';
-import { ASK, QUESTIONS } from './aleuet-feedback.js?v=175';
+import { ASK, QUESTIONS } from './aleuet-feedback.js?v=176';
 
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const share = (part, all) => (all ? Math.round((part / all) * 100) : 0);
