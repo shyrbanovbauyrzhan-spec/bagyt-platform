@@ -160,7 +160,7 @@ async function myAccess() {
 const views = {};
 
 async function showLanding() {
-  const { landing } = await import('./landing.js?v=175');
+  const { landing } = await import('./landing.js?v=176');
   if (!onHome() || state.me) return;
   document.body.classList.add('landing');
   landing(app(), { onLang: (code) => { setLang(code); route(); } });
@@ -1760,7 +1760,7 @@ async function adminCodes(mode) {
     // The numbers come beside the codes: if they fail, the codes still work. The refresh button renews both.
     const bind = site.bindRefresh;
     let renew;
-    import('./aleuet-stats.js?v=175').then(({ aleuetStats }) => aleuetStats($('#stats'), site)).then((again) => { renew = again; }).catch(console.warn);
+    import('./aleuet-stats.js?v=176').then(({ aleuetStats }) => aleuetStats($('#stats'), site)).then((again) => { renew = again; }).catch(console.warn);
     site.bindRefresh = (load) => bind(() => Promise.all([load(), renew?.().catch(console.warn)]));
   }
   await codeFolders($('#cc'), { mode }, site);
