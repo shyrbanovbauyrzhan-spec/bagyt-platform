@@ -159,7 +159,7 @@ async function myAccess() {
 const views = {};
 
 async function showLanding() {
-  const { landing } = await import('./landing.js?v=94');
+  const { landing } = await import('./landing.js?v=139');
   if (!onHome() || state.me) return;
   document.body.classList.add('landing');
   landing(app(), { onLang: (code) => { setLang(code); route(); } });
