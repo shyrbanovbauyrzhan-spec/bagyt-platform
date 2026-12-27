@@ -214,9 +214,24 @@ export async function saveReportPdf(report, { student, date, filename, cover = t
   const parasTall = (paras, size, gap = 1.8) => paras.reduce((sum, lines) => sum + tall(lines, size), 0) + gap * (paras.length - 1);
   function writeParas(paras, x, top, size, gap = 1.8) { for (const lines of paras) { write(lines, x, top, size); top += tall(lines, size) + gap; } }
 
+  /** The ÄLEUET portrait: one connected text that fills a page, in the largest letters that fit. */
+  function wholePortrait(block) {
+    if (y > TOP + 1) runningHead();
+    const usual = leading, inner = WIDTH - 16, room = BOTTOM - TOP;
+    const fit = size => { leading = 1.5; const paras = paragraph(block.paras, size, inner), head = wrap(block.heading, 19, inner, 'bold'), note = wrap(block.note || '', 9, inner); return { size, paras, head, note, free: room - 14 - tall(head, 19) - paras.reduce((sum, lines) => sum + tall(lines, size), 0) - (block.note ? tall(note, 9) : 0) }; };
+    let page; for (let size = 13; size >= 8.6; size -= 0.2) { page = fit(size); if (page.free >= page.paras.length * 3) break; }
+    const { size, paras, head, note } = page, gap = Math.min(page.free / paras.length, 6.5), height = room - page.free + gap * paras.length;
+    box(LEFT, y, WIDTH, height, topic.soft, 4); doc.setFillColor(topic.color); doc.roundedRect(LEFT, y, 2.2, height, 1.1, 1.1, 'F');
+    let top = y + 6; write(head, LEFT + 8, top, 19, topic.dark, 'bold'); top += tall(head, 19) + 2;
+    writeParas(paras, LEFT + 8, top, size, gap); top += paras.reduce((sum, lines) => sum + tall(lines, size) + gap, 0);
+    if (block.note) write(note, LEFT + 8, top, 9, GREY);
+    y += height; leading = usual;
+  }
+
   const draw = {
     /** Opening paragraphs on a soft field, then chapters with their titles in the side column. */
     portrait(block) {
+      if (block.whole) return wholePortrait(block);
       const paras = paragraph(block.paras, 11.2, WIDTH - 14), head = wrap(block.heading, 13.5, WIDTH - 14, 'bold'), parts = block.parts || [], lead = paras.length > 0;
       const chapter = part => ({ title: wrap(part.title, 10.6, SIDE - 4, 'bold'), text: paragraph([part.text].flat(), 10.8, WIDTH - SIDE) });
       const size = ({ title, text }) => Math.max(tall(title, 10.6), parasTall(text, 10.8, 1.2));
@@ -260,40 +275,41 @@ export async function saveReportPdf(report, { student, date, filename, cover = t
       });
       leading = usual; y += height + 3; write(note, LEFT, y, 10, GREY); y += tall(note, 10);
     },
-    /** One talent of ÄLEUET on a whole page, or on half a page. The largest letters that fit are used and the space left is shared between the parts. */
+    /** One talent of ÄLEUET on a whole page, or on half a page: what it is first, how it shows in the person last.
+     *  The largest letters that fit are used and the space left is shared between the parts. */
     talent(block) {
       const half = (BOTTOM - TOP - 8) / 2, room = block.half ? half : BOTTOM - TOP;
       if (block.half && block.slot) y = TOP + half + 8; else if (y > TOP + 1) runningHead();
-      const usual = leading, start = y, inner = WIDTH - (block.half ? 12 : 0), x = LEFT + (block.half ? 6 : 0), titleSize = block.half ? 15 : 20, mark = block.half ? 11 : 15;
-      const title = `${block.name}${block.gallup ? ` (${block.gallup})` : ''}`;
+      const usual = leading, start = y, inner = WIDTH - (block.half ? 12 : 0), x = LEFT + (block.half ? 6 : 0), titleSize = block.half ? 15 : 20, mark = block.half ? 11 : 15, pad = 5;
+      const title = `${block.name}${block.gallup ? ` (${block.gallup})` : ''}`, name = wrap(title, titleSize, inner - mark - 5, 'bold');
       const fit = size => {
         leading = block.half ? 1.38 : 1.46;
-        const parts = block.parts.map(part => ({ title: wrap(part.title, size - 0.4, SIDE - 4, 'bold'), text: wrap(part.text, size, inner - SIDE) })), lead = wrap(block.lead, size, inner), tag = block.tag ? wrap(block.tag, size + 1.6, inner - (block.half ? 0 : 10), 'bold') : [];
-        const plus = block.plus.items.map(item => wrap(item, size - 0.4, inner / 2 - 14)), rows = [0, 2].map(at => Math.max(...plus.slice(at, at + 2).map(lines => tall(lines, size - 0.4)), 0) + 1.6), heights = parts.map(part => Math.max(tall(part.title, size - 0.4), tall(part.text, size)));
-        const head = Math.max(wrap(title, titleSize, inner - mark - 5, 'bold').length * lineHeight(titleSize) + lineHeight(9.6), mark), tagTall = tag.length ? tall(tag, size + 1.6) + (block.half ? 0 : 6) : 0, box = 6 + lineHeight(size) + rows[0] + rows[1];
-        const used = head + tagTall + tall(lead, size) + heights.reduce((sum, value) => sum + value, 0) + box + (block.half ? 11 : 0);
-        return { size, parts, heights, lead, tag, tagTall, plus, rows, head, box, free: room - used, gaps: parts.length + 2 + (tag.length ? 1 : 0) };
+        const parts = block.parts.map(part => ({ title: wrap(part.title, size - 0.4, SIDE - 4, 'bold'), text: wrap(part.text, size, inner - SIDE) })), lead = paragraph(block.lead, size, inner);
+        const tag = block.tag ? wrap(block.tag, size + 1.6, inner - (block.half ? 0 : 10), 'bold') : [], own = wrap(block.own.text, size, inner - pad * 2);
+        const heights = parts.map(part => Math.max(tall(part.title, size - 0.4), tall(part.text, size)));
+        const head = Math.max(tall(name, titleSize) + lineHeight(9.6), mark), tagTall = tag.length ? tall(tag, size + 1.6) + (block.half ? 0 : 6) : 0, ownTall = pad * 2 + lineHeight(size + 1.6) + lineHeight(size - 1.6) + 1.6 + tall(own, size);
+        const used = head + tagTall + parasTall(lead, size, 2) + heights.reduce((sum, value) => sum + value, 0) + ownTall + (block.half ? 11 : 0);
+        return { size, parts, heights, lead, tag, tagTall, own, ownTall, head, free: room - used, gaps: parts.length + 2 + (tag.length ? 1 : 0) };
       };
       let page;
-      for (let size = block.half ? 11.6 : 12.6; size >= 8.6; size -= 0.2) { page = fit(size); if (page.free >= page.gaps * (block.half ? 2 : 3)) break; }
-      const { size, parts, heights, lead, tag, plus, rows } = page, gap = Math.max(1, Math.min(page.free / page.gaps, block.half ? 7 : 8));
+      for (let size = block.half ? 11.6 : 13.4; size >= 8.6; size -= 0.2) { page = fit(size); if (page.free >= page.gaps * (block.half ? 2 : 3)) break; }
+      const { size, parts, heights, lead, tag, own } = page, gap = Math.max(1, Math.min(page.free / page.gaps, block.half ? 7 : 11));
       if (block.half) { outline(LEFT, y, WIDTH, half, mix(block.color, 0.5), '#ffffff', 4); doc.setFillColor(block.color); doc.roundedRect(LEFT, y, WIDTH, 2, 1, 1, 'F'); y += 6; }
-      const name = wrap(title, titleSize, inner - mark - 5, 'bold');
       badge(block.rank, x, y + (page.head - mark) / 2, block.dark, mark);
       write(name, x + mark + 5, y - 0.4, titleSize, block.dark, 'bold'); write([block.group], x + mark + 5, y + tall(name, titleSize), 9.6, GREY); y += page.head + gap;
       if (tag.length) {
         if (!block.half) box(x, y, inner, page.tagTall, mix(block.color, 0.14), 3);
         write(tag, x + (block.half ? 0 : 5), y + (block.half ? 0 : 3), size + 1.6, block.dark, 'bold'); y += page.tagTall + gap;
       }
-      write(lead, x, y, size); y += tall(lead, size) + gap;
+      writeParas(lead, x, y, size, 2); y += parasTall(lead, size, 2) + gap;
       parts.forEach((part, index) => {
         doc.setDrawColor(mix(block.color, 0.35)); doc.setLineWidth(0.25); doc.line(x, y - gap / 2, x + inner, y - gap / 2);
         write(part.title, x, y, size - 0.4, block.dark, 'bold'); write(part.text, x + SIDE, y, size); y += heights[index] + gap;
       });
-      box(x, y, inner, page.box, GOOD_SOFT, 3); write([block.plus.heading], x + 5, y + 2.6, size, GOOD, 'bold');
-      let top = y + 3.4 + lineHeight(size);
-      plus.forEach((lines, index) => { const left = x + 5 + (index % 2) * inner / 2; tick(left, top + 0.2, true); write(lines, left + 6, top, size - 0.4); if (index % 2) top += rows[(index - 1) / 2]; });
-      y = block.half ? start + half : y + page.box; leading = usual;
+      box(x, y, inner, page.ownTall, mix(block.color, 0.12), 3); doc.setFillColor(block.color); doc.roundedRect(x, y, 2, page.ownTall, 1, 1, 'F');
+      let top = y + pad - 0.6; write([block.own.title], x + pad, top, size + 1.6, block.dark, 'bold'); top += lineHeight(size + 1.6);
+      write([block.own.word], x + pad, top, size - 1.6, GREY, 'bold'); top += lineHeight(size - 1.6) + 1.6; write(own, x + pad, top, size);
+      y = block.half ? start + half : y + page.ownTall; leading = usual;
     },
     /** One ҰБТ direction: why it is close, which subjects it needs, which suggested professions belong to it. */
     direction(block) {
@@ -523,7 +539,7 @@ export async function saveReportPdf(report, { student, date, filename, cover = t
     const start = y, right = x + side + 6, beside = inner - side - 6, dark = blend(block.color, '#000000', 0.62), names = 50, texts = inner - names - 9;
     const fit = size => {
       leading = 1.26;
-      const why = wrap(block.why, size + 0.4, beside), title = wrap(block.title, 15, beside - 12, 'bold'), unt = block.unt ? wrap(block.unt, 8.6, beside - 12) : [];
+      const why = wrap([block.why, block.hard].filter(Boolean).join(' '), size + 0.4, beside), title = wrap(block.title, 15, beside - 12, 'bold'), unt = block.unt ? wrap(block.unt, 8.6, beside - 12) : [];
       const rows = block.paths.map(path => { const name = wrap(path.name, size, names, 'bold'), text = wrap(path.text, size, texts), need = wrap(path.need, size - 1, texts), left = tall(name, size) + (path.mark ? lineHeight(8) + 1.8 : 0), height = Math.max(left, tall(text, size) + tall(need, size - 1)); return { ...path, name, text, need, height }; });
       const head = Math.max(side * 0.7, tall(title, 15) + lineHeight(9) + tall(unt, 8.6) + 2 + tall(why, size + 0.4) + 8.6);
       return { size, why, title, unt, rows, head, free: half - 11 - head - 8 - rows.reduce((sum, row) => sum + row.height, 0) };
