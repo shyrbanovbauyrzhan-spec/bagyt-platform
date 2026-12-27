@@ -1,7 +1,7 @@
 // BAĞYT · the ÄLEUET result: a map of 34 talents in four groups, a page for each of the first ten, half a page for the others,
 // a psychological portrait, the profession directions and the professions. The texts of the talents are in tests/qab_book_*.js.
 import { getLang } from '../i18n.js?v=89';
-import { TALENTS, DOMAINS } from '../tests/qabilet.js?v=175';
+import { TALENTS, DOMAINS } from '../tests/qabilet.js?v=176';
 import { CAREERS } from '../tests/qab_careers.js?v=90';
 import { BRANCHES, PICTURES } from '../tests/qab_branches.js?v=92';
 import { gallupName } from '../tests/qab_names.js?v=90';
