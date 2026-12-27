@@ -6,6 +6,7 @@ import { L } from '../profile.js?v=89';
 import { EXE } from './qab_exe.js?v=89';
 import { INF } from './qab_inf.js?v=89';
 import { REL } from './qab_rel.js?v=89';
+import { newItem } from './qab-items2.js?v=175';
 import { audienceItem } from './qab-audience.js?v=39';
 import { STR } from './qab_str.js?v=89';
 import { GROUP_NAMES, TALENT_NAMES } from './qab_names.js?v=90';
@@ -127,8 +128,9 @@ const audienceTitle = {
 const adultName = L('ÄLEUET · Ішіңіздегі мүмкіндікті ашыңыз', 'ÄLEUET · Раскройте свои возможности', 'ÄLEUET · Find what is inside you');
 const adultPrompt = L('Сізге қайсысы көбірек ұқсайды?', 'Какое утверждение больше похоже на вас?', 'Which statement is more like you?');
 
-function audienceForm(audience) {
-  const prefix = audience + '-';
+// Two versions: answers of the first are saved as student-q0_0, those of the second as student2-q0_0.
+function audienceForm(audience, second = false) {
+  const prefix = audience + (second ? '2-' : '-'), item = second ? newItem : audienceItem;
   const title = Object.fromEntries(['kk','ru','en'].map(lang => [lang, `${(audience === 'adult' ? adultName : QABILET.title)[lang]} · ${audienceTitle[audience][lang]}`]));
   return {
     ...QABILET, title,
@@ -138,8 +140,8 @@ function audienceForm(audience) {
         const round = Number(q.id.slice(1, q.id.indexOf('_')));
         return {
           ...q, id: prefix + q.id,
-          a: audienceItem(q.ta, round, audience, q.a),
-          b: audienceItem(q.tb, round, audience, q.b),
+          a: item(q.ta, round, audience, q.a),
+          b: item(q.tb, round, audience, q.b),
           text: audience === 'adult' ? adultPrompt : q.text,
         };
       }),
@@ -147,19 +149,19 @@ function audienceForm(audience) {
     score(answers) {
       const original = Object.fromEntries(Object.entries(answers)
         .filter(([id]) => id.startsWith(prefix)).map(([id, value]) => [id.slice(prefix.length), value]));
-      return { ...QABILET.score(original), form: audience };
+      return second ? { ...strengthScore(original), form: audience, version: 2 } : { ...QABILET.score(original), form: audience };
     },
   };
 }
 
-const forms = { student: audienceForm('student'), adult: audienceForm('adult') };
+const forms = { student: audienceForm('student'), adult: audienceForm('adult'), student2: audienceForm('student', true), adult2: audienceForm('adult', true) };
 export function qabiletForSession(role, answers = {}) {
   const first = Object.keys(answers)[0];
   if (first) {
     const prefix = first.split('-')[0];
     return Object.prototype.hasOwnProperty.call(forms, prefix) ? forms[prefix] : QABILET;
   }
-  return role === 'student' ? forms.student : forms.adult;
+  return role === 'student' ? forms.student2 : forms.adult2; // nothing answered yet: the second version
 }
 
 // ---------------- results: insight/talent-report.js draws them
