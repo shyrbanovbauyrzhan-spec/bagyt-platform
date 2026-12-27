@@ -107,7 +107,24 @@ function push(p, r) { let h = 0; for (const [a, b, c, d] of RM.ins ? RM.ins.sol 
 
 let sd0 = 0, px0 = 0, pz0 = 0; const steps = () => { const p = me.position, d = Math.hypot(p.x - px0, p.z - pz0); px0 = p.x; pz0 = p.z; SND.car(car ? car.v : null); if (!car && d < 1.5 && !p.y) { sd0 += d; if (sd0 > 1.7) { sd0 = 0; SND.step(RM.ins ? RM.ins.P.f.split(' ')[0] : def.road && 0 || 'slab') } } };
 function act() { if (busy || SIM.busy) return; if (near) { const f = near.f; near = null; f() } }
-function tick(dt) { t += dt; if (cur && document.visibilityState != 'hidden') { cur.used += dt; const a = cur.time; cur.time -= dt; if (a > 0 && cur.time <= 0) SIM.toast(cur.T0 + ' минут өтті. Жалғастыра бер, бірақ уақыт бонусы берілмейді.') } hud(); if (frame) frame(dt);
+let intro = null; const NOINTRO = /nointro/.test(location.search);
+const introCap = () => { const p = intro.pts[intro.i]; $('intt').innerHTML = `<b>${p.t}</b>${p.s ? `<span>${p.s}</span>` : ''}` };
+function introEnd() { if (!intro) return; intro = null; document.body.classList.remove('intro'); show('intro', 0); frz = 1;
+  pane(`<h2>${def.title}</h2><p style="color:var(--ink);font-size:18px">${def.story[0]}</p>`);
+  nextBtn(() => { unpane(); SIM.toast('Қызғылт сары белгісі бар маманға бар да, «Сөйлесу» бас.') }, 'Бастау') }
+function introStart() { const ax = TASKS.reduce((a, q) => a + q.at[0], 0) / TASKS.length, az = TASKS.reduce((a, q) => a + q.at[1], 0) / TASKS.length;
+  const sx = def.start ? def.start[0] : 0, sz = def.start ? def.start[1] : -22;
+  let ux = ax - sx, uz = az - sz; const L = Math.hypot(ux, uz) || 1; ux /= L; uz /= L;
+  const pts = [{ x: ax, z: az, y: 5, cx: sx - ux * 42, cz: sz - uz * 42, h: 22, t: def.name, s: def.title }];
+  TASKS.forEach(q => pts.push({ x: q.at[0], z: q.at[1], y: 1.6, cx: q.at[0] - ux * 13, cz: q.at[1] - uz * 13, h: 8, t: q.n, s: q.sub || q.npc }));
+  intro = { pts, i: 0, u: 0, dur: pts.map((_, i) => i ? 2.4 : 3.4) };
+  scene.background.copy(dusk ? DUSK : DAY); scene.fog.color.copy(scene.background);
+  document.body.classList.add('intro'); show('intro', 1); $('ints').onclick = introEnd; introCap() }
+function introTick(dt) { intro.u += dt; const p = intro.pts[intro.i], a = t * .3, dr = intro.i ? 4 : 18;
+  camTo(p.cx + Math.sin(a) * dr, p.h, p.cz + Math.cos(a) * dr * .3, p.x, p.y, p.z, Math.min(1, dt * 2.4));
+  sun.position.set(p.x - 36, 62, p.z - 34); sun.target.position.set(p.x, 0, p.z);
+  if (intro.u >= intro.dur[intro.i]) { intro.u = 0; intro.i++; if (intro.i >= intro.pts.length) return introEnd(); introCap() } }
+function tick(dt) { t += dt; if (intro) { introTick(dt); return } if (cur && document.visibilityState != 'hidden') { cur.used += dt; const a = cur.time; cur.time -= dt; if (a > 0 && cur.time <= 0) SIM.toast(cur.T0 + ' минут өтті. Жалғастыра бер, бірақ уақыт бонусы берілмейді.') } hud(); if (frame) frame(dt);
   let x = (K.r ? 1 : 0) - (K.l ? 1 : 0) + SIM.joy()[0], y = (K.d ? 1 : 0) - (K.u ? 1 : 0) + SIM.joy()[1]; const lock = busy || SIM.busy; if (lock || RM.still) x = y = 0; const LM = RM.ins ? RM.lim() : [-167, 167, -103, 103]; RM.tick(t, dt, me.position);
   const TN = RM.ins && RM.ins.V.tone, bg = scene.background, q0 = Math.min(1, dt * 2); bg.lerp(RM.ins && RM.ins.P.wall ? ROOMC : dusk ? DUSK : DAY, RM.ins ? 1 : q0); scene.fog.color.copy(bg); sun.intensity += ((dusk ? .2 : .62 * (TN ? TN[2] : 1)) - sun.intensity) * q0; hemi.intensity += ((dusk ? .5 : .7 * (TN ? TN[2] : 1)) - hemi.intensity) * q0; if (RM.lit !== TN) { RM.lit = TN; sun.color.set(TN ? TN[0] : '#fff1dc'); hemi.color.set(TN ? TN[1] : '#eef4f6') } def.tick && def.tick(dt, X);
   TASKS.forEach((q, i) => { SIM.idle(q.o, t + i * 1.7, me.position, dt); q.mk.visible = !cur && !DB[q.id]; q.mk.position.y = 3.7 + Math.sin(t * 3 + i) * .2; q.mk.rotation.y = t * 1.6 }); near = null;
@@ -123,5 +140,5 @@ function tick(dt) { t += dt; if (cur && document.visibilityState != 'hidden') { 
   if ((mapT -= dt) < 0 && !busy) { mapT = .12; drawMap($('avmap').firstChild, 1) } }
 return { scene, tick, act, stop, dbg, skip() { if (cur) { cur.i++; clearSim(); run() } }, get cur() { return cur }, get me() { return me }, get car() { return car }, get wp() { return wp }, TASKS, solid, X, begin, story, NS,
   jump() { if (!busy && !car && me.position.y == 0) { vy = 8.2; beep(300, 420) } }, drag(dx, dy) { if (!busy) { yaw -= dx * .006; pitch = clamp(pitch + dy * .004, .1, 1.1) } },
-  start() { $('avmap').onclick = board; $('avx').onclick = stop; dress(); clearSim(); unpane(); yaw = def.yaw == null ? Math.PI : def.yaw; me.rotation.y = yaw ? 0 : Math.PI; cam.far = 1100; cam.updateProjectionMatrix(); show('avmap', 1); frz = 1; hud(); if (!count()) { pane(`<h2>${def.title}</h2>${def.story.map(x => `<p style="color:var(--ink);font-size:18px">${x}</p>`).join('')}`); nextBtn(() => { unpane(); SIM.toast('Қызғылт сары белгісі бар маманға бар да, «Сөйлесу» бас.') }, 'Бастау') } else SIM.toast(def.hello) },
-  RM, exit() { if (cur) { stop(); return 1 } leave(); unpane(); show('avmap', 0); show('avins', 0); $('exit').textContent = 'Шығу'; cam.far = 220; cam.updateProjectionMatrix() } } };
+  start() { $('avmap').onclick = board; $('avx').onclick = stop; dress(); clearSim(); unpane(); yaw = def.yaw == null ? Math.PI : def.yaw; me.rotation.y = yaw ? 0 : Math.PI; cam.far = 1100; cam.updateProjectionMatrix(); show('avmap', 1); frz = 1; hud(); if (!count() && !NOINTRO) introStart(); else { if (!count()) { pane(`<h2>${def.title}</h2><p style="color:var(--ink);font-size:18px">${def.story[0]}</p>`); nextBtn(() => { unpane(); SIM.toast('Қызғылт сары белгісі бар маманға бар да, «Сөйлесу» бас.') }, 'Бастау') } else SIM.toast(def.hello) } },
+  RM, exit() { if (intro) { introEnd(); return 1 } if (cur) { stop(); return 1 } leave(); unpane(); show('avmap', 0); show('avins', 0); $('exit').textContent = 'Шығу'; cam.far = 220; cam.updateProjectionMatrix() } } };
