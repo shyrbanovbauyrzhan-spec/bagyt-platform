@@ -6,6 +6,7 @@
 // (#/admin/counselor/ID for the admin, #/counselor/codes for the counsellor). What app.js owns comes in as `site`.
 import { t, tr, TESTS } from './i18n.js?v=89';
 import { MAIN_TESTS, testName, testQuestionCount } from './test-plan.js?v=89';
+import { ageText } from './audience.js?v=174';
 
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const address = (hash) => `${location.origin}${location.pathname}${hash}`;
@@ -94,7 +95,11 @@ const opened = new Set();  // the folders left open, so that coming back from a 
 export async function codeFolders(place, { mode, owner }, site) {
   const M = MODES[mode], { sb, toast, fail, here } = site, isAdmin = site.me.role === 'admin', forCounselor = mode === 'counselor';
   const stocking = forCounselor && owner !== site.me.id, counting = forCounselor && !(isAdmin && !stocking);  // the admin's own students need no stock
-  const load = () => site.allRows(() => (mode === 'counselor' ? sb.rpc('counselor_code_list', { p_counselor: owner }) : sb.rpc('admin_codes', { p_kind: M.kind })));
+  const load = async () => {
+    const [list, ages] = await Promise.all([codes(), site.agesOf()]);
+    return list.map((r) => ({ ...r, age: ages[r.person] }));
+  };
+  const codes = () => site.allRows(() => (mode === 'counselor' ? sb.rpc('counselor_code_list', { p_counselor: owner }) : sb.rpc('admin_codes', { p_kind: M.kind })));
   let rows = await load();
   if (!here()) return;
   const stock = () => rows.filter((r) => forCounselor && !r.given);
@@ -115,7 +120,7 @@ export async function codeFolders(place, { mode, owner }, site) {
     const title = r.own ? (stocking ? tr(['Профориентологтың өзі', 'Сам профориентолог', 'The counsellor']) : tr(['Өзіңіз', 'Вы сами', 'Yourself'])) : name;
     const far = r.tests.length === 1 ? (r.progress ? ` · ${r.progress}%` : '') : ` · ${r.done.length}/${r.tests.length} ${tr(['тест', 'тестов', 'tests'])}`;
     const status = { new: ['', tr(['Ашылмаған', 'Не открыт', 'Not opened'])], active: ['wait', tr(['Ашылды', 'Открыт', 'Opened']) + (seen ? far : '')], done: ['ok', tr(['Тестті бітірді', 'Завершил', 'Finished'])] }[stage];
-    const facts = [alone && name && r.note !== name && r.note, r.phone, r.activated_at && `${tr(['ашты', 'открыт', 'opened'])} ${site.fmtDate(r.activated_at)}`].filter(Boolean).map(esc).join(' · ');
+    const facts = [ageText(r.age), alone && name && r.note !== name && r.note, r.phone, r.activated_at && `${tr(['ашты', 'открыт', 'opened'])} ${site.fmtDate(r.activated_at)}`].filter(Boolean).map(esc).join(' · ');
     const result = seen && r.done.length ? `<a class="btn small primary" href="${r.own && !stocking ? '#/consultation' : M.result(r.person, r.tests)}">${tr(['Нәтижесін ашу', 'Открыть результат', 'Open the result'])}</a>` : '';
     const send = r.own || stage === 'done' ? '' : `<button type="button" class="btn small ghost" data-code="${r.code}">${stage === 'new' ? (alone ? tr(['Сілтемесін көшіру', 'Скопировать ссылку', 'Copy the link']) : tr(['Жеке сілтемесі', 'Личная ссылка', 'Own link'])) : tr(['Жалғастыру сілтемесі', 'Ссылка для продолжения', 'Link to continue'])}</button>`;
     return `<li class="wrap"><span>${title ? `<b>${esc(title)}</b> <span class="qc-code">${r.code}</span>` : r.note && alone ? `<b>${esc(r.note)}</b> <span class="qc-code">${r.code}</span>` : `<span class="qc-code">${r.code}</span>`}${facts ? `<br><span class="muted">${facts}</span>` : ''}</span>

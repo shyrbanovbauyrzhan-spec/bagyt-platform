@@ -69,6 +69,7 @@ export async function personJoin(root, { code, batch }, site) {
     bindReturning();
     return;
   }
+  const withAge = tests?.includes('qabilet');  // ÄLEUET has a version for students and one for adults
   const total = chosen.reduce((n, test) => n + testQuestionCount(test), 0);
   root.innerHTML = `<div class="narrow"><section class="surface pad"><h1>${alone ? tr(['ÄLEUET тесті', 'Тест ÄLEUET', 'The ÄLEUET test']) : say(['Өзіңізді таныңыз', 'Узнайте себя', 'Get to know yourself'], ['Өзіңді таны', 'Узнай себя', 'Get to know yourself'])}</h1>
     <p>${alone ? tr(['<b>Ішіңіздегі мүмкіндікті ашыңыз.</b> Әлеует – адамның бойындағы әлі толық ашылмаған мүмкіндік. Бұл тест сізге не оңай келетінін, қай істе күшіңіз көбірек ашылатынын көрсетеді. 204 сұрақ, 45–50 минут. Үзіліс жасап, кейін жалғастыруға болады.', '<b>Раскройте свои возможности.</b> Әлеует по-казахски значит «потенциал». Тест покажет, что даётся вам легко и в каком деле ваша сила раскрывается больше. 204 вопроса, 45–50 минут. Можно прерваться и продолжить позже.', '<b>Find what is inside you.</b> Әлеует is Kazakh for “potential”. The test shows what comes easily to you and where your strength shows most. 204 questions, 45–50 minutes. You can pause and continue later.'])
@@ -77,6 +78,7 @@ export async function personJoin(root, { code, batch }, site) {
     <form class="form">
       <label>${say(['Атыңыз', 'Имя', 'First name'], ['Атың', 'Имя', 'First name'])}<input name="first" required maxlength="40" autocomplete="given-name"></label>
       <label>${say(['Тегіңіз', 'Фамилия', 'Surname'], ['Тегің', 'Фамилия', 'Surname'])}<input name="last" required maxlength="60" autocomplete="family-name"></label>
+      ${withAge ? `<label>${say(['Жасыңыз', 'Возраст', 'Age'], ['Жасың', 'Возраст', 'Age'])}<input name="age" type="number" inputmode="numeric" required min="7" max="99" autocomplete="off"></label>` : ''}
       ${student ? `<label>${tr(['Мектебің (міндетті емес)', 'Школа (необязательно)', 'School (optional)'])}<input name="school" maxlength="120"></label>`
     : counselor || batch ? '' : `<label>${tr(['Телефон нөміріңіз (міндетті емес)', 'Номер телефона (необязательно)', 'Phone number (optional)'])}<input name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="+7 7__ ___ __ __"></label>`}
       <label class="check"><input type="checkbox" name="ok" required> <span>${tr(['«Бағыт» платформасы тест нәтижесін дайындау үшін жеке деректерімді өңдеуіне келісемін.', 'Согласен(на) на обработку моих персональных данных платформой «Бағыт» для подготовки результата теста.', 'I agree that Бағыт processes my personal data to prepare my test result.'])}</span></label>
@@ -104,7 +106,7 @@ export async function personJoin(root, { code, batch }, site) {
     note.textContent = '';
     try {
       for (let attempt = 0; ; attempt++) {
-        const { data: made, error: failed } = await site.withDeadline(sb.rpc(batch ? 'claim_batch' : 'claim_person_code', { ...(batch ? { p_batch: batch } : { p_code: code }), p_key: claim.key, p_first: form.first.value, p_last: form.last.value, p_lang: getLang(), p_phone: phone, p_school: form.school?.value }), 30000)
+        const { data: made, error: failed } = await site.withDeadline(sb.rpc(withAge ? 'join_with_age' : batch ? 'claim_batch' : 'claim_person_code', { ...(withAge ? { p_batch: batch || null, p_code: code || null, p_age: +form.age.value } : batch ? { p_batch: batch } : { p_code: code }), p_key: claim.key, p_first: form.first.value, p_last: form.last.value, p_lang: getLang(), p_phone: phone, p_school: form.school?.value }), 30000)
           .catch((late) => ({ error: late }));
         if (!failed) { own = made; break; }
         if (/CODE_|BATCH_|FILL_REQUIRED/.test(failed.message) || attempt >= 3) throw failed;
