@@ -87,6 +87,39 @@ export const QABILET = {
   },
 };
 
+/**
+ * The score of the second version. Every pair is a match of two talents: "fully" counts as a whole win, "mostly" as three quarters,
+ * "equal" as a draw. A Bradley-Terry fit then gives each talent a strength, so a win over a strong talent is worth more than one over a weak talent.
+ * pct is how often the talent would be chosen against the other 33.
+ */
+export function strengthScore(answers) {
+  const played = QS.filter((q) => typeof answers[q.id] === 'number'), at = Object.fromEntries(ORDER.map((k, n) => [k, n]));
+  const matches = played.map((q) => [at[q.ta], at[q.tb], (2 - answers[q.id]) / 4]), power = ORDER.map(() => 0), met = ORDER.map(() => 0);
+  matches.forEach(([a, b]) => { met[a]++; met[b]++; });
+  const wins = (a, b) => 1 / (1 + Math.exp(power[b] - power[a]));
+  // One Newton step for each talent in turn; the pull towards zero (0.4) keeps an all-wins talent finite.
+  for (let round = 0; round < 400; round++) {
+    let moved = 0;
+    ORDER.forEach((_, k) => {
+      let slope = -0.4 * power[k], bend = 0.4;
+      matches.forEach(([a, b, share]) => { if (a !== k && b !== k) return;
+        const p = wins(a, b); slope += (a === k ? 1 : -1) * (share - p); bend += p * (1 - p); });
+      power[k] += slope / bend; moved = Math.max(moved, Math.abs(slope / bend));
+    });
+    if (moved < 1e-7) break;
+  }
+  const pct = Object.fromEntries(ORDER.map((k, n) => [k, met[n] ? Math.round(ORDER.reduce((sum, _, m) => sum + (m === n ? 0 : wins(n, m)), 0) / (ORDER.length - 1) * 100) : 0]));
+  const rank = [...ORDER].sort((a, b) => (met[at[b]] > 0) - (met[at[a]] > 0) || power[at[b]] - power[at[a]]);
+  // Neighbours with the same number: the answer to their own pair decides, if they met.
+  for (let n = 0; n < rank.length - 1; n++) {
+    const [first, second] = [rank[n], rank[n + 1]];
+    if (pct[first] !== pct[second]) continue;
+    const own = played.find((q) => (q.ta === first && q.tb === second) || (q.ta === second && q.tb === first));
+    if (own && (own.ta === first ? answers[own.id] > 0 : answers[own.id] < 0)) { rank[n] = second; rank[n + 1] = first; n++; }
+  }
+  return { pct, rank, top: rank.slice(0, 5), answered: played.length };
+}
+
 const audienceTitle = {
   student: L('Оқушыларға арналған нұсқа', 'Версия для школьников', 'Student version'),
   adult: L('Ересектерге арналған нұсқа', 'Версия для взрослых', 'Adult version'),
