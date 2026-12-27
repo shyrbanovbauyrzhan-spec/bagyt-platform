@@ -159,7 +159,7 @@ async function myAccess() {
 const views = {};
 
 async function showLanding() {
-  const { landing } = await import('./landing.js?v=137');
+  const { landing } = await import('./landing.js?v=94');
   if (!onHome() || state.me) return;
   document.body.classList.add('landing');
   landing(app(), { onLang: (code) => { setLang(code); route(); } });
@@ -965,7 +965,7 @@ views.test = async (key) => {
       if (key === 'qabilet') {
         // A few words about the test itself. Whatever goes wrong here, the result opens.
         try {
-          const { ASK, askFeedback } = await withDeadline(import('./aleuet-feedback.js?v=138'), 5000);
+          const { ASK, askFeedback } = await withDeadline(import('./aleuet-feedback.js?v=139'), 5000);
           if (ASK && current()) await askFeedback(app(), sid, { sb, preferences, me: id });
         } catch (error) { console.warn(error); }
         if (!current()) return;
@@ -1072,7 +1072,7 @@ async function showResult(def, sess, known) {
 
 // ---------- public education catalogues
 // Professions with a playable world in public/sim (its address is sim/#b091).
-const SIM_WORLDS = ['B038', 'B044', 'B045', 'B046', 'B047', 'B048', 'B052', 'B067', 'B074', 'B075', 'B091', 'B093', 'B095', 'B141', 'B145', 'B011', 'B057', 'B058', 'B157', 'B158', 'B016', 'B037', 'B043', 'B017', 'B049', 'B096', 'B008', 'B014', 'B015', 'B032', 'B034', 'B134', 'B018', 'B036', 'B040', 'B140', 'B035', 'B039', 'B135', 'B234', 'B001', 'B041', 'B051', 'B079', 'B090', 'B020', 'B019', 'B002', 'B003', 'BM086', 'BM087', 'BM088', 'B084', 'B085', 'B083', 'B072', 'B050', 'B053', 'BM089', 'B060', 'B068', 'B077', 'B078', 'B080', 'B089', 'B012', 'B013', 'B009', 'B010', 'B054', 'B055', 'B056'];
+const SIM_WORLDS = ['B038', 'B044', 'B045', 'B046', 'B047', 'B048', 'B052', 'B067', 'B074', 'B075', 'B091', 'B093', 'B095', 'B141', 'B145', 'B011', 'B057', 'B058', 'B157', 'B158', 'B016', 'B037', 'B043', 'B017', 'B049', 'B096', 'B008', 'B014', 'B015', 'B032', 'B034', 'B134', 'B018', 'B036', 'B040', 'B140', 'B035', 'B039', 'B135', 'B234', 'B001', 'B041', 'B051', 'B079', 'B090', 'B020', 'B019', 'B002', 'B003', 'BM086', 'BM087', 'BM088', 'B084', 'B085', 'B083', 'B072', 'B050', 'B053', 'BM089', 'B060', 'B068', 'B077', 'B078', 'B080', 'B089', 'B012', 'B013', 'B009', 'B010', 'B054', 'B055', 'B056', 'B059'];
 views.specialties = async (mode, next, detail) => {
   const hash = location.hash;
   if (/^BM?\d{3}$/.test(mode || '')) {
@@ -1748,7 +1748,7 @@ async function adminCodes(mode) {
     // The numbers come beside the codes: if they fail, the codes still work. The refresh button renews both.
     const bind = site.bindRefresh;
     let renew;
-    import('./aleuet-stats.js?v=138').then(({ aleuetStats }) => aleuetStats($('#stats'), site)).then((again) => { renew = again; }).catch(console.warn);
+    import('./aleuet-stats.js?v=139').then(({ aleuetStats }) => aleuetStats($('#stats'), site)).then((again) => { renew = again; }).catch(console.warn);
     site.bindRefresh = (load) => bind(() => Promise.all([load(), renew?.().catch(console.warn)]));
   }
   await codeFolders($('#cc'), { mode }, site);
@@ -2018,7 +2018,7 @@ async function syncSession(event, session) {
 
 // What somebody wrote about a test without a connection goes out later.
 function sendWaitingFeedback() {
-  if (state.me && preferences.getItem('bagyt-feedback')) import('./aleuet-feedback.js?v=138').then(({ sendFeedback }) => sendFeedback({ sb, preferences, me: state.me.id })).catch(console.warn);
+  if (state.me && preferences.getItem('bagyt-feedback')) import('./aleuet-feedback.js?v=139').then(({ sendFeedback }) => sendFeedback({ sb, preferences, me: state.me.id })).catch(console.warn);
 }
 addEventListener('online', sendWaitingFeedback);
 
