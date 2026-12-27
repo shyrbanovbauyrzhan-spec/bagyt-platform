@@ -2,6 +2,7 @@
 import { careerGroups } from '../career-catalog.js?v=89';
 import { FAMILIES, FIELDS } from './families.js?v=65';
 import { typeFit } from './type-fit.js?v=82';
+import { talentFit } from './talent-fit.js?v=184';
 import { directions, shiftOf, chosenObject, list } from './evidence.js?v=184';
 
 export const TARGET = 12;
@@ -10,9 +11,11 @@ const LIMIT = 14;
 // These four add up to 100. An additional test joins with its own share, and without a test the rest keep their proportions.
 export const SHARES = { riasec: 38, types16: 38, anketa: 17, work_prefs: 7,
   abilities: 12, klimov: 12, gardner: 12, qabilet: 8, personality: 6, values: 5, motivation: 4, psychotype: 4, enneagram: 3, egogram: 3 };
+// With ÄLEUET (second version, all 34 talents) the owner puts the emphasis on it. A missing test leaves its share to the rest in proportion.
+export const TALENT_SHARES = { ...SHARES, qabilet: 40, riasec: 25, types16: 20, anketa: 10, work_prefs: 5 };
 // Sources are measured in different units, so each is divided by its own spread over all programmes.
 // A source that barely tells programmes apart is divided by at least this much and stays quiet.
-const QUIET = { types16: 0.2, anketa: 4 };
+const QUIET = { types16: 0.2, anketa: 4 }, QUIET_TALENTS = 0.12;
 const QUIET_TEST = 5;
 const catalog = careerGroups();
 // Families that mix several school subjects: what this exact programme needs.
@@ -21,7 +24,7 @@ const OWN_SUBJECTS = { B009: ['math'], B010: ['physics'], B012: ['chem'], B013: 
 const needs = (family, code) => OWN_SUBJECTS[code] || family.subjects;
 
 /** What each source says about each programme, before the shares are applied. */
-function rateOptions(latest, model, answers, types) {
+function rateOptions(latest, model, answers, types, talents) {
   const liking = [...new Set([...list(answers.fav_subjects), ...list(answers.easy_subjects)])], hardOnes = list(answers.hard_subjects);
   const wish = String(answers.dream_jobs || ''), shifts = {};
   for (const [dim, rows] of Object.entries(model.support)) for (const { test, shift } of rows) (shifts[test] ||= {})[dim] = shift;
@@ -38,6 +41,7 @@ function rateOptions(latest, model, answers, types) {
       const parts = {};
       for (const test of Object.keys(shifts)) if (test !== 'types16') parts[test] = interest(test) + (own[test] || 0);
       if (types) parts.types16 = types[key];
+      if (talents) parts.qabilet = talents[key];
       if (latest.has('anketa')) parts.anketa = 0.3 * (parts.anketa || 0) + Math.min(12, liked.length * 6) - Math.min(12, hard.length * 6)
         + (subjectMatch ? 5 : 0) + (named ? 4 : 0) + (dream ? 12 : 0) + (chosenObject(latest) === family.object ? 4 : 0);
       return { key, family, group: { ...group, liked, hard, subjectMatch }, dream, parts };
@@ -46,16 +50,17 @@ function rateOptions(latest, model, answers, types) {
 }
 
 /** Families from the closest to the farthest. */
-function rank(options) {
-  const sources = [...new Set(options.flatMap(option => Object.keys(option.parts)))].filter(test => SHARES[test]);
+function rank(options, talents) {
+  const shares = talents ? TALENT_SHARES : SHARES;
+  const sources = [...new Set(options.flatMap(option => Object.keys(option.parts)))].filter(test => shares[test]);
   // The owner splits what is left after the questionnaire and work_prefs equally between two main tests.
   // On a link with the Klimov test in place of the 16 types, Klimov is the second main test.
-  const shareOf = test => test === 'klimov' && !sources.includes('types16') ? SHARES.types16 : SHARES[test];
+  const shareOf = test => test === 'klimov' && !sources.includes('types16') ? shares.types16 : shares[test];
   const total = sources.reduce((sum, test) => sum + shareOf(test), 0);
   const scales = sources.map(test => {
     const values = options.map(option => option.parts[test]), average = values.reduce((sum, value) => sum + value, 0) / values.length;
     const spread = Math.sqrt(values.reduce((sum, value) => sum + (value - average) ** 2, 0) / values.length);
-    return { test, average, size: Math.max(spread, QUIET[test] || QUIET_TEST), share: shareOf(test) / total };
+    return { test, average, size: Math.max(spread, talents && test === 'qabilet' ? QUIET_TALENTS : QUIET[test] || QUIET_TEST), share: shareOf(test) / total };
   });
   const families = new Map();
   for (const option of options) {
@@ -75,11 +80,11 @@ export function recommend(latest) {
   const answers = latest.get('anketa')?.answers || {};
   const measured = model.sources.filter(test => test !== 'anketa');
   const spread = model.pct[model.top[0]] - model.pct[model.top[5]];
-  const types = typeFit(latest);
-  const enough = Boolean(types) || measured.includes('riasec') || measured.length >= 2;
-  const answered = types || latest.get('riasec')?.result?.pct || measured.length;
-  if (!enough || spread < 4) return { model, careers: [], reason: answered ? 'flat' : 'few' };
-  const ranked = rank(rateOptions(latest, model, answers, types));
+  const types = typeFit(latest), talents = talentFit(latest);
+  const enough = Boolean(types) || measured.includes('riasec') || measured.length >= 2 || Boolean(talents);
+  const answered = types || talents || latest.get('riasec')?.result?.pct || measured.length;
+  if (!enough || (spread < 4 && !talents)) return { model, careers: [], reason: answered ? 'flat' : 'few' };
+  const ranked = rank(rateOptions(latest, model, answers, types, talents), talents);
   const used = {};
   const picked = [];
   const take = item => { picked.push(item); used[item.family.field] = (used[item.family.field] || 0) + 1; };

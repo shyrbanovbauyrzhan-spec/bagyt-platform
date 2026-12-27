@@ -7,6 +7,7 @@ import { BRANCHES, PICTURES } from '../tests/qab_branches.js?v=184';
 import { WEIGHTS } from '../tests/qab-weights.js?v=184';
 import { OPENING, PARAGRAPHS } from '../tests/qab-portrait.js?v=184';
 import { gallupName } from '../tests/qab_names.js?v=90';
+import { needIn, hardIn, penalty, likeness } from './talent-fit.js?v=184';
 import { careerGroups } from '../career-catalog.js?v=89';
 import { UNT_FIELDS, NEAR_WORDS, spreadOf } from './unt-fields.js?v=90';
 import { directionWeb } from './figures.js?v=78';
@@ -50,22 +51,15 @@ const FIELD_TALENTS = {
 // ---------- what suits
 // Results of the second version of the test are compared with every profession over all 34 talents. The first version keeps
 // the count it was made with (talentDirections, talentCareers below), so that nobody's list changes afterwards.
-const ESSENTIAL = 3, HELPFUL = 1.5, LOW = 26, GAP = 0.12;
-const needOf = (id, key) => WEIGHTS[id].essential.includes(key) ? ESSENTIAL : WEIGHTS[id].helpful.includes(key) ? HELPFUL : 0;
-/** Correlation: 1 when what the work needs is exactly what the person is strong in, below 0 when it is the opposite. */
-function likeness(one, two) {
-  const mean = list => list.reduce((sum, value) => sum + value, 0) / list.length, a = mean(one), b = mean(two);
-  const sum = (left, right, x, y) => left.reduce((total, value, index) => total + (value - x) * (right[index] - y), 0);
-  return sum(one, two, a, b) / (Math.sqrt(sum(one, one, a, a) * sum(two, two, b, b)) || 1);
-}
+const needOf = (id, key) => needIn(WEIGHTS[id], key);
 /** { directions, careers } from all 34 talents: up to twelve professions, no more than two of one direction and one creative. */
 export function wholeMatch({ rank, pct }) {
   const keys = Object.keys(TALENTS), place = key => rank.indexOf(key) + 1, person = keys.map(key => pct?.[key] ?? 35 - place(key));
   const byNeed = id => (a, b) => needOf(id, b) * (35 - place(b)) - needOf(id, a) * (35 - place(a));
   const all = CAREERS.map(career => {
-    const { essential, helpful } = WEIGHTS[career.id], hard = essential.filter(key => place(key) >= LOW).sort((a, b) => place(b) - place(a));
+    const { essential, helpful } = WEIGHTS[career.id], hard = hardIn(WEIGHTS[career.id], rank);
     const needed = [...essential, ...helpful].sort(byNeed(career.id)), high = needed.filter(key => place(key) <= 15);
-    return { ...career, hard, fit: high.length ? high : needed.slice(0, 2), score: likeness(keys.map(key => needOf(career.id, key)), person) - GAP * hard.length };
+    return { ...career, hard, fit: high.length ? high : needed.slice(0, 2), score: likeness(keys.map(key => needOf(career.id, key)), person) - penalty(hard) };
   }).sort((a, b) => b.score - a.score);
   const directions = spreadOf(Object.keys(UNT_FIELDS).map(key => {
     const own = CAREERS.filter(career => career.field === key), need = Object.fromEntries(keys.map(talent => [talent, own.reduce((sum, career) => sum + needOf(career.id, talent), 0) / own.length]));
