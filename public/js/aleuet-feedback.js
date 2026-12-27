@@ -3,8 +3,8 @@
 // and the answers are sent in the background, again on the next visit if there was no connection.
 import { tr } from './i18n.js?v=89';
 
-/** Off until the questions are approved. */
-export const ASK = false;
+/** The switch of the questions: false hides them everywhere. */
+export const ASK = true;
 
 // kind: stars (1 to 5), one, many. The keys are stored; an old key must keep its meaning.
 export const QUESTIONS = [
