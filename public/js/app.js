@@ -965,7 +965,7 @@ views.test = async (key) => {
       if (key === 'qabilet') {
         // A few words about the test itself. Whatever goes wrong here, the result opens.
         try {
-          const { ASK, askFeedback } = await withDeadline(import('./aleuet-feedback.js?v=1'), 5000);
+          const { ASK, askFeedback } = await withDeadline(import('./aleuet-feedback.js?v=136'), 5000);
           if (ASK && current()) await askFeedback(app(), sid, { sb, preferences, me: id });
         } catch (error) { console.warn(error); }
         if (!current()) return;
@@ -1748,7 +1748,7 @@ async function adminCodes(mode) {
     // The numbers come beside the codes: if they fail, the codes still work. The refresh button renews both.
     const bind = site.bindRefresh;
     let renew;
-    import('./aleuet-stats.js?v=1').then(({ aleuetStats }) => aleuetStats($('#stats'), site)).then((again) => { renew = again; }).catch(console.warn);
+    import('./aleuet-stats.js?v=136').then(({ aleuetStats }) => aleuetStats($('#stats'), site)).then((again) => { renew = again; }).catch(console.warn);
     site.bindRefresh = (load) => bind(() => Promise.all([load(), renew?.().catch(console.warn)]));
   }
   await codeFolders($('#cc'), { mode }, site);
@@ -2018,7 +2018,7 @@ async function syncSession(event, session) {
 
 // What somebody wrote about a test without a connection goes out later.
 function sendWaitingFeedback() {
-  if (state.me && preferences.getItem('bagyt-feedback')) import('./aleuet-feedback.js?v=1').then(({ sendFeedback }) => sendFeedback({ sb, preferences, me: state.me.id })).catch(console.warn);
+  if (state.me && preferences.getItem('bagyt-feedback')) import('./aleuet-feedback.js?v=136').then(({ sendFeedback }) => sendFeedback({ sb, preferences, me: state.me.id })).catch(console.warn);
 }
 addEventListener('online', sendWaitingFeedback);
 
