@@ -159,7 +159,7 @@ async function myAccess() {
 const views = {};
 
 async function showLanding() {
-  const { landing } = await import('./landing.js?v=94');
+  const { landing } = await import('./landing.js?v=136');
   if (!onHome() || state.me) return;
   document.body.classList.add('landing');
   landing(app(), { onLang: (code) => { setLang(code); route(); } });
@@ -961,6 +961,15 @@ views.test = async (key) => {
       const count = finished?.length;
       if (!current()) return;
       state.quest = null;
+      document.querySelector('.qc-mine')?.remove();
+      if (key === 'qabilet') {
+        // A few words about the test itself. Whatever goes wrong here, the result opens.
+        try {
+          const { ASK, askFeedback } = await withDeadline(import('./aleuet-feedback.js?v=1'), 5000);
+          if (ASK && current()) await askFeedback(app(), sid, { sb, preferences, me: id });
+        } catch (error) { console.warn(error); }
+        if (!current()) return;
+      }
       showResult(def, fin, finished && access.length ? testPath(role, access, finished.map((row) => row.test_key)) : null);
       journey(Math.max(0, (count || 1) - 1), count || 1, xp, tr([def.title.kk, def.title.ru, def.title.en]), key);
     },
@@ -1733,8 +1742,16 @@ async function adminCodes(mode) {
   const hash = location.hash;
   const { codeFolders } = await import('./code-folders.js?v=93');
   if (hash !== location.hash) return;
-  app().innerHTML = `${adminHead(mode)}<div id="cc"></div>`;
-  await codeFolders($('#cc'), { mode }, codesSite(hash));
+  app().innerHTML = `${adminHead(mode)}<div id="stats"></div><div id="cc"></div>`;
+  const site = codesSite(hash);
+  if (mode === 'qabilet') {
+    // The numbers come beside the codes: if they fail, the codes still work. The refresh button renews both.
+    const bind = site.bindRefresh;
+    let renew;
+    import('./aleuet-stats.js?v=1').then(({ aleuetStats }) => aleuetStats($('#stats'), site)).then((again) => { renew = again; }).catch(console.warn);
+    site.bindRefresh = (load) => bind(() => Promise.all([load(), renew?.().catch(console.warn)]));
+  }
+  await codeFolders($('#cc'), { mode }, site);
 }
 
 async function adminCounselors() {
@@ -1999,6 +2016,12 @@ async function syncSession(event, session) {
   else location.hash = target;
 }
 
+// What somebody wrote about a test without a connection goes out later.
+function sendWaitingFeedback() {
+  if (state.me && preferences.getItem('bagyt-feedback')) import('./aleuet-feedback.js?v=1').then(({ sendFeedback }) => sendFeedback({ sb, preferences, me: state.me.id })).catch(console.warn);
+}
+addEventListener('online', sendWaitingFeedback);
+
 async function startAuth() {
   try {
     if (!SUPABASE_KEY) throw new Error('Missing Supabase configuration');
@@ -2018,6 +2041,7 @@ async function startAuth() {
       try { await withDeadline(loadMe(), 5000); } catch (error) { console.warn(error); }
     } else preferences.removeItem(ME_KEY);
     authStatus = 'ready';
+    sendWaitingFeedback();
   } catch (error) {
     authStatus = 'unavailable';
     console.warn(error);
