@@ -1,0 +1,95 @@
+/* Character styles, copied from css/look.css part 1. */
+/* BAĞYT look, part 1: animal characters with a flame. Animations use only transform and opacity. */
+.pet,.flame-icon{display:block;overflow:visible}
+.pt-size{transform:scale(var(--fs,1));transition:transform .7s cubic-bezier(.3,1.6,.5,1)}
+.pt-cool{opacity:0}.pet.low .pt-warm{opacity:.4}.pet.low .pt-glow{opacity:.35}.pet.low .pt-spark{display:none}
+.pet.cold .pt-cool{opacity:.3}.pet.cold .pt-warm{opacity:0}
+.pt-glow{animation:pt-glow 1.7s ease-in-out infinite;transform-origin:200px 370px}
+.pt-f1{animation:pt-f1 .9s ease-in-out infinite}.pt-f2{animation:pt-f2 .7s ease-in-out infinite}.pt-f3{animation:pt-f3 2.4s ease-in-out infinite}
+.pt-spark{opacity:0;animation:pt-spark 1.8s linear infinite}.pt-spark.s1{animation-delay:.6s}.pt-spark.s2{animation-delay:1.2s}
+.pt-head{animation:pt-head 3.4s ease-in-out infinite;transform-origin:200px 280px}
+.pt-body{animation:pt-body 3.4s ease-in-out infinite;transform-origin:200px 446px}
+.pt-arm{animation:pt-arm 3.4s ease-in-out infinite}
+.pt-tail{animation:pt-tail 2.6s ease-in-out infinite;transform-origin:110px 400px}
+.pt-ear{animation:pt-ear 5s infinite;transform-origin:100px 100px}
+.pt-eye{animation:pt-blink 4.4s infinite;transform-origin:200px 180px}
+.pt-look{animation:pt-look 7s ease-in-out infinite}
+.pet.joy .pt-all{animation:pt-jump .72s cubic-bezier(.4,0,.5,1) infinite;transform-origin:200px 452px}
+.pet.joy .pt-brow{transform:translateY(-10px)}.pet.joy .pt-tail{animation-duration:.4s}
+.pet.cold .pt-all{animation:pt-shiver .16s linear infinite}
+.pet.cold .pt-head{animation:pt-shrink 2.6s ease-in-out infinite}
+.pet.cold .pt-brow{transform:rotate(-17deg);transform-origin:140px 124px}
+.pet.cold .pt-tail{animation:none;transform:rotate(-8deg)}
+.pet.cold .pt-look{animation:none;transform:translateY(7px)}
+.pt-smoke{animation:pt-smoke 3s ease-out infinite}
+.pt-breath{opacity:0;animation:pt-breath 2.4s ease-out infinite}.pt-breath.b1{animation-delay:.25s}.pt-breath.b2{animation-delay:.5s}
+@keyframes pt-glow{50%{transform:scale(1.06)}}
+@keyframes pt-f1{0%,100%{transform:none}25%{transform:scale(.97,1.05) skewX(-3deg)}50%{transform:scale(1.03,.96) skewX(1deg)}75%{transform:scale(.98,1.03) skewX(4deg)}}
+@keyframes pt-f2{0%,100%{transform:none}40%{transform:scale(.93,1.1) skewX(4deg)}70%{transform:scale(1.05,.94) skewX(-4deg)}}
+@keyframes pt-f3{50%{opacity:.78}}
+@keyframes pt-spark{0%{transform:translateY(40px);opacity:0}25%{opacity:1}100%{transform:translate(8px,-70px);opacity:0}}
+@keyframes pt-head{50%{transform:translateY(5px) rotate(1.2deg)}}
+@keyframes pt-body{50%{transform:scale(1.018,.985)}}
+@keyframes pt-arm{50%{transform:translateY(3px)}}
+@keyframes pt-tail{50%{transform:rotate(7deg)}}
+@keyframes pt-ear{0%,86%,100%{transform:none}90%{transform:rotate(-9deg)}94%{transform:rotate(3deg)}}
+@keyframes pt-blink{0%,93%,100%{transform:none}96%{transform:scaleY(.06)}}
+@keyframes pt-look{0%,30%,100%{transform:none}38%,55%{transform:translate(5px,2px)}66%,84%{transform:translate(-3px,5px)}}
+@keyframes pt-jump{0%,100%{transform:scale(1.06,.93)}45%{transform:translateY(-34px) scale(.97,1.04)}}
+@keyframes pt-shiver{0%,100%{transform:translateX(-2.2px)}50%{transform:translateX(2.2px)}}
+@keyframes pt-shrink{0%,100%{transform:translateY(12px) rotate(-1.5deg)}50%{transform:translateY(16px) rotate(1.5deg)}}
+@keyframes pt-smoke{0%{opacity:0;transform:translateY(14px)}35%{opacity:.7}100%{opacity:0;transform:translateY(-26px)}}
+@keyframes pt-breath{0%{transform:translate(-6px,0);opacity:0}20%{opacity:.75}100%{transform:translate(46px,-26px);opacity:0}}
+/* acts: spare arms, eyes and mouths stay hidden until an act needs them */
+.pet .v{display:none}.pet :is(.e-rest,.m-rest,.a-down1,.a-down2){display:inline}
+.pt-face{transition:transform .25s}
+.pet[data-act=wave] :is(.a-down2,.m-rest),.pet:is([data-act=cheer],[data-act=dance],[data-act=stretch]) :is(.a-down1,.a-down2){display:none}
+.pet[data-act=wave] .a-up2,.pet:is([data-act=cheer],[data-act=dance],[data-act=stretch]) :is(.a-up1,.a-up2){display:inline}
+.pet:is([data-act=hop],[data-act=cheer],[data-act=dance],[data-act=stretch],[data-act=wow],[data-act=giggle],[data-act=doze],[data-act=spin]) .e-rest{display:none}
+.pet:is([data-act=cheer],[data-act=dance],[data-act=stretch],[data-act=giggle],[data-act=spin]) .e-shut,.pet[data-act=hop] .e-wink,.pet[data-act=wow] .e-star,.pet[data-act=doze] .e-sleep{display:inline}
+.pet:is([data-act=hop],[data-act=cheer],[data-act=dance],[data-act=stretch],[data-act=wow],[data-act=giggle],[data-act=spin],[data-act=toss]) .m-rest{display:none}
+.pet:is([data-act=wave],[data-act=hop],[data-act=cheer],[data-act=dance],[data-act=giggle],[data-act=spin],[data-act=toss]) .m-open,.pet:is([data-act=stretch],[data-act=wow]) .m-o{display:inline}
+.pet[data-act=toss] .x-toss,.pet[data-act=dance] .x-notes,.pet[data-act=doze] .x-zzz,.pet:is([data-act=cheer],[data-act=wow]) .x-spark{display:inline}
+.pt-up{transform-origin:128px 326px}.pt-foot{transform-origin:128px 440px}
+.pet[data-act] :is(.pt-all,.pt-head,.pt-body){transform-origin:200px 450px}.pet[data-act] .pt-head{transform-origin:200px 290px}
+.pet[data-act=wave] .a-up2{animation:pa-wave .42s ease-in-out infinite alternate}.pet[data-act=wave] .pt-head{animation:pa-tilt 2.4s ease-in-out}
+.pet[data-act=look] .pt-face{animation:pa-look 3.2s ease-in-out}.pet[data-act=look] .pt-head{animation:pa-turn 3.2s ease-in-out}
+.pet[data-act=hop] .pt-all{animation:pa-hop .75s cubic-bezier(.4,0,.5,1) 2}.pet[data-act=hop] .pt-foot{animation:pa-foot .75s 2}
+.pet[data-act=cheer] .pt-all{animation:pt-jump .6s cubic-bezier(.4,0,.5,1) 3}.pet[data-act=cheer] .pt-up{animation:pa-wave .3s ease-in-out infinite alternate}
+.pet[data-act=dance] .pt-all{animation:pa-sway .9s ease-in-out 4}.pet[data-act=dance] .pt-head{animation:pa-bob .45s ease-in-out 8 alternate}.pet[data-act=dance] .a-up1{animation:pa-wave .45s ease-in-out infinite alternate}.pet[data-act=dance] .a-up2{animation:pa-wave .45s ease-in-out infinite alternate-reverse}
+.pet[data-act=dance] .f1{animation:pa-step .9s ease-in-out infinite}.pet[data-act=dance] .f2{animation:pa-step .9s -.45s ease-in-out infinite}
+.pet[data-act=stretch] .pt-all{animation:pa-stretch 2.8s ease-in-out}.pet[data-act=stretch] .pt-up{animation:pa-reach 2.8s ease-in-out}
+.pet[data-act=wow] .pt-all{animation:pa-back 2.2s cubic-bezier(.3,1.5,.5,1)}.pet[data-act=wow] .pt-flare{animation:pa-flare 2.2s ease-in-out}.pet[data-act=wow] .pt-brow{transform:translateY(-13px)}
+.pet[data-act=toss] .x-toss{animation:pa-toss 2.2s cubic-bezier(.3,0,.6,1)}.pet[data-act=toss] .pt-face{animation:pa-up 2.2s ease-in-out}.pet[data-act=toss] .pt-f3{animation:none;opacity:0}
+.pet[data-act=spin] .pt-all{animation:pa-spin 1.3s ease-in-out}.pet[data-act=giggle] .pt-all{animation:pa-giggle .18s ease-in-out infinite alternate}
+.pet[data-act=doze] .pt-head{animation:pa-nap 5.2s ease-in-out}.pet[data-act=doze] .pt-flare{transform:scale(.8);transition:transform 1s}
+.pet:is([data-act=wave],[data-act=cheer],[data-act=dance],[data-act=giggle]) .pt-tail{animation-duration:.42s}
+:is(.x-notes,.x-zzz) *{transform-box:fill-box}.pet :is(.n0,.n1,.n2){animation:pa-float 1.6s ease-out infinite}.pet .n1{animation-delay:.45s}.pet .n2{animation-delay:.9s}
+.x-spark .n0,.x-spark .n1,.x-spark .n2{animation:pa-blink .7s ease-in-out infinite alternate}.x-spark .n1{animation-delay:.25s}
+.walk .pet .pt-all{animation:pa-walk .5s ease-in-out infinite}.walk .pet .f1{animation:pa-step .5s ease-in-out infinite}.walk .pet .f2{animation:pa-step .5s -.25s ease-in-out infinite}.walk .pet .pt-tail{animation-duration:.5s}.walk .pet .pt-head{animation:pa-bob .25s ease-in-out infinite alternate}
+@keyframes pa-wave{from{transform:rotate(-14deg)}to{transform:rotate(16deg)}}
+@keyframes pa-tilt{15%,85%{transform:rotate(-7deg)}50%{transform:rotate(-3deg)}}
+@keyframes pa-look{12%,38%{transform:translate(-20px,2px)}55%,82%{transform:translate(20px,-4px)}}
+@keyframes pa-turn{12%,38%{transform:rotate(-5deg) translateX(-5px)}55%,82%{transform:rotate(5deg) translateX(5px)}}
+@keyframes pa-hop{0%,100%{transform:none}18%{transform:scale(1.1,.86)}50%{transform:translateY(-52px) scale(.95,1.07) rotate(4deg)}80%{transform:scale(1.08,.9)}}
+@keyframes pa-foot{35%,60%{transform:rotate(14deg) translateY(4px)}}
+@keyframes pa-sway{25%{transform:translate(-16px,-8px) rotate(-7deg)}50%{transform:translateY(4px) scale(1.03,.97)}75%{transform:translate(16px,-8px) rotate(7deg)}}
+@keyframes pa-bob{to{transform:translateY(8px)}}
+@keyframes pa-step{50%{transform:translateY(-20px) rotate(-10deg)}}
+@keyframes pa-stretch{20%{transform:scale(1.06,.92)}45%,75%{transform:scale(.93,1.13)}90%{transform:scale(1.04,.96)}}
+@keyframes pa-reach{0%{transform:rotate(-50deg)}45%,75%{transform:rotate(12deg) translateY(-8px)}100%{transform:rotate(-50deg)}}
+@keyframes pa-back{12%,75%{transform:translateY(-6px) scale(.97,1.06) rotate(-3deg)}}
+@keyframes pa-flare{12%,75%{transform:scale(1.5)}30%{transform:scale(1.35)}50%{transform:scale(1.55)}}
+@keyframes pa-toss{0%{transform:translateY(120px) scale(.6);opacity:0}12%{opacity:1}50%{transform:translate(0,-300px) rotate(360deg)}88%{opacity:1}100%{transform:translateY(120px) rotate(720deg) scale(.6);opacity:0}}
+.x-toss{transform-origin:200px 300px}
+@keyframes pa-up{20%,75%{transform:translateY(-15px)}}
+@keyframes pa-spin{0%{transform:none}15%{transform:scale(1.08,.9)}40%{transform:translateY(-34px) scaleX(-1)}65%{transform:translateY(-20px) scaleX(1)}85%{transform:scale(1.08,.92)}}
+@keyframes pa-giggle{from{transform:translateX(-4px) rotate(-1.5deg)}to{transform:translate(4px,-6px) rotate(1.5deg)}}
+@keyframes pa-nap{15%{transform:translateY(14px) rotate(4deg)}45%{transform:translateY(22px) rotate(8deg)}52%{transform:translateY(12px) rotate(5deg)}85%{transform:translateY(22px) rotate(8deg)}}
+@keyframes pa-float{0%{opacity:0;transform:translateY(24px) rotate(-8deg)}30%{opacity:1}100%{opacity:0;transform:translateY(-46px) rotate(10deg)}}
+@keyframes pa-blink{from{opacity:.2}to{opacity:1}}
+@keyframes pa-walk{0%,100%{transform:rotate(-4deg)}25%,75%{transform:translateY(-12px)}50%{transform:rotate(4deg)}}
+.pet.still *{animation:none!important}
+@media(prefers-reduced-motion:reduce){.pet *,.flame-icon *{animation:none!important}}
+.ld-off .pet *,.ld-off .flame-icon *{animation-play-state:paused!important}
+

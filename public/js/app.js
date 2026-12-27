@@ -63,6 +63,7 @@ function navItems() {
     ['#/abroad', 'globe', tr(['Шетелде оқу', 'Учёба за рубежом', 'Study abroad'])],
     ['#/applicant', 'uni', tr(['Талапкер', 'Абитуриент', 'Applicants'])],
     ['#/grants', 'chart', tr(['Грант және ҰБТ', 'Грант и ЕНТ', 'Grants and UNT'])],
+    ['college/', 'uni', tr(['Бағыт Колледж', 'Бағыт Колледж', 'Bagyt College'])],
     ['sim/', 'puzzle', tr(['Бағыт Сим', 'Бағыт Сим', 'Bagyt Sim'])],
   ];
   if (state.me) {
@@ -160,7 +161,7 @@ async function myAccess() {
 const views = {};
 
 async function showLanding() {
-  const { landing } = await import('./landing.js?v=180');
+  const { landing } = await import('./landing.js?v=181');
   if (!onHome() || state.me) return;
   document.body.classList.add('landing');
   landing(app(), { onLang: (code) => { setLang(code); route(); } });
