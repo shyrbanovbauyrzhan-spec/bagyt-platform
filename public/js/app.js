@@ -7,6 +7,7 @@ import { fl } from './img.js?v=39';
 import { art } from './art.js?v=39';
 const TART = { anketa: ['map', 'ticket', '#5b8def', '#24499a'], types16: ['compass', 'shield', '#9b7ad8', '#3b2a6b'], gardner: ['globe', 'circle', '#6a5fd8', '#1b1f5c'], klimov: ['mountain', 'square', '#4caf7a', '#1f6f8b'], riasec: ['puzzle', 'hex', '#2fa7a0', '#175e6a'], egogram: ['mask', 'drop', '#e0607e', '#7a2a4b'], enneagram: ['star', 'star', '#3d4f9c', '#141b4d'], motivation: ['flame', 'drop', '#f08a3a', '#9a3a0c'], values: ['diamond', 'gem', '#3bb0c9', '#1d5f8a'], work_prefs: ['briefcase', 'square', '#7d8fa8', '#34465e'], qabilet: ['spark', 'circle', '#f4c765', '#b9841f'] };
 const tArt = (k, size) => { const a = TART[k] || ['star', 'circle', '#5b8def', '#24499a']; return art(a[0], { shape: a[1], c1: a[2], c2: a[3], size }); };
+import { audienceOf, ageText } from './audience.js?v=174';
 import { CHARACTERS, THINGS, avatarHtml, gamesWon, hasThing, journey, lightFlame, loadOutfit, pickerHtml, setCharacter, visitToday, wearThing, winGame } from './avatar.js?v=89';
 import { careerNames, careerPicks, cleanGoal, goalBar, goalHtml, loadGoal, saveGoal } from './goal.js?v=90';
 import { coverOf, storyImage, workScene } from './test-stories.js?v=78';
@@ -159,7 +160,7 @@ async function myAccess() {
 const views = {};
 
 async function showLanding() {
-  const { landing } = await import('./landing.js?v=142');
+  const { landing } = await import('./landing.js?v=174');
   if (!onHome() || state.me) return;
   document.body.classList.add('landing');
   landing(app(), { onLang: (code) => { setLang(code); route(); } });
@@ -421,7 +422,7 @@ views.q = async (code) => {
   if (!sb) return;
   const hash = location.hash, own = isStudentCode(code) ? cleanCode(code).replace(/^(.{4})/, '$1-') : String(code || '');
   if (signedInByCode() && state.session.user.email === cleanCode(own).toLowerCase() + CODE_MAIL) { location.hash = '#/tests'; return; }
-  const { personJoin } = await import('./code-join.js?v=89');
+  const { personJoin } = await import('./code-join.js?v=174');
   if (hash === location.hash) await personJoin(app(), { code: own }, joinSite(hash));
 };
 // ---------- an invitation for a career counsellor: #/k/SLUG
@@ -434,7 +435,7 @@ views.k = async (slug) => {
 views.b = async (batch) => {
   if (!sb) return;
   const hash = location.hash;
-  const { personJoin } = await import('./code-join.js?v=89');
+  const { personJoin } = await import('./code-join.js?v=174');
   if (hash === location.hash) await personJoin(app(), { batch: String(batch || '') }, joinSite(hash));
 };
 
@@ -818,15 +819,15 @@ views.tests = async () => {
     return `<${tag2} ${href ? `href="${href}"` : ''} class="test-card ${cls} t-${x.key} ${href ? 'go' : ''}">${storyImage(coverOf(x.key), 'test-cover')}<h3>${testName(x)}</h3><p>${tr(x.lead)}</p><small>${testQuestionCount(x)} ${t('questions')}</small><em>${tag}</em></${tag2}>`;
   };
   const tests = visibleTests(role, access);
-  const ownCode = access.find((c) => c.sign_in)?.code, guest = isGuest(role, access), alone = guest && tests.length === 1 && tests[0].key === 'qabilet';
+  const ownCode = access.find((c) => c.sign_in)?.code, guest = isGuest(role, access), polite = guest && audienceOf(state.me) === 'adult', alone = guest && tests.length === 1 && tests[0].key === 'qabilet';
   const path = testPath(role, access, (sessions || []).filter((s) => s.status === 'completed').map((s) => s.test_key));
   const primary = tests.filter(test => MAIN_TESTS.includes(test));
   const extra = tests.filter(test => !MAIN_TESTS.includes(test));
   app().innerHTML = `<div class="page-head"><h1>${t('tests_title')}</h1></div>
-    ${ownCode ? `<section class="surface pad own-code"><p>${guest ? tr(['Сіздің промокодыңыз', 'Ваш промокод', 'Your code']) : tr(['Сенің промокодың', 'Твой промокод', 'Your code'])}: <b>${esc(ownCode)}</b> <button type="button" class="btn small" id="own-copy">${t('copy')}</button></p>
-      <p class="muted">${guest ? tr(['Жазып алыңыз не скриншот жасаңыз. Бет жабылып қалса не басқа телефоннан кірсеңіз, осы кодпен жалғастырасыз.', 'Запишите его или сделайте скриншот. С ним вы продолжите, если страница закроется или сменится телефон.', 'Write it down or take a screenshot. You can continue with it on any device.']) : tr(['Жазып ал не скриншот жаса. Бет жабылып қалса не басқа телефоннан кірсең, осы кодпен жалғастырасың. Ешкімге берме.', 'Запиши его или сделай скриншот. С ним продолжишь, если страница закроется или сменится телефон. Никому не давай.', 'Write it down or take a screenshot. You can continue with it on any device. Do not share it.'])}</p></section>` : ''}
+    ${ownCode ? `<section class="surface pad own-code"><p>${polite ? tr(['Сіздің промокодыңыз', 'Ваш промокод', 'Your code']) : tr(['Сенің промокодың', 'Твой промокод', 'Your code'])}: <b>${esc(ownCode)}</b> <button type="button" class="btn small" id="own-copy">${t('copy')}</button></p>
+      <p class="muted">${polite ? tr(['Жазып алыңыз не скриншот жасаңыз. Бет жабылып қалса не басқа телефоннан кірсеңіз, осы кодпен жалғастырасыз.', 'Запишите его или сделайте скриншот. С ним вы продолжите, если страница закроется или сменится телефон.', 'Write it down or take a screenshot. You can continue with it on any device.']) : tr(['Жазып ал не скриншот жаса. Бет жабылып қалса не басқа телефоннан кірсең, осы кодпен жалғастырасың. Ешкімге берме.', 'Запиши его или сделай скриншот. С ним продолжишь, если страница закроется или сменится телефон. Никому не давай.', 'Write it down or take a screenshot. You can continue with it on any device. Do not share it.'])}</p></section>` : ''}
     ${role === 'student' || (guest && !alone) ? nextStep(path) : ''}
-    <p class="muted">${guest ? tr(['Тестті ашу үшін төмендегі суретті басыңыз. Жауаптарыңыз сақталып отырады.', 'Нажмите на карточку ниже, чтобы открыть тест. Ответы сохраняются.', 'Press the card below to open the test. Your answers are saved.']) : tests.length === 1 ? tr([
+    <p class="muted">${guest ? tr(polite ? ['Тестті ашу үшін төмендегі суретті басыңыз. Жауаптарыңыз сақталып отырады.', 'Нажмите на карточку ниже, чтобы открыть тест. Ответы сохраняются.', 'Press the card below to open the test. Your answers are saved.'] : ['Тестті ашу үшін төмендегі суретті бас. Жауаптарың сақталып отырады.', 'Нажми на карточку ниже, чтобы открыть тест. Ответы сохраняются.', 'Press the card below to open the test. Your answers are saved.']) : tests.length === 1 ? tr([
       'Әзірге анкетаны толтыра бер. Қалған тесттерді профориентологың ашады.',
       'Анкета доступна. Остальные тесты появятся после выдачи доступа.',
       'The questionnaire is available. Other tests appear when access is granted.'
@@ -943,7 +944,7 @@ views.test = async (key) => {
   if (!current()) return;
   if (readError) return fail(readError);
   const answers = withDraft(sid, sess?.answers || {});
-  const form = key === 'qabilet' ? testResources.qabiletForSession(state.me.role, answers) : def;
+  const form = key === 'qabilet' ? testResources.qabiletForSession(audienceOf(state.me), answers) : def;
   // People who came by a code of their own, not by a group link, are few enough to be saved more often.
   const own = access.find((code) => code.sign_in && !code.link)?.code;
   const saver = answerSaver(sid, own ? 4000 : SAVE_EVERY);
@@ -965,8 +966,8 @@ views.test = async (key) => {
       if (key === 'qabilet') {
         // A few words about the test itself. Whatever goes wrong here, the result opens.
         try {
-          const { ASK, askFeedback } = await withDeadline(import('./aleuet-feedback.js?v=142'), 5000);
-          if (ASK && current()) await askFeedback(app(), sid, { sb, preferences, me: id });
+          const { ASK, askFeedback } = await withDeadline(import('./aleuet-feedback.js?v=174'), 5000);
+          if (ASK && current()) await askFeedback(app(), sid, { sb, preferences, me: id, young: result.form === 'student' });
         } catch (error) { console.warn(error); }
         if (!current()) return;
       }
@@ -999,8 +1000,8 @@ const PDF_LABEL = ['PDF жүктеп алу', 'Скачать PDF', 'Download PD
 function nextStep(path) {
   const next = path.find((stop) => !stop.done), left = path.filter((stop) => !stop.done).length;
   if (!next && path.length === 1 && path[0].test.key !== 'anketa') return '';
-  const you = state.me?.role === 'adult';  // a guest is addressed politely
-  const only = path.length === 1 && !you, first = next && !path.some((stop) => stop.done);
+  const you = state.me?.role === 'adult' && audienceOf(state.me) === 'adult';  // a grown-up guest is addressed politely
+  const only = path.length === 1 && state.me?.role !== 'adult', first = next && !path.some((stop) => stop.done);
   const [title, href, label] = first ? [tr([you ? `Алғашқы тест: ${testName(next.test)}` : `Анкетадан баста`, `${you ? 'Начните' : 'Начни'} с теста «${testName(next.test)}»`, `Start with: ${testName(next.test)}`]), `#/test/${next.test.key}`, tr(['Бастау', 'Начать', 'Start'])]
     : next ? [tr([`Келесі тест: ${testName(next.test)}`, `Следующий тест: ${testName(next.test)}`, `Next test: ${testName(next.test)}`]), `#/test/${next.test.key}`,
     tr(['Келесі тестке өту', 'Перейти к следующему тесту', 'Go to the next test'])]
@@ -1044,7 +1045,7 @@ function bindPdf(button, report, owner, options) {
 function bindRetake() {
   const b = $('#retake'); if (!b) return;
   b.onclick = async () => {
-    const def = b.dataset.k === 'qabilet' ? testResources.qabiletForSession(state.me.role) : testResources.DEFS[b.dataset.k];
+    const def = b.dataset.k === 'qabilet' ? testResources.qabiletForSession(audienceOf(state.me)) : testResources.DEFS[b.dataset.k];
     const { data: sid, error } = await sb.rpc('start_test', { p_test: b.dataset.k });
     if (error) return fail(error);
     const saver = answerSaver(sid);
@@ -1072,7 +1073,7 @@ async function showResult(def, sess, known) {
 
 // ---------- public education catalogues
 // Professions with a playable world in public/sim (its address is sim/#b091).
-const SIM_WORLDS = ['B038', 'B044', 'B045', 'B046', 'B047', 'B048', 'B052', 'B067', 'B074', 'B075', 'B091', 'B093', 'B095', 'B141', 'B145', 'B011', 'B057', 'B058', 'B157', 'B158', 'B016', 'B037', 'B043', 'B017', 'B049', 'B096', 'B008', 'B014', 'B015', 'B032', 'B034', 'B134', 'B018', 'B036', 'B040', 'B140', 'B035', 'B039', 'B135', 'B234', 'B001', 'B041', 'B051', 'B079', 'B090', 'B020', 'B019', 'B002', 'B003', 'BM086', 'BM087', 'BM088', 'B084', 'B085', 'B083', 'B072', 'B050', 'B053', 'BM089', 'B060', 'B068', 'B077', 'B078', 'B080', 'B089', 'B012', 'B013', 'B009', 'B010', 'B054', 'B055', 'B056', 'B059', 'B061', 'B062', 'B063', 'B064', 'B065', 'B066', 'B069', 'B070', 'B071', 'B076', 'B081', 'B082', 'B094', 'B097', 'B120', 'B126', 'B161', 'B162', 'B165', 'B166', 'B167', 'B171', 'B172', 'B173', 'B175', 'B176', 'B183', 'B265', 'B004', 'B005', 'B006'];
+const SIM_WORLDS = ['B038', 'B044', 'B045', 'B046', 'B047', 'B048', 'B052', 'B067', 'B074', 'B075', 'B091', 'B093', 'B095', 'B141', 'B145', 'B011', 'B057', 'B058', 'B157', 'B158', 'B016', 'B037', 'B043', 'B017', 'B049', 'B096', 'B008', 'B014', 'B015', 'B032', 'B034', 'B134', 'B018', 'B036', 'B040', 'B140', 'B035', 'B039', 'B135', 'B234', 'B001', 'B041', 'B051', 'B079', 'B090', 'B020', 'B019', 'B002', 'B003', 'BM086', 'BM087', 'BM088', 'B084', 'B085', 'B083', 'B072', 'B050', 'B053', 'BM089', 'B060', 'B068', 'B077', 'B078', 'B080', 'B089', 'B012', 'B013', 'B009', 'B010', 'B054', 'B055', 'B056', 'B059', 'B061', 'B062', 'B063', 'B064', 'B065', 'B066', 'B069', 'B070', 'B071', 'B076', 'B081', 'B082', 'B094', 'B097', 'B120', 'B126', 'B161', 'B162', 'B165', 'B166', 'B167', 'B171', 'B172', 'B173', 'B175', 'B176', 'B183', 'B265', 'B004', 'B005', 'B006', 'B007', 'B021'];
 views.specialties = async (mode, next, detail) => {
   const hash = location.hash;
   if (/^BM?\d{3}$/.test(mode || '')) {
@@ -1239,7 +1240,7 @@ views.counselor = async (sub, id) => {
       ${confirmed.length ? Object.entries(byGroup).map(([gid, list]) => `
         <div class="group-of"><h3 class="group-h">${esc(groups?.find((g) => g.id === gid)?.name || t('c_no_group'))}</h3>
         <ul class="list">${list.map((s) => `<li class="wrap" data-find="${esc([s.first_name, s.last_name, codeOf[s.id]?.code.replaceAll('-', '')].filter(Boolean).join(' ').toLowerCase())}">
-          <span><b>${fullName(s)}</b>${codeOf[s.id] ? ` <span class="qc-code">${codeOf[s.id].code}</span>` : ''}<br><span class="muted">${[s.grade && s.grade + tr(['-сынып', ' класс', ' grade']), s.school, `${doneCount(s.id)}/${testsOf(s.id).length} ${tr(['тест бітті', 'тестов пройдено', 'tests done'])}`].filter(Boolean).map(esc).join(' · ')}</span></span>
+          <span><b>${fullName(s)}</b>${codeOf[s.id] ? ` <span class="qc-code">${codeOf[s.id].code}</span>` : ''}<br><span class="muted">${[ageText(s.age), s.grade && s.grade + tr(['-сынып', ' класс', ' grade']), s.school, `${doneCount(s.id)}/${testsOf(s.id).length} ${tr(['тест бітті', 'тестов пройдено', 'tests done'])}`].filter(Boolean).map(esc).join(' · ')}</span></span>
           <span class="qc-do">${doneCount(s.id) ? `<a class="btn small primary" href="${resultOf(s.id)}">${tr(['Нәтижесін ашу', 'Открыть результат', 'Open the result'])}</a>` : ''}<a class="btn small ghost" href="#/counselor/student/${s.id}">${tr(['Толығырақ', 'Подробнее', 'Details'])}</a>
           ${groups?.length ? `<select data-g="${s.id}" aria-label="${t('c_groups')}"><option value="">${t('c_no_group')}</option>${groups.map((g) => `<option value="${g.id}" ${g.id === s.class_group_id ? 'selected' : ''}>${esc(g.name)}</option>`).join('')}</select>` : ''}</span></li>`).join('')}
         </ul></div>`).join('') + `<p class="muted" id="none" hidden>${tr(['Ондай оқушы табылмады.', 'Такого ученика нет.', 'No such student.'])}</p>` : `<p class="muted">${tr(['Әзірге оқушы жоқ.', 'Учеников пока нет.', 'No students yet.'])} <a class="link" href="#/counselor/codes">${tr(['Оқушыны шақыру', 'Пригласить', 'Invite students'])} →</a></p>`}
@@ -1288,7 +1289,7 @@ views.counselor = async (sub, id) => {
   }
 
   if (tab === 'codes') {
-    const [{ codeFolders }, { data: reqs }] = await Promise.all([import('./code-folders.js?v=93'),
+    const [{ codeFolders }, { data: reqs }] = await Promise.all([import('./code-folders.js?v=174'),
       sb.from('promo_requests').select('*').eq('counselor_id', me.id).order('created_at', { ascending: false }).limit(10)]);
     if (hash !== location.hash) return;
     if (goTo === hash) goTo = undefined;
@@ -1541,12 +1542,20 @@ async function askDeleteLink(place, link, done) {
 const studentRow = (s, i) => {
   const keys = s.tests || MAIN_TESTS.map((test) => test.key);
   const count = keys.filter((key) => s.done.includes(key)).length;
-  const where = [s.grade && s.grade + tr(['-сынып', ' класс', ' grade']), s.school, s.city, s.link_name].filter(Boolean).map(esc).join(' · ');
+  const where = [ageText(s.age), s.grade && s.grade + tr(['-сынып', ' класс', ' grade']), s.school, s.city, s.link_name].filter(Boolean).map(esc).join(' · ');
   return `<li class="wrap"><span><b>${esc([s.first_name, s.last_name].filter(Boolean).join(' '))}</b><br><span class="muted">${where}</span></span>
     <span class="status ${count === keys.length ? 'ok' : 'wait'}">${count}/${keys.length} ${tr(['тест бітті', 'тестов пройдено', 'tests done'])}</span>
     <span class="status ${s.live_ok ? 'ok' : 'bad'}">${s.live_ok ? tr(['Эфирге келіскен', 'Согласен на эфир', 'Agreed to go on air']) : tr(['Эфирге келіспеген', 'Нет согласия на эфир', 'No consent for air'])}</span>
     <span><a class="btn small primary" href="${keys.join() === 'qabilet' ? '#/admin/qabilet/' : '#/consultation/'}${s.id}">${tr(['Нәтижесін ашу', 'Открыть результат', 'Open results'])}</a> ${s.code && typeof i !== 'number' ? `<button type="button" class="btn small" data-enter="${esc(s.code)}">${tr(['Кіру сілтемесі', 'Ссылка для входа', 'Sign-in link'])}</button> ` : ''}<a class="btn small ghost" href="#/counselor/student/${s.id}">${tr(['Толығырақ', 'Подробнее', 'Details'])}</a>${typeof i === 'number' && s.code ? ' ' + deleteButton(`data-del="${i}"`) : ''}</span></li>`;
 };
+
+// { person: age } of those who have told it, of everybody the viewer may see or of the given few. Lists do without it when it fails.
+async function agesOf(ids) {
+  try {
+    const rows = await allRows(() => { const all = sb.from('profiles').select('id,age').not('age', 'is', null).order('id'); return ids ? all.in('id', ids) : all; });
+    return Object.fromEntries(rows.map((r) => [r.id, r.age]));
+  } catch (error) { console.warn(error); return {}; }
+}
 
 // Search by name. Starts empty on purpose: the page may be on air.
 function adminFind() {
@@ -1564,6 +1573,9 @@ function adminFind() {
     const { data, error } = await sb.rpc('admin_find_students', { p_query: query });
     if (mine !== turn || !box.isConnected) return;
     if (error) return fail(error);
+    const ages = await agesOf(data.map((s) => s.id));
+    if (mine !== turn || !box.isConnected) return;
+    data.forEach((s) => { s.age = ages[s.id]; });
     if (!data.length) { box.innerHTML = `<p class="muted">${tr(['Ондай оқушы табылмады. Атын не тегін ғана жазып көріңіз.', 'Такого ученика нет. Попробуйте только имя или только фамилию.', 'No such student. Try only the first or last name.'])}</p>`; return; }
     box.onclick = async (e) => {
       const code = e.target.dataset?.enter;
@@ -1737,10 +1749,10 @@ async function adminDraw(slug) {
     load: () => allRows(() => sb.rpc('admin_find_students', { p_query: '', p_slug: slug })) });
 }
 
-const codesSite = (hash) => ({ sb, me: state.me, toast, fail, allRows, fmtDate, days: DAYS, refreshButton: refreshButton(), bindRefresh, deleteButton, askDelete, askDeleteCode, here: () => hash === location.hash });
+const codesSite = (hash) => ({ sb, me: state.me, toast, fail, allRows, agesOf, fmtDate, days: DAYS, refreshButton: refreshButton(), bindRefresh, deleteButton, askDelete, askDeleteCode, here: () => hash === location.hash });
 async function adminCodes(mode) {
   const hash = location.hash;
-  const { codeFolders } = await import('./code-folders.js?v=93');
+  const { codeFolders } = await import('./code-folders.js?v=174');
   if (hash !== location.hash) return;
   app().innerHTML = `${adminHead(mode)}<div id="stats"></div><div id="cc"></div>`;
   const site = codesSite(hash);
@@ -1748,7 +1760,7 @@ async function adminCodes(mode) {
     // The numbers come beside the codes: if they fail, the codes still work. The refresh button renews both.
     const bind = site.bindRefresh;
     let renew;
-    import('./aleuet-stats.js?v=142').then(({ aleuetStats }) => aleuetStats($('#stats'), site)).then((again) => { renew = again; }).catch(console.warn);
+    import('./aleuet-stats.js?v=174').then(({ aleuetStats }) => aleuetStats($('#stats'), site)).then((again) => { renew = again; }).catch(console.warn);
     site.bindRefresh = (load) => bind(() => Promise.all([load(), renew?.().catch(console.warn)]));
   }
   await codeFolders($('#cc'), { mode }, site);
@@ -1819,7 +1831,7 @@ views.admin = async (sub, id) => {
       const { error } = await sb.rpc('admin_move_student', { p_student: s.dataset.mv, p_counselor: s.value });
       error ? fail(error) : route();
     }));
-    const { codeFolders } = await import('./code-folders.js?v=93');
+    const { codeFolders } = await import('./code-folders.js?v=174');
     if (hash === location.hash) await codeFolders($('#cc'), { mode: 'counselor', owner: c.id }, codesSite(hash));
     return;
   }
@@ -1840,7 +1852,7 @@ views.admin = async (sub, id) => {
       <td><a class="btn small primary" href="#/admin/counselor/${c.id}">${tr(['Промокод беру', 'Промокоды', 'Codes'])}</a> <a class="btn small ghost" href="#/chat/${c.id}">${icon('chat', 16)}</a></td></tr>`).join('')}
   </tbody></table></section><div id="admin-pass-place" style="margin-block:16px"></div>`;
   adminPasswordForm($('#admin-pass-place'));
-  import('./code-folders.js?v=93').then(({ codesEntry }) => { const place = $('#qabilet-entry'); if (place) return codesEntry(place, { sb, allRows }); }).catch(console.warn);
+  import('./code-folders.js?v=174').then(({ codesEntry }) => { const place = $('#qabilet-entry'); if (place) return codesEntry(place, { sb, allRows }); }).catch(console.warn);
   app().querySelectorAll('[data-ap]').forEach((b) => (b.onclick = async () => {
     const r = reqs.find((x) => x.id === b.dataset.ap);
     const { error } = r.kind === 'grant' ? await sb.rpc('admin_issue_codes', { p_counselor: r.counselor_id, p_kind: r.kind, p_qty: r.quantity, p_request: r.id })
@@ -2018,7 +2030,7 @@ async function syncSession(event, session) {
 
 // What somebody wrote about a test without a connection goes out later.
 function sendWaitingFeedback() {
-  if (state.me && preferences.getItem('bagyt-feedback')) import('./aleuet-feedback.js?v=142').then(({ sendFeedback }) => sendFeedback({ sb, preferences, me: state.me.id })).catch(console.warn);
+  if (state.me && preferences.getItem('bagyt-feedback')) import('./aleuet-feedback.js?v=174').then(({ sendFeedback }) => sendFeedback({ sb, preferences, me: state.me.id })).catch(console.warn);
 }
 addEventListener('online', sendWaitingFeedback);
 
