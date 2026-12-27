@@ -75,7 +75,7 @@ export function landing(root, { onLang }) {
   root.innerHTML = `<div class="ld">
   <section class="ld-hero">
     <header class="ld-head"><a class="ld-brand" href="#/">${LOGO}<span>Бағыт<small>${tr(['кәсіби бағдар', 'профориентация', 'career guidance'])}</small></span></a>
-      <nav>${[['#/specialties', ['Мамандықтар', 'Специальности', 'Careers']], ['#/universities', ['Университеттер', 'Университеты', 'Universities']], ['#/grants', ['Гранттар', 'Гранты', 'Grants']]].map(([h, n]) => `<a href="${h}">${tr(n)}</a>`).join('')}<a href="college/">${tr(['Колледж', 'Колледж', 'College'])}</a><a href="sim/">${tr(['Бағыт Сим', 'Бағыт Сим', 'Bagyt Sim'])}</a></nav>
+      <nav>${[['#/specialties', ['Мамандықтар', 'Специальности', 'Careers']], ['#/universities', ['Университеттер', 'Университеты', 'Universities']], ['#/grants', ['Гранттар', 'Гранты', 'Grants']]].map(([h, n]) => `<a href="${h}">${tr(n)}</a>`).join('')}<a href="sim/">${tr(['Бағыт Сим', 'Бағыт Сим', 'Bagyt Sim'])}</a></nav>
       <div class="ld-lang">${langs.map(([code, name]) => `<button type="button" data-l="${code}" aria-pressed="${getLang() === code}">${name}</button>`).join('')}</div>
       <a class="ld-in" href="#/auth">${tr(['Кіру', 'Войти', 'Sign in'])}</a></header>
     <div class="ld-w ld-first">

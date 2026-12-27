@@ -17,7 +17,3 @@ Free stack: GitHub Pages + Supabase free tier.
 ## Games (`public/sim`)
 
 Playable 3D worlds of professions: plain JS, no build step. `sim/` opens the list, `sim/#b091` opens one world at once. `SIM_WORLDS` in `public/js/app.js` lists the professions whose page shows the «Ойнау» button; add a code there with every new world. The same files are published at bagyt-sim.pages.dev.
-
-## Bagyt College (`public/college`)
-
-Choosing a college after grade 9 or 11: consultation, college list, admission dates and score, curator page. Plain HTML/CSS/JS. College data sits in `app.js` (`Q` = qualifications, `C` = colleges).
