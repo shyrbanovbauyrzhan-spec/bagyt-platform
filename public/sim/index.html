@@ -136,7 +136,8 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc);margin:0}
 <style>#load{position:fixed;inset:0;z-index:9;background:#1d2f38f2;display:grid;place-content:center;justify-items:center;gap:18px;text-align:center;padding:24px}#load[hidden]{display:none}#load i{width:46px;height:46px;border-radius:50%;border:5px solid #3d5864;border-top-color:#e9a15b;animation:ld 1s linear infinite}#load:has(#loadb:not([hidden])) i{display:none}@keyframes ld{to{transform:rotate(1turn)}}@media(prefers-reduced-motion:reduce){#load i{animation-duration:3s}}</style>
 <div id="shade" hidden><div id="box" role="dialog" aria-modal="true"></div></div>
 
-<script src="sound.js"></script><script src="life.js"></script><script src="catalog.js"></script>
+<script>window.SIMV='1798373074'</script>
+<script src="sound.js?v=1798373074"></script><script src="life.js?v=1798373074"></script><script src="catalog.js?v=1798373074"></script>
 <script src="three.min.js"></script>
 <script>
 {
@@ -305,7 +306,7 @@ $('bava').onclick=()=>{mode='ava';show('lobby',0);show('ava',1);document.body.st
 $('nick').oninput=()=>{P.nick=$('nick').value.trim()||'Ойыншы';save()};$('avok').onclick=lobby;
 $('bach').onclick=()=>{box(`<h2></h2><p>${1+Math.floor(P.xp/100)}-деңгей. Келесі деңгейге ${100-P.xp%100} ұпай қалды.</p><div class="bar"><i style="width:${P.xp%100}%;background:var(--acc)"></i></div><div class="bdg">${BD.map((b,i)=>`<div class="${P.bad.includes(i)?'':'off'}"><svg viewBox="0 0 48 48" fill="none" stroke="${P.bad.includes(i)?'#2a1a0a':'#b9c6c6'}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 2l19 11v22L24 46 5 35V13z" fill="${P.bad.includes(i)?'#e6b84f':'#3d5864'}" stroke="none"/><path d="${b[2]}"/></svg><span><b>${b[0]}</b>${b[1]}</span></div>`).join('')}</div><div class="row"><button class="go" id="cl">Жабу</button></div>`);$('box').querySelector('h2').textContent=P.nick;$('cl').onclick=shut;$('cl').focus({preventScroll:true})};
 $('play').onclick=start;$('exit').onclick=()=>{if(mode=='avia'&&AV.exit())return;lobby()};
-let AV=null;const LD={},WI={},js=f=>LD[f]||(LD[f]=new Promise((ok,no)=>{const e=document.createElement('script');e.src=f;e.async=false;e.onload=ok;e.onerror=()=>no(Error(f));document.body.append(e)}));
+let AV=null;const LD={},WI={},js=f=>LD[f]||(LD[f]=new Promise((ok,no)=>{const e=document.createElement('script');e.src=f+(f.indexOf('?')<0?'?v='+(window.SIMV||'0'):'');e.async=false;e.onload=ok;e.onerror=()=>no(Error(f));document.body.append(e)}));
 const WK=w=>w=='b067'||!!CATALOG[w],files=w=>['room.js','engine.js','kit.js',...(w=='b067'?['avia.js','b052.js','j052.js']:CATALOG[w].f)];
 /* Әр әлем басқанда ғана жүктеледі: басты бет жеңіл болуы керек. */
 let going=0;async function avia(w){if(going)return;going=1;show('load',1);$('loadt').textContent='Ойын жүктеліп жатыр…';show('loadb',0);
