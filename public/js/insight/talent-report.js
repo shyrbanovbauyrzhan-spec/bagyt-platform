@@ -1,11 +1,11 @@
 // BAĞYT · the ÄLEUET result: a map of 34 talents in four groups, a page for every talent, a psychological portrait,
 // the profession directions and the professions. The pages are in tests/qab-pages-*.js, the taglines in tests/qab_book_*.js.
 import { getLang } from '../i18n.js?v=89';
-import { TALENTS, DOMAINS } from '../tests/qabilet.js?v=180';
-import { CAREERS } from '../tests/qab_careers.js?v=90';
-import { BRANCHES, PICTURES } from '../tests/qab_branches.js?v=92';
-import { WEIGHTS } from '../tests/qab-weights.js?v=1';
-import { OPENING, PARAGRAPHS } from '../tests/qab-portrait.js?v=1';
+import { TALENTS, DOMAINS } from '../tests/qabilet.js?v=184';
+import { CAREERS } from '../tests/qab_careers.js?v=184';
+import { BRANCHES, PICTURES } from '../tests/qab_branches.js?v=184';
+import { WEIGHTS } from '../tests/qab-weights.js?v=184';
+import { OPENING, PARAGRAPHS } from '../tests/qab-portrait.js?v=184';
 import { gallupName } from '../tests/qab_names.js?v=90';
 import { careerGroups } from '../career-catalog.js?v=89';
 import { UNT_FIELDS, NEAR_WORDS, spreadOf } from './unt-fields.js?v=90';
@@ -23,9 +23,9 @@ const GROUPS = Object.keys(DOMAINS);
 /** English takes its taglines from the first version of the test. */
 const englishBook = () => Object.fromEntries(Object.entries(TALENTS).map(([key, talent]) => [key, { tag: say(talent.tag), plus: talent.plus.slice(0, 4).map(item => capital(say(item))) }]));
 const LOAD = {
-  kk: () => Promise.all([import('../tests/qab_book_kk.js?v=90'), import('../tests/qab-pages-kk.js?v=1')]),
-  ru: () => Promise.all([import('../tests/qab_book_ru.js?v=90'), import('../tests/qab-pages-ru.js?v=1')]),
-  en: () => Promise.all([{ default: englishBook() }, import('../tests/qab-pages-en.js?v=1')]),
+  kk: () => Promise.all([import('../tests/qab_book_kk.js?v=184'), import('../tests/qab-pages-kk.js?v=184')]),
+  ru: () => Promise.all([import('../tests/qab_book_ru.js?v=90'), import('../tests/qab-pages-ru.js?v=184')]),
+  en: () => Promise.all([{ default: englishBook() }, import('../tests/qab-pages-en.js?v=184')]),
 };
 const books = {};
 export function loadTalentBook() {

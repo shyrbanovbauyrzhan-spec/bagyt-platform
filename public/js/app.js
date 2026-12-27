@@ -9,12 +9,12 @@ const TART = { anketa: ['map', 'ticket', '#5b8def', '#24499a'], types16: ['compa
 const tArt = (k, size) => { const a = TART[k] || ['star', 'circle', '#5b8def', '#24499a']; return art(a[0], { shape: a[1], c1: a[2], c2: a[3], size }); };
 import { audienceOf, ageText } from './audience.js?v=176';
 import { CHARACTERS, THINGS, avatarHtml, gamesWon, hasThing, journey, lightFlame, loadOutfit, pickerHtml, setCharacter, visitToday, wearThing, winGame } from './avatar.js?v=89';
-import { careerNames, careerPicks, cleanGoal, goalBar, goalHtml, loadGoal, saveGoal } from './goal.js?v=180';
+import { careerNames, careerPicks, cleanGoal, goalBar, goalHtml, loadGoal, saveGoal } from './goal.js?v=184';
 import { coverOf, storyImage, workScene } from './test-stories.js?v=78';
 let testsReady;
 let testResources;
 async function loadTestResources() {
-  testsReady ??= import('./test-resources.js?v=180').catch(error => {
+  testsReady ??= import('./test-resources.js?v=184').catch(error => {
     testsReady = undefined;
     throw error;
   });
@@ -160,7 +160,7 @@ async function myAccess() {
 const views = {};
 
 async function showLanding() {
-  const { landing } = await import('./landing.js?v=180');
+  const { landing } = await import('./landing.js?v=184');
   if (!onHome() || state.me) return;
   document.body.classList.add('landing');
   landing(app(), { onLang: (code) => { setLang(code); route(); } });
@@ -188,7 +188,7 @@ async function studentRoad() {
 async function showStudentHome() {
   const { id, first_name: name } = state.me;
   const hash = location.hash;
-  const [road, { studentHome }] = await Promise.all([studentRoad(), import('./student-home.js?v=180')]);
+  const [road, { studentHome }] = await Promise.all([studentRoad(), import('./student-home.js?v=184')]);
   if (location.hash !== hash || state.me?.id !== id) return;
   studentHome(app(), { ...road, name, onLight: () => lightFlame(sb, id) });
 }
@@ -197,7 +197,7 @@ views.road = async (tab) => {
   if (!countsDays()) { location.hash = state.me ? '#/' : '#/auth'; return; }
   const { id } = state.me;
   const hash = location.hash;
-  const [road, { roadMap, bag }] = await Promise.all([studentRoad(), withDeadline(import('./road.js?v=180'), 20000)]);
+  const [road, { roadMap, bag }] = await Promise.all([studentRoad(), withDeadline(import('./road.js?v=184'), 20000)]);
   if (location.hash !== hash || state.me?.id !== id) return;
   if (tab === 'bag') return bag(app(), road, (slot, thing) => wearThing(sb, id, slot, thing));
   const onGoal = (goal, walk) => { saveGoal(sb, id, goal); if (walk && location.hash === hash) route(); };
@@ -215,7 +215,7 @@ views.road = async (tab) => {
 // Open to everyone, signed in or not.
 views.games = async (id) => {
   const hash = location.hash;
-  const [{ GAME_LIST, gameMenu, playGame }, { roadTabs }] = await withDeadline(Promise.all([import('./games.js?v=89'), import('./road.js?v=180')]), 20000);
+  const [{ GAME_LIST, gameMenu, playGame }, { roadTabs }] = await withDeadline(Promise.all([import('./games.js?v=89'), import('./road.js?v=184')]), 20000);
   if (location.hash !== hash) return;
   if (!countsDays()) loadOutfit(null);
   if (GAME_LIST.some((game) => game.id === id)) {
@@ -236,7 +236,7 @@ views.home = async () => {
     return showLanding();
   }
   if (countsDays()) return showStudentHome();
-  const { staffHome } = await import('./student-home.js?v=180');
+  const { staffHome } = await import('./student-home.js?v=184');
   if (onHome() && state.me) staffHome(app(), { name: state.me.first_name, role: state.me.role });
 };
 
@@ -772,7 +772,7 @@ views.consultation = async (studentId, draw) => {
       id === me.id ? { data: me } : sb.from('profiles').select('id,first_name,last_initial,counselor_id,counselor_confirmed').eq('id', id).maybeSingle(),
       sb.from('test_sessions').select('test_key,status,result,answers,completed_at').eq('user_id', id).eq('status', 'completed').order('completed_at', { ascending: false }),
       loadTestResources(),
-      import('./insight/report.js?v=180'), import('./insight/blocks.js?v=92'), import('./insight/share-card.js?v=89'),
+      import('./insight/report.js?v=184'), import('./insight/blocks.js?v=184'), import('./insight/share-card.js?v=89'),
       sb.from('promo_codes').select('allowed_tests').eq('assigned_to', id).eq('kind', 'tests'),
     ]), 20000);
   if (location.hash !== hash || state.me?.id !== me.id) return;
@@ -1035,7 +1035,7 @@ function bindPdf(button, report, owner, options) {
     const label = button.textContent;
     button.textContent = tr(['PDF дайындалып жатыр…', 'PDF готовится…', 'Preparing PDF…']);
     try {
-      const { saveReportPdf } = await import('./report-pdf.js?v=92');
+      const { saveReportPdf } = await import('./report-pdf.js?v=184');
       const student = [owner.first_name || '—', owner.last_initial ? owner.last_initial + '.' : ''].filter(Boolean).join(' ');
       await saveReportPdf(report, { student, ...options });
     } catch (error) { fail(error); }
@@ -1057,7 +1057,7 @@ function bindRetake() {
 /** `known` is the road of tests when the caller has it already, which saves two requests. */
 async function showResult(def, sess, known) {
   const hash = location.hash, owner = state.me;
-  const [{ testReport }, { sectionHtml, bindReport }] = await withDeadline(Promise.all([import('./insight/report.js?v=180'), import('./insight/blocks.js?v=92')]), 20000);
+  const [{ testReport }, { sectionHtml, bindReport }] = await withDeadline(Promise.all([import('./insight/report.js?v=184'), import('./insight/blocks.js?v=184')]), 20000);
   const [report, path] = await Promise.all([testReport(def.key, sess, testResources, owner), known || loadPath(def.key)]);
   const alone = path?.length === 1 && def.key === 'qabilet';  // nothing follows a ÄLEUET code
   const step = path && !alone ? nextStep(path) : '';
@@ -1073,7 +1073,7 @@ async function showResult(def, sess, known) {
 
 // ---------- public education catalogues
 // Professions with a playable world in public/sim (its address is sim/#b091).
-const SIM_WORLDS = ['B038', 'B044', 'B045', 'B046', 'B047', 'B048', 'B052', 'B067', 'B074', 'B075', 'B091', 'B093', 'B095', 'B141', 'B145', 'B011', 'B057', 'B058', 'B157', 'B158', 'B016', 'B037', 'B043', 'B017', 'B049', 'B096', 'B008', 'B014', 'B015', 'B032', 'B034', 'B134', 'B018', 'B036', 'B040', 'B140', 'B035', 'B039', 'B135', 'B234', 'B001', 'B041', 'B051', 'B079', 'B090', 'B020', 'B019', 'B002', 'B003', 'BM086', 'BM087', 'BM088', 'B084', 'B085', 'B083', 'B072', 'B050', 'B053', 'BM089', 'B060', 'B068', 'B077', 'B078', 'B080', 'B089', 'B012', 'B013', 'B009', 'B010', 'B054', 'B055', 'B056', 'B059', 'B061', 'B062', 'B063', 'B064', 'B065', 'B066', 'B069', 'B070', 'B071', 'B076', 'B081', 'B082', 'B094', 'B097', 'B120', 'B126', 'B161', 'B162', 'B165', 'B166', 'B167', 'B171', 'B172', 'B173', 'B175', 'B176', 'B183', 'B265', 'B004', 'B005', 'B006', 'B007', 'B021', 'B022', 'B023', 'B024', 'B025'];
+const SIM_WORLDS = ['B038', 'B044', 'B045', 'B046', 'B047', 'B048', 'B052', 'B067', 'B074', 'B075', 'B091', 'B093', 'B095', 'B141', 'B145', 'B011', 'B057', 'B058', 'B157', 'B158', 'B016', 'B037', 'B043', 'B017', 'B049', 'B096', 'B008', 'B014', 'B015', 'B032', 'B034', 'B134', 'B018', 'B036', 'B040', 'B140', 'B035', 'B039', 'B135', 'B234', 'B001', 'B041', 'B051', 'B079', 'B090', 'B020', 'B019', 'B002', 'B003', 'BM086', 'BM087', 'BM088', 'B084', 'B085', 'B083', 'B072', 'B050', 'B053', 'BM089', 'B060', 'B068', 'B077', 'B078', 'B080', 'B089', 'B012', 'B013', 'B009', 'B010', 'B054', 'B055', 'B056', 'B059', 'B061', 'B062', 'B063', 'B064', 'B065', 'B066', 'B069', 'B070', 'B071', 'B076', 'B081', 'B082', 'B094', 'B097', 'B120', 'B126', 'B161', 'B162', 'B165', 'B166', 'B167', 'B171', 'B172', 'B173', 'B175', 'B176', 'B183', 'B265', 'B004', 'B005', 'B006', 'B007', 'B021', 'B022', 'B023', 'B024', 'B025', 'B026', 'B027'];
 views.specialties = async (mode, next, detail) => {
   const hash = location.hash;
   if (/^BM?\d{3}$/.test(mode || '')) {
@@ -1780,7 +1780,7 @@ async function qabiletResult(id, ofCounselor) {
     sb.from('profiles').select('id,first_name,last_name,last_initial,counselor_id').eq('id', id).maybeSingle(),
     sb.from('test_sessions').select('*').eq('user_id', id).eq('test_key', 'qabilet').eq('status', 'completed').order('completed_at', { ascending: false }).limit(1),
     sb.from('student_contacts').select('phone').eq('user_id', id).maybeSingle(),
-    loadTestResources(), import('./insight/report.js?v=180'), import('./insight/blocks.js?v=92')]), 20000);
+    loadTestResources(), import('./insight/report.js?v=184'), import('./insight/blocks.js?v=184')]), 20000);
   if (hash !== location.hash) return;
   if (error) throw error;
   const sess = sessions[0], back = !ofCounselor ? '#/admin/qabilet' : state.me.role === 'admin' ? '#/admin/counselor/' + (owner?.counselor_id || id) : '#/counselor/codes';
