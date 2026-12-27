@@ -1,7 +1,7 @@
 // BAĞYT · the numbers of the ÄLEUET test on its admin page: one closed line, a tap opens the charts.
 // The charts move by CSS alone (.as in app.css), each time their part opens.
 import { tr } from './i18n.js?v=89';
-import { ASK, QUESTIONS } from './aleuet-feedback.js?v=174';
+import { ASK, QUESTIONS } from './aleuet-feedback.js?v=175';
 
 const DAYS = 14;
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

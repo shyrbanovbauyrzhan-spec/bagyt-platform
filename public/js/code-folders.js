@@ -6,7 +6,7 @@
 // (#/admin/counselor/ID for the admin, #/counselor/codes for the counsellor). What app.js owns comes in as `site`.
 import { t, tr, TESTS } from './i18n.js?v=89';
 import { MAIN_TESTS, testName, testQuestionCount } from './test-plan.js?v=89';
-import { ageText } from './audience.js?v=174';
+import { ageText } from './audience.js?v=175';
 
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const address = (hash) => `${location.origin}${location.pathname}${hash}`;

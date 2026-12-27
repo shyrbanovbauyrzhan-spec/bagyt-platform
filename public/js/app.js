@@ -7,14 +7,14 @@ import { fl } from './img.js?v=39';
 import { art } from './art.js?v=39';
 const TART = { anketa: ['map', 'ticket', '#5b8def', '#24499a'], types16: ['compass', 'shield', '#9b7ad8', '#3b2a6b'], gardner: ['globe', 'circle', '#6a5fd8', '#1b1f5c'], klimov: ['mountain', 'square', '#4caf7a', '#1f6f8b'], riasec: ['puzzle', 'hex', '#2fa7a0', '#175e6a'], egogram: ['mask', 'drop', '#e0607e', '#7a2a4b'], enneagram: ['star', 'star', '#3d4f9c', '#141b4d'], motivation: ['flame', 'drop', '#f08a3a', '#9a3a0c'], values: ['diamond', 'gem', '#3bb0c9', '#1d5f8a'], work_prefs: ['briefcase', 'square', '#7d8fa8', '#34465e'], qabilet: ['spark', 'circle', '#f4c765', '#b9841f'] };
 const tArt = (k, size) => { const a = TART[k] || ['star', 'circle', '#5b8def', '#24499a']; return art(a[0], { shape: a[1], c1: a[2], c2: a[3], size }); };
-import { audienceOf, ageText } from './audience.js?v=174';
+import { audienceOf, ageText } from './audience.js?v=175';
 import { CHARACTERS, THINGS, avatarHtml, gamesWon, hasThing, journey, lightFlame, loadOutfit, pickerHtml, setCharacter, visitToday, wearThing, winGame } from './avatar.js?v=89';
-import { careerNames, careerPicks, cleanGoal, goalBar, goalHtml, loadGoal, saveGoal } from './goal.js?v=90';
+import { careerNames, careerPicks, cleanGoal, goalBar, goalHtml, loadGoal, saveGoal } from './goal.js?v=175';
 import { coverOf, storyImage, workScene } from './test-stories.js?v=78';
 let testsReady;
 let testResources;
 async function loadTestResources() {
-  testsReady ??= import('./test-resources.js?v=90').catch(error => {
+  testsReady ??= import('./test-resources.js?v=175').catch(error => {
     testsReady = undefined;
     throw error;
   });
@@ -188,7 +188,7 @@ async function studentRoad() {
 async function showStudentHome() {
   const { id, first_name: name } = state.me;
   const hash = location.hash;
-  const [road, { studentHome }] = await Promise.all([studentRoad(), import('./student-home.js?v=94')]);
+  const [road, { studentHome }] = await Promise.all([studentRoad(), import('./student-home.js?v=175')]);
   if (location.hash !== hash || state.me?.id !== id) return;
   studentHome(app(), { ...road, name, onLight: () => lightFlame(sb, id) });
 }
@@ -197,7 +197,7 @@ views.road = async (tab) => {
   if (!countsDays()) { location.hash = state.me ? '#/' : '#/auth'; return; }
   const { id } = state.me;
   const hash = location.hash;
-  const [road, { roadMap, bag }] = await Promise.all([studentRoad(), withDeadline(import('./road.js?v=90'), 20000)]);
+  const [road, { roadMap, bag }] = await Promise.all([studentRoad(), withDeadline(import('./road.js?v=175'), 20000)]);
   if (location.hash !== hash || state.me?.id !== id) return;
   if (tab === 'bag') return bag(app(), road, (slot, thing) => wearThing(sb, id, slot, thing));
   const onGoal = (goal, walk) => { saveGoal(sb, id, goal); if (walk && location.hash === hash) route(); };
@@ -215,7 +215,7 @@ views.road = async (tab) => {
 // Open to everyone, signed in or not.
 views.games = async (id) => {
   const hash = location.hash;
-  const [{ GAME_LIST, gameMenu, playGame }, { roadTabs }] = await withDeadline(Promise.all([import('./games.js?v=89'), import('./road.js?v=90')]), 20000);
+  const [{ GAME_LIST, gameMenu, playGame }, { roadTabs }] = await withDeadline(Promise.all([import('./games.js?v=89'), import('./road.js?v=175')]), 20000);
   if (location.hash !== hash) return;
   if (!countsDays()) loadOutfit(null);
   if (GAME_LIST.some((game) => game.id === id)) {
@@ -236,7 +236,7 @@ views.home = async () => {
     return showLanding();
   }
   if (countsDays()) return showStudentHome();
-  const { staffHome } = await import('./student-home.js?v=94');
+  const { staffHome } = await import('./student-home.js?v=175');
   if (onHome() && state.me) staffHome(app(), { name: state.me.first_name, role: state.me.role });
 };
 
@@ -422,7 +422,7 @@ views.q = async (code) => {
   if (!sb) return;
   const hash = location.hash, own = isStudentCode(code) ? cleanCode(code).replace(/^(.{4})/, '$1-') : String(code || '');
   if (signedInByCode() && state.session.user.email === cleanCode(own).toLowerCase() + CODE_MAIL) { location.hash = '#/tests'; return; }
-  const { personJoin } = await import('./code-join.js?v=174');
+  const { personJoin } = await import('./code-join.js?v=175');
   if (hash === location.hash) await personJoin(app(), { code: own }, joinSite(hash));
 };
 // ---------- an invitation for a career counsellor: #/k/SLUG
@@ -435,7 +435,7 @@ views.k = async (slug) => {
 views.b = async (batch) => {
   if (!sb) return;
   const hash = location.hash;
-  const { personJoin } = await import('./code-join.js?v=174');
+  const { personJoin } = await import('./code-join.js?v=175');
   if (hash === location.hash) await personJoin(app(), { batch: String(batch || '') }, joinSite(hash));
 };
 
@@ -772,7 +772,7 @@ views.consultation = async (studentId, draw) => {
       id === me.id ? { data: me } : sb.from('profiles').select('id,first_name,last_initial,counselor_id,counselor_confirmed').eq('id', id).maybeSingle(),
       sb.from('test_sessions').select('test_key,status,result,answers,completed_at').eq('user_id', id).eq('status', 'completed').order('completed_at', { ascending: false }),
       loadTestResources(),
-      import('./insight/report.js?v=92'), import('./insight/blocks.js?v=92'), import('./insight/share-card.js?v=89'),
+      import('./insight/report.js?v=175'), import('./insight/blocks.js?v=92'), import('./insight/share-card.js?v=89'),
       sb.from('promo_codes').select('allowed_tests').eq('assigned_to', id).eq('kind', 'tests'),
     ]), 20000);
   if (location.hash !== hash || state.me?.id !== me.id) return;
@@ -966,7 +966,7 @@ views.test = async (key) => {
       if (key === 'qabilet') {
         // A few words about the test itself. Whatever goes wrong here, the result opens.
         try {
-          const { ASK, askFeedback } = await withDeadline(import('./aleuet-feedback.js?v=174'), 5000);
+          const { ASK, askFeedback } = await withDeadline(import('./aleuet-feedback.js?v=175'), 5000);
           if (ASK && current()) await askFeedback(app(), sid, { sb, preferences, me: id, young: result.form === 'student' });
         } catch (error) { console.warn(error); }
         if (!current()) return;
@@ -1057,7 +1057,7 @@ function bindRetake() {
 /** `known` is the road of tests when the caller has it already, which saves two requests. */
 async function showResult(def, sess, known) {
   const hash = location.hash, owner = state.me;
-  const [{ testReport }, { sectionHtml, bindReport }] = await withDeadline(Promise.all([import('./insight/report.js?v=92'), import('./insight/blocks.js?v=92')]), 20000);
+  const [{ testReport }, { sectionHtml, bindReport }] = await withDeadline(Promise.all([import('./insight/report.js?v=175'), import('./insight/blocks.js?v=92')]), 20000);
   const [report, path] = await Promise.all([testReport(def.key, sess, testResources, owner), known || loadPath(def.key)]);
   const alone = path?.length === 1 && def.key === 'qabilet';  // nothing follows a ÄLEUET code
   const step = path && !alone ? nextStep(path) : '';
@@ -1289,7 +1289,7 @@ views.counselor = async (sub, id) => {
   }
 
   if (tab === 'codes') {
-    const [{ codeFolders }, { data: reqs }] = await Promise.all([import('./code-folders.js?v=174'),
+    const [{ codeFolders }, { data: reqs }] = await Promise.all([import('./code-folders.js?v=175'),
       sb.from('promo_requests').select('*').eq('counselor_id', me.id).order('created_at', { ascending: false }).limit(10)]);
     if (hash !== location.hash) return;
     if (goTo === hash) goTo = undefined;
@@ -1752,7 +1752,7 @@ async function adminDraw(slug) {
 const codesSite = (hash) => ({ sb, me: state.me, toast, fail, allRows, agesOf, fmtDate, days: DAYS, refreshButton: refreshButton(), bindRefresh, deleteButton, askDelete, askDeleteCode, here: () => hash === location.hash });
 async function adminCodes(mode) {
   const hash = location.hash;
-  const { codeFolders } = await import('./code-folders.js?v=174');
+  const { codeFolders } = await import('./code-folders.js?v=175');
   if (hash !== location.hash) return;
   app().innerHTML = `${adminHead(mode)}<div id="stats"></div><div id="cc"></div>`;
   const site = codesSite(hash);
@@ -1780,7 +1780,7 @@ async function qabiletResult(id, ofCounselor) {
     sb.from('profiles').select('id,first_name,last_name,last_initial,counselor_id').eq('id', id).maybeSingle(),
     sb.from('test_sessions').select('*').eq('user_id', id).eq('test_key', 'qabilet').eq('status', 'completed').order('completed_at', { ascending: false }).limit(1),
     sb.from('student_contacts').select('phone').eq('user_id', id).maybeSingle(),
-    loadTestResources(), import('./insight/report.js?v=92'), import('./insight/blocks.js?v=92')]), 20000);
+    loadTestResources(), import('./insight/report.js?v=175'), import('./insight/blocks.js?v=92')]), 20000);
   if (hash !== location.hash) return;
   if (error) throw error;
   const sess = sessions[0], back = !ofCounselor ? '#/admin/qabilet' : state.me.role === 'admin' ? '#/admin/counselor/' + (owner?.counselor_id || id) : '#/counselor/codes';
@@ -1831,7 +1831,7 @@ views.admin = async (sub, id) => {
       const { error } = await sb.rpc('admin_move_student', { p_student: s.dataset.mv, p_counselor: s.value });
       error ? fail(error) : route();
     }));
-    const { codeFolders } = await import('./code-folders.js?v=174');
+    const { codeFolders } = await import('./code-folders.js?v=175');
     if (hash === location.hash) await codeFolders($('#cc'), { mode: 'counselor', owner: c.id }, codesSite(hash));
     return;
   }
@@ -1852,7 +1852,7 @@ views.admin = async (sub, id) => {
       <td><a class="btn small primary" href="#/admin/counselor/${c.id}">${tr(['Промокод беру', 'Промокоды', 'Codes'])}</a> <a class="btn small ghost" href="#/chat/${c.id}">${icon('chat', 16)}</a></td></tr>`).join('')}
   </tbody></table></section><div id="admin-pass-place" style="margin-block:16px"></div>`;
   adminPasswordForm($('#admin-pass-place'));
-  import('./code-folders.js?v=174').then(({ codesEntry }) => { const place = $('#qabilet-entry'); if (place) return codesEntry(place, { sb, allRows }); }).catch(console.warn);
+  import('./code-folders.js?v=175').then(({ codesEntry }) => { const place = $('#qabilet-entry'); if (place) return codesEntry(place, { sb, allRows }); }).catch(console.warn);
   app().querySelectorAll('[data-ap]').forEach((b) => (b.onclick = async () => {
     const r = reqs.find((x) => x.id === b.dataset.ap);
     const { error } = r.kind === 'grant' ? await sb.rpc('admin_issue_codes', { p_counselor: r.counselor_id, p_kind: r.kind, p_qty: r.quantity, p_request: r.id })
@@ -2030,7 +2030,7 @@ async function syncSession(event, session) {
 
 // What somebody wrote about a test without a connection goes out later.
 function sendWaitingFeedback() {
-  if (state.me && preferences.getItem('bagyt-feedback')) import('./aleuet-feedback.js?v=174').then(({ sendFeedback }) => sendFeedback({ sb, preferences, me: state.me.id })).catch(console.warn);
+  if (state.me && preferences.getItem('bagyt-feedback')) import('./aleuet-feedback.js?v=175').then(({ sendFeedback }) => sendFeedback({ sb, preferences, me: state.me.id })).catch(console.warn);
 }
 addEventListener('online', sendWaitingFeedback);
 

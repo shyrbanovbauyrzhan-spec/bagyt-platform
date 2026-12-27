@@ -6,6 +6,7 @@ import { L } from '../profile.js?v=89';
 import { EXE } from './qab_exe.js?v=89';
 import { INF } from './qab_inf.js?v=89';
 import { REL } from './qab_rel.js?v=89';
+import { newItem } from './qab-items2.js?v=175';
 import { audienceItem } from './qab-audience.js?v=39';
 import { STR } from './qab_str.js?v=89';
 import { GROUP_NAMES, TALENT_NAMES } from './qab_names.js?v=90';
@@ -87,6 +88,39 @@ export const QABILET = {
   },
 };
 
+/**
+ * The score of the second version. Every pair is a match of two talents: "fully" counts as a whole win, "mostly" as three quarters,
+ * "equal" as a draw. A Bradley-Terry fit then gives each talent a strength, so a win over a strong talent is worth more than one over a weak talent.
+ * pct is how often the talent would be chosen against the other 33.
+ */
+export function strengthScore(answers) {
+  const played = QS.filter((q) => typeof answers[q.id] === 'number'), at = Object.fromEntries(ORDER.map((k, n) => [k, n]));
+  const matches = played.map((q) => [at[q.ta], at[q.tb], (2 - answers[q.id]) / 4]), power = ORDER.map(() => 0), met = ORDER.map(() => 0);
+  matches.forEach(([a, b]) => { met[a]++; met[b]++; });
+  const wins = (a, b) => 1 / (1 + Math.exp(power[b] - power[a]));
+  // One Newton step for each talent in turn; the pull towards zero (0.4) keeps an all-wins talent finite.
+  for (let round = 0; round < 400; round++) {
+    let moved = 0;
+    ORDER.forEach((_, k) => {
+      let slope = -0.4 * power[k], bend = 0.4;
+      matches.forEach(([a, b, share]) => { if (a !== k && b !== k) return;
+        const p = wins(a, b); slope += (a === k ? 1 : -1) * (share - p); bend += p * (1 - p); });
+      power[k] += slope / bend; moved = Math.max(moved, Math.abs(slope / bend));
+    });
+    if (moved < 1e-7) break;
+  }
+  const pct = Object.fromEntries(ORDER.map((k, n) => [k, met[n] ? Math.round(ORDER.reduce((sum, _, m) => sum + (m === n ? 0 : wins(n, m)), 0) / (ORDER.length - 1) * 100) : 0]));
+  const rank = [...ORDER].sort((a, b) => (met[at[b]] > 0) - (met[at[a]] > 0) || power[at[b]] - power[at[a]]);
+  // Neighbours with the same number: the answer to their own pair decides, if they met.
+  for (let n = 0; n < rank.length - 1; n++) {
+    const [first, second] = [rank[n], rank[n + 1]];
+    if (pct[first] !== pct[second]) continue;
+    const own = played.find((q) => (q.ta === first && q.tb === second) || (q.ta === second && q.tb === first));
+    if (own && (own.ta === first ? answers[own.id] > 0 : answers[own.id] < 0)) { rank[n] = second; rank[n + 1] = first; n++; }
+  }
+  return { pct, rank, top: rank.slice(0, 5), answered: played.length };
+}
+
 const audienceTitle = {
   student: L('Оқушыларға арналған нұсқа', 'Версия для школьников', 'Student version'),
   adult: L('Ересектерге арналған нұсқа', 'Версия для взрослых', 'Adult version'),
@@ -94,8 +128,9 @@ const audienceTitle = {
 const adultName = L('ÄLEUET · Ішіңіздегі мүмкіндікті ашыңыз', 'ÄLEUET · Раскройте свои возможности', 'ÄLEUET · Find what is inside you');
 const adultPrompt = L('Сізге қайсысы көбірек ұқсайды?', 'Какое утверждение больше похоже на вас?', 'Which statement is more like you?');
 
-function audienceForm(audience) {
-  const prefix = audience + '-';
+// Two versions: answers of the first are saved as student-q0_0, those of the second as student2-q0_0.
+function audienceForm(audience, second = false) {
+  const prefix = audience + (second ? '2-' : '-'), item = second ? newItem : audienceItem;
   const title = Object.fromEntries(['kk','ru','en'].map(lang => [lang, `${(audience === 'adult' ? adultName : QABILET.title)[lang]} · ${audienceTitle[audience][lang]}`]));
   return {
     ...QABILET, title,
@@ -105,8 +140,8 @@ function audienceForm(audience) {
         const round = Number(q.id.slice(1, q.id.indexOf('_')));
         return {
           ...q, id: prefix + q.id,
-          a: audienceItem(q.ta, round, audience, q.a),
-          b: audienceItem(q.tb, round, audience, q.b),
+          a: item(q.ta, round, audience, q.a),
+          b: item(q.tb, round, audience, q.b),
           text: audience === 'adult' ? adultPrompt : q.text,
         };
       }),
@@ -114,19 +149,19 @@ function audienceForm(audience) {
     score(answers) {
       const original = Object.fromEntries(Object.entries(answers)
         .filter(([id]) => id.startsWith(prefix)).map(([id, value]) => [id.slice(prefix.length), value]));
-      return { ...QABILET.score(original), form: audience };
+      return second ? { ...strengthScore(original), form: audience, version: 2 } : { ...QABILET.score(original), form: audience };
     },
   };
 }
 
-const forms = { student: audienceForm('student'), adult: audienceForm('adult') };
+const forms = { student: audienceForm('student'), adult: audienceForm('adult'), student2: audienceForm('student', true), adult2: audienceForm('adult', true) };
 export function qabiletForSession(role, answers = {}) {
   const first = Object.keys(answers)[0];
   if (first) {
     const prefix = first.split('-')[0];
     return Object.prototype.hasOwnProperty.call(forms, prefix) ? forms[prefix] : QABILET;
   }
-  return role === 'student' ? forms.student : forms.adult;
+  return role === 'student' ? forms.student2 : forms.adult2; // nothing answered yet: the second version
 }
 
 // ---------------- results: insight/talent-report.js draws them
