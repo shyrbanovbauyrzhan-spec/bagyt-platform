@@ -2,7 +2,7 @@
 // everybody who opened the test, the latest first. The list renews itself. Codes are explained in code-folders.js.
 import { t, tr } from './i18n.js?v=89';
 import { ageText } from './audience.js?v=176';
-import { address, CAN_DELETE_FOLDERS, askDeleteFolder, esc, MODES, whatsapp } from './code-folders.js?v=189';
+import { address, askDeleteFolder, esc, MODES, whatsapp } from './code-folders.js?v=191';
 
 const EVERY = 20000, FOLDERS = 3, PEOPLE = 15;
 const batchLink = (batch) => address('#/b/' + batch), codeLink = (code) => address('#/q/' + code);
@@ -48,10 +48,10 @@ export async function aleuetAdmin(place, site) {
 
   const personHtml = (r, folders) => {
     const name = nameOf(r), used = r.activated_at, end = finished(r);
-    const state = !used ? ['', tr(['ашпаған', 'не открыт', 'not opened'])] : r.progress ? ['on', `${r.progress}%`] : ['on', tr(['ашты', 'открыл', 'opened'])];
-    const facts = [used ? ago(lastOf(r), site.fmtDate) : site.fmtDate(r.created_at), ageText(r.age), r.note !== name && name && (folders || !r.batch) && r.note].filter(Boolean).map(esc).join(' · ');
-    return item(r.code, esc(name || r.note || r.code), facts, `<span class="al-do">${end ? `<a class="btn small primary" href="${MODES.qabilet.result(r.person)}">${tr(['Нәтижесі', 'Результат', 'Result'])}</a>` : `<i class="${state[0]}">${state[1]}</i>`}${site.deleteButton(`data-del="${r.code}"`)}</span>`,
-      `<div class="al-ask"></div><p>${r.code}</p>${end ? '' : `<button type="button" class="btn small primary" data-copy="${esc(codeLink(r.code))}">${tr(['Сілтемесін көшіру', 'Скопировать ссылку', 'Copy the link'])}</button>`}`);
+    const state = r.progress ? ['on', `${r.progress}%`] : ['on', tr(['ашты', 'открыл', 'opened'])];
+    const facts = [used ? ago(lastOf(r), site.fmtDate) : `${tr(['ашпаған', 'не открыт', 'not opened'])} · ${site.fmtDate(r.created_at)}`, ageText(r.age), r.note !== name && name && (folders || !r.batch) && r.note].filter(Boolean).map(esc).join(' · ');
+    return item(r.code, esc(name || r.note || r.code), facts, `<span class="al-do">${end ? `<a class="btn small primary" href="${MODES.qabilet.result(r.person)}">${tr(['Нәтижесі', 'Результат', 'Result'])}</a>` : !used ? `<button type="button" class="btn small primary" data-copy="${esc(codeLink(r.code))}">${tr(['Көшіру', 'Скопировать', 'Copy'])}</button>` : `<i class="${state[0]}">${state[1]}</i>`}${site.deleteButton(`data-del="${r.code}"`)}</span>`,
+      `<div class="al-ask"></div><p>${r.code}</p>${end || !used ? '' : `<button type="button" class="btn small primary" data-copy="${esc(codeLink(r.code))}">${tr(['Сілтемесін көшіру', 'Скопировать ссылку', 'Copy the link'])}</button>`}`);
   };
   const groupsOf = () => {
     const groups = new Map();
@@ -61,8 +61,9 @@ export async function aleuetAdmin(place, site) {
   const folderHtml = (group) => {
     const [first] = group, used = group.filter((r) => r.activated_at).length, end = group.filter(finished).length, left = group.length - used;
     const people = [...group].sort((a, b) => (b.activated_at ? new Date(lastOf(b)) : 0) - (a.activated_at ? new Date(lastOf(a)) : 0));
-    return item(first.batch, `📁 ${esc(first.note || site.fmtDate(first.created_at))}`, tr([`${group.length} орын, ${used} ашты, ${end} бітірді`, `мест: ${group.length}, открыли: ${used}, завершили: ${end}`, `${group.length} places, ${used} opened, ${end} finished`]), '',
-      `${left ? share(batchLink(first.batch)) : ''}<button type="button" class="btn small ghost" data-add="${first.batch}">+ ${tr(['Орын қосу', 'Места', 'Places'])}</button>${CAN_DELETE_FOLDERS ? `<button type="button" class="btn small danger" data-folder="${first.batch}">${tr(['Папканы өшіру', 'Удалить папку', 'Delete the folder'])}</button>` : ''}<div class="al-ask"></div>
+    return item(first.batch, `📁 ${esc(first.note || site.fmtDate(first.created_at))}`, tr([`${group.length} орын, ${used} ашты, ${end} бітірді`, `мест: ${group.length}, открыли: ${used}, завершили: ${end}`, `${group.length} places, ${used} opened, ${end} finished`]),
+      `<span class="al-do">${left ? `<button type="button" class="btn small primary" data-copy="${esc(batchLink(first.batch))}">${tr(['Көшіру', 'Скопировать', 'Copy'])}</button>` : ''}${site.deleteButton(`data-folder="${first.batch}"`)}</span>`,
+      `<div class="al-ask"></div>${left ? `<a class="btn small" target="_blank" rel="noopener" href="${esc(whatsapp(message(batchLink(first.batch))))}">WhatsApp</a>` : ''}<button type="button" class="btn small ghost" data-add="${first.batch}">+ ${tr(['Орын қосу', 'Места', 'Places'])}</button>
       <form data-more="${first.batch}" hidden><input name="n" type="number" min="1" max="500" value="10" required aria-label="${tr(['Тағы неше адамға', 'Ещё на сколько человек', 'For how many more'])}"><button class="btn small primary">${tr(['Қосу', 'Добавить', 'Add'])}</button></form>
       <div class="al-sub">${people.filter((r) => r.activated_at).map((r) => personHtml(r)).join('')}${left ? `<p>${tr([`Тағы ${left} орын бос`, `Свободных мест: ${left}`, `${left} places free`])}</p>` : ''}</div>`);
   };
@@ -90,7 +91,7 @@ export async function aleuetAdmin(place, site) {
     each('.al-item', (d) => { d.ontoggle = () => (d.open ? open.add(d.dataset.key) : open.delete(d.dataset.key)); });
     each('[data-copy]', (b) => { b.onclick = () => copy(b.dataset.copy); });
     each('[data-del]', (b) => { b.onclick = () => { const r = rows.find((x) => x.code === b.dataset.del), row = b.closest('.al-item'); row.open = true; site.askDeleteCode(row.querySelector('.al-ask'), r.code, nameOf(r), again); }; });
-    each('[data-folder]', (b) => { b.onclick = () => askDeleteFolder(b.nextElementSibling, rows.filter((r) => r.batch === b.dataset.folder), site, again); });
+    each('[data-folder]', (b) => { b.onclick = () => { const row = b.closest('.al-item'); row.open = true; askDeleteFolder(row.querySelector('.al-ask'), rows.filter((r) => r.batch === b.dataset.folder), load, site, again); }; });
     each('[data-add]', (b) => { b.onclick = () => { const more = box.querySelector(`[data-more="${b.dataset.add}"]`); more.hidden = !more.hidden; if (!more.hidden) more.n.select(); }; });
     each('[data-more-of=folders]', (b) => { b.onclick = () => { allFolders = true; draw(); }; });
     each('[data-more-of=people]', (b) => { b.onclick = () => { shown += PEOPLE * 2; drawPeople(); }; });

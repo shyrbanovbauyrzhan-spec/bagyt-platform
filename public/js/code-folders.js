@@ -86,17 +86,35 @@ function bindTests(form, changed = () => {}) {
 }
 
 export const whatsapp = (text) => `https://wa.me/?text=${encodeURIComponent(text)}`;
-/** Hides the folder delete buttons until supabase/021_delete_folder.sql is on the live database. */
-export const CAN_DELETE_FOLDERS = false;
-/** Asks how to delete a folder: only the folder, or the people too. group: its rows. */
-export function askDeleteFolder(place, group, site, done) {
-  const [{ batch, note, created_at }] = group, people = group.filter((r) => r.person).length, name = esc(note || site.fmtDate(created_at));
-  const remove = (all) => () => site.sb.rpc('admin_delete_folder', { p_batch: batch, p_people: all, p_expected: people });
+/**
+ * Asks how to delete a folder: only its free places, or the whole folder with its people. group: its rows, load: reads the rows again.
+ * Everything that can still be opened goes first, so nobody can join while the people are being deleted.
+ */
+export function askDeleteFolder(place, group, load, site, done) {
+  const { sb } = site, [{ batch, note, created_at }] = group, people = group.filter((r) => r.person).length, free = group.length - people, name = esc(note || site.fmtDate(created_at));
+  const close = () => sb.rpc('admin_close_batch', { p_batch: batch });
+  const removeAll = async () => {
+    try {
+      const now = (await load()).filter((r) => r.batch === batch && r.person);
+      if (now.length !== people) return { error: { message: 'CHANGED' } };
+      const closed = await close();
+      if (closed.error) return closed;
+      while (now.length) {
+        const answers = await Promise.all(now.splice(0, 5).map(async ({ code }) => {
+          const { data, error } = await sb.rpc('admin_delete_info', { p_code: code });
+          return error ? { error } : sb.rpc('admin_delete_code', { p_code: code, p_results: data[0].results });
+        }));
+        const failed = answers.find((answer) => answer.error);
+        if (failed) { done(); return failed; }  // what is left stays in the folder, and deleting can be repeated
+      }
+      return {};
+    } catch (error) { return { error }; }
+  };
   if (!people) return site.askDelete(place, tr([`«${name}» папкасы өшеді, сілтемесі жабылады. Онымен әлі ешкім кірген жоқ.`, `Папка «${name}» удалится, ссылка закроется. По ней ещё никто не заходил.`, `The folder “${name}” will be deleted and its link closes. Nobody has used it yet.`]),
-    [{ label: tr(['Иә, өшіру', 'Да, удалить', 'Yes, delete']), run: remove(false) }], done);
-  site.askDelete(place, tr([`«${name}» папкасында <b>${people} адам</b> бар. Папка өшсе, сілтемесі де жабылады. Адамдарын не істейміз?`, `В папке «${name}» людей: <b>${people}</b>. Вместе с папкой закроется и ссылка. Что делать с людьми?`, `<b>${people} people</b> are in the folder “${name}”. Its link closes too. What about the people?`]), [
-    { soft: true, label: tr(['Адамдар мен нәтижелері қалсын', 'Людей и результаты оставить', 'Keep the people and their results']), run: remove(false) },
-    { word: String(people), label: tr(['Адамдарын да біржола өшіру', 'Удалить и людей навсегда', 'Delete the people for good']), run: remove(true) },
+    [{ label: tr(['Иә, өшіру', 'Да, удалить', 'Yes, delete']), run: close }], done);
+  site.askDelete(place, tr([`«${name}» папкасында <b>${people} адам</b> бар. Папканы өшірсеңіз, олардың нәтижелері де біржола жоғалады.`, `В папке «${name}» людей: <b>${people}</b>. Вместе с папкой навсегда удалятся и их результаты.`, `<b>${people} people</b> are in the folder “${name}”. Deleting it deletes their results for good.`]), [
+    ...(free ? [{ soft: true, label: tr([`Тек бос ${free} орынды өшіру, адамдар қалсын`, `Только свободные места (${free}), людей оставить`, `Only the ${free} free places; keep the people`]), run: close }] : []),
+    { word: String(people), label: tr(['Бәрін біржола өшіру', 'Удалить всё навсегда', 'Delete everything for good']), run: removeAll },
   ], done);
 }
 
@@ -154,7 +172,7 @@ export async function codeFolders(place, { mode, owner }, site) {
       <div class="row qc-foot">${n.all > 1 ? `<button type="button" class="btn small ghost" data-do="codes">${tr(['Жеке сілтемелерін түгел көшіру', 'Скопировать все личные ссылки', 'Copy all the separate links'])}</button>` : ''}
         ${left && counting ? `<button type="button" class="btn small ghost" data-do="back">${tr(['Ашылмағандарын қайтарып алу', 'Забрать неоткрытые', 'Take back those not opened'])}</button>` : ''}
         ${left && !counting ? `<button type="button" class="btn small ghost" data-do="close">${tr(['Ашылмағандарын өшіру', 'Удалить неоткрытые', 'Delete those not opened'])}</button>` : ''}
-        ${CAN_DELETE_FOLDERS && isAdmin && !counting ? `<button type="button" class="btn small danger" data-do="folder">${tr(['Папканы өшіру', 'Удалить папку', 'Delete the folder'])}</button>` : ''}</div></details>`;
+        ${isAdmin && !counting ? `<button type="button" class="btn small danger" data-do="folder">${tr(['Папканы өшіру', 'Удалить папку', 'Delete the folder'])}</button>` : ''}</div></details>`;
   };
   const draw = () => {
     drawStock();
@@ -205,7 +223,7 @@ export async function codeFolders(place, { mode, owner }, site) {
         if (error) { button.disabled = false; return fail(error); }
         reload().catch(fail);
       };
-      act('folder', () => askDeleteFolder(folder.querySelector('.qc-foot'), list, site, () => { if (here()) reload().catch(fail); }));
+      act('folder', () => askDeleteFolder(folder.querySelector('.qc-foot'), list, load, site, () => { if (here()) reload().catch(fail); }));
       act('back', () => {
         const n = list.filter((r) => !r.activated_at).length;
         site.askDelete(folder.querySelector('.qc-foot'), tr([`Ашылмаған <b>${n} промокод</b> қорға қайтады, осы сілтемемен енді ешкім кіре алмайды. Кіріп қойғандардың нәтижесі сақталады.`, `Неоткрытые промокоды (<b>${n}</b>) вернутся в запас, по этой ссылке больше никто не войдёт. Результаты вошедших останутся.`, `<b>${n}</b> codes go back to the stock and nobody else can join by this link. Those who have started keep their results.`]),

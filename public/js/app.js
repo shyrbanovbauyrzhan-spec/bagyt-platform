@@ -160,7 +160,7 @@ async function myAccess() {
 const views = {};
 
 async function showLanding() {
-  const { landing } = await import('./landing.js?v=190');
+  const { landing } = await import('./landing.js?v=191');
   if (!onHome() || state.me) return;
   document.body.classList.add('landing');
   landing(app(), { onLang: (code) => { setLang(code); route(); } });
@@ -1335,7 +1335,7 @@ views.counselor = async (sub, id) => {
   }
 
   if (tab === 'codes') {
-    const [{ codeFolders }, { data: reqs }] = await Promise.all([import('./code-folders.js?v=189'),
+    const [{ codeFolders }, { data: reqs }] = await Promise.all([import('./code-folders.js?v=191'),
       sb.from('promo_requests').select('*').eq('counselor_id', me.id).order('created_at', { ascending: false }).limit(10)]);
     if (hash !== location.hash) return;
     if (goTo === hash) goTo = undefined;
@@ -1798,7 +1798,7 @@ async function adminDraw(slug) {
 const codesSite = (hash) => ({ sb, me: state.me, toast, fail, allRows, agesOf, fmtDate, days: DAYS, refreshButton: refreshButton(), bindRefresh, deleteButton, askDelete, askDeleteCode, here: () => hash === location.hash });
 async function adminPerson() {
   const hash = location.hash;
-  const { codeFolders } = await import('./code-folders.js?v=189');
+  const { codeFolders } = await import('./code-folders.js?v=191');
   if (hash !== location.hash) return;
   app().innerHTML = `${adminHead('person')}<div id="cc"></div>`;
   await codeFolders($('#cc'), { mode: 'person' }, codesSite(hash));
@@ -1806,7 +1806,7 @@ async function adminPerson() {
 
 async function adminAleuet() {
   const hash = location.hash;
-  const { aleuetAdmin } = await import('./aleuet-admin.js?v=189');
+  const { aleuetAdmin } = await import('./aleuet-admin.js?v=191');
   if (hash !== location.hash) return;
   app().innerHTML = `<div class="al"><h1><a href="#/admin" aria-label="${t('back')}">←</a> ÄLEUET</h1><div id="stats"></div><div id="cc"></div></div>`;
   const site = codesSite(hash);
@@ -1884,7 +1884,7 @@ views.admin = async (sub, id) => {
       const { error } = await sb.rpc('admin_move_student', { p_student: s.dataset.mv, p_counselor: s.value });
       error ? fail(error) : route();
     }));
-    const { codeFolders } = await import('./code-folders.js?v=189');
+    const { codeFolders } = await import('./code-folders.js?v=191');
     if (hash === location.hash) await codeFolders($('#cc'), { mode: 'counselor', owner: c.id }, codesSite(hash));
     return;
   }
@@ -1905,7 +1905,7 @@ views.admin = async (sub, id) => {
       <td><a class="btn small primary" href="#/admin/counselor/${c.id}">${tr(['Промокод беру', 'Промокоды', 'Codes'])}</a> <a class="btn small ghost" href="#/chat/${c.id}">${icon('chat', 16)}</a></td></tr>`).join('')}
   </tbody></table></section><div id="admin-pass-place" style="margin-block:16px"></div>`;
   adminPasswordForm($('#admin-pass-place'));
-  import('./code-folders.js?v=189').then(({ codesEntry }) => { const place = $('#qabilet-entry'); if (place) return codesEntry(place, { sb, allRows }); }).catch(console.warn);
+  import('./code-folders.js?v=191').then(({ codesEntry }) => { const place = $('#qabilet-entry'); if (place) return codesEntry(place, { sb, allRows }); }).catch(console.warn);
   app().querySelectorAll('[data-ap]').forEach((b) => (b.onclick = async () => {
     const r = reqs.find((x) => x.id === b.dataset.ap);
     const { error } = r.kind === 'grant' ? await sb.rpc('admin_issue_codes', { p_counselor: r.counselor_id, p_kind: r.kind, p_qty: r.quantity, p_request: r.id })
