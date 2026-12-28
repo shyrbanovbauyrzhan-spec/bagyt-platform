@@ -41,7 +41,9 @@ const draw = {
   talent: block => `${head(block)}<details class="rp-talent" id="rp-talent-${block.key}" style="--c:${block.color};--d:${block.dark}"${block.rank === 1 ? ' open' : ''}><summary><em>${block.rank}</em><h3>${esc(block.name)} ${bracket(block)}</h3><span>${esc(block.group)}</span></summary>
     ${block.tag ? `<p class="rp-tag">${esc(block.tag)}</p>` : ''}${paras(block.lead)}
     ${block.parts.length ? `<div class="rp-parts">${block.parts.map(part => `<section><h4>${esc(part.title)}</h4><div>${paras([part.text])}</div></section>`).join('')}</div>` : ''}
-    <section class="rp-own"><h4>${esc(block.own.title)}</h4><b>${esc(block.own.word)}</b>${paras([block.own.text])}</section></details>`,
+    <div class="rp-sides">${block.sides.map(part => `<section class="${part.good ? 'good' : 'care'}"><h4>${esc(part.title)}</h4>${paras([part.text])}</section>`).join('')}${block.notes.map(part => `<section><h4>${esc(part.title)}</h4><ul>${part.items.map(item => `<li>${esc(item)}</li>`).join('')}</ul></section>`).join('')}</div>
+    <p class="rp-jobs"><b>${esc(block.jobs.title)}:</b> ${esc(block.jobs.text)}</p>
+    <section class="rp-own"><h4>${esc(block.own.title)}</h4><b>${esc(block.own.word)}</b>${paras([block.own.text, ...block.own.more])}</section></details>`,
   /** ÄLEUET: a profession and the paths inside it; the paths close to the student are marked. */
   job: block => `<details class="rp-career rp-job" id="rp-career-${block.number}"${color(block)}${block.number === 1 ? ' open' : ''}><summary>${photo(block, 'rp-photo')}<h3><em>${block.number}</em>${esc(block.title)}</h3><small>${esc(block.field)}${block.paths[0].best ? `<span>${esc(block.paths[0].mark)}: <b>${esc(block.paths[0].name)}</b></span>` : ''}</small></summary>
     ${block.why ? `<p>${esc(block.why)}</p>` : ''}<h4>${esc(block.labels.talents)}</h4><ul class="rp-chips">${block.talents.map(item => `<li><em>${item.rank}</em>${esc(item.name)}</li>`).join('')}</ul>${block.hard ? `<p class="rp-hard">${esc(block.hard)}</p>` : ''}

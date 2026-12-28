@@ -275,41 +275,50 @@ export async function saveReportPdf(report, { student, date, filename, cover = t
       });
       leading = usual; y += height + 3; write(note, LEFT, y, 10, GREY); y += tall(note, 10);
     },
-    /** One talent of ÄLEUET on a whole page, or on half a page: what it is first, how it shows in the person last.
-     *  The largest letters that fit are used and the space left is shared between the parts. */
+    /** One talent of ÄLEUET on a whole page: what it is first, strong and weak sides in boxes, how it shows in the person last.
+        The letters are the largest that fit, and the free room is shared between the pieces. */
     talent(block) {
-      const half = (BOTTOM - TOP - 8) / 2, room = block.half ? half : BOTTOM - TOP;
-      if (block.half && block.slot) y = TOP + half + 8; else if (y > TOP + 1) runningHead();
-      const usual = leading, start = y, inner = WIDTH - (block.half ? 12 : 0), x = LEFT + (block.half ? 6 : 0), titleSize = block.half ? 15 : 20, mark = block.half ? 11 : 15, pad = 5;
-      const title = `${block.name}${block.gallup ? ` (${block.gallup})` : ''}`, name = wrap(title, titleSize, inner - mark - 5, 'bold');
+      if (y > TOP + 1) runningHead();
+      const usual = leading, room = BOTTOM - TOP, half = (WIDTH - 5) / 2, mark = 15, pad = 4.5, titleSize = 20, narrow = half - pad * 2;
+      const name = wrap(`${block.name}${block.gallup ? ` (${block.gallup})` : ''}`, titleSize, WIDTH - mark - 5, 'bold'), head = Math.max(tall(name, titleSize) + lineHeight(9.6), mark);
       const fit = size => {
-        leading = block.half ? 1.38 : 1.46;
-        const parts = block.parts.map(part => ({ title: wrap(part.title, size - 0.4, SIDE - 4, 'bold'), text: wrap(part.text, size, inner - SIDE) })), lead = paragraph(block.lead, size, inner);
-        const tag = block.tag ? wrap(block.tag, size + 1.6, inner - (block.half ? 0 : 10), 'bold') : [], own = wrap(block.own.text, size, inner - pad * 2);
-        const heights = parts.map(part => Math.max(tall(part.title, size - 0.4), tall(part.text, size)));
-        const head = Math.max(tall(name, titleSize) + lineHeight(9.6), mark), tagTall = tag.length ? tall(tag, size + 1.6) + (block.half ? 0 : 6) : 0, ownTall = pad * 2 + lineHeight(size + 1.6) + lineHeight(size - 1.6) + 1.6 + tall(own, size);
-        const used = head + tagTall + parasTall(lead, size, 2) + heights.reduce((sum, value) => sum + value, 0) + ownTall + (block.half ? 11 : 0);
-        return { size, parts, heights, lead, tag, tagTall, own, ownTall, head, free: room - used, gaps: parts.length + 2 + (tag.length ? 1 : 0) };
+        leading = 1.42;
+        const small = size - 0.4, boxTall = lines => pad * 2 - 0.6 + lineHeight(small + 0.4) + lines;
+        const tag = block.tag ? wrap(block.tag, size + 1.4, WIDTH - 10, 'bold') : [], lead = paragraph(block.lead, size, WIDTH);
+        const parts = block.parts.map(part => ({ title: wrap(part.title, small, SIDE - 4, 'bold'), text: wrap(part.text, size, WIDTH - SIDE) })), heights = parts.map(part => Math.max(tall(part.title, small), tall(part.text, size)));
+        const sides = block.sides.map(part => wrap(part.text, small, narrow)), sideTall = boxTall(Math.max(...sides.map(lines => tall(lines, small))));
+        const notes = block.notes.map(part => part.items.map(item => wrap(item, small, narrow - 5))), noteTall = boxTall(Math.max(...notes.map(items => items.reduce((sum, lines) => sum + tall(lines, small) + 0.6, 0))));
+        const jobs = wrap(`${block.jobs.title}: ${block.jobs.text}`, small, WIDTH - 10), own = paragraph([block.own.text, ...block.own.more], size, WIDTH - 11);
+        const tagTall = tag.length ? tall(tag, size + 1.4) + 4.4 : 0, jobsTall = tall(jobs, small) + 4.4, ownTall = pad * 2 + lineHeight(size + 1.4) + 1.2 + parasTall(own, size, 1.4);
+        const used = head + tagTall + parasTall(lead, size, 1.6) + heights.reduce((sum, value) => sum + value, 0) + sideTall + noteTall + jobsTall + ownTall;
+        return { size, small, tag, lead, parts, heights, sides, sideTall, notes, noteTall, jobs, own, tagTall, jobsTall, ownTall, free: room - used, gaps: parts.length + 5 + (tag.length ? 1 : 0) };
       };
-      let page;
-      for (let size = block.half ? 11.6 : 13.4; size >= 8.6; size -= 0.2) { page = fit(size); if (page.free >= page.gaps * (block.half ? 2 : 3)) break; }
-      const { size, parts, heights, lead, tag, own } = page, gap = Math.max(1, Math.min(page.free / page.gaps, block.half ? 7 : 11));
-      if (block.half) { outline(LEFT, y, WIDTH, half, mix(block.color, 0.5), '#ffffff', 4); doc.setFillColor(block.color); doc.roundedRect(LEFT, y, WIDTH, 2, 1, 1, 'F'); y += 6; }
-      badge(block.rank, x, y + (page.head - mark) / 2, block.dark, mark);
-      write(name, x + mark + 5, y - 0.4, titleSize, block.dark, 'bold'); write([block.group], x + mark + 5, y + tall(name, titleSize), 9.6, GREY); y += page.head + gap;
-      if (tag.length) {
-        if (!block.half) box(x, y, inner, page.tagTall, mix(block.color, 0.14), 3);
-        write(tag, x + (block.half ? 0 : 5), y + (block.half ? 0 : 3), size + 1.6, block.dark, 'bold'); y += page.tagTall + gap;
-      }
-      writeParas(lead, x, y, size, 2); y += parasTall(lead, size, 2) + gap;
+      let page; for (let size = 12.4; size >= 8; size -= 0.1) { page = fit(size); if (page.free >= page.gaps * 2.8) break; }
+      const { size, small, tag, lead, parts, heights, sides, sideTall, notes, noteTall, jobs, own, tagTall, jobsTall, ownTall } = page, gap = Math.max(1, Math.min(page.free / page.gaps, 6)), rule = mix(block.color, 0.35);
+      badge(block.rank, LEFT, y + (head - mark) / 2, block.dark, mark);
+      write(name, LEFT + mark + 5, y - 0.4, titleSize, block.dark, 'bold'); write([block.group], LEFT + mark + 5, y + tall(name, titleSize), 9.6, GREY); y += head + gap;
+      if (tag.length) { box(LEFT, y, WIDTH, tagTall, block.color, 3); write(tag, LEFT + 5, y + 2, size + 1.4, '#ffffff', 'bold'); y += tagTall + gap; }
+      writeParas(lead, LEFT, y, size, 1.6); y += parasTall(lead, size, 1.6) + gap;
       parts.forEach((part, index) => {
-        doc.setDrawColor(mix(block.color, 0.35)); doc.setLineWidth(0.25); doc.line(x, y - gap / 2, x + inner, y - gap / 2);
-        write(part.title, x, y, size - 0.4, block.dark, 'bold'); write(part.text, x + SIDE, y, size); y += heights[index] + gap;
+        doc.setDrawColor(rule); doc.setLineWidth(0.25); doc.line(LEFT, y - gap / 2, LEFT + WIDTH, y - gap / 2);
+        write(part.title, LEFT, y, small, block.dark, 'bold'); write(part.text, LEFT + SIDE, y, size); y += heights[index] + gap;
       });
-      box(x, y, inner, page.ownTall, mix(block.color, 0.12), 3); doc.setFillColor(block.color); doc.roundedRect(x, y, 2, page.ownTall, 1, 1, 'F');
-      let top = y + pad - 0.6; write([block.own.title], x + pad, top, size + 1.6, block.dark, 'bold'); top += lineHeight(size + 1.6);
-      write([block.own.word], x + pad, top, size - 1.6, GREY, 'bold'); top += lineHeight(size - 1.6) + 1.6; write(own, x + pad, top, size);
-      y = block.half ? start + half : y + page.ownTall; leading = usual;
+      const panel = (index, height, title, color, soft) => {
+        const x = LEFT + index * (half + 5); box(x, y, half, height, soft, 3); doc.setFillColor(color); doc.roundedRect(x, y, half, 1.4, 0.7, 0.7, 'F');
+        write([title], x + pad, y + pad - 0.6, small + 0.4, color, 'bold'); return { x: x + pad, top: y + pad - 0.6 + lineHeight(small + 0.4) + 0.6 };
+      };
+      block.sides.forEach((part, index) => { const { x, top } = panel(index, sideTall, part.title, part.good ? GOOD : '#a8560f', part.good ? GOOD_SOFT : CARE_SOFT); write(sides[index], x, top, small); });
+      y += sideTall + gap;
+      block.notes.forEach((part, index) => {
+        let { x, top } = panel(index, noteTall, part.title, block.dark, mix(block.color, 0.09));
+        notes[index].forEach((lines, at) => { if (index) write([`${at + 1}.`], x, top, small, block.dark, 'bold'); else { doc.setFillColor(block.color); doc.circle(x + 1.2, top + lineHeight(small) / 2, 0.8, 'F'); } write(lines, x + 5, top, small); top += tall(lines, small) + 0.6; });
+      });
+      y += noteTall + gap;
+      outline(LEFT, y, WIDTH, jobsTall, rule, '#ffffff', 3); write(jobs, LEFT + 5, y + 2, small, block.dark); y += jobsTall + gap;
+      box(LEFT, y, WIDTH, ownTall, mix(block.color, 0.16), 3); doc.setFillColor(block.color); doc.roundedRect(LEFT, y, 2, ownTall, 1, 1, 'F');
+      write([block.own.title], LEFT + 6, y + pad - 0.4, size + 1.4, block.dark, 'bold'); write([block.own.word], LEFT + WIDTH - 5, y + pad, small, block.dark, 'normal', 'right');
+      writeParas(own, LEFT + 6, y + pad + lineHeight(size + 1.4) + 0.8, size, 1.4);
+      y += ownTall; leading = usual;
     },
     /** One ҰБТ direction: why it is close, which subjects it needs, which suggested professions belong to it. */
     direction(block) {

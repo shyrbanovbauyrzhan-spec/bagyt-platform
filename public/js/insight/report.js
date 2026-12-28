@@ -15,6 +15,7 @@ import { UNT_FIELDS, NEAR_WORDS, untDirections, pairsOf } from './unt-fields.js?
 import { PORTRAITS } from './portrait-texts.js?v=81';
 import { scale, list } from './evidence.js?v=184';
 import { recommend } from './recommend.js?v=185';
+import { talentWork, traitWork } from './career-portrait.js?v=186';
 import { talentReasons } from './talent-fit.js?v=185';
 import { TALENTS } from '../tests/qabilet.js?v=184';
 import { typeReasons } from './type-fit.js?v=82';
@@ -222,23 +223,30 @@ function workSections(context) {
     answer(latest, resources, 'place')[0] && { title: n('Қай жерде', 'Где', 'Where'), text: n('Анкетада таңдағаның: ', 'Твой выбор в анкете: ', 'You chose: ') + lower(answer(latest, resources, 'place')[0]) + '.' },
     answer(latest, resources, 'top_values').length > 0 && { title: n('Не маңызды', 'Что важно', 'What matters'), text: capital(lowerAll(answer(latest, resources, 'top_values'))) + '.' },
   ].filter(Boolean);
+  // ÄLEUET gives the working portrait by all 34 talents; without it the qualities of the tests do.
+  const rank = latest.get('qabilet')?.result?.rank?.filter(key => TALENTS[key]) || [], work = rank.length === 34 && plain.talents ? talentWork(rank, plain.talents) : traitWork(traits);
+  // One source for the place and the routine, so that two tests never contradict each other here.
+  if (work.paras.length) conditions.splice(0, ['energy', 'order'].filter(trait).length);
+  conditions.push(...work.tiles);
   // Which subject pair opens which of the recommended professions.
   const pairs = new Map();
   for (const career of careers) for (const pair of career.group.pairTitles || []) { const key = say(pair), item = pairs.get(key) || { key, jobs: [] }; item.jobs.push(details[career.group.code].title); pairs.set(key, item); }
   const table = [...pairs.values()].sort((a, b) => b.jobs.length - a.jobs.length), hard = answer(latest, resources, 'hard_subjects');
   const order = Object.keys(UNT_FIELDS), place = new Map(directions.map((row, index) => [row.key, index + 1]));
   return [{ ...base, subtitle: n(`${title(top[0])}. Одан кейін: ${lower(title(top[1]))}`, `${title(top[0])}. Затем: ${lower(title(top[1]))}`, `${title(top[0])}, then ${lower(title(top[1]))}`), blocks: [
-    { kind: 'portrait', heading: n('Сен қандай маман бола аласың', 'Каким специалистом ты можешь стать', 'What kind of professional you can be'), paras },
+    { kind: 'portrait', heading: n('Сен қандай маман бола аласың', 'Каким специалистом ты можешь стать', 'What kind of professional you can be'), paras: [paras[0], ...work.paras.length ? [work.paras.join(' ')] : paras.slice(1)] },
+    work.sides,
+    conditions.length > 0 && { kind: 'tiles', heading: n('Саған қандай жұмыс күні жайлы', 'Какой рабочий день тебе подойдёт', 'The working day that suits you'), columns: 2, items: conditions },
     { kind: 'figure', heading: n('ҰБТ-дағы мамандық бағыттарының қайсысы саған жақын', 'Какое направление профессий ЕНТ тебе ближе', 'Which UNT direction is closest'), figure: directionWeb(order.map(key => directions.find(row => row.key === key)).map(row => ({ short: say(row.field.short), near: row.near, color: row.field.color, place: place.get(row.key) }))),
       rows: directions.map((row, index) => ({ name: `${index + 1}. ${say(row.field.short)}`, score: Math.round(18 + 82 * row.near), word: say(NEAR_WORDS[row.level]), color: row.field.color })),
       note: n(`Мұны бір тесттен емес, бәрінен бірге шығардық: ${tests.map(nameOf).join(', ')}.${equal ? ' Ішінде ең көп әсер еткен екеуі: «' + nameOf('riasec') + '» және «' + nameOf(second) + '». Олардың үлесі тең.' : main && tests.length > 1 ? ' Ішінде ең көп әсер еткені: «' + nameOf('qabilet') + '».' : ''} Сызық ұзын болса, сол бағыт саған басқаларынан жақын. Бұл түсу мүмкіндігі емес, тек сенің жауаптарыңның реті.`, `Мы считали не по одному тесту, а по всем сразу: ${tests.map(nameOf).join(', ')}.${equal ? ' Больше всего влияют два теста: «' + nameOf('riasec') + '» и «' + nameOf(second) + '». Их доли равны.' : main && tests.length > 1 ? ' Больше всего влияет «' + nameOf('qabilet') + '».' : ''} Чем длиннее линия, тем ближе направление по сравнению с остальными. Это не шанс поступить, а порядок по твоим ответам.`, `This comes from all your answers together: ${tests.map(nameOf).join(', ')}.${equal ? ' Two tests count most, in equal shares: “' + nameOf('riasec') + '” and “' + nameOf(second) + '”.' : main && tests.length > 1 ? ' The one that counts most is “' + nameOf('qabilet') + '”.' : ''} A longer line means closer than your other directions. It is not a chance of admission.`) },
-    conditions.length > 0 && { kind: 'tiles', heading: n('Саған қандай жұмыс күні жайлы', 'Какой рабочий день тебе подойдёт', 'The working day that suits you'), columns: 2, items: conditions },
     ...top.map((row, index) => ({ kind: 'direction', number: index + 1, color: row.field.color, title: title(row), text: `${say(row.field.what)} ${say(row.field.suits)}`, labels: { why: n('Неге саған жақын', 'Почему тебе близко', 'Why it is close to you'), pairs: n('ҰБТ-да таңдайтын пәндер', 'Предметы ЕНТ', 'UNT subjects'), jobs: n('Саған ұсынатын мамандықтар', 'Что мы предлагаем отсюда', 'What we suggest here') },
       why: reasonsFor(row, context).slice(0, 4), pairs: pairsOf(row.key).slice(0, 4).map(item => say(item.title)).join('; '), jobs: inField(row).join(', ') })),
     getLang() !== 'en' && { kind: 'portrait', heading: n('Көз алдыңа елестет: бір жұмыс күні', 'Представь: один рабочий день', ''), paras: [], parts: top.slice(0, 2).map(row => ({ title: title(row), color: row.field.color, text: say(row.field.day) })) },
     table.length > 0 && { kind: 'table', heading: n('Қай пәнді таңдасаң, қай мамандыққа жол ашылады', 'Какие предметы открывают какие профессии', 'Which subjects open which professions'), widths: [0.36, 0.64], head: [n('ҰБТ-дағы екі бейіндік пән', 'Два профильных предмета ЕНТ', 'Two UNT profile subjects'), n('Саған ұсынылған мамандықтар', 'Предложенные тебе профессии', 'Professions suggested to you')], rows: table.map(row => [row.key, row.jobs.join(', ')]),
       note: mine && mine !== 'unknown' && subjects ? n(`Анкетада сен «${subjects}» деп таңдадың. Басқа жолдағы мамандық ұнаса, пәнді 11-сыныпқа дейін ауыстырып үлгеруге болады.`, `В анкете у тебя выбрано «${subjects}». Если понравится профессия из другой строки, успей поменять предмет до 11 класса.`, `You chose “${subjects}” in the questionnaire.`) : n('Пәніңді әлі таңдамасаң, алдымен ең көп мамандық тұрған жолға қара.', 'Если предметы ещё не выбраны, сначала посмотри на строку, где профессий больше всего.', 'If you have not chosen yet, look first at the row with the most professions.') },
     far.length > 0 && { kind: 'tiles', heading: n('Саған қиынырақ болуы мүмкін бағыттар', 'Направления, где может быть труднее', 'Directions that may be harder'), columns: 2, items: far.map(row => ({ tone: 'care', title: title(row), text: say(row.field.suits) + ' ' + n('Жауаптарыңа қарағанда, бұл бағыттар саған онша келмейді. Қатты қызықсаң, алдымен бір апта байқап көр.', 'Сейчас твои ответы от этого далеко. Если очень хочется, сначала попробуй неделю.', 'Your answers are far from it now. If you really want it, try it for a week first.') })) },
+    work.steps,
     { kind: 'list', heading: n('Қазірден бастап не істеуге болады', 'Что можно начать уже сейчас', 'What you can start now'), items: [
       ...careers.slice(0, 3).map(career => say(career.family.trial)),
       hard.length > 0 && n(`${capital(lowerAll(hard))} саған қиын екен. Кесте бойынша ол пән керек болмайтын жолды таңдасаң да болады, ал керек болса, қазірден аптасына екі рет айналыс.`, `Трудно даётся: ${lowerAll(hard)}. Можно выбрать строку таблицы, где этот предмет не нужен, а если нужен, начни заниматься дважды в неделю уже сейчас.`, `${capital(lowerAll(hard))} is hard for you: choose a row without it or start practising twice a week now.`)].filter(Boolean) },

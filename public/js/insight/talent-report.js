@@ -8,6 +8,7 @@ import { WEIGHTS } from '../tests/qab-weights.js?v=184';
 import { OPENING, PARAGRAPHS } from '../tests/qab-portrait.js?v=184';
 import { gallupName } from '../tests/qab_names.js?v=90';
 import { needIn, hardIn, penalty, likeness } from './talent-fit.js?v=185';
+import { talentWork } from './career-portrait.js?v=186';
 import { careerGroups } from '../career-catalog.js?v=89';
 import { UNT_FIELDS, NEAR_WORDS, spreadOf } from './unt-fields.js?v=90';
 import { directionWeb } from './figures.js?v=78';
@@ -24,14 +25,14 @@ const GROUPS = Object.keys(DOMAINS);
 /** English takes its taglines from the first version of the test. */
 const englishBook = () => Object.fromEntries(Object.entries(TALENTS).map(([key, talent]) => [key, { tag: say(talent.tag), plus: talent.plus.slice(0, 4).map(item => capital(say(item))) }]));
 const LOAD = {
-  kk: () => Promise.all([import('../tests/qab_book_kk.js?v=184'), import('../tests/qab-pages-kk.js?v=184')]),
-  ru: () => Promise.all([import('../tests/qab_book_ru.js?v=90'), import('../tests/qab-pages-ru.js?v=184')]),
-  en: () => Promise.all([{ default: englishBook() }, import('../tests/qab-pages-en.js?v=184')]),
+  kk: () => Promise.all([import('../tests/qab_book_kk.js?v=184'), import('../tests/qab-pages-kk.js?v=184'), import('../tests/qab-extra-kk.js?v=186')]),
+  ru: () => Promise.all([import('../tests/qab_book_ru.js?v=90'), import('../tests/qab-pages-ru.js?v=184'), import('../tests/qab-extra-ru.js?v=186')]),
+  en: () => Promise.all([{ default: englishBook() }, import('../tests/qab-pages-en.js?v=184'), import('../tests/qab-extra-en.js?v=186')]),
 };
 const books = {};
 export function loadTalentBook() {
   const lang = getLang();
-  return books[lang] ||= LOAD[lang]().then(([book, pages]) => Object.fromEntries(Object.keys(TALENTS).map(key => [key, { ...book.default[key], ...pages.default[key] }]))).catch(error => { delete books[lang]; throw error; });
+  return books[lang] ||= LOAD[lang]().then(([book, pages, extra]) => Object.fromEntries(Object.keys(TALENTS).map(key => [key, { ...book.default[key], ...pages.default[key], atWork: pages.default[key].work, ...extra.default[key] }]))).catch(error => { delete books[lang]; throw error; });
 }
 
 // Talents that help most in each direction of the ҰБТ.
@@ -109,25 +110,47 @@ function groupsBlock(rank) {
 
 const pageBase = (rank, index, book) => {
   const key = rank[index], group = DOMAINS[TALENTS[key].dom];
-  return { kind: 'talent', key, rank: index + 1, name: nameOf(key), gallup: gallupName(key), group: say(group.name), color: group.color, dark: group.c2, tag: book[key].tag };
+  return { kind: 'talent', key, rank: index + 1, name: nameOf(key), gallup: gallupName(key), group: say(group.name), color: group.color, dark: group.c2, tag: index < 24 ? book[key].tag : '' };
 };
+// Talents that carry each other: the one that stands highest in the student's list is named on the page.
+const FRIENDS = Object.fromEntries(Object.entries({
+  achiever: 'focus discipline arranger responsibility maximizer learner', arranger: 'strategic communication discipline achiever individualization activator', belief: 'connectedness responsibility self_assurance empathy significance', consistency: 'discipline analytical harmony responsibility includer',
+  deliberative: 'analytical strategic input responsibility context', discipline: 'achiever focus responsibility arranger deliberative', focus: 'discipline achiever strategic deliberative competition', responsibility: 'discipline belief achiever relator focus',
+  restorative: 'analytical strategic learner adaptability input deliberative', activator: 'command communication self_assurance strategic achiever focus', command: 'self_assurance communication strategic activator belief empathy', communication: 'woo positivity ideation empathy command input',
+  competition: 'achiever focus maximizer self_assurance significance strategic', maximizer: 'individualization discipline learner focus ideation achiever', self_assurance: 'command strategic belief achiever learner analytical', significance: 'achiever communication maximizer competition belief focus',
+  woo: 'communication positivity adaptability includer relator activator', adaptability: 'positivity strategic harmony empathy activator ideation', connectedness: 'empathy belief includer context intellection harmony', developer: 'individualization empathy communication positivity learner relator',
+  empathy: 'individualization relator harmony developer positivity connectedness', harmony: 'empathy adaptability includer consistency communication relator', includer: 'empathy woo positivity harmony consistency developer', individualization: 'empathy relator developer intellection communication arranger',
+  positivity: 'woo communication adaptability empathy activator includer', relator: 'empathy responsibility individualization belief developer harmony', analytical: 'input deliberative intellection learner strategic context', context: 'input analytical intellection learner connectedness deliberative',
+  futuristic: 'ideation strategic significance learner communication activator', ideation: 'futuristic strategic input intellection learner communication', input: 'learner analytical context discipline intellection communication', intellection: 'input analytical learner context ideation deliberative',
+  learner: 'input focus achiever discipline intellection adaptability', strategic: 'analytical futuristic ideation deliberative input arranger',
+}).map(([key, list]) => [key, list.split(' ')]));
+function friendLine(rank, key, book) {
+  const best = FRIENDS[key].reduce((one, two) => rank.indexOf(two) < rank.indexOf(one) ? two : one), at = rank.indexOf(best) + 1;
+  if (at > 17) return '';
+  const strong = rank.indexOf(key) < 24, helps = book[best].helps;
+  return strong ? n(`Қасында ${quote(best)} талантың (${at}-орын) бар: ол ${helps}.`, `Рядом работает твой талант ${quote(best)} (${at}-е место): он ${helps}.`, `Your talent ${quote(best)} (no. ${at}) works beside it: it ${helps}.`)
+    : n(`Мұнда ${quote(best)} талантыңа (${at}-орын) сүйен: ол ${helps}.`, `Здесь опирайся на талант ${quote(best)} (${at}-е место): он ${helps}.`, `Lean here on your talent ${quote(best)} (no. ${at}): it ${helps}.`);
+}
 /** How the talent shows in this person: by its place in the list. */
 function ownPart(rank, index, book) {
-  const text = book[rank[index]], at = index + 1;
-  return { title: n(`Ал сенде: ${at}-орын`, `А у тебя: ${at}-е место`, `In you: no. ${at}`), text: at <= 10 ? text.hi : at <= 24 ? text.mid : text.low,
+  const text = book[rank[index]], at = index + 1, level = at <= 10 ? 0 : at <= 24 ? 1 : 2;
+  return { title: n(`Ал сенде: ${at}-орын`, `А у тебя: ${at}-е место`, `In you: no. ${at}`), text: [text.hi, text.mid, text.low][level], more: [text.more[level], friendLine(rank, rank[index], book)].filter(Boolean),
     word: at <= 10 ? n('Ең күшті он талантыңның бірі', 'Один из десяти самых сильных', 'One of your ten strongest') : at <= 24 ? n('Керек кезде іске қосылады', 'Включается, когда нужно', 'It works when needed') : n('Саған көп күш түсіретін жері', 'Здесь тебе труднее', 'This takes you more effort') };
 }
+/** Professions where the talent is needed every day. */
+const jobsOf = key => CAREERS.filter(career => WEIGHTS[career.id].essential.includes(key)).concat(CAREERS.filter(career => WEIGHTS[career.id].helpful.includes(key))).slice(0, 5).map((career, index) => index ? lower(say(career.name)) : say(career.name)).join(', ');
 /** First what the talent is, then how it shows in the person. */
 function talentPage(rank, index, book) {
-  const text = book[rank[index]];
-  return { ...pageBase(rank, index, book), lead: text.what, parts: [
-    { title: n('Күнделікті өмірде', 'В обычной жизни', 'In everyday life'), text: text.life },
-    { title: n('Оқу мен жұмыста', 'В учёбе и работе', 'In study and work'), text: text.work },
-    { title: n('Сақ болатын жері', 'Чего остерегаться', 'What to watch for'), text: text.care },
-  ], own: ownPart(rank, index, book) };
+  const key = rank[index], text = book[key];
+  return { ...pageBase(rank, index, book), lead: text.what,
+    sides: [{ good: true, title: n('Мықты тұсы: оқу мен жұмыста', 'Сильная сторона: учёба и работа', 'Strong side: study and work'), text: text.atWork }, { title: n('Әлсіз тұсы: сақ болатын жері', 'Слабая сторона: чего остерегаться', 'Weak side: what to watch for'), text: text.care }],
+    parts: [
+      { title: n('Күнделікті өмірде', 'В обычной жизни', 'In everyday life'), text: text.life },
+      { title: n('Адамдармен', 'С людьми', 'With people'), text: text.people },
+    ],
+    notes: [{ title: n('Осыдан танисың', 'По каким признакам узнать', 'How to notice it'), items: text.signs }, { title: n('Дамыту үшін істеп көр', 'Что сделать, чтобы развить', 'Try this to develop it'), items: text.steps }],
+    jobs: { title: n('Көбірек керек болатын мамандықтар', 'Профессии, где он особенно нужен', 'Professions that need it most'), text: `${jobsOf(key)}.` }, own: ownPart(rank, index, book) };
 }
-/** Half a page in the combined booklet. */
-const halfTalent = (rank, index, book) => ({ ...pageBase(rank, index, book), half: true, slot: index % 2, lead: [book[rank[index]].what[0]], parts: [], own: ownPart(rank, index, book) });
 
 /** The two talents of a paragraph that stand highest and the one that stands lowest, so that the text rests on this person's own list. */
 const STANDOUT = [
@@ -195,15 +218,25 @@ function jobBlocks(careers, rank, adult, whole) {
   ];
 }
 
+/** The career portrait on one page: how the person works, strong and weak sides, the place, the role, the manager. */
+function workBlocks(rank, book, ending) {
+  const { paras, sides, steps, tiles } = talentWork(rank, book);
+  return [
+    { kind: 'portrait', start: true, heading: n('Кәсіби портретің', 'Твой профессиональный портрет', 'Your professional portrait'), paras: [paras.join(' '), ending], parts: [] },
+    sides, steps, { kind: 'tiles', start: true, heading: n('Жұмыста саған не керек', 'Что тебе нужно на работе', 'What you need at work'), columns: 2, items: tiles },
+  ];
+}
 function careerBlocks(result, rank, book, adult) {
   const whole = result.version === 2, legacy = talentDirections(rank), { directions, careers } = whole ? wholeMatch({ rank, pct: result.pct }) : { directions: legacy, careers: talentCareers(rank, legacy) }, place = new Map(directions.map((row, index) => [row.key, index + 1]));
   const reasons = row => row.talents.filter(key => rank.indexOf(key) < 15).slice(0, 3).map(key => `${quote(key)} (${n(`${rank.indexOf(key) + 1}-орын`, `${rank.indexOf(key) + 1}-е место`, `no. ${rank.indexOf(key) + 1}`)}): ${lower(book[key].plus[0])}`);
+  const near = directions.slice(0, 2).map(row => getLang() === 'en' ? `“${say(row.field.name)}”` : `«${say(row.field.name)}»`);
   return [
-    { kind: 'figure', start: true, heading: n('Қай кәсіби бағыт саған жақын', 'Какое профессиональное направление тебе ближе', 'Which professional direction is closest'),
+    ...workBlocks(rank, book, n(`34 талантыңды қосып қарағанда, саған ең жақын екі бағыт: ${joined(near)}. ==Мамандықты таңдағанда атына емес, күнде не істейтініңе қара==: күшті талантың күнде керек болса, жұмыс та, оқу да жеңіл жүреді.`, `Если сложить все 34 таланта, ближе всего два направления: ${joined(near)}. ==Выбирая профессию, смотри не на название, а на то, что придётся делать каждый день==: когда сильные таланты нужны ежедневно, и учёба, и работа идут легче.`, `Taking all 34 talents together, two directions are closest: ${joined(near)}. ==When you choose a profession, look not at its name but at what you would do every day==: when your strong talents are needed daily, both study and work go more easily.`)),
+    { kind: 'figure', heading: n('Қай кәсіби бағыт саған жақын', 'Какое профессиональное направление тебе ближе', 'Which professional direction is closest'),
       figure: directionWeb(Object.keys(UNT_FIELDS).map(key => directions.find(row => row.key === key)).map(row => ({ short: say(row.field.short), near: row.near, color: row.field.color, place: place.get(row.key) }))),
       rows: directions.map((row, index) => ({ name: `${index + 1}. ${say(row.field.short)}`, score: Math.round(18 + 82 * row.near), word: say(NEAR_WORDS[row.level]), color: row.field.color })),
       note: whole ? n('Әр бағыттың жұмысына 34 таланттың қайсысы қаншалық керек екенін алып, сенің 34 талантыңмен түгел салыстырдық. Сызық ұзын болса, бағыт саған жақынырақ. Бұл таланттар бойынша ғана, сондықтан қызығушылығың мен ұнайтын пәндеріңді де ескер.', 'Мы взяли, насколько работе каждого направления нужен каждый из 34 талантов, и сравнили со всеми твоими. Чем длиннее линия, тем ближе направление. Это только таланты, поэтому подумай и о своих интересах, и о любимых предметах.', 'We took how much each direction needs each of the 34 talents and compared it with all of yours. A longer line means a closer direction. These are talents only, so think of your interests and favourite subjects too.') : n('Әр бағытта көбірек керек болатын алты талантты алып, олардың сендегі орнын салыстырдық. Сызық ұзын болса, сол бағытқа керек таланттарың тізімнің жоғарысында тұр. Бұл бағытты таланттар бойынша ғана көрсетеді, сондықтан қызығушылығың мен ұнайтын пәндеріңді де ескер.', 'Для каждого направления мы взяли шесть самых нужных талантов и посмотрели, на каком месте они у тебя. Чем длиннее линия, тем выше стоят эти таланты. Диаграмма учитывает только таланты, поэтому подумай и о своих интересах, и о любимых предметах.', 'For each direction we took the six talents it needs most and looked at their places in your list. A longer line means they stand higher. It covers talents only, so think of your interests and favourite subjects too.') },
-    ...directions.slice(0, 5).map((row, index) => ({ kind: 'direction', number: index + 1, color: row.field.color, title: say(row.field.name), text: say(row.field.what), labels: { why: n('Қай талантың көмектеседі', 'Какие таланты помогут', 'Talents that help here') },
+    ...directions.slice(0, 4).map((row, index) => ({ kind: 'direction', number: index + 1, color: row.field.color, title: say(row.field.name), text: `${say(row.field.what)} ${say(row.field.suits)}`, labels: { why: n('Қай талантың көмектеседі', 'Какие таланты помогут', 'Talents that help here') },
       why: reasons(row).length ? reasons(row) : [n('Бұл бағытқа керек таланттар тізіміңнің ортасында тұр.', 'Нужные здесь таланты стоят в середине твоего списка.', 'The talents it needs are in the middle of your list.')] })),
     ...jobBlocks(careers, rank, adult, whole),
   ];
@@ -215,10 +248,10 @@ export function talentSection({ result, plain, name, brief }) {
   if (rank.length < 34 || !book) return null;
   const top = rank.slice(0, 3).map(nameOf);
   const few = Number.isFinite(result.answered) && result.answered < 163 && { kind: 'note', heading: n('Жауап аз', 'Ответов мало', 'Few answers'), text: n(`204 сұрақтың ${result.answered} жауабы бар. Қалғанына уақыт жетпеген, сондықтан таланттардың ретін шамамен деп қабылда.`, `Из 204 вопросов есть ответ на ${result.answered}. На остальные не хватило времени, поэтому порядок талантов приблизительный.`, `${result.answered} of 204 questions were answered, so the order is approximate.`) };
-  const first = rank.slice(0, 10).map((_, index) => brief ? halfTalent(rank, index, book) : talentPage(rank, index, book));
+  const first = rank.slice(0, 10).map((_, index) => talentPage(rank, index, book));
   first[0].heading = n('Алғашқы он талантың', 'Первые десять талантов', 'Your first ten talents');
-  const rest = brief ? [] : rank.slice(10).map((_, index) => talentPage(rank, index + 10, book));
-  if (rest.length) rest[0].heading = n('Қалған таланттарың: 11–34-орын', 'Остальные таланты: места 11–34', 'Your other talents: places 11–34');
+  const rest = rank.slice(10).map((_, index) => talentPage(rank, index + 10, book));
+  rest[0].heading = n('Қалған таланттарың: 11–34-орын', 'Остальные таланты: места 11–34', 'Your other talents: places 11–34');
   return { title: top.map((item, index) => index ? lower(item) : item).join(', '), subtitle: n('Ең күшті үш талантың', 'Три самых сильных таланта', 'Your three strongest talents'), short: top.map(lower).join(', '),
     blocks: [mapBlock(rank), groupsBlock(rank), few, ...first, ...rest, { ...portraitBlock(rank, book, name), start: true }, ...(brief ? [] : careerBlocks(result, rank, book, result.form === 'adult'))] };
 }
