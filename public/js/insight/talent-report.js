@@ -8,7 +8,7 @@ import { WEIGHTS } from '../tests/qab-weights.js?v=184';
 import { OPENING, PARAGRAPHS } from '../tests/qab-portrait.js?v=184';
 import { gallupName } from '../tests/qab_names.js?v=90';
 import { needIn, hardIn, penalty, likeness } from './talent-fit.js?v=185';
-import { talentWork } from './career-portrait.js?v=186';
+import { talentWork } from './career-portrait.js?v=187';
 import { careerGroups } from '../career-catalog.js?v=89';
 import { UNT_FIELDS, NEAR_WORDS, spreadOf } from './unt-fields.js?v=90';
 import { directionWeb } from './figures.js?v=78';
@@ -25,9 +25,9 @@ const GROUPS = Object.keys(DOMAINS);
 /** English takes its taglines from the first version of the test. */
 const englishBook = () => Object.fromEntries(Object.entries(TALENTS).map(([key, talent]) => [key, { tag: say(talent.tag), plus: talent.plus.slice(0, 4).map(item => capital(say(item))) }]));
 const LOAD = {
-  kk: () => Promise.all([import('../tests/qab_book_kk.js?v=184'), import('../tests/qab-pages-kk.js?v=184'), import('../tests/qab-extra-kk.js?v=186')]),
-  ru: () => Promise.all([import('../tests/qab_book_ru.js?v=90'), import('../tests/qab-pages-ru.js?v=184'), import('../tests/qab-extra-ru.js?v=186')]),
-  en: () => Promise.all([{ default: englishBook() }, import('../tests/qab-pages-en.js?v=184'), import('../tests/qab-extra-en.js?v=186')]),
+  kk: () => Promise.all([import('../tests/qab_book_kk.js?v=184'), import('../tests/qab-pages-kk.js?v=184'), import('../tests/qab-extra-kk.js?v=187')]),
+  ru: () => Promise.all([import('../tests/qab_book_ru.js?v=90'), import('../tests/qab-pages-ru.js?v=184'), import('../tests/qab-extra-ru.js?v=187')]),
+  en: () => Promise.all([{ default: englishBook() }, import('../tests/qab-pages-en.js?v=184'), import('../tests/qab-extra-en.js?v=187')]),
 };
 const books = {};
 export function loadTalentBook() {
@@ -236,7 +236,7 @@ function careerBlocks(result, rank, book, adult) {
       figure: directionWeb(Object.keys(UNT_FIELDS).map(key => directions.find(row => row.key === key)).map(row => ({ short: say(row.field.short), near: row.near, color: row.field.color, place: place.get(row.key) }))),
       rows: directions.map((row, index) => ({ name: `${index + 1}. ${say(row.field.short)}`, score: Math.round(18 + 82 * row.near), word: say(NEAR_WORDS[row.level]), color: row.field.color })),
       note: whole ? n('Әр бағыттың жұмысына 34 таланттың қайсысы қаншалық керек екенін алып, сенің 34 талантыңмен түгел салыстырдық. Сызық ұзын болса, бағыт саған жақынырақ. Бұл таланттар бойынша ғана, сондықтан қызығушылығың мен ұнайтын пәндеріңді де ескер.', 'Мы взяли, насколько работе каждого направления нужен каждый из 34 талантов, и сравнили со всеми твоими. Чем длиннее линия, тем ближе направление. Это только таланты, поэтому подумай и о своих интересах, и о любимых предметах.', 'We took how much each direction needs each of the 34 talents and compared it with all of yours. A longer line means a closer direction. These are talents only, so think of your interests and favourite subjects too.') : n('Әр бағытта көбірек керек болатын алты талантты алып, олардың сендегі орнын салыстырдық. Сызық ұзын болса, сол бағытқа керек таланттарың тізімнің жоғарысында тұр. Бұл бағытты таланттар бойынша ғана көрсетеді, сондықтан қызығушылығың мен ұнайтын пәндеріңді де ескер.', 'Для каждого направления мы взяли шесть самых нужных талантов и посмотрели, на каком месте они у тебя. Чем длиннее линия, тем выше стоят эти таланты. Диаграмма учитывает только таланты, поэтому подумай и о своих интересах, и о любимых предметах.', 'For each direction we took the six talents it needs most and looked at their places in your list. A longer line means they stand higher. It covers talents only, so think of your interests and favourite subjects too.') },
-    ...directions.slice(0, 4).map((row, index) => ({ kind: 'direction', number: index + 1, color: row.field.color, title: say(row.field.name), text: `${say(row.field.what)} ${say(row.field.suits)}`, labels: { why: n('Қай талантың көмектеседі', 'Какие таланты помогут', 'Talents that help here') },
+    ...directions.slice(0, 3).map((row, index) => ({ kind: 'direction', number: index + 1, color: row.field.color, title: say(row.field.name), text: `${say(row.field.what)} ${say(row.field.suits)}`, labels: { why: n('Қай талантың көмектеседі', 'Какие таланты помогут', 'Talents that help here') },
       why: reasons(row).length ? reasons(row) : [n('Бұл бағытқа керек таланттар тізіміңнің ортасында тұр.', 'Нужные здесь таланты стоят в середине твоего списка.', 'The talents it needs are in the middle of your list.')] })),
     ...jobBlocks(careers, rank, adult, whole),
   ];
