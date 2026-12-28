@@ -8,6 +8,7 @@ import { WEIGHTS } from '../tests/qab-weights.js?v=184';
 import { OPENING, PARAGRAPHS } from '../tests/qab-portrait.js?v=184';
 import { gallupName } from '../tests/qab_names.js?v=90';
 import { needIn, hardIn, penalty, likeness } from './talent-fit.js?v=185';
+import { comboBlocks, loadCombos } from './talent-combo.js?v=187';
 import { talentWork } from './career-portrait.js?v=187';
 import { careerGroups } from '../career-catalog.js?v=89';
 import { UNT_FIELDS, NEAR_WORDS, spreadOf } from './unt-fields.js?v=90';
@@ -32,7 +33,7 @@ const LOAD = {
 const books = {};
 export function loadTalentBook() {
   const lang = getLang();
-  return books[lang] ||= LOAD[lang]().then(([book, pages, extra]) => Object.fromEntries(Object.keys(TALENTS).map(key => [key, { ...book.default[key], ...pages.default[key], atWork: pages.default[key].work, ...extra.default[key] }]))).catch(error => { delete books[lang]; throw error; });
+  return books[lang] ||= Promise.all([LOAD[lang](), loadCombos()]).then(([[book, pages, extra], combos]) => Object.assign(Object.fromEntries(Object.keys(TALENTS).map(key => [key, { ...book.default[key], ...pages.default[key], atWork: pages.default[key].work, ...extra.default[key] }])), { combos })).catch(error => { delete books[lang]; throw error; });
 }
 
 // Talents that help most in each direction of the ҰБТ.
@@ -253,5 +254,5 @@ export function talentSection({ result, plain, name, brief }) {
   const rest = rank.slice(10).map((_, index) => talentPage(rank, index + 10, book));
   rest[0].heading = n('Қалған таланттарың: 11–34-орын', 'Остальные таланты: места 11–34', 'Your other talents: places 11–34');
   return { title: top.map((item, index) => index ? lower(item) : item).join(', '), subtitle: n('Ең күшті үш талантың', 'Три самых сильных таланта', 'Your three strongest talents'), short: top.map(lower).join(', '),
-    blocks: [mapBlock(rank), groupsBlock(rank), few, ...first, ...rest, { ...portraitBlock(rank, book, name), start: true }, ...(brief ? [] : careerBlocks(result, rank, book, result.form === 'adult'))] };
+    blocks: [mapBlock(rank), groupsBlock(rank), few, ...first, ...rest, ...comboBlocks(rank, book.combos), { ...portraitBlock(rank, book, name), start: true }, ...(brief ? [] : careerBlocks(result, rank, book, result.form === 'adult'))] };
 }

@@ -320,6 +320,30 @@ export async function saveReportPdf(report, { student, date, filename, cover = t
       writeParas(own, LEFT + 6, y + pad + lineHeight(size + 1.4) + 0.8, size, 1.4);
       y += ownTall; leading = usual;
     },
+    /** Talents together: the two talents with their places, a name, a description and two notes. */
+    combos(block) {
+      const size = 10.8, inner = WIDTH - 14;
+      block.items.forEach((item, index) => {
+        const title = item.title ? wrap(item.title, 13.5, inner, 'bold') : [], text = wrap(item.text, size, inner), notes = item.notes.map(note => ({ note, label: wrap(note.label, 10, 40, 'bold'), text: wrap(note.text, 10.4, inner - 43) }));
+        const height = 7 + 8.6 + (title.length ? tall(title, 13.5) + 0.8 : 0) + tall(text, size) + notes.reduce((sum, row) => sum + Math.max(tall(row.label, 10), tall(row.text, 10.4)) + 1.6, 0);
+        need(height + (index ? 0 : headingHeight(block))); if (!index) heading(block);
+        const [one, two] = item.chips;
+        outline(LEFT, y, WIDTH, height, mix(one.color, 0.45), mix(one.color, 0.06), 4);
+        doc.setFillColor(one.color); doc.roundedRect(LEFT, y, 2.2, height, 1.1, 1.1, 'F'); doc.setFillColor(two.color); doc.roundedRect(LEFT + WIDTH - 2.2, y, 2.2, height, 1.1, 1.1, 'F');
+        let top = y + 3.6, x = LEFT + 7;
+        item.chips.forEach((chip, at) => {
+          if (at) { write(['+'], x, top + 0.6, 12, GREY, 'bold'); x += 6; }
+          font(10, INK, 'bold'); const wide = doc.getTextWidth(chip.name) + 13;
+          box(x, top, wide, 6.8, mix(chip.color, 0.2), 3.4); badge(chip.place, x + 0.7, top + 0.7, chip.dark, 5.4); write([chip.name], x + 8, top + 1, 10, chip.dark, 'bold'); x += wide + 3;
+        });
+        top += 8.6;
+        if (title.length) { write(title, LEFT + 7, top, 13.5, INK, 'bold'); top += tall(title, 13.5) + 0.8; }
+        write(text, LEFT + 7, top, size); top += tall(text, size) + 1.6;
+        for (const row of notes) { write(row.label, LEFT + 7, top, 10, row.note.good ? GOOD : '#a8560f', 'bold'); write(row.text, LEFT + 50, top, 10.4); top += Math.max(tall(row.label, 10), tall(row.text, 10.4)) + 1.6; }
+        y += height + 4;
+      });
+      y -= 4;
+    },
     /** One ҰБТ direction: why it is close, which subjects it needs, which suggested professions belong to it. */
     direction(block) {
       const inner = WIDTH - 12, why = block.why.map(text => wrap(text, 10.4, inner - 6)), text = wrap(block.text, 10.8, inner), title = wrap(block.title, 13.5, inner - 14, 'bold');
