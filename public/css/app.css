@@ -1188,6 +1188,9 @@ svg.result-thumb{width:62px;height:62px;aspect-ratio:1;border-radius:14px}
 .career-practice-options label input{accent-color:#1d65ae}
 
 .consultation{max-width:960px;margin-inline:auto}
+.report-tests{max-width:620px;margin-top:12px}.report-tests fieldset{border:0;padding:0;margin:0 0 16px;gap:8px;min-width:0}.report-tests legend{padding:0;margin-bottom:4px;font-weight:700;font-size:20px}.report-tests p{margin:0 0 6px}
+.report-tests label{display:flex;gap:12px;align-items:center;min-height:50px;padding:8px 14px;border:1px solid var(--edge);border-radius:14px;cursor:pointer}.report-tests label:has(:checked){border-color:#2c6fb5;background:color-mix(in srgb,#2c6fb5 9%,transparent);font-weight:600}.report-tests input{width:21px;height:21px;flex:none;margin:0}.report-tests .btn{width:100%;text-align:center}
+.report-chosen{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:0 0 14px}.report-chosen p{margin:0;flex:1 1 280px}
 .consult-index,.consult-links{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}
 .consult-index button{max-width:100%;white-space:normal;text-align:start}
 .consult-page{margin:20px 0;padding:clamp(14px,3vw,26px);border:1px solid #d9e6f3;border-radius:18px;scroll-margin-top:90px}

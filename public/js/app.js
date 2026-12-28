@@ -761,6 +761,37 @@ views.cabinet = async () => {
 
 const consultationLabel = () => tr(['Толық кәсіби бағдар есебі', 'Полный отчёт по профориентации', 'Full career guidance report']);
 
+// Which finished tests go into the report. The tests left out last time are remembered on this device;
+// the choice itself stays with the page in the history, so going back or changing the language does not ask again.
+const leftOutKey = (id) => 'bagyt-report-without-' + id;
+const leftOut = (id) => { try { return JSON.parse(preferences.getItem(leftOutKey(id))) || []; } catch { return []; } };
+const pickedTests = (id) => (history.state?.report?.id === id ? history.state.report.keys : null);
+const keepPicked = (id, keys) => history.replaceState({ ...history.state, report: keys && { id, keys } }, '');
+
+function chooseTests(tests, id, onReady) {
+  const without = leftOut(id), all = tests.every((x) => without.includes(x.key));
+  app().insertAdjacentHTML('beforeend', `<form class="surface pad report-tests"><fieldset><legend>${tr(['Есепке қай тесттер кірсін?', 'Какие тесты включить в отчёт?', 'Which tests go into the report?'])}</legend>
+    <p class="muted">${tr(['Портрет те, мамандықтар да тек белгіленген тесттер бойынша шығады. Белгіленбеген тесттің нәтижесі өшпейді, өз орнында сақталады.', 'Портрет и профессии будут построены только по отмеченным тестам. Результаты остальных тестов не удалятся.', 'The portrait and the professions will rest only on the tests you tick. The results of the others are kept.'])}</p>
+    ${tests.map((x) => `<label><input type="checkbox" name="t" value="${x.key}" ${all || !without.includes(x.key) ? 'checked' : ''}><span>${testName(x)}</span></label>`).join('')}</fieldset>
+    <button class="btn primary"></button></form>`);
+  const form = $('.report-tests'), button = form.querySelector('button'), picked = () => [...form.querySelectorAll('input:checked')].map((box) => box.value);
+  const count = form.onchange = () => {
+    const n = picked().length;
+    button.disabled = !n;
+    button.textContent = n ? tr([`Есепті ашу: ${n} тест`, `Открыть отчёт, тестов: ${n}`, `Open the report, tests: ${n}`]) : tr(['Кемінде бір тест керек', 'Нужен хотя бы один тест', 'Tick at least one test']);
+  };
+  count();
+  form.onsubmit = (e) => {
+    e.preventDefault();
+    const keys = picked();
+    if (!keys.length) return;
+    preferences.setItem(leftOutKey(id), JSON.stringify(tests.map((x) => x.key).filter((key) => !keys.includes(key))));
+    keepPicked(id, keys);
+    button.disabled = true;
+    onReady();
+  };
+}
+
 views.consultation = async (studentId, draw) => {
   if (!state.me) { location.hash = '#/auth'; return; }
   const me = state.me;
@@ -781,18 +812,31 @@ views.consultation = async (studentId, draw) => {
     app().textContent = t('not_found');
     return;
   }
-  const report = await fullReport(sessions || [], resources, owner,
-    given?.length && given.every((c) => c.allowed_tests) ? given.flatMap((c) => c.allowed_tests) : null);
-  if (location.hash !== hash || state.me?.id !== me.id) return;
   // From the random draw the way back leads to the draw: the student's own page shows the phone number.
   const back = id === me.id ? '#/tests' : draw === 'codes' ? (me.role === 'admin' ? '#/admin/counselor/' + encodeURIComponent(owner.counselor_id || id) : '#/counselor/codes')
     : me.role === 'admin' && draw ? (draw === 'person' ? '#/admin/person' : '#/admin/draw/' + encodeURIComponent(draw)) : '#/counselor/student/' + encodeURIComponent(id);
   const download = `<button type="button" class="btn primary consultation-pdf">${tr(['Толық есепті PDF жүктеп алу', 'Скачать полный отчёт в PDF', 'Download the full report PDF'])}</button>`;
+  const finished = [...MAIN_TESTS, ...TESTS.filter((x) => !MAIN_TESTS.includes(x))].filter((x) => sessions?.some((s) => s.test_key === x.key));
+  const keys = finished.length > 1 ? pickedTests(id)?.filter((key) => finished.some((x) => x.key === key)) : finished.map((x) => x.key);
+  const again = () => views.consultation(studentId, draw).then(() => { if (location.hash === hash) scrollTo(0, 0); }).catch(fail);
+  if (finished.length > 1 && !keys?.length) {
+    app().innerHTML = `<p><a class="link" href="${back}">← ${t('back')}</a></p><div class="page-head"><h1>${consultationLabel()}</h1><span class="badge">${displayName(owner)}</span></div>`;
+    chooseTests(finished, id, again);
+    return;
+  }
+  // A test left out on purpose is not one that is still to be taken, so the report does not ask for it.
+  const omitted = finished.filter((x) => !keys.includes(x.key)).map((x) => x.key);
+  const opened = given?.length && given.every((c) => c.allowed_tests) ? given.flatMap((c) => c.allowed_tests) : MAIN_TESTS.map((x) => x.key);
+  const report = await fullReport((sessions || []).filter((s) => keys.includes(s.test_key)), resources, owner, opened.filter((key) => !omitted.includes(key)));
+  if (location.hash !== hash || state.me?.id !== me.id) return;
+  const chosen = finished.length > 1 ? `<div class="report-chosen"><p>${tr(['Есепке кірген тесттер', 'Тесты в отчёте', 'Tests in this report'])}: <b>${finished.filter((x) => keys.includes(x.key)).map(testName).join(', ')}</b></p>
+    <button type="button" class="btn small" id="report-tests">${tr(['Тесттерді өзгерту', 'Изменить тесты', 'Change the tests'])}</button></div>` : '';
   app().innerHTML = `<div class="consultation"><p><a class="link" href="${back}">← ${t('back')}</a></p>
-    <div class="page-head"><h1>${report.title}</h1><span class="badge">${displayName(owner)}</span></div>
+    <div class="page-head"><h1>${report.title}</h1><span class="badge">${displayName(owner)}</span></div>${chosen}
     ${report.card ? cardHtml() : ''}${report.hasResults ? `<p>${download}</p>` : ''}${reportHtml(report)}${report.hasResults ? `<p>${download}</p>` : ''}</div>`;
   bindReport(app());
   if (report.card) bindCard(app(), report.card);
+  if (chosen) $('#report-tests').onclick = () => { keepPicked(id, null); again(); };
   app().querySelectorAll('.consultation-pdf').forEach(button =>
     bindPdf(button, report, owner, { date: fmtDate(new Date()), filename: 'BAGYT-report.pdf' }));
 };
@@ -1978,7 +2022,7 @@ const stampPage = () => {
   else { pageNumber = ++lastPage; history.replaceState({ page: pageNumber }, ''); leftAt.delete(pageNumber); }
   backTo = leftAt.get(pageNumber) ?? 0;
 };
-history.replaceState({ page: pageNumber }, '');
+history.replaceState({ ...history.state, page: pageNumber }, '');
 // A tab may stay open for days, while its pages load parts of a newer release. The number of the live release is asked
 // for when the tab comes back into sight and when a page is opened, at most once a minute. If it differs, the new page
 // opens with a reload: never by itself, never on leaving a test (its last answers are being sent) or while signing in.
