@@ -70,6 +70,7 @@ export async function personJoin(root, { code, batch }, site) {
     return;
   }
   const withAge = tests?.includes('qabilet');  // ÄLEUET has a version for students and one for adults
+  const withPhone = alone && !counselor;  // only the admin sees the number, so it is not asked for a counsellor's people
   const total = chosen.reduce((n, test) => n + testQuestionCount(test), 0);
   root.innerHTML = `<div class="narrow"><section class="surface pad"><h1>${alone ? tr(['ÄLEUET тесті', 'Тест ÄLEUET', 'The ÄLEUET test']) : say(['Өзіңізді таныңыз', 'Узнайте себя', 'Get to know yourself'], ['Өзіңді таны', 'Узнай себя', 'Get to know yourself'])}</h1>
     <p>${alone ? tr(['<b>Ішіңіздегі мүмкіндікті ашыңыз.</b> Әлеует – адамның бойындағы әлі толық ашылмаған мүмкіндік. Бұл тест сізге не оңай келетінін, қай істе күшіңіз көбірек ашылатынын көрсетеді. 204 сұрақ, 45–50 минут. Үзіліс жасап, кейін жалғастыруға болады.', '<b>Раскройте свои возможности.</b> Әлеует по-казахски значит «потенциал». Тест покажет, что даётся вам легко и в каком деле ваша сила раскрывается больше. 204 вопроса, 45–50 минут. Можно прерваться и продолжить позже.', '<b>Find what is inside you.</b> Әлеует is Kazakh for “potential”. The test shows what comes easily to you and where your strength shows most. 204 questions, 45–50 minutes. You can pause and continue later.'])
@@ -80,6 +81,7 @@ export async function personJoin(root, { code, batch }, site) {
       <label>${say(['Тегіңіз', 'Фамилия', 'Surname'], ['Тегің', 'Фамилия', 'Surname'])}<input name="last" required maxlength="60" autocomplete="family-name"></label>
       ${withAge ? `<label>${say(['Жасыңыз', 'Возраст', 'Age'], ['Жасың', 'Возраст', 'Age'])}<input name="age" type="number" inputmode="numeric" required min="7" max="99" autocomplete="off"></label>` : ''}
       ${student ? `<label>${tr(['Мектебің (міндетті емес)', 'Школа (необязательно)', 'School (optional)'])}<input name="school" maxlength="120"></label>`
+    : withPhone ? `<label>${tr(['Телефон нөміріңіз', 'Номер телефона', 'Phone number'])}<input name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" required placeholder="+7 7__ ___ __ __"></label>`
     : counselor || batch ? '' : `<label>${tr(['Телефон нөміріңіз (міндетті емес)', 'Номер телефона (необязательно)', 'Phone number (optional)'])}<input name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="+7 7__ ___ __ __"></label>`}
       <label class="check"><input type="checkbox" name="ok" required> <span>${tr(['«Бағыт» платформасы тест нәтижесін дайындау үшін жеке деректерімді өңдеуіне келісемін.', 'Согласен(на) на обработку моих персональных данных платформой «Бағыт» для подготовки результата теста.', 'I agree that Бағыт processes my personal data to prepare my test result.'])}</span></label>
       <button class="btn primary">${tr(['Тестті бастау', 'Начать тест', 'Start the test'])}</button><p class="muted" role="status"></p></form></section>${batch ? returning : ''}</div>`;
@@ -90,8 +92,8 @@ export async function personJoin(root, { code, batch }, site) {
     if (button.disabled) return;
     if (!isClean(form.first.value) || !isClean(form.last.value)) { note.textContent = t('bad_words'); return; }
     const phone = form.phone ? site.cleanPhone(form.phone.value) : '';  // a counsellor would see a number nowhere, so it is not asked
-    if (phone === null) {
-      note.textContent = tr(['Телефон нөмірін тексеріңізші. Жазғыңыз келмесе, бос қалдырыңыз.', 'Проверьте номер телефона или оставьте поле пустым.', 'Check the phone number, or leave it empty.']);
+    if (phone === null || (withPhone && !phone)) {
+      note.textContent = withPhone ? tr(['Телефон нөмірін тексеріңізші.', 'Проверьте номер телефона.', 'Check the phone number.']) : tr(['Телефон нөмірін тексеріңізші. Жазғыңыз келмесе, бос қалдырыңыз.', 'Проверьте номер телефона или оставьте поле пустым.', 'Check the phone number, or leave it empty.']);
       form.phone.focus();
       return;
     }

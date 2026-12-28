@@ -19,7 +19,6 @@ export const MODES = {
     kind: 'qabilet',
     title: ['ÄLEUET тестіне промокод беру', 'Промокоды на тест ÄLEUET', 'Codes for the ÄLEUET test'],
     short: ['Бір адамға не бүкіл топқа бір сілтеме жібересіз. Адам атын жазады, тест бірден ашылады', 'Одна ссылка для человека или целой группы. Человек пишет имя, и тест сразу открывается', 'One link for a person or a whole group. The person writes a name and the test opens'],
-    message: ['ÄLEUET тестін мына сілтемемен өтесіз', 'Тест ÄLEUET можно пройти по ссылке', 'Take the ÄLEUET test by this link'],
     result: (person) => `#/admin/qabilet/${person}`,
   },
   person: {
