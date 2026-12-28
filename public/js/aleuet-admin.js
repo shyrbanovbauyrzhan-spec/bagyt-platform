@@ -2,7 +2,7 @@
 // everybody who opened the test, the latest first. The list renews itself. Codes are explained in code-folders.js.
 import { t, tr } from './i18n.js?v=89';
 import { ageText } from './audience.js?v=176';
-import { address, askDeleteFolder, esc, MODES, whatsapp } from './code-folders.js?v=189';
+import { address, CAN_DELETE_FOLDERS, askDeleteFolder, esc, MODES, whatsapp } from './code-folders.js?v=189';
 
 const EVERY = 20000, FOLDERS = 3, PEOPLE = 15;
 const batchLink = (batch) => address('#/b/' + batch), codeLink = (code) => address('#/q/' + code);
@@ -62,7 +62,7 @@ export async function aleuetAdmin(place, site) {
     const [first] = group, used = group.filter((r) => r.activated_at).length, end = group.filter(finished).length, left = group.length - used;
     const people = [...group].sort((a, b) => (b.activated_at ? new Date(lastOf(b)) : 0) - (a.activated_at ? new Date(lastOf(a)) : 0));
     return item(first.batch, `📁 ${esc(first.note || site.fmtDate(first.created_at))}`, tr([`${group.length} орын, ${used} ашты, ${end} бітірді`, `мест: ${group.length}, открыли: ${used}, завершили: ${end}`, `${group.length} places, ${used} opened, ${end} finished`]), '',
-      `${left ? share(batchLink(first.batch)) : ''}<button type="button" class="btn small ghost" data-add="${first.batch}">+ ${tr(['Орын қосу', 'Места', 'Places'])}</button><button type="button" class="btn small danger" data-folder="${first.batch}">${tr(['Папканы өшіру', 'Удалить папку', 'Delete the folder'])}</button><div class="al-ask"></div>
+      `${left ? share(batchLink(first.batch)) : ''}<button type="button" class="btn small ghost" data-add="${first.batch}">+ ${tr(['Орын қосу', 'Места', 'Places'])}</button>${CAN_DELETE_FOLDERS ? `<button type="button" class="btn small danger" data-folder="${first.batch}">${tr(['Папканы өшіру', 'Удалить папку', 'Delete the folder'])}</button>` : ''}<div class="al-ask"></div>
       <form data-more="${first.batch}" hidden><input name="n" type="number" min="1" max="500" value="10" required aria-label="${tr(['Тағы неше адамға', 'Ещё на сколько человек', 'For how many more'])}"><button class="btn small primary">${tr(['Қосу', 'Добавить', 'Add'])}</button></form>
       <div class="al-sub">${people.filter((r) => r.activated_at).map((r) => personHtml(r)).join('')}${left ? `<p>${tr([`Тағы ${left} орын бос`, `Свободных мест: ${left}`, `${left} places free`])}</p>` : ''}</div>`);
   };

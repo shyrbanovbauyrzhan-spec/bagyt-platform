@@ -86,6 +86,8 @@ function bindTests(form, changed = () => {}) {
 }
 
 export const whatsapp = (text) => `https://wa.me/?text=${encodeURIComponent(text)}`;
+/** Hides the folder delete buttons until supabase/021_delete_folder.sql is on the live database. */
+export const CAN_DELETE_FOLDERS = false;
 /** Asks how to delete a folder: only the folder, or the people too. group: its rows. */
 export function askDeleteFolder(place, group, site, done) {
   const [{ batch, note, created_at }] = group, people = group.filter((r) => r.person).length, name = esc(note || site.fmtDate(created_at));
@@ -152,7 +154,7 @@ export async function codeFolders(place, { mode, owner }, site) {
       <div class="row qc-foot">${n.all > 1 ? `<button type="button" class="btn small ghost" data-do="codes">${tr(['Жеке сілтемелерін түгел көшіру', 'Скопировать все личные ссылки', 'Copy all the separate links'])}</button>` : ''}
         ${left && counting ? `<button type="button" class="btn small ghost" data-do="back">${tr(['Ашылмағандарын қайтарып алу', 'Забрать неоткрытые', 'Take back those not opened'])}</button>` : ''}
         ${left && !counting ? `<button type="button" class="btn small ghost" data-do="close">${tr(['Ашылмағандарын өшіру', 'Удалить неоткрытые', 'Delete those not opened'])}</button>` : ''}
-        ${isAdmin && !counting ? `<button type="button" class="btn small danger" data-do="folder">${tr(['Папканы өшіру', 'Удалить папку', 'Delete the folder'])}</button>` : ''}</div></details>`;
+        ${CAN_DELETE_FOLDERS && isAdmin && !counting ? `<button type="button" class="btn small danger" data-do="folder">${tr(['Папканы өшіру', 'Удалить папку', 'Delete the folder'])}</button>` : ''}</div></details>`;
   };
   const draw = () => {
     drawStock();
