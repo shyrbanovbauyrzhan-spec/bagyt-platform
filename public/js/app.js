@@ -160,7 +160,7 @@ async function myAccess() {
 const views = {};
 
 async function showLanding() {
-  const { landing } = await import('./landing.js?v=185');
+  const { landing } = await import('./landing.js?v=186');
   if (!onHome() || state.me) return;
   document.body.classList.add('landing');
   landing(app(), { onLang: (code) => { setLang(code); route(); } });
@@ -772,7 +772,7 @@ views.consultation = async (studentId, draw) => {
       id === me.id ? { data: me } : sb.from('profiles').select('id,first_name,last_initial,counselor_id,counselor_confirmed').eq('id', id).maybeSingle(),
       sb.from('test_sessions').select('test_key,status,result,answers,completed_at').eq('user_id', id).eq('status', 'completed').order('completed_at', { ascending: false }),
       loadTestResources(),
-      import('./insight/report.js?v=185'), import('./insight/blocks.js?v=184'), import('./insight/share-card.js?v=89'),
+      import('./insight/report.js?v=186'), import('./insight/blocks.js?v=184'), import('./insight/share-card.js?v=89'),
       sb.from('promo_codes').select('allowed_tests').eq('assigned_to', id).eq('kind', 'tests'),
     ]), 20000);
   if (location.hash !== hash || state.me?.id !== me.id) return;
@@ -1035,7 +1035,7 @@ function bindPdf(button, report, owner, options) {
     const label = button.textContent;
     button.textContent = tr(['PDF дайындалып жатыр…', 'PDF готовится…', 'Preparing PDF…']);
     try {
-      const { saveReportPdf } = await import('./report-pdf.js?v=184');
+      const { saveReportPdf } = await import('./report-pdf.js?v=186');
       const student = [owner.first_name || '—', owner.last_initial ? owner.last_initial + '.' : ''].filter(Boolean).join(' ');
       await saveReportPdf(report, { student, ...options });
     } catch (error) { fail(error); }
@@ -1057,7 +1057,7 @@ function bindRetake() {
 /** `known` is the road of tests when the caller has it already, which saves two requests. */
 async function showResult(def, sess, known) {
   const hash = location.hash, owner = state.me;
-  const [{ testReport }, { sectionHtml, bindReport }] = await withDeadline(Promise.all([import('./insight/report.js?v=185'), import('./insight/blocks.js?v=184')]), 20000);
+  const [{ testReport }, { sectionHtml, bindReport }] = await withDeadline(Promise.all([import('./insight/report.js?v=186'), import('./insight/blocks.js?v=184')]), 20000);
   const [report, path] = await Promise.all([testReport(def.key, sess, testResources, owner), known || loadPath(def.key)]);
   const alone = path?.length === 1 && def.key === 'qabilet';  // nothing follows a ÄLEUET code
   const step = path && !alone ? nextStep(path) : '';
@@ -1780,7 +1780,7 @@ async function qabiletResult(id, ofCounselor) {
     sb.from('profiles').select('id,first_name,last_name,last_initial,counselor_id').eq('id', id).maybeSingle(),
     sb.from('test_sessions').select('*').eq('user_id', id).eq('test_key', 'qabilet').eq('status', 'completed').order('completed_at', { ascending: false }).limit(1),
     sb.from('student_contacts').select('phone').eq('user_id', id).maybeSingle(),
-    loadTestResources(), import('./insight/report.js?v=185'), import('./insight/blocks.js?v=184')]), 20000);
+    loadTestResources(), import('./insight/report.js?v=186'), import('./insight/blocks.js?v=184')]), 20000);
   if (hash !== location.hash) return;
   if (error) throw error;
   const sess = sessions[0], back = !ofCounselor ? '#/admin/qabilet' : state.me.role === 'admin' ? '#/admin/counselor/' + (owner?.counselor_id || id) : '#/counselor/codes';
