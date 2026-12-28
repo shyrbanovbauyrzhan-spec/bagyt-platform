@@ -508,8 +508,9 @@ export async function saveReportPdf(report, { student, date, filename, cover = t
     },
     async cards(block) {
       if (block.heading) heading(block);
-      // The overview stays on one page: a fifth row, or the note that follows, makes the cards lower.
-      const rows = Math.ceil(block.items.length / 3), next = topic.blocks[topic.blocks.indexOf(block) + 1];
+      // The overview stays on one page: a fifth row, or the note and the second set of cards that follow, make the cards lower.
+      const at = topic.blocks.indexOf(block), next = topic.blocks[at + 1], more = next?.kind === 'note' && topic.blocks[at + 2]?.kind === 'cards' ? topic.blocks[at + 2].items.length : 0;
+      const rows = Math.ceil(block.items.length / 3) + Math.ceil(more / 3);
       const after = next?.kind === 'note' ? tall(wrap(next.text, 10.6, WIDTH - 12), 10.6) + 24 : 0;
       const width = 56, gap = 5, height = Math.min(block.heading ? 60 : 52, (BOTTOM - y - after) / rows - 1), photo = Math.min(block.heading ? 38 : 28, height - (block.heading ? 20 : 22));
       for (let start = 0; start < block.items.length; start += 3) {

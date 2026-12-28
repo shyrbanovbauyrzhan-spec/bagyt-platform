@@ -52,6 +52,7 @@ const FIELD_TALENTS = {
 // Results of the second version of the test are compared with every profession over all 34 talents. The first version keeps
 // the count it was made with (talentDirections, talentCareers below), so that nobody's list changes afterwards.
 const needOf = (id, key) => needIn(WEIGHTS[id], key);
+const CLOSE = 0.2, CLOSE_MIN = 5; // a profession is close from this score on; at least five are always shown as close
 /** { directions, careers } from all 34 talents: up to twelve professions, no more than two of one direction and one creative. */
 export function wholeMatch({ rank, pct }) {
   const keys = Object.keys(TALENTS), place = key => rank.indexOf(key) + 1, person = keys.map(key => pct?.[key] ?? 35 - place(key));
@@ -181,9 +182,15 @@ function jobBlocks(careers, rank, adult, whole) {
       paths: pathsFor(career.id, rank, whole).map(path => ({ name: say(path.name), text: say(path.text), best: path.best, mark: path.best === 1 ? n('Саған ең жақыны', 'Ближе всего тебе', 'Closest to you') : path.best ? n('Бұл да жақын', 'Тоже близко', 'Also close') : '',
         need: path.best ? reason(path.fit) : `${n('Керек таланттар', 'Нужные таланты', 'Talents needed')}: ${path.talents.map(key => lower(nameOf(key))).join(', ')}` })) };
   });
+  // Only the head of the list is a clear match (checked with 20 invented people and two raters), so the rest is shown apart.
+  const close = whole ? Math.max(CLOSE_MIN, careers.filter(career => career.score >= CLOSE).length) : items.length, near = items.slice(0, close), further = items.slice(close);
   return [
     { kind: 'note', heading: n('Мамандықтар тізімін қалай оқу керек', 'Как читать список профессий', 'How to read the list of professions'), text: (whole ? n('Әр мамандыққа 34 таланттың қайсысы өте керек, қайсысы көмектеседі, қайсысы онша қажет емес екенін белгілеп, сенің 34 талантыңмен түгел салыстырдық. Күшті талантың іске жарайтын мамандық жоғары шығады, ал өте керек қасиет тізіміңнің соңында тұрса, төмендейді. ', 'Для каждой профессии мы отметили, какие из 34 талантов необходимы, какие помогают, а какие почти не нужны, и сравнили это со всеми твоими 34 талантами. Выше стоят профессии, где пригодится твоё сильное, а если необходимое качество у тебя в конце списка, профессия опускается. ', 'For every profession we marked which of the 34 talents are essential, helpful or hardly needed, and compared this with all 34 of yours. Professions that use your strengths stand higher; if an essential talent is at the end of your list, the profession moves down. ') : '') + n('Талантыңа ең жақыны бірінші тұр. Әр мамандықтың ішінде бес бағыт бар, өзіңе жақынын жасылмен белгіледік. Талант саған не жеңіл келетінін көрсетеді, ал шешімді өзің қабылдайсың. Екі-үш мамандықты таңдап, сол жұмысты істейтін адаммен сөйлес немесе бір күн жанында болып көр.', 'Первой стоит профессия, самая близкая к твоим талантам. В каждой есть пять направлений, подходящее отмечено зелёным. Таланты показывают, что даётся легко, а решение за тобой. Выбери две-три профессии, поговори с тем, кто так работает, или проведи с ним день.', 'The closest profession comes first. Each has five paths, and the ones close to you are marked green. Talents show what comes easily, but you decide. Pick two or three and talk to people who do this work.') },
-    { kind: 'cards', start: true, heading: n('Нәтижеңе сай келетін мамандықтар', 'Профессии, которые подходят к твоему результату', 'Professions that match your result'), items },
+    { kind: 'cards', start: true, heading: n('Нәтижеңе сай келетін мамандықтар', 'Профессии, которые подходят к твоему результату', 'Professions that match your result'), items: near },
+    ...(further.length ? [
+      { kind: 'note', heading: n('Бұларға да қарап көр', 'Посмотри и на эти', 'Have a look at these too'), text: n('Бұл мамандықтар талантыңа жоғарыдағылардай жақын емес. Қызығушылығыңа сай келсе, оқып көр.', 'Эти профессии не так близки к твоим талантам, как те, что выше. Если они тебе интересны, прочитай о них.', 'These professions are not as close to your talents as the ones above. If they interest you, read about them.') },
+      { kind: 'cards', items: further },
+    ] : []),
     ...items,
   ];
 }
