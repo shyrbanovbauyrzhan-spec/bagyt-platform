@@ -1101,16 +1101,18 @@ function bindRetake() {
 /** `known` is the road of tests when the caller has it already, which saves two requests. */
 async function showResult(def, sess, known) {
   const hash = location.hash, owner = state.me;
-  const [{ testReport }, { sectionHtml, bindReport }] = await withDeadline(Promise.all([import('./insight/report.js?v=187'), import('./insight/blocks.js?v=187')]), 20000);
+  const [{ testReport }, { sectionHtml, bindReport }, { comboBox, bindCombos }] = await withDeadline(Promise.all([import('./insight/report.js?v=187'), import('./insight/blocks.js?v=187'), import('./insight/combo-box.js?v=187')]), 20000);
   const [report, path] = await Promise.all([testReport(def.key, sess, testResources, owner), known || loadPath(def.key)]);
   const alone = path?.length === 1 && def.key === 'qabilet';  // nothing follows a ÄLEUET code
   const step = path && !alone ? nextStep(path) : '';
   if (location.hash !== hash || state.me?.id !== owner.id) return;
   app().innerHTML = `<div class="consultation">${step}
-    ${report ? report.sections.map(sectionHtml).join('') : `<section class="surface pad"><h1>${testName(TESTS.find(test => test.key === def.key))}</h1><p>${t('done')}</p>${answersTable(def, sess.answers)}</section>`}
+    ${report ? (report.page || report.sections).map(sectionHtml).join('') + comboBox(report.combos) : `<section class="surface pad"><h1>${testName(TESTS.find(test => test.key === def.key))}</h1><p>${t('done')}</p>${answersTable(def, sess.answers)}</section>`}
     ${step}${resultActions(def.key, alone)}</div>`;
   bindReport(app()); bindRetake();
   const button = $('#dl');
+  bindCombos(app());
+  if (report?.combos) bindPdf($('#combo-pdf'), report.combos, owner, { date: fmtDate(sess.completed_at), filename: 'BAGYT-ALEUET-kombinaciya.pdf', cover: false });
   if (report) bindPdf(button, report, owner, { date: fmtDate(sess.completed_at), filename: `BAGYT-${def.key === 'qabilet' ? 'ALEUET' : def.key}.pdf`, cover: false });
   else button.remove();
 }
@@ -1820,11 +1822,11 @@ async function adminCounselors() {
 
 async function qabiletResult(id, ofCounselor) {
   const hash = location.hash;
-  const [{ data: owner }, { data: sessions, error }, { data: contact }, resources, { testReport }, { sectionHtml, bindReport }] = await withDeadline(Promise.all([
+  const [{ data: owner }, { data: sessions, error }, { data: contact }, resources, { testReport }, { sectionHtml, bindReport }, { comboBox, bindCombos }] = await withDeadline(Promise.all([
     sb.from('profiles').select('id,first_name,last_name,last_initial,counselor_id').eq('id', id).maybeSingle(),
     sb.from('test_sessions').select('*').eq('user_id', id).eq('test_key', 'qabilet').eq('status', 'completed').order('completed_at', { ascending: false }).limit(1),
     sb.from('student_contacts').select('phone').eq('user_id', id).maybeSingle(),
-    loadTestResources(), import('./insight/report.js?v=187'), import('./insight/blocks.js?v=187')]), 20000);
+    loadTestResources(), import('./insight/report.js?v=187'), import('./insight/blocks.js?v=187'), import('./insight/combo-box.js?v=187')]), 20000);
   if (hash !== location.hash) return;
   if (error) throw error;
   const sess = sessions[0], back = !ofCounselor ? '#/admin/qabilet' : state.me.role === 'admin' ? '#/admin/counselor/' + (owner?.counselor_id || id) : '#/counselor/codes';
@@ -1834,8 +1836,10 @@ async function qabiletResult(id, ofCounselor) {
   app().innerHTML = `<div class="consultation"><p><a class="link" href="${back}">← ${t('back')}</a></p>
     <div class="page-head"><h1>${esc([owner.first_name, owner.last_name].filter(Boolean).join(' '))}</h1><span class="badge">ÄLEUET · ${fmtDate(sess.completed_at)}</span></div>
     <p class="row"><button type="button" class="btn primary" id="dl">${tr(PDF_LABEL)}</button>${contact ? ` <a class="btn ghost" href="tel:${esc(contact.phone)}">${esc(contact.phone)}</a>` : ''}</p>
-    ${report ? report.sections.map(sectionHtml).join('') : ''}</div>`;
+    ${report ? (report.page || report.sections).map(sectionHtml).join('') + comboBox(report.combos) : ''}</div>`;
   bindReport(app());
+  bindCombos(app());
+  if (report?.combos) bindPdf($('#combo-pdf'), report.combos, owner, { date: fmtDate(sess.completed_at), filename: 'BAGYT-ALEUET-kombinaciya.pdf', cover: false });
   if (report) bindPdf($('#dl'), report, owner, { date: fmtDate(sess.completed_at), filename: 'BAGYT-ALEUET.pdf', cover: false });
   else $('#dl').remove();
 }

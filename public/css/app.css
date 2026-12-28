@@ -1190,6 +1190,8 @@ svg.result-thumb{width:62px;height:62px;aspect-ratio:1;border-radius:14px}
 .consultation{max-width:960px;margin-inline:auto}
 .report-tests{max-width:620px;margin-top:12px}.report-tests fieldset{border:0;padding:0;margin:0 0 16px;gap:8px;min-width:0}.report-tests legend{padding:0;margin-bottom:4px;font-weight:700;font-size:20px}.report-tests p{margin:0 0 6px}
 .report-tests label{display:flex;gap:12px;align-items:center;min-height:50px;padding:8px 14px;border:1px solid var(--edge);border-radius:14px;cursor:pointer}.report-tests label:has(:checked){border-color:#2c6fb5;background:color-mix(in srgb,#2c6fb5 9%,transparent);font-weight:600}.report-tests input{width:21px;height:21px;flex:none;margin:0}.report-tests .btn{width:100%;text-align:center}
+#combo-body .rp-hero{display:none}
+.combo-box{margin:22px 0;padding:20px;border:1px solid #cfdcea;border-radius:20px;background:#f3f8fd}.combo-box h2{margin:0 0 6px}.combo-box p{margin:0}.combo-acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}#combo-body:not([hidden]){margin-top:18px}
 .report-chosen{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:0 0 14px}.report-chosen p{margin:0;flex:1 1 280px}
 .consult-index,.consult-links{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}
 .consult-index button{max-width:100%;white-space:normal;text-align:start}
@@ -1380,6 +1382,7 @@ svg.story-emblem *{animation:none}
  .rp-parts section{grid-template-columns:1fr}.rp-table :is(th,td){padding:8px;font-size:14px}
  .rp-career{padding:10px 12px}.rp-career summary{position:relative;grid-template-columns:76px minmax(0,1fr) 20px;column-gap:12px}.rp-career h3{font-size:17px;overflow-wrap:break-word}.rp-career h3 em{position:absolute;top:-4px;left:-4px;width:26px;height:26px;font-size:13px}
  .rp-direction{padding:14px}.rp-direction dl{grid-template-columns:1fr;gap:0}.rp-direction dt{margin-top:8px}
+ .combo-box{padding:16px 12px}.combo-acts .btn{flex:1 1 100%;text-align:center}
  .result-actions .btn{flex:1 1 100%;text-align:center}
 }
 @media(max-width:640px){.rp-paths{grid-template-columns:1fr}}

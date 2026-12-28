@@ -1,4 +1,4 @@
-// BAĞYT · ÄLEUET: what the student's talents mean together. The three strongest as one, six pairs among the first five,
+// BAĞYT · ÄLEUET: what the student's talents mean together. The three strongest as one, five pairs among the first five,
 // and three pairs of a strong talent with a weak one. The texts are in tests/qab-combo-*.js.
 import { getLang } from '../i18n.js?v=89';
 import { TALENTS, DOMAINS } from '../tests/qabilet.js?v=184';
@@ -15,7 +15,7 @@ export const loadCombos = () => LOAD[getLang()]();
 /** Up to three professions that need both talents, those that need them most first. */
 const jobsFor = (one, two) => CAREERS.map(career => ({ career, need: needIn(WEIGHTS[career.id], one) * needIn(WEIGHTS[career.id], two) })).filter(row => row.need > 0).sort((a, b) => b.need - a.need).slice(0, 3).map((row, index) => index ? lower(say(row.career.name)) : say(row.career.name)).join(', ');
 const chip = (rank, key) => ({ place: rank.indexOf(key) + 1, name: nameOf(key), color: DOMAINS[TALENTS[key].dom].color, dark: DOMAINS[TALENTS[key].dom].c2 });
-const CARE = () => n('Абай бол', 'Будь внимательнее', 'Watch out'), JOBS = () => n('Қай жұмыста керек', 'Где пригодится', 'Where it helps');
+const CARE = () => n('Абай бол', 'Будь внимательнее', 'Watch out'), JOBS = () => n('Қайда керек', 'Где пригодится', 'Where it helps');
 
 export function comboBlocks(rank, { ONE, PAIRS }) {
   const pair = (a, b) => {
@@ -32,7 +32,8 @@ export function comboBlocks(rank, { ONE, PAIRS }) {
       `${n(`Сені алға жетелейтіні ${quote(first)}: ${ONE[first][0]}.`, `Вперёд тебя ведёт ${quote(first)}: ${ONE[first][0]}.`, `What leads you forward is ${quote(first)}: ${ONE[first][0]}.`)} ${n(`Мақсатыңа ${quote(second)} арқылы жетесің: ${ONE[second][1]}.`, `К цели ты идёшь через ${quote(second)}: ${ONE[second][1]}.`, `You reach your goal through ${quote(second)}: ${ONE[second][1]}.`)} ${n(`Ал ${quote(third)} саған тірек: ол ${ONE[third][2]}.`, `А ${quote(third)} поддерживает: этот талант ${ONE[third][2]}.`, `And ${quote(third)} supports you: it ${ONE[third][2]}.`)}`,
       n('==Бір талант сенің не істей алатыныңды көрсетеді, ал екеуі қосылғанда сенің өзіңе ғана тән мінезің шығады.== Төменде солардың бірге қандай болатыны жазылған.', '==Один талант показывает, что ты умеешь, а два вместе дают твой собственный характер.== Ниже написано, какими они бывают вместе.', '==One talent shows what you can do; two together make a character of your own.== Below you can read what they are like together.')], parts: [] },
     { kind: 'combos', items: [pair(1, 2), pair(2, 3), pair(1, 3)].filter(Boolean) },
-    { kind: 'combos', start: true, heading: n('Тағы үш жұп', 'Ещё три пары', 'Three more pairs'), items: [pair(1, 4), pair(1, 5), pair(4, 5)].filter(Boolean) },
+    { kind: 'note', heading: n('Өзіңнен байқап көр', 'Проверь на себе', 'Check it on yourself'), text: n('Соңғы айда өзіңе ұнаған бір істі есіңе түсір. Жоғарыдағы үш жұптың қайсысы сол жерде көрінді? Саған сол жолмен жұмыс істеу оңай, осы аптада тағы қолданып көр.', 'Вспомни дело, которое понравилось тебе за последний месяц. Какая из трёх пар там проявилась? С ней тебе легче всего, примени её и на этой неделе.', 'Think of something you enjoyed doing last month. Which of the three pairs showed there? That pair is your easiest way to work. Use it on purpose in one task this week.') },
+    { kind: 'combos', start: true, heading: n('Тағы екі жұп', 'Ещё две пары', 'Two more pairs'), items: [pair(1, 4), pair(1, 5)].filter(Boolean) },
     { kind: 'combos', heading: n('Күшті талантың мен әлсіз талантың қатар келгенде', 'Когда сильный талант встречается со слабым', 'When a strong talent meets a weak one'), items: [against(1, 1), against(2, 2), against(3, 3)] },
   ].filter(block => block.kind !== 'combos' || block.items.length);
 }

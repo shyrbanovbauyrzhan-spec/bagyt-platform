@@ -7,6 +7,7 @@ import { specGroups, specUniversityNames } from '../spec/view.js?v=89';
 import careerVisuals from '../spec/career-visuals.js?v=58';
 import { say } from './test-sections.js?v=90';
 import { testSection } from './test-report.js?v=187';
+import { splitCombos } from './combo-box.js?v=187';
 import { loadPlain } from './plain.js?v=89';
 import { loadTalentBook } from './talent-report.js?v=187';
 import { directionWeb } from './figures.js?v=78';
@@ -423,5 +424,5 @@ export async function testReport(key, session, resources, student = {}) {
     return { title: testTitle, subtitle: '', sections: [section], hasResults: true, careers: [] };
   }
   const section = testSection(key, session?.result, resources, plain, { name: student.first_name || '', testName: testTitle });
-  return section && { title: testTitle, subtitle: n('Тест нәтижесі', 'Результат теста', 'Test result'), sections: [section], hasResults: true, careers: [] };
+  return section && { title: testTitle, subtitle: n('Тест нәтижесі', 'Результат теста', 'Test result'), sections: [section], hasResults: true, careers: [], ...splitCombos(section) };
 }

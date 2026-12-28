@@ -254,5 +254,5 @@ export function talentSection({ result, plain, name, brief }) {
   const rest = rank.slice(10).map((_, index) => talentPage(rank, index + 10, book));
   rest[0].heading = n('Қалған таланттарың: 11–34-орын', 'Остальные таланты: места 11–34', 'Your other talents: places 11–34');
   return { title: top.map((item, index) => index ? lower(item) : item).join(', '), subtitle: n('Ең күшті үш талантың', 'Три самых сильных таланта', 'Your three strongest talents'), short: top.map(lower).join(', '),
-    blocks: [mapBlock(rank), groupsBlock(rank), few, ...first, ...rest, ...comboBlocks(rank, book.combos), { ...portraitBlock(rank, book, name), start: true }, ...(brief ? [] : careerBlocks(result, rank, book, result.form === 'adult'))] };
+    blocks: [mapBlock(rank), groupsBlock(rank), few, ...first, ...rest, ...comboBlocks(rank, book.combos).map(block => ({ ...block, combo: true })), { ...portraitBlock(rank, book, name), start: true }, ...(brief ? [] : careerBlocks(result, rank, book, result.form === 'adult'))] };
 }

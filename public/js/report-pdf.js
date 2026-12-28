@@ -324,7 +324,7 @@ export async function saveReportPdf(report, { student, date, filename, cover = t
     combos(block) {
       const size = 10.8, inner = WIDTH - 14;
       block.items.forEach((item, index) => {
-        const title = item.title ? wrap(item.title, 13.5, inner, 'bold') : [], text = wrap(item.text, size, inner), notes = item.notes.map(note => ({ note, label: wrap(note.label, 10, 40, 'bold'), text: wrap(note.text, 10.4, inner - 43) }));
+        const title = item.title ? wrap(item.title, 13.5, inner, 'bold') : [], text = wrap(item.text, size, inner), notes = item.notes.map(note => ({ note, label: wrap(note.label, 10, 36, 'bold'), text: wrap(note.text, 10.4, inner - 37) }));
         const height = 7 + 8.6 + (title.length ? tall(title, 13.5) + 0.8 : 0) + tall(text, size) + notes.reduce((sum, row) => sum + Math.max(tall(row.label, 10), tall(row.text, 10.4)) + 1.6, 0);
         need(height + (index ? 0 : headingHeight(block))); if (!index) heading(block);
         const [one, two] = item.chips;
@@ -339,10 +339,10 @@ export async function saveReportPdf(report, { student, date, filename, cover = t
         top += 8.6;
         if (title.length) { write(title, LEFT + 7, top, 13.5, INK, 'bold'); top += tall(title, 13.5) + 0.8; }
         write(text, LEFT + 7, top, size); top += tall(text, size) + 1.6;
-        for (const row of notes) { write(row.label, LEFT + 7, top, 10, row.note.good ? GOOD : '#a8560f', 'bold'); write(row.text, LEFT + 50, top, 10.4); top += Math.max(tall(row.label, 10), tall(row.text, 10.4)) + 1.6; }
-        y += height + 4;
+        for (const row of notes) { write(row.label, LEFT + 7, top, 10, row.note.good ? GOOD : '#a8560f', 'bold'); write(row.text, LEFT + 44, top, 10.4); top += Math.max(tall(row.label, 10), tall(row.text, 10.4)) + 1.6; }
+        y += height + 3;
       });
-      y -= 4;
+      y -= 3;
     },
     /** One ҰБТ direction: why it is close, which subjects it needs, which suggested professions belong to it. */
     direction(block) {
@@ -709,7 +709,7 @@ export async function saveReportPdf(report, { student, date, filename, cover = t
     const count = async (gap, space) => { doc = draft; leading = space; const before = pages; await drawSection(gap); const used = pages - before; pages = before; starts.pop(); return { used, end: y }; };
     const roomy = await count(6, 1.4);
     let choice = [6, 1.4];
-    if (!section.print) for (const option of [[4.4, 1.33], [3.6, 1.26]]) if (roomy.used > 1 && (await count(...option)).used < roomy.used) { choice = option; break; }
+    if (!section.print) for (const option of [[4.4, 1.33], [3.6, 1.26], ...(section.id === 'combos' ? [[3, 1.22]] : [])]) if (roomy.used > 1 && (await count(...option)).used < roomy.used) { choice = option; break; }
     doc = final; leading = choice[1];
     await drawSection(choice[0]);
     if (section.talk) talkLines(section.talk);
