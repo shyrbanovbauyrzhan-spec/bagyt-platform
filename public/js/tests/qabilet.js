@@ -66,7 +66,7 @@ function orbit(i, total) {
 }
 
 export const QABILET = {
-  key: 'qabilet', theme: 'qabilet', timer: 20,
+  key: 'qabilet', theme: 'qabilet', timer: 20, minutes: '45–50',
   guideArt: art('spark', { shape: 'star', c1: '#f4c765', c2: '#b9841f', size: 110, ring: true }),
   title: L('ÄLEUET · Бойыңдағы потенциалды таны', 'ÄLEUET · Узнай свой потенциал', 'ÄLEUET · Get to know your potential'),
   intro: L('Экранға екі сөйлем қатар шығады. Екеуінің қайсысы саған көбірек ұқсаса, соған жақын жауапты бас: «Толық осы», «Көбіне осы» немесе «Екеуі тең». Әр сұраққа 20 секунд бар. Көп ойланба, бірінші ойыңа сен. Екеуі де ұқсамаса, жақынырағын таңда. Барлығы 204 сұрақ, үш бөлімге бөлінген, арасында демалуға болады. Шамамен 45–50 минут алады.',
@@ -128,12 +128,24 @@ const audienceTitle = {
 const adultName = L('ÄLEUET · Бойыңыздағы потенциалды таныңыз', 'ÄLEUET · Узнайте свой потенциал', 'ÄLEUET · Get to know your potential');
 const adultPrompt = L('Сізге қайсысы көбірек ұқсайды?', 'Какое утверждение больше похоже на вас?', 'Which statement is more like you?');
 
+// A grown-up is addressed as "сіз" and "вы". polite: the words about the test (tests/about-tests.js has those for students).
+const ADULT = {
+  intro: L('Экранға екі сөйлем қатар шығады. Екеуінің қайсысы сізге көбірек ұқсаса, соған жақын жауапты басыңыз: «Толық осы», «Көбіне осы» немесе «Екеуі тең». Әр сұраққа 20 секунд бар. Көп ойланбаңыз, бірінші ойыңызға сеніңіз. Екеуі де ұқсамаса, жақынырағын таңдаңыз. Барлығы 204 сұрақ, үш бөлімге бөлінген, арасында демалуға болады. Шамамен 45–50 минут алады.',
+    'На каждом шаге — два утверждения. Отметьте на пятибалльной шкале, какое больше про вас: «Полностью это», «Скорее это» или «Поровну». На каждый вопрос 20 секунд — не раздумывайте долго, доверьтесь первой мысли. Если подходят оба или ни одно, выберите то, что ближе. Тест из 204 вопросов в три этапа, между ними можно отдохнуть. Примерно 45–50 минут.', QABILET.intro.en),
+  polite: {
+    what: L('Әлеует – адамның бойындағы потенциал. Бұл – сол потенциалды тануға арналған өз тестіміз.', 'Әлеует по-казахски значит «потенциал». Это наш собственный тест, который помогает его узнать.', 'Әлеует is Kazakh for “potential”. This is our own test that helps you get to know it.'),
+    finds: L('Қай таланттарыңыз күшті екенін, сізге не оңай келетінін және қай істе мықты бола алатыныңызды көрсетеді.', 'Показывает, какие таланты у вас сильнее, что даётся вам легко и в каком деле вы можете быть сильны.', 'It shows which of your talents are strong, what comes easily to you and what you can be great at.'),
+    helps: L('Потенциалыңызды жұмыста және күнделікті өмірде қалай қолдануға болатынын білесіз.', 'Узнаете, как использовать свой потенциал в работе и в обычной жизни.', 'You learn how to use your potential at work and in everyday life.'),
+    limit: L('Асықпай, шын жауап берсеңіз ғана нәтиже дұрыс шығады.', 'Результат верен, только если отвечать честно.', 'The result is right only if you answer honestly.'),
+  },
+};
+
 // Two versions: answers of the first are saved as student-q0_0, those of the second as student2-q0_0.
 function audienceForm(audience, second = false) {
   const prefix = audience + (second ? '2-' : '-'), item = second ? newItem : audienceItem;
   const title = Object.fromEntries(['kk','ru','en'].map(lang => [lang, `${(audience === 'adult' ? adultName : QABILET.title)[lang]} · ${audienceTitle[audience][lang]}`]));
   return {
-    ...QABILET, title,
+    ...QABILET, title, ...(audience === 'adult' ? { intro: ADULT.intro, polite: ADULT.polite } : {}),
     levels: QABILET.levels.map(level => ({
       ...level,
       q: level.q.map(q => {

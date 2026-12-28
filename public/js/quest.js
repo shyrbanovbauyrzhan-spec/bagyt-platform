@@ -58,6 +58,16 @@ const UI = {
   limit: { kk: 'Есіңде болсын', ru: 'Помни', en: 'Keep in mind' },
 };
 
+// The lines that address a grown-up as "сіз" and "вы", for a test with `polite`.
+const POLITE = {
+  rest: { kk: 'Кішкене демалыңыз', ru: 'Немного отдохните', en: 'Take a short break' },
+  restNote: { kk: 'Көзіңізді жұмып, терең дем алыңыз, су ішіңіз. Дайын болсаңыз, жалғастырыңыз.', ru: 'Закройте глаза, вдохните поглубже, выпейте воды. Когда отдохнёте, продолжайте.', en: 'Close your eyes, breathe, have some water. Continue when you are ready.' },
+  required: { kk: 'Алдымен жауап таңдаңыз', ru: 'Сначала выберите ответ', en: 'Choose an answer first' },
+  resume: { kk: 'Тоқтаған жеріңізден жалғасады', ru: 'Продолжите с того же места', en: 'You’ll continue where you left off' },
+  helps: { kk: 'Сізге не береді', ru: 'Что даст вам', en: 'What you gain' },
+  limit: { kk: 'Есіңізде болсын', ru: 'Помните', en: 'Keep in mind' },
+};
+
 // With four answers the second one is "all the same", "a little" or "rarely": a calm face, not a sad one.
 const FACE_LEVELS = { 4: [0, 0.5, 0.75, 1] };
 
@@ -75,11 +85,11 @@ const scaleNote = (q) => { const [low, high] = q.labels.map((x) => tx(x).toLower
 const breaksFor = (total) => (total <= 50 ? [] : total <= 75 ? [25] : [Math.round(total / 3), Math.round((total * 2) / 3)]);
 
 /** The honest introduction of a test, also shown under its result. */
-export function aboutTest(key, picture = true) {
-  const about = ABOUT[key];
+export function aboutTest(key, picture = true, polite = null) {
+  const about = polite || ABOUT[key], label = (part) => tx((polite && POLITE[part]) || UI[part]);
   if (!about) return '';
   return `<section class="q-about" style="--t:${about.color};--ts:${about.soft}"><h2>${tx(UI.about)}</h2><div class="${picture ? 'q-about-row' : ''}">${picture ? storyImage(coverOf(key), 'q-about-art') : ''}
-    <dl>${['what', 'finds', 'helps', 'limit'].map((part) => `<div><dt>${tx(UI[part])}</dt><dd>${esc(tx(about[part]))}</dd></div>`).join('')}</dl></div></section>`;
+    <dl>${['what', 'finds', 'helps', 'limit'].map((part) => `<div><dt>${label(part)}</dt><dd>${esc(tx(about[part]))}</dd></div>`).join('')}</dl></div></section>`;
 }
 
 /**
@@ -89,7 +99,7 @@ export function runQuest(root, def, { answers = {}, onSave, onFinish }) {
   const flat = def.levels.flatMap((lv, li) => lv.q.map((q, qi) => ({ ...q, li, qi })));
   const total = flat.length;
   const breakAt = breaksFor(total);
-  const look = ABOUT[def.key] || ABOUT.anketa;
+  const look = ABOUT[def.key] || ABOUT.anketa, say = (part) => tx((def.polite && POLITE[part]) || UI[part]);
   const theme = `style="--t:${look.color};--td:${look.dark};--ts:${look.soft}"`;
   const cover = coverOf(def.key);
   let i = Math.min(flat.findIndex((q) => !(q.id in answers)), total);
@@ -118,12 +128,12 @@ export function runQuest(root, def, { answers = {}, onSave, onFinish }) {
     const minutes = def.key === 'anketa' ? 8 : Math.max(3, Math.round(total * (def.timer ? 10 : 9) / 60));
     root.innerHTML = `<section class="quest" ${theme}><div class="q-intro">
         ${storyImage(cover, 'q-story-cover')}
-        <div><h1>${tx(def.title)}</h1><p class="q-facts"><span>${total} ${tx(UI.questions)}</span><span>≈ ${minutes} ${tx(UI.minutes)}</span><span>${tx(UI.honest)}</span></p>
+        <div><h1>${tx(def.title)}</h1><p class="q-facts"><span>${total} ${tx(UI.questions)}</span><span>≈ ${def.minutes || minutes} ${tx(UI.minutes)}</span><span>${tx(UI.honest)}</span></p>
           ${def.key === 'qabilet' ? `<p>${tx(def.intro)}</p>` : `${task ? `<p>${tx(task)}</p>` : ''}<p>${tx(UI.how)}</p>`}
-          ${started ? `<p>${tx(UI.resume)}</p>` : ''}
+          ${started ? `<p>${say('resume')}</p>` : ''}
           <button class="gold-action" id="qs">${started ? tx(UI.cont) : tx(UI.start)} →</button>
         </div>
-      </div>${aboutTest(def.key, false)}</section>`;
+      </div>${aboutTest(def.key, false, def.polite)}</section>`;
     $('#qs', root).onclick = () => { started = true; card(); };
   }
 
@@ -132,7 +142,7 @@ export function runQuest(root, def, { answers = {}, onSave, onFinish }) {
     screen = rest;
     root.innerHTML = `<section class="quest" ${theme}><div class="q-level-done">
       ${storyImage(cover, 'q-break-art')}
-      <h2 tabindex="-1">${tx(UI.rest)}</h2><p>${tx(UI.restNote)}</p><p class="q-facts"><span>${i} / ${total}</span></p>
+      <h2 tabindex="-1">${say('rest')}</h2><p>${say('restNote')}</p><p class="q-facts"><span>${i} / ${total}</span></p>
       <button type="button" class="gold-action" id="qc">${tx(UI.cont)} →</button></div></section>`;
     $('#qc', root).onclick = () => card(true);
     if (moveFocus) $('h2', root).focus();
@@ -236,7 +246,7 @@ export function runQuest(root, def, { answers = {}, onSave, onFinish }) {
     if (next) next.onclick = () => {
       if (strayTap()) return;
       const empty = cur == null || cur === '' || (Array.isArray(cur) && !cur.length);
-      if (empty && q.type !== 'text') { toastMsg(tx(UI.required)); return; }
+      if (empty && q.type !== 'text') { toastMsg(say('required')); return; }
       commit(empty ? null : (typeof cur === 'string' ? cur.trim() : cur));
     };
     if (moveFocus && !ta) {
