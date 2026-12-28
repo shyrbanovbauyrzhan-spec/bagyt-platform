@@ -48,10 +48,10 @@ export async function aleuetAdmin(place, site) {
 
   const personHtml = (r, folders) => {
     const name = nameOf(r), used = r.activated_at, end = finished(r);
-    const state = !used ? ['', tr(['ашпаған', 'не открыт', 'not opened'])] : end ? ['end', tr(['бітірді', 'завершил', 'finished'])] : r.progress ? ['on', `${r.progress}%`] : ['on', tr(['ашты', 'открыл', 'opened'])];
+    const state = !used ? ['', tr(['ашпаған', 'не открыт', 'not opened'])] : r.progress ? ['on', `${r.progress}%`] : ['on', tr(['ашты', 'открыл', 'opened'])];
     const facts = [used ? ago(lastOf(r), site.fmtDate) : site.fmtDate(r.created_at), ageText(r.age), r.note !== name && name && (folders || !r.batch) && r.note].filter(Boolean).map(esc).join(' · ');
-    return item(r.code, esc(name || r.note || r.code), facts, `<i class="${state[0]}">${state[1]}</i>`, `<p>${r.code}</p>
-      ${end ? `<a class="btn small primary" href="${MODES.qabilet.result(r.person)}">${tr(['Нәтижесі', 'Результат', 'Result'])}</a>` : `<button type="button" class="btn small primary" data-copy="${esc(codeLink(r.code))}">${tr(['Сілтемесін көшіру', 'Скопировать ссылку', 'Copy the link'])}</button>`}${site.deleteButton(`data-del="${r.code}"`)}`);
+    return item(r.code, esc(name || r.note || r.code), facts, `<span class="al-do">${end ? `<a class="btn small primary" href="${MODES.qabilet.result(r.person)}">${tr(['Нәтижесі', 'Результат', 'Result'])}</a>` : `<i class="${state[0]}">${state[1]}</i>`}${site.deleteButton(`data-del="${r.code}"`)}</span>`,
+      `<div class="al-ask"></div><p>${r.code}</p>${end ? '' : `<button type="button" class="btn small primary" data-copy="${esc(codeLink(r.code))}">${tr(['Сілтемесін көшіру', 'Скопировать ссылку', 'Copy the link'])}</button>`}`);
   };
   const groupsOf = () => {
     const groups = new Map();
@@ -89,7 +89,7 @@ export async function aleuetAdmin(place, site) {
     const each = (selector, run) => box.querySelectorAll(selector).forEach(run);
     each('.al-item', (d) => { d.ontoggle = () => (d.open ? open.add(d.dataset.key) : open.delete(d.dataset.key)); });
     each('[data-copy]', (b) => { b.onclick = () => copy(b.dataset.copy); });
-    each('[data-del]', (b) => { b.onclick = () => { const r = rows.find((x) => x.code === b.dataset.del); site.askDeleteCode(b.parentElement, r.code, nameOf(r), again); }; });
+    each('[data-del]', (b) => { b.onclick = () => { const r = rows.find((x) => x.code === b.dataset.del), row = b.closest('.al-item'); row.open = true; site.askDeleteCode(row.querySelector('.al-ask'), r.code, nameOf(r), again); }; });
     each('[data-folder]', (b) => { b.onclick = () => askDeleteFolder(b.nextElementSibling, rows.filter((r) => r.batch === b.dataset.folder), site, again); });
     each('[data-add]', (b) => { b.onclick = () => { const more = box.querySelector(`[data-more="${b.dataset.add}"]`); more.hidden = !more.hidden; if (!more.hidden) more.n.select(); }; });
     each('[data-more-of=folders]', (b) => { b.onclick = () => { allFolders = true; draw(); }; });
