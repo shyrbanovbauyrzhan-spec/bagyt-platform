@@ -2,7 +2,7 @@
 // everybody who opened the test, the latest first. The list renews itself. Codes are explained in code-folders.js.
 import { t, tr } from './i18n.js?v=89';
 import { ageText } from './audience.js?v=176';
-import { address, askDeleteFolder, esc, MODES, whatsapp } from './code-folders.js?v=192';
+import { address, askDeleteFolder, esc, MODES, whatsapp } from './code-folders.js?v=193';
 
 const EVERY = 20000, FOLDERS = 3, PEOPLE = 15;
 const batchLink = (batch) => address('#/b/' + batch), codeLink = (code) => address('#/q/' + code);
@@ -13,12 +13,12 @@ const lastOf = (r) => [r.activated_at, r.started_at, r.last_done].filter(Boolean
 
 // What is copied and sent with a link, so that people know what they were sent.
 const MESSAGE = {
-  one: ['Сәлеметсіз бе!\nБұл ÄLEUET тесті. Сізге не оңай келетінін, қай істе мықты екеніңізді көрсетеді.\nСілтемені ашып, атыңызды, жасыңызды және телефон нөміріңізді жазсаңыз, тест басталады. 45–50 минут кетеді, нәтижесі бірден шығады.\nСілтеме тек сізге арналған:',
-    'Здравствуйте!\nЭто тест ÄLEUET. Он покажет, что даётся вам легко и в чём вы сильны.\nОткройте ссылку, напишите имя, возраст и номер телефона, и тест начнётся. Он занимает 45–50 минут, результат виден сразу.\nСсылка только для вас:',
-    'Hello!\nThis is the ÄLEUET test. It shows what comes easily to you and where you are strong.\nOpen the link, write your name, age and phone number, and the test starts. It takes 45–50 minutes, and the result opens at once.\nThe link is only for you:'],
-  many: ['Сәлеметсіздер ме!\nБұл ÄLEUET тесті. Әркімге не оңай келетінін, қай істе мықты екенін көрсетеді.\nСілтемені ашып, атыңызды, жасыңызды және телефон нөміріңізді жазсаңыз, тест басталады. 45–50 минут кетеді, нәтижеңізді бірден көресіз.\nСілтеме бәріңізге ортақ:',
-    'Здравствуйте!\nЭто тест ÄLEUET. Он покажет, что каждому даётся легко и в чём он силён.\nОткройте ссылку, напишите имя, возраст и номер телефона, и тест начнётся. Он занимает 45–50 минут, свой результат вы увидите сразу.\nСсылка общая для всех:',
-    'Hello!\nThis is the ÄLEUET test. It shows what comes easily to each person and where they are strong.\nOpen the link, write your name, age and phone number, and the test starts. It takes 45–50 minutes, and you see your result at once.\nThe link is for everybody:'],
+  one: ['Сәлеметсіз бе!\nБұл – бойыңыздағы потенциалды тануға арналған ÄLEUET тесті. Сізге не оңай келетінін, қай істе мықты екеніңізді көрсетеді.\nСілтемені ашып, атыңызды, жасыңызды және телефон нөміріңізді жазсаңыз, тест басталады. 45–50 минут кетеді, нәтижесі бірден шығады.\nСілтеме тек сізге арналған:',
+    'Здравствуйте!\nЭто тест ÄLEUET, который помогает узнать свой потенциал. Он покажет, что даётся вам легко и в чём вы сильны.\nОткройте ссылку, напишите имя, возраст и номер телефона, и тест начнётся. Он занимает 45–50 минут, результат виден сразу.\nСсылка только для вас:',
+    'Hello!\nThis is the ÄLEUET test, which helps you get to know your potential. It shows what comes easily to you and where you are strong.\nOpen the link, write your name, age and phone number, and the test starts. It takes 45–50 minutes, and the result opens at once.\nThe link is only for you:'],
+  many: ['Сәлеметсіздер ме!\nБұл – әркімнің бойындағы потенциалды тануға арналған ÄLEUET тесті. Кімге не оңай келетінін, қай істе мықты екенін көрсетеді.\nСілтемені ашып, атыңызды, жасыңызды және телефон нөміріңізді жазсаңыз, тест басталады. 45–50 минут кетеді, нәтижеңізді бірден көресіз.\nСілтеме бәріңізге ортақ:',
+    'Здравствуйте!\nЭто тест ÄLEUET, который помогает узнать свой потенциал. Он покажет, что каждому даётся легко и в чём он силён.\nОткройте ссылку, напишите имя, возраст и номер телефона, и тест начнётся. Он занимает 45–50 минут, свой результат вы увидите сразу.\nСсылка общая для всех:',
+    'Hello!\nThis is the ÄLEUET test, which helps you get to know your potential. It shows what comes easily to each person and where they are strong.\nOpen the link, write your name, age and phone number, and the test starts. It takes 45–50 minutes, and you see your result at once.\nThe link is for everybody:'],
 };
 const CONTINUE = ['ÄLEUET тестін тоқтаған жеріңізден жалғастырыңыз:', 'Продолжите тест ÄLEUET с того места, где остановились:', 'Continue the ÄLEUET test where you stopped:'];
 const message = (url, many) => `${tr(MESSAGE[many ? 'many' : 'one'])}\n${url}`;

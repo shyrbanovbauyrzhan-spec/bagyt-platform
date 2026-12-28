@@ -54,7 +54,7 @@ const D = {
   role_student: ['Мен оқушымын (8–11 сынып)', 'Я ученик (8–11 класс)', 'I am a student (grades 8–11)'],
   role_adult: ['Өзімді жақсырақ білгім келеді', 'Хочу узнать себя', 'I want to explore myself'],
   role_student_d: ['Тест тапсырып, профориентологпен бірге мамандық таңдаймын', 'Тесты, выбор профессии, работа с профориентологом', 'Tests, career choice, work with a counselor'],
-  role_adult_d: ['Ересек адамдарға: ÄLEUET талант тесті мен мамандықтар', 'Взрослый: тест талантов ÄLEUET, профессии, ценности', 'Adult: ÄLEUET talents test, careers, values'],
+  role_adult_d: ['Ересек адамдарға: потенциалды танитын ÄLEUET тесті мен мамандықтар', 'Взрослый: тест потенциала ÄLEUET, профессии, ценности', 'Adult: ÄLEUET potential test, careers, values'],
   role_counselor_d: ['Психологтер, мұғалімдер, профориентологтар: оқушылармен жұмыс істеймін', 'Психолог, учитель, профориентолог: работа с учениками', 'Psychologist, teacher, counselor: work with students'],
   role_counselor: ['Мен профориентологпын', 'Я профориентолог', 'I am a career counselor'],
   gender: ['Жынысы', 'Пол', 'Gender'],
@@ -197,7 +197,7 @@ export const TESTS = [
   { key: 'abilities', n: 20, name: ['Қабілеттерді өзіндік бағалау', 'Самооценка навыков', 'Skills self-assessment'], lead: ['Қандай істерді өз бетіңше орындай аласың?', 'Какие задачи ты умеешь выполнять самостоятельно?', 'Which tasks can you do independently?'], icon: 'Toolbox' },
   { key: 'psychotype', n: 56, name: ['Мінез айнасы (психотип)', 'Психотип (7 радикалов)', 'Psychotype (7 radicals)'], lead: ['Жарқын, тәртіпті, жанашыр… мінезіңнің 7 бояуы', 'Яркий, порядочный, чуткий… 7 красок характера', 'Bright, orderly, caring… 7 colours of character'], icon: 'Mirror' },
   { key: 'personality', n: 50, name: ['Тұлғалық қасиеттер', 'Черты личности', 'Personality traits'], lead: ['Күнделікті өмірдегі бес қырың · сынақ нұсқасы', 'Пять черт в повседневной жизни · пилотная версия', 'Five everyday traits · pilot version'], icon: 'People' },
-  { key: 'qabilet', n: 204, name: ['ÄLEUET', 'ÄLEUET', 'ÄLEUET'], lead: ['Ішіңдегі мүмкіндікті аш · 13+', 'Раскрой свои возможности · 13+', 'Find what is inside you · 13+'], icon: 'Infinity' },
+  { key: 'qabilet', n: 204, name: ['ÄLEUET', 'ÄLEUET', 'ÄLEUET'], lead: ['Бойыңдағы потенциалды таны · 13+', 'Узнай свой потенциал · 13+', 'Get to know your potential · 13+'], icon: 'Infinity' },
 ];
 
 let lang = preferences.getItem('bagyt-lang') || 'kk';

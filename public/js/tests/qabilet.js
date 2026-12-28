@@ -68,7 +68,7 @@ function orbit(i, total) {
 export const QABILET = {
   key: 'qabilet', theme: 'qabilet', timer: 20,
   guideArt: art('spark', { shape: 'star', c1: '#f4c765', c2: '#b9841f', size: 110, ring: true }),
-  title: L('ÄLEUET · Ішіңдегі мүмкіндікті аш', 'ÄLEUET · Раскрой свои возможности', 'ÄLEUET · Find what is inside you'),
+  title: L('ÄLEUET · Бойыңдағы потенциалды таны', 'ÄLEUET · Узнай свой потенциал', 'ÄLEUET · Get to know your potential'),
   intro: L('Экранға екі сөйлем қатар шығады. Екеуінің қайсысы саған көбірек ұқсаса, соған жақын жауапты бас: «Толық осы», «Көбіне осы» немесе «Екеуі тең». Әр сұраққа 20 секунд бар. Көп ойланба, бірінші ойыңа сен. Екеуі де ұқсамаса, жақынырағын таңда. Барлығы 204 сұрақ, үш бөлімге бөлінген, арасында демалуға болады. Шамамен 45–50 минут алады.',
     'На каждом шаге — два утверждения. Отметь на пятибалльной шкале, какое больше про тебя: «Полностью это», «Скорее это» или «Поровну». На каждый вопрос 20 секунд — не раздумывай долго, доверься первой мысли. Если подходят оба или ни одно, выбери то, что ближе. Тест из 204 вопросов в три этапа, между ними можно отдохнуть. Примерно 45–50 минут.',
     'Each step shows two statements. Mark on a five-point scale which describes you better. You have 20 seconds per question — trust your first instinct. If both or neither fit, choose the closer one. 204 questions in three stages with breaks, about 45–50 minutes.'),
@@ -125,7 +125,7 @@ const audienceTitle = {
   student: L('Оқушыларға арналған нұсқа', 'Версия для школьников', 'Student version'),
   adult: L('Ересектерге арналған нұсқа', 'Версия для взрослых', 'Adult version'),
 };
-const adultName = L('ÄLEUET · Ішіңіздегі мүмкіндікті ашыңыз', 'ÄLEUET · Раскройте свои возможности', 'ÄLEUET · Find what is inside you');
+const adultName = L('ÄLEUET · Бойыңыздағы потенциалды таныңыз', 'ÄLEUET · Узнайте свой потенциал', 'ÄLEUET · Get to know your potential');
 const adultPrompt = L('Сізге қайсысы көбірек ұқсайды?', 'Какое утверждение больше похоже на вас?', 'Which statement is more like you?');
 
 // Two versions: answers of the first are saved as student-q0_0, those of the second as student2-q0_0.

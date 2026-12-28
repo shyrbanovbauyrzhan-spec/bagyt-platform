@@ -58,7 +58,7 @@ const MAIN_KEYS = MAIN_TESTS.map((test) => test.key);
 const testsHtml = (offered, adults) => {
   const tests = ALL_TESTS.filter((test) => offered.includes(test.key)), full = MAIN_KEYS.filter((key) => offered.includes(key));
   const sets = [full.length > 1 && ['full', ['Толық профиль', 'Полный профиль', 'Full profile'], [`${full.length} тест, соңында толық есеп`, `тестов: ${full.length}, в конце полный отчёт`, `${full.length} tests and a full report`]],
-    !adults && offered.includes('qabilet') && ['qabilet', ['ÄLEUET', 'ÄLEUET', 'ÄLEUET'], ['Таланттар тесті', 'Тест талантов', 'The talent test']],
+    !adults && offered.includes('qabilet') && ['qabilet', ['ÄLEUET', 'ÄLEUET', 'ÄLEUET'], ['Потенциалды тану тесті', 'Тест потенциала', 'The potential test']],
     tests.length > 1 && ['own', ['Өзім таңдаймын', 'Выберу сам', 'My own choice'], ['Тесттерді бір-бірлеп белгілейсіз', 'Отметите тесты по одному', 'Tick the tests one by one']]].filter(Boolean);
   return `<fieldset class="qc-sets"><legend>${tr(['Қай тесттер ашылады', 'Какие тесты откроются', 'Which tests open'])}</legend>
     <div class="qc-pick">${sets.map(([key, title, text], i) => `<label><input type="radio" name="set" value="${key}" ${i ? '' : 'checked'}><span><b>${tr(title)}</b><small>${tr(text)}</small></span></label>`).join('')}</div>
