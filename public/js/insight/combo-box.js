@@ -1,6 +1,6 @@
 // BAĞYT · «Таланттардың комбинациясы» under the ÄLEUET result: closed at first, with a PDF of its own.
 import { say } from './test-sections.js?v=90';
-import { sectionHtml } from './blocks.js?v=187';
+import { sectionHtml } from './blocks.js?v=190';
 
 const esc = text => String(text ?? '').replace(/[&<>"]/g, x => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[x]);
 const n = (...parts) => say(parts), TITLE = () => n('Таланттардың комбинациясы', 'Комбинации талантов', 'Talent combinations');

@@ -9,7 +9,7 @@ import { say } from './test-sections.js?v=90';
 
 const n = (...parts) => say(parts), nameOf = key => say(TALENTS[key].name), quote = key => getLang() === 'en' ? `“${nameOf(key)}”` : `«${nameOf(key)}»`;
 const lower = text => /^[A-ZА-ЯӘҒҚҢӨҰҮҺІЁ]{2}/.test(text) ? text : text.charAt(0).toLowerCase() + text.slice(1);
-const LOAD = { kk: () => import('../tests/qab-combo-kk.js?v=187'), ru: () => import('../tests/qab-combo-ru.js?v=187'), en: () => import('../tests/qab-combo-en.js?v=187') };
+const LOAD = { kk: () => import('../tests/qab-combo-kk.js?v=190'), ru: () => import('../tests/qab-combo-ru.js?v=190'), en: () => import('../tests/qab-combo-en.js?v=190') };
 export const loadCombos = () => LOAD[getLang()]();
 
 /** Up to three professions that need both talents, those that need them most first. */

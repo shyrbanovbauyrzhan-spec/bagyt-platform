@@ -2,19 +2,19 @@
 // writes a name and starts the tests. The folder shows which codes are opened, by whom, and the results.
 // A code made alone gets no folder, only its link (#/q/CODE).
 // A counsellor's codes that nobody has been given yet are the stock: only their number is shown, and giving takes from it.
-// Three pages use it: ÄLEUET (#/admin/qabilet), chosen tests (#/admin/person) and one counsellor
-// (#/admin/counselor/ID for the admin, #/counselor/codes for the counsellor). What app.js owns comes in as `site`.
+// Two pages use it: chosen tests (#/admin/person) and one counsellor
+// (#/admin/counselor/ID for the admin, #/counselor/codes for the counsellor). ÄLEUET has its own page, aleuet-admin.js. What app.js owns comes in as `site`.
 import { t, tr, TESTS } from './i18n.js?v=89';
 import { MAIN_TESTS, testName, testQuestionCount } from './test-plan.js?v=89';
 import { ageText } from './audience.js?v=176';
 
-const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const address = (hash) => `${location.origin}${location.pathname}${hash}`;
+export const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+export const address = (hash) => `${location.origin}${location.pathname}${hash}`;
 const batchLink = (batch) => address('#/b/' + batch), codeLink = (code) => address('#/q/' + code);
 const ALL_TESTS = [...MAIN_TESTS, ...TESTS.filter((test) => !MAIN_TESTS.includes(test))];
 const namesOf = (keys) => ALL_TESTS.filter((test) => keys.includes(test.key)).map(testName);
 
-const MODES = {
+export const MODES = {
   qabilet: {
     kind: 'qabilet',
     title: ['ÄLEUET тестіне промокод беру', 'Промокоды на тест ÄLEUET', 'Codes for the ÄLEUET test'],
@@ -85,7 +85,21 @@ function bindTests(form, changed = () => {}) {
   set();
 }
 
-const whatsapp = (text) => `https://wa.me/?text=${encodeURIComponent(text)}`;
+export const whatsapp = (text) => `https://wa.me/?text=${encodeURIComponent(text)}`;
+/** Hides the folder delete buttons until supabase/021_delete_folder.sql is on the live database. */
+export const CAN_DELETE_FOLDERS = false;
+/** Asks how to delete a folder: only the folder, or the people too. group: its rows. */
+export function askDeleteFolder(place, group, site, done) {
+  const [{ batch, note, created_at }] = group, people = group.filter((r) => r.person).length, name = esc(note || site.fmtDate(created_at));
+  const remove = (all) => () => site.sb.rpc('admin_delete_folder', { p_batch: batch, p_people: all, p_expected: people });
+  if (!people) return site.askDelete(place, tr([`«${name}» папкасы өшеді, сілтемесі жабылады. Онымен әлі ешкім кірген жоқ.`, `Папка «${name}» удалится, ссылка закроется. По ней ещё никто не заходил.`, `The folder “${name}” will be deleted and its link closes. Nobody has used it yet.`]),
+    [{ label: tr(['Иә, өшіру', 'Да, удалить', 'Yes, delete']), run: remove(false) }], done);
+  site.askDelete(place, tr([`«${name}» папкасында <b>${people} адам</b> бар. Папка өшсе, сілтемесі де жабылады. Адамдарын не істейміз?`, `В папке «${name}» людей: <b>${people}</b>. Вместе с папкой закроется и ссылка. Что делать с людьми?`, `<b>${people} people</b> are in the folder “${name}”. Its link closes too. What about the people?`]), [
+    { soft: true, label: tr(['Адамдар мен нәтижелері қалсын', 'Людей и результаты оставить', 'Keep the people and their results']), run: remove(false) },
+    { word: String(people), label: tr(['Адамдарын да біржола өшіру', 'Удалить и людей навсегда', 'Delete the people for good']), run: remove(true) },
+  ], done);
+}
+
 const opened = new Set();  // the folders left open, so that coming back from a result finds the same place
 
 /**
@@ -104,7 +118,7 @@ export async function codeFolders(place, { mode, owner }, site) {
   if (!here()) return;
   const stock = () => rows.filter((r) => forCounselor && !r.given);
   const stockFor = (keys) => stock().filter((r) => keys.every((key) => r.tests.includes(key))).length;
-  const offered = () => (counting && !stocking ? ALL_TESTS.map((test) => test.key).filter((key) => stockFor([key])) : ALL_TESTS.map((test) => test.key).filter((key) => mode !== 'person' || key !== 'qabilet'));
+  const offered = () => (counting && !stocking ? ALL_TESTS.map((test) => test.key).filter((key) => stockFor([key])) : ALL_TESTS.map((test) => test.key).filter((key) => forCounselor || key !== 'qabilet'));
   const heading = stocking ? ['Осы профориентологқа промокод беру', 'Выдать промокоды этому профориентологу', 'Give codes to this counsellor'] : forCounselor ? ['Оқушыны шақыру', 'Пригласить учеников', 'Invite students'] : M.title;
   place.innerHTML = `<section class="surface pad qc-give"><h2>${tr(heading)}</h2><div class="qc-stock"></div><form class="form qc-new"></form><div class="qc-fresh" role="status"></div></section>
     <div class="row between qc-head"><h2>${stocking || !forCounselor ? tr(['Берілген промокодтар', 'Выданные промокоды', 'Codes given']) : tr(['Шақырылған оқушылар', 'Приглашённые ученики', 'Invited students'])}</h2>${site.refreshButton}</div>
@@ -139,7 +153,8 @@ export async function codeFolders(place, { mode, owner }, site) {
       <ul class="list">${list.map((r) => rowHtml(r)).join('')}</ul>
       <div class="row qc-foot">${n.all > 1 ? `<button type="button" class="btn small ghost" data-do="codes">${tr(['Жеке сілтемелерін түгел көшіру', 'Скопировать все личные ссылки', 'Copy all the separate links'])}</button>` : ''}
         ${left && counting ? `<button type="button" class="btn small ghost" data-do="back">${tr(['Ашылмағандарын қайтарып алу', 'Забрать неоткрытые', 'Take back those not opened'])}</button>` : ''}
-        ${left && !counting ? `<button type="button" class="btn small ghost" data-do="close">${tr(['Ашылмағандарын өшіру', 'Удалить неоткрытые', 'Delete those not opened'])}</button>` : ''}</div></details>`;
+        ${left && !counting ? `<button type="button" class="btn small ghost" data-do="close">${tr(['Ашылмағандарын өшіру', 'Удалить неоткрытые', 'Delete those not opened'])}</button>` : ''}
+        ${CAN_DELETE_FOLDERS && isAdmin && !counting ? `<button type="button" class="btn small danger" data-do="folder">${tr(['Папканы өшіру', 'Удалить папку', 'Delete the folder'])}</button>` : ''}</div></details>`;
   };
   const draw = () => {
     drawStock();
@@ -190,6 +205,7 @@ export async function codeFolders(place, { mode, owner }, site) {
         if (error) { button.disabled = false; return fail(error); }
         reload().catch(fail);
       };
+      act('folder', () => askDeleteFolder(folder.querySelector('.qc-foot'), list, site, () => { if (here()) reload().catch(fail); }));
       act('back', () => {
         const n = list.filter((r) => !r.activated_at).length;
         site.askDelete(folder.querySelector('.qc-foot'), tr([`Ашылмаған <b>${n} промокод</b> қорға қайтады, осы сілтемемен енді ешкім кіре алмайды. Кіріп қойғандардың нәтижесі сақталады.`, `Неоткрытые промокоды (<b>${n}</b>) вернутся в запас, по этой ссылке больше никто не войдёт. Результаты вошедших останутся.`, `<b>${n}</b> codes go back to the stock and nobody else can join by this link. Those who have started keep their results.`]),
@@ -265,7 +281,7 @@ export async function codeFolders(place, { mode, owner }, site) {
         <label><input type="radio" name="who" value="many"><span><b>👥 ${tr(['Топқа', 'Группе', 'A group'])}</b><small>${tr(['Бәріне бір сілтеме, әрқайсысына өз промокоды', 'Одна ссылка на всех, промокод у каждого свой', 'One link for all, a code for each'])}</small></span></label></div>`}
       <div class="qc-pair">${stocking ? '' : `<label><span data-name></span><input name="note" maxlength="120" autocomplete="off"></label>`}
         <label data-many>${stocking ? tr(['Неше промокод', 'Сколько промокодов', 'How many codes']) : tr(['Неше адамға', 'На сколько человек', 'For how many people'])}<input name="n" type="number" min="1" max="500" value="10" required></label></div>
-      ${mode === 'qabilet' ? '' : testsHtml(keys, mode === 'person')}
+      ${testsHtml(keys, mode === 'person')}
       <button class="btn primary">${stocking ? tr(['Промокод беру', 'Выдать промокоды', 'Give codes']) : tr(['Сілтеме жасау', 'Создать ссылку', 'Create the link'])}</button>`;
     const many = form.querySelector('[data-many]'), label = form.querySelector('[data-name]');
     const isMany = () => stocking || form.who.value === 'many';
@@ -282,19 +298,19 @@ export async function codeFolders(place, { mode, owner }, site) {
     };
     form.querySelectorAll('[name=who]').forEach((radio) => (radio.onchange = who));
     who();
-    if (mode !== 'qabilet') bindTests(form, () => limit());
+    bindTests(form, () => limit());
     form.onsubmit = async (e) => {
       e.preventDefault();
       const button = form.querySelector('button.primary');
       if (button.disabled) return;
-      const tests = mode === 'qabilet' ? ['qabilet'] : chosenTests(form), qty = isMany() ? +form.n.value : 1, note = form.note?.value.trim() || '';
+      const tests = chosenTests(form), qty = isMany() ? +form.n.value : 1, note = form.note?.value.trim() || '';
       if (!tests.length) return toast(tr(['Кемінде бір тест таңдаңыз.', 'Выберите хотя бы один тест.', 'Choose at least one test.']), true);
       button.disabled = true;
       try {
         const wanted = { p_qty: qty, p_days: 365 };
         const { data, error } = stocking ? await sb.rpc('admin_issue_counselor_codes', { ...wanted, p_counselor: owner, p_tests: tests })
           : forCounselor ? await sb.rpc('counselor_give', { p_qty: qty, p_tests: tests, p_note: note })
-            : mode === 'person' ? await sb.rpc('admin_create_person_codes', { ...wanted, p_note: note, p_tests: tests }) : await sb.rpc('admin_create_qabilet_codes', { ...wanted, p_note: note });
+            : await sb.rpc('admin_create_person_codes', { ...wanted, p_note: note, p_tests: tests });
         if (error) throw error;
         if (form.note) form.note.value = '';
         opened.clear();

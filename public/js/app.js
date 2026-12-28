@@ -160,7 +160,7 @@ async function myAccess() {
 const views = {};
 
 async function showLanding() {
-  const { landing } = await import('./landing.js?v=188');
+  const { landing } = await import('./landing.js?v=190');
   if (!onHome() || state.me) return;
   document.body.classList.add('landing');
   landing(app(), { onLang: (code) => { setLang(code); route(); } });
@@ -803,7 +803,7 @@ views.consultation = async (studentId, draw) => {
       id === me.id ? { data: me } : sb.from('profiles').select('id,first_name,last_initial,counselor_id,counselor_confirmed').eq('id', id).maybeSingle(),
       sb.from('test_sessions').select('test_key,status,result,answers,completed_at').eq('user_id', id).eq('status', 'completed').order('completed_at', { ascending: false }),
       loadTestResources(),
-      import('./insight/report.js?v=187'), import('./insight/blocks.js?v=187'), import('./insight/share-card.js?v=89'),
+      import('./insight/report.js?v=190'), import('./insight/blocks.js?v=190'), import('./insight/share-card.js?v=89'),
       sb.from('promo_codes').select('allowed_tests').eq('assigned_to', id).eq('kind', 'tests'),
     ]), 20000);
   if (location.hash !== hash || state.me?.id !== me.id) return;
@@ -1079,7 +1079,7 @@ function bindPdf(button, report, owner, options) {
     const label = button.textContent;
     button.textContent = tr(['PDF дайындалып жатыр…', 'PDF готовится…', 'Preparing PDF…']);
     try {
-      const { saveReportPdf } = await import('./report-pdf.js?v=187');
+      const { saveReportPdf } = await import('./report-pdf.js?v=190');
       const student = [owner.first_name || '—', owner.last_initial ? owner.last_initial + '.' : ''].filter(Boolean).join(' ');
       await saveReportPdf(report, { student, ...options });
     } catch (error) { fail(error); }
@@ -1101,7 +1101,7 @@ function bindRetake() {
 /** `known` is the road of tests when the caller has it already, which saves two requests. */
 async function showResult(def, sess, known) {
   const hash = location.hash, owner = state.me;
-  const [{ testReport }, { sectionHtml, bindReport }, { comboBox, bindCombos }] = await withDeadline(Promise.all([import('./insight/report.js?v=187'), import('./insight/blocks.js?v=187'), import('./insight/combo-box.js?v=187')]), 20000);
+  const [{ testReport }, { sectionHtml, bindReport }, { comboBox, bindCombos }] = await withDeadline(Promise.all([import('./insight/report.js?v=190'), import('./insight/blocks.js?v=190'), import('./insight/combo-box.js?v=190')]), 20000);
   const [report, path] = await Promise.all([testReport(def.key, sess, testResources, owner), known || loadPath(def.key)]);
   const alone = path?.length === 1 && def.key === 'qabilet';  // nothing follows a ÄLEUET code
   const step = path && !alone ? nextStep(path) : '';
@@ -1335,7 +1335,7 @@ views.counselor = async (sub, id) => {
   }
 
   if (tab === 'codes') {
-    const [{ codeFolders }, { data: reqs }] = await Promise.all([import('./code-folders.js?v=176'),
+    const [{ codeFolders }, { data: reqs }] = await Promise.all([import('./code-folders.js?v=189'),
       sb.from('promo_requests').select('*').eq('counselor_id', me.id).order('created_at', { ascending: false }).limit(10)]);
     if (hash !== location.hash) return;
     if (goTo === hash) goTo = undefined;
@@ -1796,20 +1796,25 @@ async function adminDraw(slug) {
 }
 
 const codesSite = (hash) => ({ sb, me: state.me, toast, fail, allRows, agesOf, fmtDate, days: DAYS, refreshButton: refreshButton(), bindRefresh, deleteButton, askDelete, askDeleteCode, here: () => hash === location.hash });
-async function adminCodes(mode) {
+async function adminPerson() {
   const hash = location.hash;
-  const { codeFolders } = await import('./code-folders.js?v=176');
+  const { codeFolders } = await import('./code-folders.js?v=189');
   if (hash !== location.hash) return;
-  app().innerHTML = `${adminHead(mode)}<div id="stats"></div><div id="cc"></div>`;
+  app().innerHTML = `${adminHead('person')}<div id="cc"></div>`;
+  await codeFolders($('#cc'), { mode: 'person' }, codesSite(hash));
+}
+
+async function adminAleuet() {
+  const hash = location.hash;
+  const { aleuetAdmin } = await import('./aleuet-admin.js?v=189');
+  if (hash !== location.hash) return;
+  app().innerHTML = `<div class="al"><h1><a href="#/admin" aria-label="${t('back')}">←</a> ÄLEUET</h1><div id="stats"></div><div id="cc"></div></div>`;
   const site = codesSite(hash);
-  if (mode === 'qabilet') {
-    // The numbers come beside the codes: if they fail, the codes still work. The refresh button renews both.
-    const bind = site.bindRefresh;
-    let renew;
-    import('./aleuet-stats.js?v=178').then(({ aleuetStats }) => aleuetStats($('#stats'), site)).then((again) => { renew = again; }).catch(console.warn);
-    site.bindRefresh = (load) => bind(() => Promise.all([load(), renew?.().catch(console.warn)]));
-  }
-  await codeFolders($('#cc'), { mode }, site);
+  // The numbers come beside the codes: if they fail, the codes still work.
+  let renew;
+  import('./aleuet-stats.js?v=189').then(({ aleuetStats }) => aleuetStats($('#stats'), site)).then((again) => { renew = again; }).catch(console.warn);
+  site.renewStats = () => renew?.().catch(console.warn);
+  await aleuetAdmin($('#cc'), site);
 }
 
 async function adminCounselors() {
@@ -1826,7 +1831,7 @@ async function qabiletResult(id, ofCounselor) {
     sb.from('profiles').select('id,first_name,last_name,last_initial,counselor_id').eq('id', id).maybeSingle(),
     sb.from('test_sessions').select('*').eq('user_id', id).eq('test_key', 'qabilet').eq('status', 'completed').order('completed_at', { ascending: false }).limit(1),
     sb.from('student_contacts').select('phone').eq('user_id', id).maybeSingle(),
-    loadTestResources(), import('./insight/report.js?v=187'), import('./insight/blocks.js?v=187'), import('./insight/combo-box.js?v=187')]), 20000);
+    loadTestResources(), import('./insight/report.js?v=190'), import('./insight/blocks.js?v=190'), import('./insight/combo-box.js?v=190')]), 20000);
   if (hash !== location.hash) return;
   if (error) throw error;
   const sess = sessions[0], back = !ofCounselor ? '#/admin/qabilet' : state.me.role === 'admin' ? '#/admin/counselor/' + (owner?.counselor_id || id) : '#/counselor/codes';
@@ -1853,8 +1858,8 @@ views.admin = async (sub, id) => {
   if (sub === 'links') return adminLinks();
   if (sub === 'link') return adminLinkStudents(id);
   if (sub === 'draw') return adminDraw(id);
-  if (sub === 'qabilet') return id ? qabiletResult(id) : adminCodes('qabilet');
-  if (sub === 'person') return adminCodes('person');
+  if (sub === 'qabilet') return id ? qabiletResult(id) : adminAleuet();
+  if (sub === 'person') return adminPerson();
   if (sub === 'counselor' && !id) return adminCounselors();
   // Supabase returns at most 1000 rows at a time, so long lists are read page by page.
   const [people, { data: reqs }, codes] = await Promise.all([
@@ -1879,7 +1884,7 @@ views.admin = async (sub, id) => {
       const { error } = await sb.rpc('admin_move_student', { p_student: s.dataset.mv, p_counselor: s.value });
       error ? fail(error) : route();
     }));
-    const { codeFolders } = await import('./code-folders.js?v=176');
+    const { codeFolders } = await import('./code-folders.js?v=189');
     if (hash === location.hash) await codeFolders($('#cc'), { mode: 'counselor', owner: c.id }, codesSite(hash));
     return;
   }
@@ -1900,7 +1905,7 @@ views.admin = async (sub, id) => {
       <td><a class="btn small primary" href="#/admin/counselor/${c.id}">${tr(['Промокод беру', 'Промокоды', 'Codes'])}</a> <a class="btn small ghost" href="#/chat/${c.id}">${icon('chat', 16)}</a></td></tr>`).join('')}
   </tbody></table></section><div id="admin-pass-place" style="margin-block:16px"></div>`;
   adminPasswordForm($('#admin-pass-place'));
-  import('./code-folders.js?v=176').then(({ codesEntry }) => { const place = $('#qabilet-entry'); if (place) return codesEntry(place, { sb, allRows }); }).catch(console.warn);
+  import('./code-folders.js?v=189').then(({ codesEntry }) => { const place = $('#qabilet-entry'); if (place) return codesEntry(place, { sb, allRows }); }).catch(console.warn);
   app().querySelectorAll('[data-ap]').forEach((b) => (b.onclick = async () => {
     const r = reqs.find((x) => x.id === b.dataset.ap);
     const { error } = r.kind === 'grant' ? await sb.rpc('admin_issue_codes', { p_counselor: r.counselor_id, p_kind: r.kind, p_qty: r.quantity, p_request: r.id })

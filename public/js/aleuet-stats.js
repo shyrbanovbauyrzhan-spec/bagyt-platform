@@ -50,9 +50,11 @@ function answersHtml(rows, fmtDate) {
 
 /** Fills the place with the numbers. Returns the way to load them again. site: codesSite() of app.js. */
 export async function aleuetStats(place, site) {
+  let before;
   const load = async () => {
     const rows = await site.allRows(() => site.sb.rpc('admin_test_stats', { p_test: 'qabilet' }));
-    if (!site.here() || !place.isConnected) return;
+    if (!site.here() || !place.isConnected || before === JSON.stringify(rows)) return;  // nothing new: the open charts stay still
+    before = JSON.stringify(rows);
     const done = rows.filter((r) => r.finished), open = rows.filter((r) => !r.finished);
     const minutes = done.map((r) => (new Date(r.completed_at) - new Date(r.started_at)) / 60000).filter((n) => n > 0 && n < 180);  // longer ones were continued after a break
     const usual = minutes.length ? Math.round(middle(minutes)) : 0;
