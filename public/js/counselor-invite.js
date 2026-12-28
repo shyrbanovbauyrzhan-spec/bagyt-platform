@@ -38,7 +38,7 @@ export async function counselorList(place, site) {
         <span class="qc-do"><a class="btn small primary" href="#/admin/counselor/${r.id}">${tr(['Промокод беру', 'Выдать промокоды', 'Give codes'])}</a>${login(r)}
           <button type="button" class="btn small ghost" data-off="${r.id}">${tr(['Өшіріп қою', 'Отключить', 'Switch off'])}</button></span></li>`).join('')}</ul>` : `<p class="muted">${tr(['Әзірге профориентолог жоқ. Жоғарыдан шақырыңыз.', 'Профориентологов пока нет. Пригласите выше.', 'No counsellors yet. Invite one above.'])}</p>`}
       ${waiting.length ? `<h3>${tr(['Шақырылғандар, әлі кірмеген', 'Приглашены, ещё не вошли', 'Invited, not in yet'])}</h3><ul class="list">${waiting.map((r) => `<li class="wrap"><span><b>${esc(r.note || site.fmtDate(r.created_at))}</b></span>
-        <span class="qc-do"><button type="button" class="btn small primary" data-copy="${inviteLink(r.slug)}">${tr(['Сілтемені көшіру', 'Скопировать ссылку', 'Copy the link'])}</button><a class="btn small" target="_blank" rel="noopener" href="${esc('https://wa.me/?text=' + encodeURIComponent(invitation(inviteLink(r.slug))))}">WhatsApp</a><button type="button" class="btn small danger" data-cancel="${r.slug}">${tr(['Қайтарып алу', 'Отозвать', 'Take back'])}</button></span></li>`).join('')}</ul>` : ''}
+        <span class="qc-do"><button type="button" class="btn small primary" data-copy="${esc(invitation(inviteLink(r.slug)))}">${tr(['Сілтемені көшіру', 'Скопировать ссылку', 'Copy the link'])}</button><a class="btn small" target="_blank" rel="noopener" href="${esc('https://wa.me/?text=' + encodeURIComponent(invitation(inviteLink(r.slug))))}">WhatsApp</a><button type="button" class="btn small danger" data-cancel="${r.slug}">${tr(['Қайтарып алу', 'Отозвать', 'Take back'])}</button></span></li>`).join('')}</ul>` : ''}
       ${off.length ? `<h3>${tr(['Өшірулі тұрғандар', 'Отключены', 'Switched off'])}</h3><ul class="list">${off.map((r) => `<li class="wrap"><span><b>${name(r)}</b></span><span class="qc-do"><button type="button" class="btn small" data-on="${r.id}">${tr(['Қайта қосу', 'Включить', 'Switch on'])}</button></span></li>`).join('')}</ul>` : ''}</section>`;
     list.querySelectorAll('[data-copy]').forEach((b) => (b.onclick = () => copy(b.dataset.copy)));
     list.querySelectorAll('[data-cancel]').forEach((b) => (b.onclick = () => run(b, sb.rpc('admin_cancel_invite', { p_slug: b.dataset.cancel }))));
@@ -62,7 +62,7 @@ export async function counselorList(place, site) {
       if (!here()) return;
       fresh.innerHTML = `<div class="qc-ready"><p><b>${tr(['Дайын. Мына сілтемені жіберіңіз:', 'Готово. Отправьте эту ссылку:', 'Ready. Send this link:'])}</b></p><input readonly value="${esc(url)}">
         <div class="row"><button type="button" class="btn primary" data-do="copy">${tr(['Сілтемені көшіру', 'Скопировать ссылку', 'Copy the link'])}</button><a class="btn" target="_blank" rel="noopener" href="${esc('https://wa.me/?text=' + encodeURIComponent(invitation(url)))}">${tr(['WhatsApp арқылы жіберу', 'Отправить в WhatsApp', 'Send by WhatsApp'])}</a></div></div>`;
-      fresh.querySelector('[data-do=copy]').onclick = () => copy(url);
+      fresh.querySelector('[data-do=copy]').onclick = () => copy(invitation(url));
     } catch (error) { fail(error); } finally { button.disabled = false; }
   };
 }

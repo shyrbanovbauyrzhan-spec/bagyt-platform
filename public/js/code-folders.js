@@ -144,6 +144,8 @@ export async function codeFolders(place, { mode, owner }, site) {
   const form = place.querySelector('.qc-new'), self = place.querySelector('.qc-self'), box = place.querySelector('.qc-folders'), find = place.querySelector('.qc-find');
   const copy = async (text) => { try { await navigator.clipboard.writeText(text); toast(t('copied')); } catch { toast(text); } };
   const hello = forCounselor ? ['Сәлем!', 'Привет!', 'Hi!'] : ['Сәлеметсіз бе!', 'Здравствуйте!', 'Hello!'];
+  // A link is copied and sent with these words, so that people know what they were sent.
+  const again = (url) => tr(forCounselor ? [`Тестті тоқтаған жеріңнен жалғастыр: ${url}`, `Продолжи тест с того же места: ${url}`, `Continue the test where you stopped: ${url}`] : [`Тестті тоқтаған жеріңізден жалғастырыңыз: ${url}`, `Продолжите тест с того же места: ${url}`, `Continue the test where you stopped: ${url}`]);
   const message = (url) => tr(hello.map((word, i) => `${word} ${M.message[i]}: ${url}`));
 
   const rowHtml = (r, alone) => {
@@ -200,7 +202,10 @@ export async function codeFolders(place, { mode, owner }, site) {
       if (error) fail(error);
       if (here()) reload().catch(fail);
     }));
-    box.querySelectorAll('[data-code]').forEach((b) => (b.onclick = () => copy(codeLink(b.dataset.code))));
+    box.querySelectorAll('[data-code]').forEach((b) => (b.onclick = () => {
+      const url = codeLink(b.dataset.code), begun = rows.find((r) => r.code === b.dataset.code)?.activated_at;
+      copy(begun ? again(url) : message(url));
+    }));
     box.querySelectorAll('[data-del]').forEach((b) => (b.onclick = () => {
       const r = rows.find((x) => x.code === b.dataset.del);
       site.askDeleteCode(b.closest('li'), r.code, [r.first_name, r.last_name].filter(Boolean).join(' '), () => { if (here()) reload().catch(fail); });
@@ -209,7 +214,7 @@ export async function codeFolders(place, { mode, owner }, site) {
       const batch = folder.dataset.batch, list = rows.filter((r) => r.batch === batch && (!forCounselor || r.given)), part = (what) => folder.querySelector(`[data-do=${what}]`);
       folder.ontoggle = () => (folder.open ? opened.add(batch) : opened.delete(batch));
       const act = (what, run) => { if (part(what)) part(what).onclick = run; };
-      act('copy', () => copy(batchLink(batch)));
+      act('copy', () => copy(message(batchLink(batch))));
       act('codes', () => copy(list.map((r) => codeLink(r.code)).join('\n')));
       const more = folder.querySelector('[data-add]');
       act('add', () => { more.hidden = !more.hidden; if (!more.hidden) more.n.select(); });
@@ -279,7 +284,7 @@ export async function codeFolders(place, { mode, owner }, site) {
       <input readonly value="${esc(url)}"><div class="row"><button type="button" class="btn primary" data-do="copy">${tr(['Сілтемені көшіру', 'Скопировать ссылку', 'Copy the link'])}</button>
       <a class="btn" target="_blank" rel="noopener" href="${esc(whatsapp(message(url)))}">${tr(['WhatsApp арқылы жіберу', 'Отправить в WhatsApp', 'Send by WhatsApp'])}</a></div>
       <p class="muted">${tr(['Адам сілтемені ашып, атын жазады да, тестін бастайды. Кім кіргені мен нәтижесі төменде көрінеді.', 'Человек открывает ссылку, пишет имя и начинает тест. Кто вошёл и с каким результатом, видно ниже.', 'The person opens the link, writes a name and starts. Who joined and the results are shown below.'])}</p></div>`;
-    fresh.querySelector('[data-do=copy]').onclick = () => copy(url);
+    fresh.querySelector('[data-do=copy]').onclick = () => copy(message(url));
     fresh.scrollIntoView({ block: 'nearest' });
   };
   const reload = async () => {

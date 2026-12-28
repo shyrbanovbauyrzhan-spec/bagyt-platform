@@ -160,7 +160,7 @@ async function myAccess() {
 const views = {};
 
 async function showLanding() {
-  const { landing } = await import('./landing.js?v=194');
+  const { landing } = await import('./landing.js?v=195');
   if (!onHome() || state.me) return;
   document.body.classList.add('landing');
   landing(app(), { onLang: (code) => { setLang(code); route(); } });
@@ -429,7 +429,7 @@ views.q = async (code) => {
 views.k = async (slug) => {
   if (!sb) return;
   const hash = location.hash;
-  const { counselorJoin } = await import('./counselor-invite.js?v=93');
+  const { counselorJoin } = await import('./counselor-invite.js?v=195');
   if (hash === location.hash) await counselorJoin(app(), String(slug || ''), joinSite(hash));
 };
 views.b = async (batch) => {
@@ -1335,7 +1335,7 @@ views.counselor = async (sub, id) => {
   }
 
   if (tab === 'codes') {
-    const [{ codeFolders }, { data: reqs }] = await Promise.all([import('./code-folders.js?v=193'),
+    const [{ codeFolders }, { data: reqs }] = await Promise.all([import('./code-folders.js?v=195'),
       sb.from('promo_requests').select('*').eq('counselor_id', me.id).order('created_at', { ascending: false }).limit(10)]);
     if (hash !== location.hash) return;
     if (goTo === hash) goTo = undefined;
@@ -1626,8 +1626,8 @@ function adminFind() {
     box.onclick = async (e) => {
       const code = e.target.dataset?.enter;
       if (!code) return;
-      const url = `${location.origin}${location.pathname}#/q/${code}`;
-      try { await navigator.clipboard.writeText(url); toast(t('copied')); } catch { toast(url); }
+      const text = tr(['Бағыт сайтындағы өз бетіңізге осы сілтемемен кіресіз:', 'Вход на вашу страницу на сайте Бағыт:', 'Sign in to your page on Бағыт:']) + `\n${location.origin}${location.pathname}#/q/${code}`;
+      try { await navigator.clipboard.writeText(text); toast(t('copied')); } catch { toast(text); }
     };
     box.innerHTML = `<ul class="list">${data.map((s) => studentRow(s)).join('')}</ul>
       ${data.length === 30 ? `<p class="muted">${tr(['Алғашқы 30 оқушы көрсетілді. Тегін қосып жазыңыз.', 'Показаны первые 30. Уточните фамилию.', 'The first 30 are shown. Add the surname.'])}</p>` : ''}`;
@@ -1648,6 +1648,8 @@ function saveFile(name, text) {
 const csvCell = (value) => { const text = String(value ?? ''); return `"${(/^[=+\-@\t]/.test(text) ? "'" + text : text).replaceAll('"', '""')}"`; };
 
 const linkAddress = (slug) => `${location.origin}${location.pathname}#/s/${slug}`;
+/** The link is copied with a few words, so that students know what they were sent. */
+const linkMessage = (slug) => tr(['Сәлем! Бұл – өзіңді тануға және мамандық таңдауға көмектесетін тесттер. Сілтемені ашып, аты-жөніңді жазсаң, бірінші тест ашылады. Нәтижеңді бірден көресің:', 'Привет! Это тесты, которые помогут узнать себя и выбрать профессию. Открой ссылку, напиши имя, и откроется первый тест. Результат увидишь сразу:', 'Hi! These tests help you get to know yourself and choose a career. Open the link, write your name, and the first test opens. You see your result at once:']) + '\n' + linkAddress(slug);
 
 const refreshButton = () => `<button type="button" class="btn small ghost" data-refresh>↻ ${tr(['Жаңарту', 'Обновить', 'Refresh'])}</button>`;
 function bindRefresh(load) {
@@ -1742,7 +1744,7 @@ async function adminLinks() {
   app().querySelectorAll('[data-do]').forEach((button) => (button.onclick = async () => {
     const box = button.closest('[data-link]'), l = links[box.dataset.link];
     if (button.dataset.do === 'copy') {
-      try { await navigator.clipboard.writeText(linkAddress(l.slug)); toast(t('copied')); } catch { box.querySelector('input').select(); }
+      try { await navigator.clipboard.writeText(linkMessage(l.slug)); toast(t('copied')); } catch { box.querySelector('input').select(); }
       return;
     }
     if (button.dataset.do === 'delete') return askDeleteLink(box, l, () => { if (hash === location.hash) adminLinks().catch(fail); });
@@ -1798,7 +1800,7 @@ async function adminDraw(slug) {
 const codesSite = (hash) => ({ sb, me: state.me, toast, fail, allRows, agesOf, fmtDate, days: DAYS, refreshButton: refreshButton(), bindRefresh, deleteButton, askDelete, askDeleteCode, here: () => hash === location.hash });
 async function adminPerson() {
   const hash = location.hash;
-  const { codeFolders } = await import('./code-folders.js?v=193');
+  const { codeFolders } = await import('./code-folders.js?v=195');
   if (hash !== location.hash) return;
   app().innerHTML = `${adminHead('person')}<div id="cc"></div>`;
   await codeFolders($('#cc'), { mode: 'person' }, codesSite(hash));
@@ -1806,7 +1808,7 @@ async function adminPerson() {
 
 async function adminAleuet() {
   const hash = location.hash;
-  const { aleuetAdmin } = await import('./aleuet-admin.js?v=193');
+  const { aleuetAdmin } = await import('./aleuet-admin.js?v=195');
   if (hash !== location.hash) return;
   app().innerHTML = `<div class="al"><h1><a href="#/admin" aria-label="${t('back')}">←</a> ÄLEUET</h1><div id="stats"></div><div id="cc"></div></div>`;
   const site = codesSite(hash);
@@ -1819,7 +1821,7 @@ async function adminAleuet() {
 
 async function adminCounselors() {
   const hash = location.hash;
-  const { counselorList } = await import('./counselor-invite.js?v=93');
+  const { counselorList } = await import('./counselor-invite.js?v=195');
   if (hash !== location.hash) return;
   app().innerHTML = `${adminHead('counselor')}<div id="cc"></div>`;
   await counselorList($('#cc'), codesSite(hash));
@@ -1884,7 +1886,7 @@ views.admin = async (sub, id) => {
       const { error } = await sb.rpc('admin_move_student', { p_student: s.dataset.mv, p_counselor: s.value });
       error ? fail(error) : route();
     }));
-    const { codeFolders } = await import('./code-folders.js?v=193');
+    const { codeFolders } = await import('./code-folders.js?v=195');
     if (hash === location.hash) await codeFolders($('#cc'), { mode: 'counselor', owner: c.id }, codesSite(hash));
     return;
   }
@@ -1905,7 +1907,7 @@ views.admin = async (sub, id) => {
       <td><a class="btn small primary" href="#/admin/counselor/${c.id}">${tr(['Промокод беру', 'Промокоды', 'Codes'])}</a> <a class="btn small ghost" href="#/chat/${c.id}">${icon('chat', 16)}</a></td></tr>`).join('')}
   </tbody></table></section><div id="admin-pass-place" style="margin-block:16px"></div>`;
   adminPasswordForm($('#admin-pass-place'));
-  import('./code-folders.js?v=193').then(({ codesEntry }) => { const place = $('#qabilet-entry'); if (place) return codesEntry(place, { sb, allRows }); }).catch(console.warn);
+  import('./code-folders.js?v=195').then(({ codesEntry }) => { const place = $('#qabilet-entry'); if (place) return codesEntry(place, { sb, allRows }); }).catch(console.warn);
   app().querySelectorAll('[data-ap]').forEach((b) => (b.onclick = async () => {
     const r = reqs.find((x) => x.id === b.dataset.ap);
     const { error } = r.kind === 'grant' ? await sb.rpc('admin_issue_codes', { p_counselor: r.counselor_id, p_kind: r.kind, p_qty: r.quantity, p_request: r.id })

@@ -2,7 +2,7 @@
 // everybody who opened the test, the latest first. The list renews itself. Codes are explained in code-folders.js.
 import { t, tr } from './i18n.js?v=89';
 import { ageText } from './audience.js?v=176';
-import { address, askDeleteFolder, esc, MODES, whatsapp } from './code-folders.js?v=193';
+import { address, askDeleteFolder, esc, MODES, whatsapp } from './code-folders.js?v=195';
 
 const EVERY = 20000, FOLDERS = 3, PEOPLE = 15;
 const batchLink = (batch) => address('#/b/' + batch), codeLink = (code) => address('#/q/' + code);
