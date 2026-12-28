@@ -1810,7 +1810,7 @@ async function adminAleuet() {
   const site = codesSite(hash);
   // The numbers come beside the codes: if they fail, the codes still work.
   let renew;
-  import('./aleuet-stats.js?v=178').then(({ aleuetStats }) => aleuetStats($('#stats'), site)).then((again) => { renew = again; }).catch(console.warn);
+  import('./aleuet-stats.js?v=189').then(({ aleuetStats }) => aleuetStats($('#stats'), site)).then((again) => { renew = again; }).catch(console.warn);
   site.renewStats = () => renew?.().catch(console.warn);
   await aleuetAdmin($('#cc'), site);
 }

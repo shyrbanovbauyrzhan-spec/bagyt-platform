@@ -131,10 +131,8 @@ export async function aleuetAdmin(place, site) {
     } catch (error) { fail(error); } finally { button.disabled = false; }
   };
 
-  let last = JSON.stringify(rows);
   const renew = async () => {
     rows = await load();
-    last = JSON.stringify(rows);
     if (!here()) return;
     draw();
     site.renewStats?.();
@@ -145,13 +143,11 @@ export async function aleuetAdmin(place, site) {
     if (!here() || !place.isConnected) return clearInterval(timer);
     if (document.hidden || busy()) return;
     try {
-      const latest = await load(), text = JSON.stringify(latest);
+      const latest = await load();
       if (!here() || busy()) return;
-      const changed = text !== last;
       rows = latest;
-      last = text;
       draw();  // also moves the times on
-      if (changed) site.renewStats?.();
+      site.renewStats?.();
     } catch (error) { console.warn(error); }  // no connection: the next round tries again
   }, EVERY);
   find.oninput = () => { shown = PEOPLE; drawPeople(); };
