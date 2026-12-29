@@ -1,15 +1,15 @@
 // BAĞYT · the ÄLEUET result: a map of 34 talents in four groups, a page for every talent, a psychological portrait,
 // the profession directions and the professions. The pages are in tests/qab-pages-*.js, the taglines in tests/qab_book_*.js.
 import { getLang } from '../i18n.js?v=89';
-import { TALENTS, DOMAINS } from '../tests/qabilet.js?v=184';
+import { TALENTS, DOMAINS } from '../tests/qabilet.js?v=198';
 import { CAREERS } from '../tests/qab_careers.js?v=184';
 import { BRANCHES, PICTURES } from '../tests/qab_branches.js?v=184';
 import { WEIGHTS } from '../tests/qab-weights.js?v=184';
 import { OPENING, PARAGRAPHS } from '../tests/qab-portrait.js?v=184';
 import { gallupName } from '../tests/qab_names.js?v=90';
-import { needIn, hardIn, penalty, likeness } from './talent-fit.js?v=185';
-import { comboBlocks, loadCombos } from './talent-combo.js?v=196';
-import { talentWork } from './career-portrait.js?v=187';
+import { needIn, hardIn, penalty, likeness } from './talent-fit.js?v=198';
+import { comboBlocks, loadCombos } from './talent-combo.js?v=198';
+import { talentWork } from './career-portrait.js?v=198';
 import { careerGroups } from '../career-catalog.js?v=89';
 import { UNT_FIELDS, NEAR_WORDS, spreadOf } from './unt-fields.js?v=90';
 import { directionWeb } from './figures.js?v=78';
@@ -97,8 +97,9 @@ export function talentCareers(rank, directions = talentDirections(rank)) {
 }
 
 // ---------- blocks
-const mapBlock = rank => ({ kind: 'talentmap', heading: n('34 талантыңның картасы', 'Карта твоих 34 талантов', 'The map of your 34 talents'),
-  note: n('Таланттар төрт топқа бөлінген, сан оның сендегі орнын көрсетеді. Қанық түспен боялғаны алғашқы он талантың.', 'Таланты разделены на четыре группы, число показывает место каждого у тебя. Яркие плитки: первые десять.', 'The talents are in four groups; the number is the place in your list. The bright ones are your first ten.'),
+// tie: which talents share the border of the first five, in one sentence.
+const mapBlock = (rank, tie) => ({ kind: 'talentmap', heading: n('34 талантыңның картасы', 'Карта твоих 34 талантов', 'The map of your 34 talents'),
+  note: n('Таланттар төрт топқа бөлінген, сан оның сендегі орнын көрсетеді. Қанық түспен боялғаны алғашқы он талантың.', 'Таланты разделены на четыре группы, число показывает место каждого у тебя. Яркие плитки: первые десять.', 'The talents are in four groups; the number is the place in your list. The bright ones are your first ten.') + (tie ? ` ${tie}` : ''),
   hint: n('Талантты басып, толық сипаттамасын оқы.', 'Нажми на талант, чтобы прочитать о нём.', 'Tap a talent to read about it.'),
   groups: GROUPS.map(group => ({ name: say(DOMAINS[group].name), gallup: gallupName(group), color: DOMAINS[group].color, dark: DOMAINS[group].c2,
     items: rank.map((key, index) => ({ key, rank: index + 1, top: index < 10, name: nameOf(key), gallup: gallupName(key) })).filter(item => TALENTS[item.key].dom === group) })) });
@@ -228,7 +229,7 @@ function workBlocks(rank, book, ending) {
   ];
 }
 function careerBlocks(result, rank, book, adult) {
-  const whole = result.version === 2, legacy = talentDirections(rank), { directions, careers } = whole ? wholeMatch({ rank, pct: result.pct }) : { directions: legacy, careers: talentCareers(rank, legacy) }, place = new Map(directions.map((row, index) => [row.key, index + 1]));
+  const whole = result.version >= 2, legacy = talentDirections(rank), { directions, careers } = whole ? wholeMatch({ rank, pct: result.pct }) : { directions: legacy, careers: talentCareers(rank, legacy) }, place = new Map(directions.map((row, index) => [row.key, index + 1]));
   const reasons = row => row.talents.filter(key => rank.indexOf(key) < 15).slice(0, 3).map(key => `${quote(key)} (${n(`${rank.indexOf(key) + 1}-орын`, `${rank.indexOf(key) + 1}-е место`, `no. ${rank.indexOf(key) + 1}`)}): ${lower(book[key].plus[0])}`);
   const near = directions.slice(0, 2).map(row => getLang() === 'en' ? `“${say(row.field.name)}”` : `«${say(row.field.name)}»`);
   return [
@@ -247,11 +248,16 @@ function careerBlocks(result, rank, book, adult) {
 export function talentSection({ result, plain, name, brief }) {
   const rank = (result.rank || []).filter(key => TALENTS[key]), book = plain.talents;
   // Only new scoring revisions carry quality metadata; earlier stored reports stay unchanged.
-  if (result.scoreRevision === 3 && result.quality?.status === 'insufficient') {
+  if (result.scoreRevision >= 3 && result.quality?.status === 'insufficient') {
     const q = result.quality;
     const title = n('Таланттардың арасы анық ажырамады', 'Таланты пока не разделились отчётливо', 'Talents did not clearly separate');
+    // In the third version "both" and "neither" count, so only too few choices between A and B or one-sided answers end up here.
+    const words = result.version >= 3 && n(
+      `204 сұрақтың ${q.decisive} жауабында ғана бір сөйлемді таңдадың, ${q.both} рет «Екеуі де мен», ${q.neither} рет «Екеуі де мен емес» деп бастың. Бұл сенде талант жоқ деген сөз емес. 34 таланттың ретін дұрыс шығаруға осы жауаптар жетпейді, сондықтан алғашқы бес талант, таланттардың үйлесімі және мамандықтар көрсетілмейді.`,
+      `Одно из двух утверждений выбрано только в ${q.decisive} из 204 вопросов, ${q.both} раз нажато «Оба про меня» и ${q.neither} раз «Оба не про меня». Это не значит, что талантов нет. Для верного порядка 34 талантов этих ответов мало, поэтому первые пять талантов, их сочетания и профессии не показаны.`,
+      `You chose one of the two statements in only ${q.decisive} of 204 questions, tapped “Both are me” ${q.both} times and “Neither is me” ${q.neither} times. This does not mean you have no talents. These answers are not enough to put 34 talents in order, so the first five, their combinations and the professions are not shown.`);
     return { title, subtitle: n('Рейтингті есептеуге дәлел жеткіліксіз', 'Недостаточно данных для рейтинга', 'Not enough evidence to rank'), short: title,
-      blocks: [{ kind: 'note', heading: title, text: n(
+      blocks: [{ kind: 'note', heading: title, text: words || n(
         '204 сұрақтың ' + q.decisive + ' жауабында бір нұсқаға басымдық берілді, ' + q.neutral + ' бейтарап жауап есептелмеді. Бұл нәтиже сізде талант жоқ дегенді білдірмейді. Жауаптар 34 талантты сенімді ажыратуға жеткіліксіз болғандықтан, ТОП-5, жеке комбинациялар және осы тесттен туындайтын мамандық рейтингі көрсетілмейді.',
         'Из 204 вопросов в ' + q.decisive + ' ответах выбрано предпочтение, ' + q.neutral + ' нейтральных ответов не учитывались. Это не означает отсутствия талантов. Данных недостаточно, поэтому топ-5, персональные комбинации и рейтинг профессий по этому тесту не показаны.',
         'Of 204 questions, ' + q.decisive + ' had a directional response; ' + q.neutral + ' neutral responses were excluded. This does not mean a lack of talent. There is too little evidence to show a top five, personal combinations or a career ranking based on this test.') }] };
@@ -259,10 +265,19 @@ export function talentSection({ result, plain, name, brief }) {
   if (rank.length < 34 || !book) return null;
   const top = rank.slice(0, 3).map(nameOf);
   const few = Number.isFinite(result.answered) && result.answered < 163 && { kind: 'note', heading: n('Жауап аз', 'Ответов мало', 'Few answers'), text: n(`204 сұрақтың ${result.answered} жауабы бар. Қалғанына уақыт жетпеген, сондықтан таланттардың ретін шамамен деп қабылда.`, `Из 204 вопросов есть ответ на ${result.answered}. На остальные не хватило времени, поэтому порядок талантов приблизительный.`, `${result.answered} of 204 questions were answered, so the order is approximate.`) };
+  // Kept by the third version only; results of the earlier ones read as before.
+  const shaky = result.quality?.agree === false && { kind: 'note', heading: n('Жауаптарың бір-біріне сәйкес келмей қалды', 'Ответы расходятся между собой', 'Your answers do not agree with each other'), text: n(
+    'Тесттің бір жартысындағы жауаптарың екінші жартысындағыға ұқсамайды. Асығып не шаршап тұрып тапсырғанда солай болады. Сондықтан төмендегі таланттардың ретін шамамен деп қабылда. Жақсылап демалып, асықпай қайта тапсырсаң, нәтиже анығырақ шығады.',
+    'Ответы в одной половине теста не похожи на ответы в другой. Так бывает, когда человек спешит или устал. Поэтому порядок талантов ниже приблизительный. Если отдохнуть и пройти тест ещё раз без спешки, результат будет точнее.',
+    'Your answers in one half of the test are not like those in the other. This happens when a person hurries or is tired. So take the order of talents below as approximate. If you rest and take the test again without hurrying, the result will be clearer.') };
+  const level = !shaky && result.version >= 3 && result.quality?.nearTopFive?.length > 1 && result.quality.nearTopFive.map(quote);
+  const tie = level && n(`5-орынның маңында ${level.join(', ')} бір-біріне өте жақын тұр, қайта тапсырсаң, орны ауысуы мүмкін.`,
+    `Около 5-го места ${level.join(', ')} почти наравне: в следующий раз они могут поменяться местами.`,
+    `Around fifth place ${level.join(', ')} are almost level: next time they may change places.`);
   const first = rank.slice(0, 10).map((_, index) => talentPage(rank, index, book));
   first[0].heading = n('Алғашқы он талантың', 'Первые десять талантов', 'Your first ten talents');
   const rest = rank.slice(10).map((_, index) => talentPage(rank, index + 10, book));
   rest[0].heading = n('Қалған таланттарың: 11–34-орын', 'Остальные таланты: места 11–34', 'Your other talents: places 11–34');
   return { title: top.map((item, index) => index ? lower(item) : item).join(', '), subtitle: n('Ең күшті үш талантың', 'Три самых сильных таланта', 'Your three strongest talents'), short: top.map(lower).join(', '),
-    blocks: [mapBlock(rank), groupsBlock(rank), few, ...first, ...rest, { ...portraitBlock(rank, book, name), start: true }, ...comboBlocks(rank, book.combos).map(block => ({ ...block, combo: true })), ...(brief ? [] : careerBlocks(result, rank, book, result.form === 'adult'))] };
+    blocks: [mapBlock(rank, tie), groupsBlock(rank), few, shaky, ...first, ...rest, { ...portraitBlock(rank, book, name), start: true }, ...comboBlocks(rank, book.combos).map(block => ({ ...block, combo: true })), ...(brief ? [] : careerBlocks(result, rank, book, result.form === 'adult'))] };
 }

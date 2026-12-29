@@ -1,10 +1,10 @@
 // BAĞYT · ÄLEUET: what the student's talents mean together. The three strongest as one, nine pairs among the first five,
 // the first six in learning, in a team and in hard times, four pairs of a strong talent with a weak one, and whom to keep near. The texts are in tests/qab-combo-*.js.
 import { getLang } from '../i18n.js?v=89';
-import { TALENTS, DOMAINS } from '../tests/qabilet.js?v=184';
+import { TALENTS, DOMAINS } from '../tests/qabilet.js?v=198';
 import { CAREERS } from '../tests/qab_careers.js?v=184';
 import { WEIGHTS } from '../tests/qab-weights.js?v=184';
-import { needIn } from './talent-fit.js?v=185';
+import { needIn } from './talent-fit.js?v=198';
 import { say } from './test-sections.js?v=90';
 
 const n = (...parts) => say(parts), nameOf = key => say(TALENTS[key].name), quote = key => getLang() === 'en' ? `“${nameOf(key)}”` : `«${nameOf(key)}»`;

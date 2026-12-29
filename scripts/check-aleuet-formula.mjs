@@ -4,15 +4,16 @@ globalThis.window = globalThis;
 globalThis.addEventListener = () => {};
 globalThis.removeEventListener = () => {};
 globalThis.document = { hidden: true, addEventListener() {}, removeEventListener() {}, documentElement: {}, querySelector() { return null; }, querySelectorAll() { return []; } };
-const { qabiletForSession, QABILET, TALENTS, qabiletShort } = await import('../public/js/tests/qabilet.js?v=197');
-const { testReport } = await import('../public/js/insight/report.js?v=197');
+const { qabiletForSession, QABILET, TALENTS, qabiletShort } = await import('../public/js/tests/qabilet.js?v=198');
+const { testReport } = await import('../public/js/insight/report.js?v=198');
 const { sectionHtml } = await import('../public/js/insight/blocks.js?v=190');
 const { talentFit } = await import('../public/js/insight/talent-fit.js?v=185');
 const { scale } = await import('../public/js/insight/evidence.js?v=184');
-const resources = await import('../public/js/test-resources.js?v=197');
+const resources = await import('../public/js/test-resources.js?v=198');
 const keys = Object.keys(TALENTS);
 assert.equal(keys.length, 34);
-const adult = qabiletForSession('adult'), pupil = qabiletForSession('student');
+// The second version: tests begun with it are still finished and scored with it.
+const adult = qabiletForSession('adult', { 'adult2-q0_0': 1 }), pupil = qabiletForSession('student', { 'student2-q0_0': 1 });
 const rows = form => form.levels.flatMap(l => l.q);
 const answers = (form, choose) => Object.fromEntries(rows(form).map((q,i) => [q.id, choose(q,i)]));
 const point = (result, key) => result.estimates[key];
@@ -84,4 +85,25 @@ const close=await reportFor(nearby); assert.doesNotMatch(close.html,/Жуық к
 const clearReport=await reportFor(clear);assert.ok(clearReport.r.combos?.sections.length===1);
 const legacy=QABILET.score(answers(QABILET,(_,i)=>i%5-2));assert.ok(!('scoreRevision' in legacy));assert.equal(legacy.rank.length,34);assert.ok((await reportFor(legacy)).r.combos);
 console.log('PASS: real student & adult forms; neutral, unanswered, uniform-side, sparse, deterministic, direction inversion, soft responses, 60 synthetic profiles; report and career fallback, close cutoff, normal combinations, legacy report.');
+
+// The third version: "both" and "neither" are answers of their own.
+for (const role of ['student', 'adult']) {
+  const form = qabiletForSession(role), all = rows(form);
+  assert.ok(all.every(q => q.id.startsWith(`${role}3-`) && q.bar));
+  assert.equal(new Set(all.map(q => [q.ta, q.tb].sort().join())).size, 204);
+  keys.forEach(key => assert.equal(all.filter(q => q.ta === key || q.tb === key).length, 12));
+  const lastAt = {}; all.forEach((q, i) => [q.ta, q.tb].forEach(key => { assert.ok(!(key in lastAt) || i - lastAt[key] >= 9); lastAt[key] = i; }));
+  const strength = Object.fromEntries(keys.map((key, i) => [key, 34 - i]));
+  const choose = q => { const a = strength[q.ta], b = strength[q.tb]; return a > 22 && b > 22 ? 'both' : a < 12 && b < 12 ? 'neither' : a > b ? -2 : 2; };
+  const result = form.score(answers(form, choose));
+  assert.equal(result.version, 3); assert.equal(result.rank.length, 34); assert.equal(result.quality.agree, true);
+  assert.ok(result.quality.both > 5 && result.quality.neither > 5);
+  assert.ok(result.rank.slice(0, 12).filter(key => strength[key] > 22).length >= 11);
+  assert.ok(result.rank.slice(-11).filter(key => strength[key] < 12).length >= 10);
+  assert.deepEqual(result, form.score(answers(form, choose)));
+  for (const same of ['both', 'neither', -2, 2]) assert.equal(form.score(answers(form, () => same)).quality.status, 'insufficient');
+  assert.equal(form.score({}).quality.status, 'insufficient');
+  await reportFor(result); await reportFor(form.score(answers(form, () => 'both')));
+}
+console.log('third version ok');
 process.exit(0);

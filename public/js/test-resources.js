@@ -1,4 +1,4 @@
-import { runQuest } from './quest.js?v=89';
+import { runQuest } from './quest.js?v=198';
 import { ANKETA } from './tests/anketa.js?v=81';
 import { TYPES16, PORTRAITS, AXES } from './tests/types16.js?v=81';
 import { GARDNER, INTEL, LEVEL_TEXT, levelOf, DEEP, portrait } from './tests/gardner.js?v=82';
@@ -11,7 +11,7 @@ import { t16View, t16Pdf, t16Short } from './t16view.js?v=89';
 import { profileView, bindProfile, profilePdf, profileShort } from './profile.js?v=89';
 import { EXTRA_ASSESSMENTS } from './tests/assessment.js?v=89';
 import { PSYCHOTYPE } from './tests/psychotype.js?v=89';
-import { QABILET, qabiletForSession, qabiletShort } from './tests/qabilet.js?v=197';
+import { QABILET, qabiletForSession, qabiletShort } from './tests/qabilet.js?v=198';
 import { PERSONALITY } from './tests/personality.js?v=89';
 
 const DEFS = { ...EXTRA_ASSESSMENTS, personality: PERSONALITY, anketa: ANKETA, types16: TYPES16, gardner: GARDNER, klimov: KLIMOV, enneagram: ENNEA, riasec: RIASEC, psychotype: PSYCHOTYPE, qabilet: QABILET };

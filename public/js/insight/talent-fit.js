@@ -1,7 +1,7 @@
 // BAĞYT · how well all 34 talents of ÄLEUET fit a piece of work: for its own profession list (talent-report.js) and for
 // the list made from several tests (recommend.js). Only the second version of the test (result.version 2) counts this way;
 // the lists of people who took the first version stay as they were.
-import { TALENTS } from '../tests/qabilet.js?v=184';
+import { TALENTS } from '../tests/qabilet.js?v=198';
 import { WEIGHTS } from '../tests/qab-weights.js?v=184';
 
 const KEYS = Object.keys(TALENTS), ESSENTIAL = 3, HELPFUL = 1.5, LOW = 26, GAP = 0.12;
@@ -35,7 +35,7 @@ const FAMILY = {
 };
 const ROWS = Object.fromEntries(Object.entries(FAMILY).map(([key, rows]) => [key, rows.map(row => typeof row === 'string' ? WEIGHTS[row] : row)]));
 const needOf = (family, key) => ROWS[family].reduce((sum, row) => sum + needIn(row, key), 0) / ROWS[family].length;
-const resultOf = latest => { const result = latest.get('qabilet')?.result; return result?.version === 2 && KEYS.every(key => result.rank?.includes(key) && Number.isFinite(result.pct?.[key])) ? result : null; };
+const resultOf = latest => { const result = latest.get('qabilet')?.result; return result?.version >= 2 && KEYS.every(key => result.rank?.includes(key) && Number.isFinite(result.pct?.[key])) ? result : null; };
 
 /** Fit of every family, about -1..1; null without the second version of ÄLEUET. */
 export function talentFit(latest) {
