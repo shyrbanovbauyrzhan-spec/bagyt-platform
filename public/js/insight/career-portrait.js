@@ -1,7 +1,7 @@
 // BAĞYT · the career portrait: how the person works, strong and weak sides at work, what suits and what tires, what to do next.
 // With ÄLEUET it rests on the places of all 34 talents (career part of its own report and of the combined one), without it on the qualities of the tests.
 import { getLang } from '../i18n.js?v=89';
-import { TALENTS, DOMAINS } from '../tests/qabilet.js?v=184';
+import { TALENTS, DOMAINS } from '../tests/qabilet.js?v=198';
 import { say } from './test-sections.js?v=90';
 
 const L = (...parts) => parts, n = (...parts) => say(parts), GROUPS = Object.keys(DOMAINS);

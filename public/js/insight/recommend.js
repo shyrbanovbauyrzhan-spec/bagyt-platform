@@ -2,8 +2,8 @@
 import { careerGroups } from '../career-catalog.js?v=89';
 import { FAMILIES, FIELDS } from './families.js?v=65';
 import { typeFit } from './type-fit.js?v=82';
-import { talentFit } from './talent-fit.js?v=185';
-import { directions, shiftOf, chosenObject, list } from './evidence.js?v=184';
+import { talentFit } from './talent-fit.js?v=198';
+import { directions, shiftOf, chosenObject, list } from './evidence.js?v=198';
 
 export const TARGET = 12;
 const LIMIT = 14;

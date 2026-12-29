@@ -7,6 +7,8 @@ import { EXE } from './qab_exe.js?v=89';
 import { INF } from './qab_inf.js?v=89';
 import { REL } from './qab_rel.js?v=89';
 import { newItem } from './qab-items2.js?v=184';
+import { PAIRS3, fixedItem } from './qab-items3.js?v=198';
+import { barScore } from './qab-score3.js?v=198';
 import { audienceItem } from './qab-audience.js?v=39';
 import { STR } from './qab_str.js?v=89';
 import { GROUP_NAMES, TALENT_NAMES } from './qab_names.js?v=90';
@@ -54,6 +56,8 @@ rounds().forEach((pairs, r) => pairs.forEach(([a, b], k) => {
   const [x, y] = (r + k) % 2 ? [b, a] : [a, b];
   QS.push({ id: `q${r}_${k}`, type: 'pair5', ta: x, tb: y, a: TALENTS[x].items[r], b: TALENTS[y].items[r], text: L('Қайсысы саған көбірек ұқсайды?', 'Что больше про тебя?', 'Which describes you better?') });
 }));
+// The third version has pairs of its own and, in place of "both equal", two plain answers: both fit, neither fits.
+const QS3 = PAIRS3.flatMap((pairs, r) => pairs.map(([x, y], k) => ({ id: `q${r}_${k}`, type: 'pair5', bar: true, ta: x, tb: y, text: QS[0].text })));
 const third = Math.ceil(QS.length / 3);
 
 // constellation-like progress: 34 dots in four domain colours light up as talents get evidence
@@ -183,13 +187,24 @@ const ADULT = {
   },
 };
 
-// Two versions: answers of the first are saved as student-q0_0, those of the second as student2-q0_0.
-function audienceForm(audience, second = false) {
-  const prefix = audience + (second ? '2-' : '-'), item = second ? newItem : audienceItem;
-  const title = Object.fromEntries(['kk','ru','en'].map(lang => [lang, `${(audience === 'adult' ? adultName : QABILET.title)[lang]} · ${audienceTitle[audience][lang]}`]));
+// How to answer in the third version, where "both" and "neither" have buttons of their own.
+const HOW3 = {
+  student: L('Экранға екі сөйлем шығады. Саған көбірек ұқсайтынын таңда. Дәл өзің болса, «Толық осы», жақындау болса, «Көбіне осы» деп бас. Екеуі де саған ұқсаса, «Екеуі де мен», екеуі де ұқсамаса, «Екеуі де мен емес» деп бас. Бұл да жауап, нәтижеге есептеледі. Бірақ бірі сәл жақынырақ болса, соны таңда: нәтиже анығырақ шығады. Әр сұраққа 20 секунд бар, бірінші ойыңа сен. Барлығы 204 сұрақ, үш бөлімге бөлінген, арасында демалуға болады. Шамамен 45–50 минут алады.',
+    'На экране два утверждения. Выбери то, что больше похоже на тебя: «Полностью это», если это точно о тебе, или «Скорее это», если просто ближе. Если подходят оба, нажми «Оба про меня», если ни одно, нажми «Оба не про меня». Это тоже ответы, они учитываются в результате. Но если одно хоть немного ближе, выбери его: результат будет точнее. На каждый вопрос 20 секунд, доверься первой мысли. Всего 204 вопроса в трёх частях, между ними можно отдохнуть. Примерно 45–50 минут.',
+    'You see two statements. Choose the one that is more like you: “Strongly this” if it is exactly you, “Somewhat this” if it is just closer. If both are like you, tap “Both are me”; if neither is, tap “Neither is me”. These are answers too and count in the result. But if one is even a little closer, choose it: the result will be clearer. You have 20 seconds per question, so trust your first thought. There are 204 questions in three parts with breaks, about 45–50 minutes.'),
+  adult: L('Экранға екі сөйлем шығады. Сізге көбірек ұқсайтынын таңдаңыз. Дәл өзіңіз болса, «Толық осы», жақындау болса, «Көбіне осы» деп басыңыз. Екеуі де сізге ұқсаса, «Екеуі де мен», екеуі де ұқсамаса, «Екеуі де мен емес» деп басыңыз. Бұл да жауап, нәтижеге есептеледі. Бірақ бірі сәл жақынырақ болса, соны таңдаңыз: нәтиже анығырақ шығады. Әр сұраққа 20 секунд бар, бірінші ойыңызға сеніңіз. Барлығы 204 сұрақ, үш бөлімге бөлінген, арасында демалуға болады. Шамамен 45–50 минут алады.',
+    'На экране два утверждения. Выберите то, что больше похоже на вас: «Полностью это», если это точно о вас, или «Скорее это», если просто ближе. Если подходят оба, нажмите «Оба про меня», если ни одно, нажмите «Оба не про меня». Это тоже ответы, они учитываются в результате. Но если одно хоть немного ближе, выберите его: результат будет точнее. На каждый вопрос 20 секунд, доверьтесь первой мысли. Всего 204 вопроса в трёх частях, между ними можно отдохнуть. Примерно 45–50 минут.', ''),
+};
+HOW3.adult.en = HOW3.student.en;
+
+// Three versions: answers of the first are saved as student-q0_0, those of the second as student2-q0_0, of the third as student3-q0_0.
+function audienceForm(audience, version = 1) {
+  const prefix = audience + (version > 1 ? version : '') + '-', item = [audienceItem, newItem, fixedItem][version - 1], adult = audience === 'adult';
+  const title = Object.fromEntries(['kk','ru','en'].map(lang => [lang, `${(adult ? adultName : QABILET.title)[lang]} · ${audienceTitle[audience][lang]}`]));
+  const levels = version === 3 ? QABILET.levels.map((level, n) => ({ ...level, q: QS3.slice(n * third, (n + 1) * third) })) : QABILET.levels;
   return {
-    ...QABILET, title, ...(audience === 'adult' ? { intro: ADULT.intro, polite: ADULT.polite } : {}),
-    levels: QABILET.levels.map(level => ({
+    ...QABILET, title, ...(adult ? { intro: ADULT.intro, polite: ADULT.polite } : {}), ...(version === 3 ? { intro: HOW3[audience] } : {}),
+    levels: levels.map(level => ({
       ...level,
       q: level.q.map(q => {
         const round = Number(q.id.slice(1, q.id.indexOf('_')));
@@ -197,26 +212,27 @@ function audienceForm(audience, second = false) {
           ...q, id: prefix + q.id,
           a: item(q.ta, round, audience, q.a),
           b: item(q.tb, round, audience, q.b),
-          text: audience === 'adult' ? adultPrompt : q.text,
+          text: adult ? adultPrompt : q.text,
         };
       }),
     })),
     score(answers) {
       const original = Object.fromEntries(Object.entries(answers)
         .filter(([id]) => id.startsWith(prefix)).map(([id, value]) => [id.slice(prefix.length), value]));
-      return second ? { ...strengthScore(original), form: audience, version: 2 } : { ...QABILET.score(original), form: audience };
+      if (version === 3) return { ...barScore(QS3, ORDER, original), form: audience, version };
+      return version === 2 ? { ...strengthScore(original), form: audience, version } : { ...QABILET.score(original), form: audience };
     },
   };
 }
 
-const forms = { student: audienceForm('student'), adult: audienceForm('adult'), student2: audienceForm('student', true), adult2: audienceForm('adult', true) };
+const forms = { student: audienceForm('student'), adult: audienceForm('adult'), student2: audienceForm('student', 2), adult2: audienceForm('adult', 2), student3: audienceForm('student', 3), adult3: audienceForm('adult', 3) };
 export function qabiletForSession(role, answers = {}) {
   const first = Object.keys(answers)[0];
   if (first) {
     const prefix = first.split('-')[0];
     return Object.prototype.hasOwnProperty.call(forms, prefix) ? forms[prefix] : QABILET;
   }
-  return role === 'student' ? forms.student2 : forms.adult2; // nothing answered yet: the second version
+  return role === 'student' ? forms.student3 : forms.adult3; // nothing answered yet: the third version
 }
 
 // ---------------- results: insight/talent-report.js draws them

@@ -158,6 +158,9 @@ export function runQuest(root, def, { answers = {}, onSave, onFinish }) {
   // The second tap of a double tap lands on the next question; nobody can answer that fast on purpose.
   const strayTap = () => performance.now() - shownAt < 220;
   const P5 = [{ kk: 'Толық осы', ru: 'Полностью это', en: 'Strongly this' }, { kk: 'Көбіне осы', ru: 'Скорее это', en: 'Somewhat this' }, { kk: 'Екеуі тең', ru: 'Поровну', en: 'Neutral' }, { kk: 'Көбіне осы', ru: 'Скорее это', en: 'Somewhat this' }, { kk: 'Толық осы', ru: 'Полностью это', en: 'Strongly this' }];
+  // Third version of ÄLEUET (q.bar): "both fit" and "neither fits" are two different answers under the four choices.
+  const BAR5 = [['both', 'A + B', { kk: 'Екеуі де мен', ru: 'Оба про меня', en: 'Both are me' }], ['neither', '✕', { kk: 'Екеуі де мен емес', ru: 'Оба не про меня', en: 'Neither is me' }]];
+  const barAnswer = (value) => value === 'both' || value === 'neither';
   function card(moveFocus = false) {
     clearTimeout(tmr);
     if (i >= total) return finish();
@@ -192,8 +195,8 @@ export function runQuest(root, def, { answers = {}, onSave, onFinish }) {
     }
     if (rating) body = ratingOptions(q.options);
     if (q.type === 'pair') body = `<div class="q-pair">${q.options.map((o, k) => `${k ? `<span class="q-or">${tx({ kk: 'немесе', ru: 'или', en: 'or' })}</span>` : ''}<button class="pair-card ${val === o.v ? 'on' : ''}" data-v="${esc(o.v)}">${def.key === 'klimov' ? storyImage(o.scene || workScene(o.v), 'pair-scene') : o.art ? `<span class="pc-art">${o.art}</span>` : o.img ? fl(o.img, 84, 'pc-img') : `<span class="pc-ic">${k ? 'B' : 'A'}</span>`}<b>${esc(tx(o.label))}</b></button>`).join('')}</div>`;
-    if (q.type === 'pair5') body = `<div class="q-p5"><div class="p5-st a ${val < 0 ? 'on' : ''}"><span class="p5-tag">A</span>${esc(tx(q.a))}</div><div class="p5-st b ${val > 0 ? 'on' : ''}"><span class="p5-tag">B</span>${esc(tx(q.b))}</div></div>
-      <div class="q-rating q-p5-options" style="--rating-count:5">${[-2, -1, 0, 1, 2].map((value, n) => `<button type="button" data-v="${value}" aria-pressed="${val === value}"><b>${value < 0 ? 'A' : value > 0 ? 'B' : '—'}</b><span>${tx(P5[n])}</span></button>`).join('')}</div>`;
+    if (q.type === 'pair5') body = `<div class="q-p5"><div class="p5-st a ${val < 0 || val === 'both' ? 'on' : ''}"><span class="p5-tag">A</span>${esc(tx(q.a))}</div><div class="p5-st b ${val > 0 || val === 'both' ? 'on' : ''}"><span class="p5-tag">B</span>${esc(tx(q.b))}</div></div>
+      <div class="q-rating q-p5-options" style="--rating-count:${q.bar ? 4 : 5}">${[-2, -1, 0, 1, 2].map((value, n) => q.bar && !value ? '' : `<button type="button" data-v="${value}" aria-pressed="${val === value}"><b>${value < 0 ? 'A' : value > 0 ? 'B' : '—'}</b><span>${tx(P5[n])}</span></button>`).join('')}</div>${q.bar ? `<div class="q-rating q-p5-options q-p5-bar" style="--rating-count:2">${BAR5.map(([value, mark, label]) => `<button type="button" data-v="${value}" aria-pressed="${val === value}"><b>${mark}</b><span>${tx(label)}</span></button>`).join('')}</div>` : ''}`;
     if (q.type === 'text') body = `<textarea id="qt" maxlength="${q.max}" rows="3" placeholder="${esc(tx(q.hint))}">${esc(typeof val === 'string' ? val : '')}</textarea><small class="q-count"><span id="qn">${(typeof val === 'string' ? val : '').length}</span>/${q.max}</small>`;
 
     // Interests are deeds and character items are sentences: a short question above them says what is asked.
@@ -234,7 +237,7 @@ export function runQuest(root, def, { answers = {}, onSave, onFinish }) {
         button.parentElement.querySelectorAll('[aria-pressed]').forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
         clearTimeout(tmr);
         // The chosen face finishes its movement, then the next question opens by itself.
-        tmr = setTimeout(() => commit(option ? option.v : Number(raw)), button.querySelector('.q-face') ? 330 : 170);
+        tmr = setTimeout(() => commit(option ? option.v : barAnswer(raw) ? raw : Number(raw)), button.querySelector('.q-face') ? 330 : 170);
       };
     });
     const ta = $('#qt', root);
