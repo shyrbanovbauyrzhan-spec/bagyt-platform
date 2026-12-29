@@ -88,37 +88,80 @@ export const QABILET = {
   },
 };
 
-/**
- * The score of the second version. Every pair is a match of two talents: "fully" counts as a whole win, "mostly" as three quarters,
- * "equal" as a draw. A Bradley-Terry fit then gives each talent a strength, so a win over a strong talent is worth more than one over a weak talent.
- * pct is how often the talent would be chosen against the other 33.
+/** ÄLEUET scoring revision 3: regularised Bradley–Terry with directional, soft outcomes.
+ * Neutral is not evidence for either theme; unanswered/invalid answers are also excluded.
+ * 0–100 is a within-person model estimate against the other themes, not a population percentile.
+ * Thresholds below are provisional pilot safeguards, not empirically validated cut-offs.
  */
+export const ALEUET_SCORE_REVISION = 3;
+const PRIOR = 0.4, MIN_THEME_EVIDENCE = 3, CLOSE_POINTS = 1;
 export function strengthScore(answers) {
-  const played = QS.filter((q) => typeof answers[q.id] === 'number'), at = Object.fromEntries(ORDER.map((k, n) => [k, n]));
-  const matches = played.map((q) => [at[q.ta], at[q.tb], (2 - answers[q.id]) / 4]), power = ORDER.map(() => 0), met = ORDER.map(() => 0);
-  matches.forEach(([a, b]) => { met[a]++; met[b]++; });
+  const valid = new Set([-2, -1, 0, 1, 2]);
+  const played = QS.filter(q => valid.has(answers[q.id]));
+  const directional = played.filter(q => answers[q.id] !== 0);
+  const at = Object.fromEntries(ORDER.map((key, i) => [key, i]));
+  const matches = directional.map(q => [at[q.ta], at[q.tb], (2 - answers[q.id]) / 4]);
+  const power = ORDER.map(() => 0), met = ORDER.map(() => 0), graph = ORDER.map(() => []);
+  matches.forEach(([a, b]) => { met[a]++; met[b]++; graph[a].push(b); graph[b].push(a); });
+  const reached = new Set([0]), queue = [0];
+  while (queue.length) for (const b of graph[queue.pop()]) if (!reached.has(b)) { reached.add(b); queue.push(b); }
+  const quality = {
+    decisive: directional.length, neutral: played.length - directional.length, unanswered: QS.length - played.length,
+    coverage: Object.fromEntries(ORDER.map((key, i) => [key, met[i]])), connected: reached.size === ORDER.length,
+    minEvidence: Math.min(...met), left: directional.filter(q => answers[q.id] < 0).length, right: directional.filter(q => answers[q.id] > 0).length, status: 'estimated',
+  };
+  const base = { scoreRevision: ALEUET_SCORE_REVISION, answered: played.length, quality };
+  const insufficient = reason => ({ ...base, pct: {}, rank: [], top: [], quality: { ...quality, status: 'insufficient', reason } });
+  if (!matches.length) return insufficient('no_directional_evidence');
+  if (!quality.left || !quality.right) return insufficient('one_sided_response_pattern');
+  // A prior alone must not rank disconnected themes or themes with too little data.
+  if (!quality.connected || quality.minEvidence < MIN_THEME_EVIDENCE) return insufficient('insufficient_coverage');
   const wins = (a, b) => 1 / (1 + Math.exp(power[b] - power[a]));
-  // One Newton step for each talent in turn; the pull towards zero (0.4) keeps an all-wins talent finite.
+  // Coordinate Newton updates maximise the regularised soft-outcome log likelihood.
+  // The zero-centred penalty keeps scores finite even for all wins or all losses.
+  let converged = false;
   for (let round = 0; round < 400; round++) {
     let moved = 0;
     ORDER.forEach((_, k) => {
-      let slope = -0.4 * power[k], bend = 0.4;
+      let slope = -PRIOR * power[k], bend = PRIOR;
       matches.forEach(([a, b, share]) => { if (a !== k && b !== k) return;
-        const p = wins(a, b); slope += (a === k ? 1 : -1) * (share - p); bend += p * (1 - p); });
-      power[k] += slope / bend; moved = Math.max(moved, Math.abs(slope / bend));
+        const p = wins(a, b); slope += a === k ? share - p : p - share; bend += p * (1 - p); });
+      const step = slope / bend;
+      power[k] += step; moved = Math.max(moved, Math.abs(step));
     });
-    if (moved < 1e-7) break;
+    if (moved < 1e-7) { converged = true; break; }
   }
-  const pct = Object.fromEntries(ORDER.map((k, n) => [k, met[n] ? Math.round(ORDER.reduce((sum, _, m) => sum + (m === n ? 0 : wins(n, m)), 0) / (ORDER.length - 1) * 100) : 0]));
-  const rank = [...ORDER].sort((a, b) => (met[at[b]] > 0) - (met[at[a]] > 0) || power[at[b]] - power[at[a]]);
-  // Neighbours with the same number: the answer to their own pair decides, if they met.
-  for (let n = 0; n < rank.length - 1; n++) {
-    const [first, second] = [rank[n], rank[n + 1]];
-    if (pct[first] !== pct[second]) continue;
-    const own = played.find((q) => (q.ta === first && q.tb === second) || (q.ta === second && q.tb === first));
-    if (own && (own.ta === first ? answers[own.id] > 0 : answers[own.id] < 0)) { rank[n] = second; rank[n + 1] = first; n++; }
+  if (!converged || !power.every(Number.isFinite)) return insufficient('model_not_converged');
+  const raw = Object.fromEntries(ORDER.map((key, i) => [key, 100 * ORDER.reduce((sum, _, j) => sum + (j === i ? 0 : wins(i, j)), 0) / (ORDER.length - 1)]));
+  const pct = Object.fromEntries(ORDER.map(key => [key, Math.round(raw[key])]));
+  const rank = [...ORDER].sort((a, b) => raw[b] - raw[a]);
+  if (raw[rank[0]] - raw[rank.at(-1)] <= CLOSE_POINTS) return insufficient('undifferentiated');
+  // A one-point band records nearby themes for pilot analysis; valid profiles keep the existing report.
+  const closeAt = count => {
+    const upper = raw[rank[count - 1]], lower = raw[rank[count]];
+    return upper - lower <= CLOSE_POINTS ? rank.filter(key => raw[key] >= lower - CLOSE_POINTS && raw[key] <= upper + CLOSE_POINTS) : [];
+  };
+  const nearTopFive = closeAt(5), nearTopThree = closeAt(3);
+  const top = rank.slice(0, 5); // Point-estimate order; near-boundary information remains in internal quality metadata.
+  // Model-based curvature diagnostic for experimental calibration, not a validated confidence interval.
+  // H is the information matrix of the penalised soft-outcome likelihood. Solve Hx = e5-e6.
+  const size = ORDER.length;
+  const h = Array.from({ length: size }, (_, i) => Array.from({ length: size + 1 }, (_, j) => i === j ? PRIOR : 0));
+  for (const [a, b] of matches) { const p = wins(a, b), w = p * (1 - p); h[a][a] += w; h[b][b] += w; h[a][b] -= w; h[b][a] -= w; }
+  const fifth = at[rank[4]], sixth = at[rank[5]]; h[fifth][size] = 1; h[sixth][size] = -1;
+  for (let i = 0; i < size; i++) {
+    const pivot = h[i][i];
+    for (let j = i; j <= size; j++) h[i][j] /= pivot;
+    for (let k = 0; k < size; k++) if (k !== i) { const c = h[k][i]; for (let j = i; j <= size; j++) h[k][j] -= c * h[i][j]; }
   }
-  return { pct, rank, top: rank.slice(0, 5), answered: played.length };
+  const contrastSE = Math.sqrt(Math.max(0, h[fifth][size] - h[sixth][size]));
+  const cutoffGap = raw[rank[4]] - raw[rank[5]];
+  const cutoffContrast = contrastSE ? (power[fifth] - power[sixth]) / contrastSE : null;
+  return {
+    ...base, pct, rank, top,
+    estimates: Object.fromEntries(ORDER.map(key => [key, Number(raw[key].toFixed(4))])),
+    quality: { ...quality, nearTopFive, nearTopThree, cutoffGap: Number(cutoffGap.toFixed(4)), cutoffContrast: cutoffContrast === null ? null : Number(cutoffContrast.toFixed(4)) },
+  };
 }
 
 const audienceTitle = {
@@ -177,4 +220,7 @@ export function qabiletForSession(role, answers = {}) {
 }
 
 // ---------------- results: insight/talent-report.js draws them
-export const qabiletShort = (res) => res.rank.slice(0, 5).map((k) => tx(TALENTS[k].name)).join(' · ');
+export const qabiletShort = res => {
+  if (res.quality?.status === 'insufficient') return tx(L('Айқын рейтинг жоқ', 'Нет ясного рейтинга', 'No clear ranking'));
+  return res.rank.slice(0, 5).map((k) => tx(TALENTS[k].name)).join(' · ');
+};

@@ -246,6 +246,16 @@ function careerBlocks(result, rank, book, adult) {
 /** { title, subtitle, short, blocks } for insight/test-report.js. The combined booklet has its own career part, so there it is shorter. */
 export function talentSection({ result, plain, name, brief }) {
   const rank = (result.rank || []).filter(key => TALENTS[key]), book = plain.talents;
+  // Only new scoring revisions carry quality metadata; earlier stored reports stay unchanged.
+  if (result.scoreRevision === 3 && result.quality?.status === 'insufficient') {
+    const q = result.quality;
+    const title = n('Таланттардың арасы анық ажырамады', 'Таланты пока не разделились отчётливо', 'Talents did not clearly separate');
+    return { title, subtitle: n('Рейтингті есептеуге дәлел жеткіліксіз', 'Недостаточно данных для рейтинга', 'Not enough evidence to rank'), short: title,
+      blocks: [{ kind: 'note', heading: title, text: n(
+        '204 сұрақтың ' + q.decisive + ' жауабында бір нұсқаға басымдық берілді, ' + q.neutral + ' бейтарап жауап есептелмеді. Бұл нәтиже сізде талант жоқ дегенді білдірмейді. Жауаптар 34 талантты сенімді ажыратуға жеткіліксіз болғандықтан, ТОП-5, жеке комбинациялар және осы тесттен туындайтын мамандық рейтингі көрсетілмейді.',
+        'Из 204 вопросов в ' + q.decisive + ' ответах выбрано предпочтение, ' + q.neutral + ' нейтральных ответов не учитывались. Это не означает отсутствия талантов. Данных недостаточно, поэтому топ-5, персональные комбинации и рейтинг профессий по этому тесту не показаны.',
+        'Of 204 questions, ' + q.decisive + ' had a directional response; ' + q.neutral + ' neutral responses were excluded. This does not mean a lack of talent. There is too little evidence to show a top five, personal combinations or a career ranking based on this test.') }] };
+  }
   if (rank.length < 34 || !book) return null;
   const top = rank.slice(0, 3).map(nameOf);
   const few = Number.isFinite(result.answered) && result.answered < 163 && { kind: 'note', heading: n('Жауап аз', 'Ответов мало', 'Few answers'), text: n(`204 сұрақтың ${result.answered} жауабы бар. Қалғанына уақыт жетпеген, сондықтан таланттардың ретін шамамен деп қабылда.`, `Из 204 вопросов есть ответ на ${result.answered}. На остальные не хватило времени, поэтому порядок талантов приблизительный.`, `${result.answered} of 204 questions were answered, so the order is approximate.`) };
